@@ -152,6 +152,23 @@ Target about 57 s (151 words at `SPEED` 1.15; the cut at 1.03).
 The held moments (4.8 s together) are paid for by a one-line hook, a one-line typhoid beat and no
 transition sentences.
 
+### Measured (recorded narration, 59.2 s)
+
+| Beat | Seconds | wpm | Held |
+|---|---|---|---|
+| hook | 5.6 | 138 (the date said slowly) | — |
+| sewer | 6.8 | 205 | — |
+| typhoid | 3.8 | 182 | — |
+| ridge | 7.8 | 206 | — |
+| cut | 10.3 | 192 (speed 1.03) | 1.6 s on "water runs downhill" |
+| dig | 4.8 | 212 | 1.9 s on the dynamite blast |
+| dam | 5.7 | 167 | 1.4 s on "The river turned around" |
+| missouri | 6.6 | 178 | — |
+| today | 7.4 | 192 | 3.0 s: 1.1 s on the real river, then the loop |
+
+To get under 60 s the tail went to 1.0 s and five setup pauses lost 0.1 s each; the held
+moments were kept. The real footage (today) runs about 4 s with the voice silent for 1.1 s.
+
 ## Look
 
 `style.json` → **museum-model-1900**. The 3D world is a clean, matte relief model under soft
@@ -166,7 +183,7 @@ the photographs.
 
 ## Sound and voice
 
-Skill defaults, unchanged for the test: af_heart at 1.15 (the cut at 1.03), a licensed Incompetech track, default captions. `git pull origin foundation-v3` before recording (a caption-spacing fix lands there).
+Skill defaults, unchanged for the test: af_heart at 1.15 (the cut at 1.03), default captions. Music: “Lightless Dawn” by Kevin MacLeod (Incompetech, CC BY 4.0) — dark, mysterious, building; chosen for a sewage problem solved by engineering. `git pull origin foundation-v3` before recording (a caption-spacing fix lands there).
 
 ## What would make this fail
 
