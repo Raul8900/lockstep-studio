@@ -193,3 +193,14 @@ Skill defaults, unchanged for the test: af_heart at 1.15 (the cut at 1.03), defa
   volume are left out.
 - **The loop jars.** The last picture must match the first (the same river, the same camera),
   so "a hundred and twenty-six years" runs into "January 2nd, 1900".
+
+## Retrospective
+
+Built in four approved steps (script and facts → references and real media → stills → voice and
+render). Final: 59.2 s, every hard check passing. What worked: the 1900 souvenir book gave a
+photograph of the very morning in the hook; moving the ridge into the cutaway made the mechanism
+one continuous idea (ridge → cut → water). What cost time: rivers, plume and markers were
+invisible until two rendering pitfalls were found (downward-facing ribbons; instanced meshes
+culled by bounds measured on the first frame) — the second deserves an engine fix in
+`w.instances`. Weakest frames: the Missouri map (flat beige) and the uniform city grid.
+Person's feedback: (to be recorded).

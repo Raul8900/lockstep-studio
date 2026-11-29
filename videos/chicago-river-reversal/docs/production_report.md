@@ -4,13 +4,13 @@ All figures in the numbered sections were measured on the delivered file by `eng
 
 ## 1. Deliverable
 
-`chicago_river_reversal_vertical.mp4` — 58.6 MB, 59.20 s (0:59.2).
+`chicago_river_reversal_vertical.mp4` — 58.7 MB, 59.20 s (0:59.2).
 
 | Requirement | Measured | Result |
 |---|---|---|
 | 1080 × 1920, 9:16 portrait | 1080 × 1920, 9:16 | PASS |
 | 30 fps or higher | 30 fps constant, 1776 frames | PASS |
-| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 7.65 Mbps | PASS |
+| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 7.66 Mbps | PASS |
 | AAC audio | AAC-LC, 48 kHz, 2 ch, 263 kbps | PASS |
 | MP4 container | MP4 (ISO BMFF), index at the front for streaming: yes | PASS |
 | 60 s maximum | 59.20 s | PASS |
@@ -119,6 +119,8 @@ Every line is in the facts table in docs/sources.md, each checked against a page
 | Video at 60.8 s | pauses | trimmed setup pauses and the tail; every held moment kept ≥ 1.2 s |
 | “January 2nd” | possible misreading | written out “second” (the transcriber still prints “2”; the word lasts 0.63 s, i.e. “second”) |
 | Real footage under 4 s and talked over | first plan | the time-lapse now runs about 4 s with a 1.1 s held moment |
+| Missouri opened on ~0.5 s of near-empty ground | the pull-out started too low | starts high over the city and canal |
+| Water under “runs downhill” caption; “126 YEARS” touching the footage | framing | camera raised; footage moved down, credit between |
 
 ## Creative self-assessment
 
