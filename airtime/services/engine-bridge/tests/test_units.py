@@ -127,6 +127,25 @@ def test_stream_reader_limit():
     assert res.usage["output_tokens"] == 7
 
 
+
+def test_stream_reader_rate_limit_event_and_http_status():
+    """Claude Code's own signals, as brain reads them: a rejected rate_limit_event (with resetsAt)
+    and the result's api_error_status."""
+    r = StreamReader(lambda *a, **k: None, lambda *a: None, lambda: None)
+    r.feed(json.dumps({"type": "rate_limit_event", "rate_limit_info": {"status": "allowed_warning"}}))
+    assert not r.stop
+    r.feed(json.dumps({"type": "rate_limit_event",
+                       "rate_limit_info": {"status": "rejected", "resetsAt": 1796000000}}))
+    assert r.stop
+    r.feed(json.dumps({"type": "result", "subtype": "success", "is_error": True, "result": "limit"}))
+    res = r.finish(1, "")
+    assert res.outcome == "rate_limited" and int(res.resets_at.timestamp()) == 1796000000
+
+    r = StreamReader(lambda *a, **k: None, lambda *a: None, lambda: None)
+    r.feed(json.dumps({"type": "result", "subtype": "success", "is_error": True,
+                       "api_error_status": 401, "result": "Failed to authenticate"}))
+    assert r.finish(1, "").outcome == "auth_failed"
+
 def test_watcher(tmp_path):
     v = tmp_path / "videos/v"
     (v / "data").mkdir(parents=True)

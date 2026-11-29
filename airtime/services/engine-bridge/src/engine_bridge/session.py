@@ -10,7 +10,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .accounts import classify_failure
@@ -108,6 +108,7 @@ class StreamReader:
         self.texts: deque[str] = deque(maxlen=5)
         self._msg_usage: dict[str, dict] = {}
         self.stop = False  # a usage limit or sign-in failure was seen: no point going on
+        self.rejected_until: datetime | None = None  # from a rejected rate_limit_event
 
     def feed(self, line: str) -> None:
         try:
@@ -121,6 +122,16 @@ class StreamReader:
                               "tools": len(msg.get("tools") or []), "skills": msg.get("skills")})
         elif kind == "assistant":
             self._assistant(msg)
+        elif kind == "rate_limit_event":
+            # Claude Code reports the subscription's limits here; `rejected` means this account is out
+            # until `resetsAt` (epoch seconds), the same signal brain acts on.
+            info = msg.get("rate_limit_info") or {}
+            if info.get("status") == "rejected":
+                resets = info.get("resetsAt")
+                if isinstance(resets, int | float):
+                    self.rejected_until = datetime.fromtimestamp(resets, UTC)
+                self.api_error = self.api_error or "rate_limit"
+                self.stop = True
         elif kind == "result":
             self.result = msg
             self.result_text = msg.get("result") if isinstance(msg.get("result"), str) else None
@@ -158,7 +169,11 @@ class StreamReader:
         r = self.result or {}
         errored = self.result is None or bool(r.get("is_error")) or r.get("subtype") not in (None, "success")
         texts = [self.result_text or "", *list(self.texts)[-2:], stderr[-4000:]]
-        outcome, resets_at = classify_failure(texts, errored, self.api_error)
+        status = r.get("api_error_status")  # the HTTP status of a failed API call
+        api_error = self.api_error or {429: "rate_limit", 401: "authentication_failed"}.get(status)
+        outcome, resets_at = classify_failure(texts, errored, api_error)
+        if outcome == "rate_limited" and self.rejected_until:
+            resets_at = self.rejected_until
         if outcome == "error" and not errored and exit_code == 0:
             outcome = "ok"
         message = self.result_text or (self.texts[-1] if self.texts else None) or stderr.strip()[-1000:] or None

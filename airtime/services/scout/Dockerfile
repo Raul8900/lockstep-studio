@@ -1,7 +1,9 @@
 # Airtime scout. Compose runs it with network_mode: host; it binds 127.0.0.1:${SCOUT_PORT:-8002}.
 FROM python:3.12-slim-bookworm
 
-COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /usr/local/bin/uv
+# uv from PyPI: no registry login is needed to build (ghcr.io pulls go through Docker's
+# credential helper, which is not set up on every machine)
+RUN pip install --no-cache-dir uv==0.7.19
 
 ARG AIRTIME_UID=1000
 ARG AIRTIME_GID=1000
