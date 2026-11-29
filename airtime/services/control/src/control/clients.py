@@ -16,11 +16,9 @@ from .timeutil import parse_dt
 
 
 class ServiceError(Exception):
-    def __init__(self, service: str, code: str, message: str, *, status: int | None = None,
-                 details: Any = None):
+    def __init__(self, service: str, code: str, message: str, *, status: int | None = None, details: Any = None):
         super().__init__(f"{service}: {message}")
-        self.service, self.code, self.message, self.status, self.details = (
-            service, code, message, status, details)
+        self.service, self.code, self.message, self.status, self.details = (service, code, message, status, details)
 
     @property
     def transient(self) -> bool:
@@ -28,8 +26,7 @@ class ServiceError(Exception):
         return self.code == "unreachable" or (self.status or 0) in (502, 503, 504)
 
     def to_dict(self) -> dict:
-        return {"code": self.code, "message": self.message, "service": self.service,
-                "details": self.details}
+        return {"code": self.code, "message": self.message, "service": self.service, "details": self.details}
 
 
 class ClaudeUnavailable(ServiceError):
@@ -63,28 +60,40 @@ class Service:
         self.name, self.url = name, url.rstrip("/")
         self.http = httpx.AsyncClient(base_url=self.url, timeout=timeout, transport=transport)
 
-    async def call(self, method: str, path: str, *, json: Any = None, params: dict | None = None,
-                   timeout: float | None = None) -> Any:
+    async def call(
+        self, method: str, path: str, *, json: Any = None, params: dict | None = None, timeout: float | None = None
+    ) -> Any:
         try:
             response = await self.http.request(
-                method, path, json=json, params=params,
-                timeout=timeout if timeout is not None else httpx.USE_CLIENT_DEFAULT)
+                method,
+                path,
+                json=json,
+                params=params,
+                timeout=timeout if timeout is not None else httpx.USE_CLIENT_DEFAULT,
+            )
         except httpx.HTTPError as exc:
-            raise ServiceError(self.name, "unreachable",
-                               f"{self.name} did not answer ({exc.__class__.__name__})") from exc
+            raise ServiceError(
+                self.name, "unreachable", f"{self.name} did not answer ({exc.__class__.__name__})"
+            ) from exc
         if response.status_code >= 400:
             err = _error_of(response)
             code = str(err.get("code") or f"http_{response.status_code}")
             cls = ClaudeUnavailable if code == "claude_unavailable" else ServiceError
-            raise cls(self.name, code, str(err.get("message") or f"HTTP {response.status_code}"),
-                      status=response.status_code, details=err.get("details"))
+            raise cls(
+                self.name,
+                code,
+                str(err.get("message") or f"HTTP {response.status_code}"),
+                status=response.status_code,
+                details=err.get("details"),
+            )
         if not response.content:
             return None
         try:
             return response.json()
         except ValueError as exc:
-            raise ServiceError(self.name, "bad_response", "answered with something that is not JSON",
-                               status=response.status_code) from exc
+            raise ServiceError(
+                self.name, "bad_response", "answered with something that is not JSON", status=response.status_code
+            ) from exc
 
     async def get(self, path: str, **kw: Any) -> Any:
         return await self.call("GET", path, **kw)

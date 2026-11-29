@@ -39,8 +39,12 @@ def create_app(env: Env | None = None, *, transport: httpx.AsyncBaseTransport | 
         engine = make_engine(env.database_url)
         wait_for_database(engine)
         migrate(env.database_url)
-        ctx = Ctx(env=env, files=config.load_files(env.airtime_config_dir), sessions=make_sessionmaker(engine),
-                  clients=Clients(env, transport))
+        ctx = Ctx(
+            env=env,
+            files=config.load_files(env.airtime_config_dir),
+            sessions=make_sessionmaker(engine),
+            clients=Clients(env, transport),
+        )
         ctx.worker = Worker(ctx)
         app.state.ctx = ctx
         await ctx.worker.start(loop=env.control_worker)
@@ -67,8 +71,13 @@ def create_app(env: Env | None = None, *, transport: httpx.AsyncBaseTransport | 
                 s.execute(text("SELECT 1"))
         except Exception as exc:
             return error(503, "not_ready", f"the database does not answer ({type(exc).__name__})")
-        return {"status": "ok", "service": "control", "version": __version__,
-                "database": "ok", "worker": bool(ctx.worker and ctx.worker.scheduler)}
+        return {
+            "status": "ok",
+            "service": "control",
+            "version": __version__,
+            "database": "ok",
+            "worker": bool(ctx.worker and ctx.worker.scheduler),
+        }
 
     @app.exception_handler(ActionError)
     async def _action(_: Request, exc: ActionError):
@@ -77,17 +86,23 @@ def create_app(env: Env | None = None, *, transport: httpx.AsyncBaseTransport | 
     @app.exception_handler(ServiceError)
     async def _service(_: Request, exc: ServiceError):
         status = 503 if exc.code == "claude_unavailable" else 502
-        return error(status, exc.code, exc.message, {"service": exc.service, "status": exc.status,
-                                                     "details": exc.details})
+        return error(
+            status, exc.code, exc.message, {"service": exc.service, "status": exc.status, "details": exc.details}
+        )
 
     @app.exception_handler(RequestValidationError)
     async def _invalid(_: Request, exc: RequestValidationError):
-        return error(422, "invalid_request", "the request is not valid",
-                     [{"loc": list(e.get("loc", [])), "msg": e.get("msg")} for e in exc.errors()])
+        return error(
+            422,
+            "invalid_request",
+            "the request is not valid",
+            [{"loc": list(e.get("loc", [])), "msg": e.get("msg")} for e in exc.errors()],
+        )
 
     @app.exception_handler(HTTPException)
     async def _http(_: Request, exc: HTTPException):
-        return error(exc.status_code, "not_found" if exc.status_code == 404 else f"http_{exc.status_code}",
-                     str(exc.detail))
+        return error(
+            exc.status_code, "not_found" if exc.status_code == 404 else f"http_{exc.status_code}", str(exc.detail)
+        )
 
     return app

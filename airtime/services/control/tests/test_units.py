@@ -27,7 +27,9 @@ def test_technical_from_the_example_handoff():
     assert score == 98 and issues == ["1 lint warning(s)"]
     assert scoring.technical({"passed": False, "summary": {}}) == (59.0, ["the engine's own QA did not pass"])
     assert scoring.technical(None)[0] == 0
-    bad = scoring.technical({"passed": True, "summary": {"loudness_lufs": -20, "decode_errors": 2, "freeze_segments": 1}})
+    bad = scoring.technical(
+        {"passed": True, "summary": {"loudness_lufs": -20, "decode_errors": 2, "freeze_segments": 1}}
+    )
     assert bad[0] == 100 - 16 - 40 - 10
 
 
@@ -37,7 +39,9 @@ def test_scorecard_weights_and_hard_gates():
     expected = sum(d["weight"] * d["score"] for d in card["dimensions"]) / 100
     assert card["total"] == round(expected, 1) and card["gates_passed"] and not card["passed"]
     assert [d["id"] for d in card["dimensions"]] == [d["id"] for d in RUBRIC["dimensions"]]
-    critic["dimensions"] = [{**d, "score": 99} if d["id"] != "policy" else {**d, "score": 60} for d in critic["dimensions"]]
+    critic["dimensions"] = [
+        {**d, "score": 99} if d["id"] != "policy" else {**d, "score": 60} for d in critic["dimensions"]
+    ]
     card = scoring.scorecard(critic, handoff, RUBRIC)
     assert card["raw_total"] > 89 and card["total"] == 89 and card["failed_gates"] == ["policy 60 < 70"]
     missing = scoring.scorecard({"dimensions": []}, handoff, RUBRIC)
@@ -45,8 +49,11 @@ def test_scorecard_weights_and_hard_gates():
 
 
 def test_choose_the_best_cut_that_passes_the_gates():
-    cards = [(0, {"total": 88, "gates_passed": True}), (1, {"total": 89, "gates_passed": False}),
-             (2, {"total": 88, "gates_passed": True})]
+    cards = [
+        (0, {"total": 88, "gates_passed": True}),
+        (1, {"total": 89, "gates_passed": False}),
+        (2, {"total": 88, "gates_passed": True}),
+    ]
     assert scoring.choose(cards) == 2  # a tie goes to the later cut
     assert scoring.choose([(0, {"total": 80, "gates_passed": False})]) is None
     assert scoring.best_by_total(cards) == 1
@@ -85,15 +92,32 @@ def test_kit_limits_and_credits():
     assert kit.credits_text(handoff).startswith("Music:")
     handoff["publish_kit"]["credits_text"] = ""
     assert "Kevin MacLeod" in kit.credits_text(handoff) and "Media:" in kit.credits_text(handoff)
-    assert kit.complete_translations({"translations": [{"language": "hi", "lines": [{"i": 0, "text": "a"}]},
-                                                       {"language": "es", "lines": [{"i": 0, "text": "b"}, {"i": 1, "text": "c"}]}]},
-                                     2) == {"es": ["b", "c"]}
+    assert kit.complete_translations(
+        {
+            "translations": [
+                {"language": "hi", "lines": [{"i": 0, "text": "a"}]},
+                {"language": "es", "lines": [{"i": 0, "text": "b"}, {"i": 1, "text": "c"}]},
+            ]
+        },
+        2,
+    ) == {"es": ["b", "c"]}
 
 
 def test_upload_request_matches_the_contract():
-    request = kit.upload_request({"video_path": "/data/publish/p/video.mp4", "title": "T", "description": "D",
-                                  "tags": [], "captions": [], "localizations": []},
-                                 upload_id="upl_01ABC", resume_video_id="dQw4w9WgXcQ", visibility="public", schedule_at=None)
+    request = kit.upload_request(
+        {
+            "video_path": "/data/publish/p/video.mp4",
+            "title": "T",
+            "description": "D",
+            "tags": [],
+            "captions": [],
+            "localizations": [],
+        },
+        upload_id="upl_01ABC",
+        resume_video_id="dQw4w9WgXcQ",
+        visibility="public",
+        schedule_at=None,
+    )
     assert request["resume_video_id"] == "dQw4w9WgXcQ" and request["made_for_kids"] is False
 
 
@@ -115,8 +139,13 @@ def test_topic_duplicates():
 
 
 def test_video_urls():
-    for url in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3", "https://youtu.be/dQw4w9WgXcQ",
-                "youtube.com/shorts/dQw4w9WgXcQ", "https://studio.youtube.com/video/dQw4w9WgXcQ/edit", "dQw4w9WgXcQ"):
+    for url in (
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3",
+        "https://youtu.be/dQw4w9WgXcQ",
+        "youtube.com/shorts/dQw4w9WgXcQ",
+        "https://studio.youtube.com/video/dQw4w9WgXcQ/edit",
+        "dQw4w9WgXcQ",
+    ):
         assert parse_video_id(url) == "dQw4w9WgXcQ", url
     for url in ("https://example.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/short", "not a url"):
         assert parse_video_id(url) is None
@@ -125,13 +154,21 @@ def test_video_urls():
 def test_markets_normalised():
     assert normalize_markets(["us", "IN"]) == [{"code": "US", "weight": 0.5}, {"code": "IN", "weight": 0.5}]
     assert normalize_markets([{"code": "US", "weight": 3}, {"code": "GB", "weight": 1}]) == [
-        {"code": "US", "weight": 0.75}, {"code": "GB", "weight": 0.25}]
+        {"code": "US", "weight": 0.75},
+        {"code": "GB", "weight": 0.25},
+    ]
 
 
 def test_retention_drops_map_to_script_lines():
-    lines = [{"id": "l1", "beat": "hook", "text": "a", "start_s": 0, "end_s": 5},
-             {"id": "l2", "beat": "payoff", "text": "b", "start_s": 5, "end_s": 10}]
-    curve = [{"t_ratio": 0, "audience_watch_ratio": 1}, {"t_ratio": 0.6, "audience_watch_ratio": 0.9},
-             {"t_ratio": 0.7, "audience_watch_ratio": 0.5}, {"t_ratio": 1, "audience_watch_ratio": 0.45}]
+    lines = [
+        {"id": "l1", "beat": "hook", "text": "a", "start_s": 0, "end_s": 5},
+        {"id": "l2", "beat": "payoff", "text": "b", "start_s": 5, "end_s": 10},
+    ]
+    curve = [
+        {"t_ratio": 0, "audience_watch_ratio": 1},
+        {"t_ratio": 0.6, "audience_watch_ratio": 0.9},
+        {"t_ratio": 0.7, "audience_watch_ratio": 0.5},
+        {"t_ratio": 1, "audience_watch_ratio": 0.45},
+    ]
     drops = retention_drops(curve, 10, lines, top=1)
     assert drops == [{"t_s": 6.0, "drop_pct": 40.0, "line_id": "l2", "beat": "payoff", "on_screen": "b"}]

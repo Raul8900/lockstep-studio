@@ -61,11 +61,11 @@ def spearman(xs: list[float], ys: list[float]) -> float:
     return cov / (va * vb) ** 0.5 if va and vb else 0.0
 
 
-def calibrated_weights(rows: list[tuple[dict[str, float], float]], defaults: dict[str, float],
-                       max_change: float) -> tuple[dict[str, float], dict[str, float]]:
+def calibrated_weights(
+    rows: list[tuple[dict[str, float], float]], defaults: dict[str, float], max_change: float
+) -> tuple[dict[str, float], dict[str, float]]:
     outcomes = [outcome for _, outcome in rows]
-    correlations = {dim: round(spearman([scores.get(dim, 0.0) for scores, _ in rows], outcomes), 3)
-                    for dim in defaults}
+    correlations = {dim: round(spearman([scores.get(dim, 0.0) for scores, _ in rows], outcomes), 3) for dim in defaults}
     weights = {dim: round(w * (1 + max_change * correlations[dim]), 3) for dim, w in defaults.items()}
     return weights, correlations
 
@@ -96,8 +96,9 @@ def decay_and_retire(s: Session, ap: dict, at: datetime) -> list[str]:
 
 
 def _uploaded(s: Session, since: datetime) -> list[tuple[Production, Video]]:
-    rows = s.execute(select(Production, Video).join(Video, Video.video_id == Production.video_id)
-                     .where(Video.published_at >= since)).all()
+    rows = s.execute(
+        select(Production, Video).join(Video, Video.video_id == Production.video_id).where(Video.published_at >= since)
+    ).all()
     return [(p, v) for p, v in rows]
 
 
@@ -108,17 +109,29 @@ def calibrate(s: Session, files: Files, at: datetime) -> dict:
         views = (video.latest.get("metrics") or {}).get("views")
         if views is None or prd.chosen_revision is None or at - video.published_at < MIN_CALIBRATION_AGE:
             continue
-        card = s.scalar(select(Revision.scorecard).where(Revision.production_id == prd.id,
-                                                         Revision.revision == prd.chosen_revision))
+        card = s.scalar(
+            select(Revision.scorecard).where(Revision.production_id == prd.id, Revision.revision == prd.chosen_revision)
+        )
         if card:
             rows.append(({d["id"]: d["score"] for d in card["dimensions"]}, float(views)))
     defaults = {d["id"]: d["weight"] for d in files.rubric["dimensions"]}
     active = len(rows) >= cfg["min_videos"]
-    weights, correlations = (calibrated_weights(rows, defaults, cfg["max_weight_change"]) if active
-                             else (dict(defaults), {d: None for d in defaults}))
-    state = {"computed_at": iso(at), "active": active, "n_videos": len(rows), "min_videos": cfg["min_videos"],
-             "window_days": cfg["window_days"], "max_weight_change": cfg["max_weight_change"],
-             "outcome": "views", "weights": weights, "correlations": correlations}
+    weights, correlations = (
+        calibrated_weights(rows, defaults, cfg["max_weight_change"])
+        if active
+        else (dict(defaults), {d: None for d in defaults})
+    )
+    state = {
+        "computed_at": iso(at),
+        "active": active,
+        "n_videos": len(rows),
+        "min_videos": cfg["min_videos"],
+        "window_days": cfg["window_days"],
+        "max_weight_change": cfg["max_weight_change"],
+        "outcome": "views",
+        "weights": weights,
+        "correlations": correlations,
+    }
     config.put_setting(s, "calibration", state)
     return state
 
@@ -126,8 +139,7 @@ def calibrate(s: Session, files: Files, at: datetime) -> dict:
 def refit_markets(s: Session, files: Files, ap: dict, at: datetime) -> dict:
     cfg = ap["markets_refit"]
     since = at - timedelta(days=cfg["window_days"])
-    videos = [v for v in s.scalars(select(Video).where(Video.published_at >= since))
-              if v.latest.get("by_country")]
+    videos = [v for v in s.scalars(select(Video).where(Video.published_at >= since)) if v.latest.get("by_country")]
     rpm = {m["code"]: m["rpm_index"] for m in files.markets}
     revenue: dict[str, float] = {}
     weighted_views: dict[str, float] = {}
@@ -140,10 +152,17 @@ def refit_markets(s: Session, files: Files, ap: dict, at: datetime) -> dict:
     defaults = {m["code"]: m["weight"] for m in files.markets if m["enabled"]}
     active = len(videos) >= cfg["min_videos"]
     total = sum(values.get(c, 0.0) for c in defaults) or 1.0
-    state = {"computed_at": iso(at), "active": active, "n_videos": len(videos), "min_videos": cfg["min_videos"],
-             "window_days": cfg["window_days"], "max_weight_change": cfg["max_weight_change"], "basis": basis,
-             "shares": {c: round(values.get(c, 0.0) / total, 4) for c in defaults},
-             "weights": refit_weights(values, defaults, cfg["max_weight_change"]) if active else defaults}
+    state = {
+        "computed_at": iso(at),
+        "active": active,
+        "n_videos": len(videos),
+        "min_videos": cfg["min_videos"],
+        "window_days": cfg["window_days"],
+        "max_weight_change": cfg["max_weight_change"],
+        "basis": basis,
+        "shares": {c: round(values.get(c, 0.0) / total, 4) for c in defaults},
+        "weights": refit_weights(values, defaults, cfg["max_weight_change"]) if active else defaults,
+    }
     config.put_setting(s, "market_refit", state)
     return state
 
@@ -152,24 +171,47 @@ def learner_input(s: Session, ap: dict, at: datetime) -> dict:
     timing = ap["timing"]
     since = at - timedelta(days=timing["max_age_days"])
     active = s.scalars(select(Learning).where(Learning.status == "active")).all()
-    diagnoses = s.scalars(select(Diagnosis).where(Diagnosis.created_at >= since)
-                          .order_by(Diagnosis.created_at.desc()).limit(30)).all()
+    diagnoses = s.scalars(
+        select(Diagnosis).where(Diagnosis.created_at >= since).order_by(Diagnosis.created_at.desc()).limit(30)
+    ).all()
     productions = []
     for prd, video in _uploaded(s, since):
-        card = s.scalar(select(Revision.scorecard).where(Revision.production_id == prd.id,
-                                                         Revision.revision == prd.chosen_revision))
-        productions.append({"topic": prd.topic, "angle": prd.angle, "markets": prd.markets,
-                            "scorecard_total": (card or {}).get("total"),
-                            "metrics": video.latest.get("metrics")})
+        card = s.scalar(
+            select(Revision.scorecard).where(Revision.production_id == prd.id, Revision.revision == prd.chosen_revision)
+        )
+        productions.append(
+            {
+                "topic": prd.topic,
+                "angle": prd.angle,
+                "markets": prd.markets,
+                "scorecard_total": (card or {}).get("total"),
+                "metrics": video.latest.get("metrics"),
+            }
+        )
     return {
         "now": iso(at),
-        "learnings": [{"id": x.id, "statement": x.statement, "scope": x.scope, "confidence": x.confidence,
-                       "weight": round(current_weight(x, timing["half_life_days"], at), 3),
-                       "age_days": round(age_days(x.last_confirmed_at, at) or 0, 1),
-                       "last_confirmed_at": iso(x.last_confirmed_at)} for x in active],
-        "diagnoses": [{"video_id": d.video_id, "checkpoint_h": d.checkpoint_h, **{
-            k: d.data.get(k) for k in ("as_of", "verdict", "primary_cause", "findings", "hypotheses", "actions")}}
-            for d in diagnoses],
+        "learnings": [
+            {
+                "id": x.id,
+                "statement": x.statement,
+                "scope": x.scope,
+                "confidence": x.confidence,
+                "weight": round(current_weight(x, timing["half_life_days"], at), 3),
+                "age_days": round(age_days(x.last_confirmed_at, at) or 0, 1),
+                "last_confirmed_at": iso(x.last_confirmed_at),
+            }
+            for x in active
+        ],
+        "diagnoses": [
+            {
+                "video_id": d.video_id,
+                "checkpoint_h": d.checkpoint_h,
+                **{
+                    k: d.data.get(k) for k in ("as_of", "verdict", "primary_cause", "findings", "hypotheses", "actions")
+                },
+            }
+            for d in diagnoses
+        ],
         "productions": productions,
         "half_life_days": timing["half_life_days"],
         "max_age_days": timing["max_age_days"],
@@ -195,17 +237,30 @@ def apply_learner(s: Session, output: dict, at: datetime) -> dict:
         statement = str(item.get("statement") or "").strip()
         if not statement:
             continue
-        same = next((x for x in active.values() if x.status == "active"
-                     and fuzz.token_set_ratio(x.statement.lower(), statement.lower()) >= 90), None)
+        same = next(
+            (
+                x
+                for x in active.values()
+                if x.status == "active" and fuzz.token_set_ratio(x.statement.lower(), statement.lower()) >= 90
+            ),
+            None,
+        )
         if same is not None:  # the learner restated a known learning: that confirms it
             confirm(same)
             continue
         learning = Learning(
-            id=new_id("lrn"), status="active", scope=str(item.get("scope") or "general")[:64],
-            statement=statement, evidence=list(item.get("evidence") or []), effect=item.get("effect"),
+            id=new_id("lrn"),
+            status="active",
+            scope=str(item.get("scope") or "general")[:64],
+            statement=statement,
+            evidence=list(item.get("evidence") or []),
+            effect=item.get("effect"),
             confidence=min(1.0, max(0.0, float(item.get("confidence") or 0.5))),
-            applies_to=list(item.get("applies_to") or []), source="learner",
-            created_at=at, last_confirmed_at=at)
+            applies_to=list(item.get("applies_to") or []),
+            source="learner",
+            created_at=at,
+            last_confirmed_at=at,
+        )
         s.add(learning)
         active[learning.id] = learning
         added.append(learning.id)

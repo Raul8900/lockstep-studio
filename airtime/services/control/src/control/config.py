@@ -31,8 +31,9 @@ def load_files(config_dir: Path) -> Files:
         return yaml.safe_load((Path(config_dir) / name).read_text(encoding="utf-8")) or {}
 
     markets = read("markets.yaml")
-    return Files(read("autopilot.yaml"), read("rubric.yaml"), markets.get("markets", []),
-                 list(markets.get("translate_to", [])))
+    return Files(
+        read("autopilot.yaml"), read("rubric.yaml"), markets.get("markets", []), list(markets.get("translate_to", []))
+    )
 
 
 def deep_merge(base: Any, over: Any) -> Any:
@@ -70,8 +71,12 @@ def markets(s: Session, files: Files, *, enabled_only: bool = False) -> list[dic
     for market in files.markets:
         code = market["code"]
         override = overrides.get(code, {})
-        row = {**market, "default_weight": market["weight"], "refit_weight": fitted.get(code),
-               "override_weight": override.get("weight")}
+        row = {
+            **market,
+            "default_weight": market["weight"],
+            "refit_weight": fitted.get(code),
+            "override_weight": override.get("weight"),
+        }
         if override.get("weight") is not None:
             row["weight"] = override["weight"]
         elif code in fitted:
@@ -87,8 +92,10 @@ def rubric(s: Session, files: Files) -> dict:
     """The rubric with calibrated weights once calibration is active."""
     calibration = get_setting(s, "calibration", {}) or {}
     weights = calibration.get("weights", {}) if calibration.get("active") else {}
-    dims = [{**d, "default_weight": d["weight"], "weight": weights.get(d["id"], d["weight"])}
-            for d in files.rubric["dimensions"]]
+    dims = [
+        {**d, "default_weight": d["weight"], "weight": weights.get(d["id"], d["weight"])}
+        for d in files.rubric["dimensions"]
+    ]
     return {**files.rubric, "dimensions": dims}
 
 
@@ -136,8 +143,11 @@ def autopilot_errors(ap: dict) -> list[str]:
         number(f"timing.{key}", timing.get(key), 0.1)
     number("timing.topic_cooldown_days", timing.get("topic_cooldown_days"), 0)
     checkpoints = ap.get("analytics_checkpoints_h")
-    if not isinstance(checkpoints, list) or not checkpoints or not all(
-            isinstance(c, int | float) and not isinstance(c, bool) and c > 0 for c in checkpoints):
+    if (
+        not isinstance(checkpoints, list)
+        or not checkpoints
+        or not all(isinstance(c, int | float) and not isinstance(c, bool) and c > 0 for c in checkpoints)
+    ):
         errors.append("analytics_checkpoints_h must be a list of hours above 0")
     number("markets_refit.min_videos", refit.get("min_videos"), 1, integer=True)
     number("markets_refit.max_weight_change", refit.get("max_weight_change"), 0, 1)

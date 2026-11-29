@@ -29,7 +29,9 @@ async def test_research_finds_opportunities_and_skips_duplicates(harness):
     voyager = next(o for o in opps if o["topic"].startswith("Voyager"))
     assert voyager["competitors"] and voyager["competitors"][0]["url"].startswith("https://www.youtube.com/shorts/")
     assert voyager["competitors"][0]["views"] == 300000  # the most viewed first
-    assert await harness.call("GET", "/opportunities?market=IN") and not await harness.call("GET", "/opportunities?market=JP")
+    assert await harness.call("GET", "/opportunities?market=IN") and not await harness.call(
+        "GET", "/opportunities?market=JP"
+    )
     # The stale signal (2020) never reaches the ideator.
     run = next(r for r in stub.STATE.runs.values() if r["role"] == "ideator")
     assert run["state"] == "succeeded"
@@ -115,11 +117,19 @@ async def test_settings_and_crons(harness):
     bad = await harness.call("PUT", "/settings", {"autopilot": {"schedules": {"research_cron": "nope"}}}, expect=422)
     assert bad["error"]["code"] == "invalid_settings" and "research_cron" in bad["error"]["message"]
     await harness.call("PUT", "/settings", {"autopilot": {"upload_max_attempts": 5}}, expect=422)
-    out = await harness.call("PUT", "/settings", {"autopilot": {**settings["autopilot"], "mode": "auto"},
-                                                  "markets": [{"code": "JP", "weight": 0.2}, {"code": "PH", "enabled": False}]})
+    out = await harness.call(
+        "PUT",
+        "/settings",
+        {
+            "autopilot": {**settings["autopilot"], "mode": "auto"},
+            "markets": [{"code": "JP", "weight": 0.2}, {"code": "PH", "enabled": False}],
+        },
+    )
     assert out["edited"] == {"mode": "auto"}  # only what differs from the YAML is kept
     markets = {m["code"]: m for m in out["markets"]}
-    assert markets["JP"]["weight"] == 0.2 and markets["JP"]["override_weight"] == 0.2 and markets["PH"]["enabled"] is False
+    assert (
+        markets["JP"]["weight"] == 0.2 and markets["JP"]["override_weight"] == 0.2 and markets["PH"]["enabled"] is False
+    )
     out = await harness.call("PUT", "/settings", {"markets": [{"code": "JP", "weight": None}]})
     assert {m["code"]: m for m in out["markets"]}["JP"]["weight"] == 0.05
     # Crons by mode: auto researches and starts productions from the best opportunities (2 a day).

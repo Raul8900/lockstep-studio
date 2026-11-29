@@ -34,12 +34,14 @@ def compact_signals(body: dict, max_age_days: float) -> tuple[list[dict], list]:
     packs, errors = [], []
     for pack in (body or {}).get("packs") or []:
         errors.extend({"market": pack.get("market"), "error": e} for e in pack.get("errors") or [])
-        items = [i for i in pack.get("items") or []
-                 if (parse_dt(i.get("first_seen")) or now()) >= oldest and i.get("title")]
+        items = [
+            i for i in pack.get("items") or [] if (parse_dt(i.get("first_seen")) or now()) >= oldest and i.get("title")
+        ]
         items.sort(key=lambda i: (i.get("rank") is None, i.get("rank") or 0))
         keys = ("source", "title", "rank", "metric", "url", "language")
-        packs.append({"market": pack.get("market"),
-                      "items": [{k: i.get(k) for k in keys} for i in items[:SIGNALS_PER_MARKET]]})
+        packs.append(
+            {"market": pack.get("market"), "items": [{k: i.get(k) for k in keys} for i in items[:SIGNALS_PER_MARKET]]}
+        )
     return packs, errors
 
 
@@ -56,21 +58,31 @@ def probe_queries(candidates: list[dict]) -> list[dict]:
 
 def channel_stats(s) -> dict:
     snap = s.scalar(select(Snapshot).order_by(Snapshot.taken_at.desc()).limit(1))
-    views = [v for v in (((x.latest or {}).get("metrics") or {}).get("views") for x in s.scalars(select(Video)))
-             if v is not None]
+    views = [
+        v
+        for v in (((x.latest or {}).get("metrics") or {}).get("views") for x in s.scalars(select(Video)))
+        if v is not None
+    ]
     channel = snap.channel if snap else {}
-    return {"subscribers": channel.get("subscribers"), "views_28d": channel.get("views"),
-            "median_views_per_video": median(views) if views else None}
+    return {
+        "subscribers": channel.get("subscribers"),
+        "views_28d": channel.get("views"),
+        "median_views_per_video": median(views) if views else None,
+    }
 
 
 def competitors(opp: dict, candidates: list[dict], probes: list[dict]) -> list[dict]:
     """The most-viewed videos the probes found for this opportunity's topic."""
     text = f"{opp.get('topic', '')} {opp.get('angle', '')}".lower()
-    best = max(candidates, key=lambda c: fuzz.token_set_ratio(text, f"{c.get('topic', '')} {c.get('angle', '')}".lower()),
-               default=None)
+    best = max(
+        candidates,
+        key=lambda c: fuzz.token_set_ratio(text, f"{c.get('topic', '')} {c.get('angle', '')}".lower()),
+        default=None,
+    )
     wanted = {str(q.get("query") or "").strip().lower() for q in (best or {}).get("queries") or []}
     chosen = [p for p in probes if str(p.get("query") or "").strip().lower() in wanted] or [
-        p for p in probes if fuzz.token_set_ratio(text, str(p.get("query") or "").lower()) >= 60]
+        p for p in probes if fuzz.token_set_ratio(text, str(p.get("query") or "").lower()) >= 60
+    ]
     seen, out = set(), []
     results = [r for p in chosen for r in p.get("results") or [] if r.get("video_id") and r.get("title")]
     for r in sorted(results, key=lambda r: -(r.get("views") or 0)):
@@ -78,11 +90,22 @@ def competitors(opp: dict, candidates: list[dict], probes: list[dict]) -> list[d
             continue
         seen.add(r["video_id"])
         path = "shorts/" if r.get("is_short") else "watch?v="
-        views, age = r.get("views"), r.get("age_days")
-        out.append({"title": r["title"], "url": f"https://www.youtube.com/{path}{r['video_id']}", "views": views,
-                    "age_days": age, "duration_s": r.get("duration_s"),
-                    "takeaway": f"{r.get('channel') or 'a channel'}: {views or 0:,} views in {age if age is not None else '?'} days"})
+        out.append(
+            {
+                "title": r["title"],
+                "url": f"https://www.youtube.com/{path}{r['video_id']}",
+                "views": r.get("views"),
+                "age_days": r.get("age_days"),
+                "duration_s": r.get("duration_s"),
+                "takeaway": takeaway(r),
+            }
+        )
     return out[:COMPETITORS]
+
+
+def takeaway(result: dict) -> str:
+    age, channel = result.get("age_days"), result.get("channel") or "a channel"
+    return f"{channel}: {result.get('views') or 0:,} views in {'?' if age is None else age} days"
 
 
 def _priority(opp: dict) -> float:
@@ -102,27 +125,61 @@ async def run(ctx: Ctx, task_id: str) -> dict:
     max_age_days = ap["timing"]["signal_max_age_days"]
 
     if "signals" not in data:
-        body = await ctx.clients.scout.get("/v1/signals", params={
-            "markets": ",".join(m["code"] for m in markets), "max_age_h": int(max_age_days * 24)})
+        body = await ctx.clients.scout.get(
+            "/v1/signals", params={"markets": ",".join(m["code"] for m in markets), "max_age_h": int(max_age_days * 24)}
+        )
         signals, errors = compact_signals(body, max_age_days)
         data = save_data(ctx, Task, task_id, signals=signals, signal_errors=errors)
     if "candidates" not in data:
-        out = await run_role(ctx, Task, task_id, "ideator", "ideator", {
-            "now": iso(now()), "markets": markets, "signals": data["signals"], "recent_topics": recent,
-            "learnings": learnings, "max_candidates": 15})
-        data = save_data(ctx, Task, task_id, candidates=[c for c in out.get("candidates") or []
-                                                          if isinstance(c, dict) and c.get("topic")][:15])
+        out = await run_role(
+            ctx,
+            Task,
+            task_id,
+            "ideator",
+            "ideator",
+            {
+                "now": iso(now()),
+                "markets": markets,
+                "signals": data["signals"],
+                "recent_topics": recent,
+                "learnings": learnings,
+                "max_candidates": 15,
+            },
+        )
+        data = save_data(
+            ctx,
+            Task,
+            task_id,
+            candidates=[c for c in out.get("candidates") or [] if isinstance(c, dict) and c.get("topic")][:15],
+        )
     if "probes" not in data:
         queries = probe_queries(data["candidates"])
-        body = await ctx.clients.scout.post("/v1/probe", {"queries": queries, "max_results": PROBE_RESULTS},
-                                            timeout=900) if queries else {}
+        body = (
+            await ctx.clients.scout.post("/v1/probe", {"queries": queries, "max_results": PROBE_RESULTS}, timeout=900)
+            if queries
+            else {}
+        )
         data = save_data(ctx, Task, task_id, probes=(body or {}).get("probes") or [])
     opportunities: list[dict] = []
     if data["candidates"]:
         probes = [{**p, "results": (p.get("results") or [])[:RESULTS_TO_STRATEGIST]} for p in data["probes"]]
-        out = await run_role(ctx, Task, task_id, "strategist", "strategist", {
-            "now": iso(now()), "markets": markets, "candidates": data["candidates"], "probes": probes,
-            "channel": channel, "recent_topics": recent, "learnings": learnings, "max_opportunities": 5})
+        out = await run_role(
+            ctx,
+            Task,
+            task_id,
+            "strategist",
+            "strategist",
+            {
+                "now": iso(now()),
+                "markets": markets,
+                "candidates": data["candidates"],
+                "probes": probes,
+                "channel": channel,
+                "recent_topics": recent,
+                "learnings": learnings,
+                "max_opportunities": 5,
+            },
+        )
         opportunities = [o for o in out.get("opportunities") or [] if isinstance(o, dict) and o.get("topic")][:5]
 
     with ctx.session() as s:
@@ -130,9 +187,10 @@ async def run(ctx: Ctx, task_id: str) -> dict:
         for old in s.scalars(select(Opportunity).where(Opportunity.status == "new", Opportunity.expires_at < at)):
             old.status = "expired"
         since = at - timedelta(days=ap["timing"]["topic_cooldown_days"])
-        taken = [*s.scalars(select(Production.topic).where(Production.created_at >= since,
-                                                            Production.state != "cancelled")),
-                 *s.scalars(select(Opportunity.topic).where(Opportunity.status.in_(("new", "producing"))))]
+        taken = [
+            *s.scalars(select(Production.topic).where(Production.created_at >= since, Production.state != "cancelled")),
+            *s.scalars(select(Opportunity.topic).where(Opportunity.status.in_(("new", "producing")))),
+        ]
         created, skipped = [], []
         for opp in opportunities:
             if same := planning.duplicate_of(opp["topic"], taken):
@@ -140,16 +198,28 @@ async def run(ctx: Ctx, task_id: str) -> dict:
                 continue
             days = opp.get("expires_in_days")
             row = Opportunity(
-                id=new_id("opp"), task_id=task_id, status="new", topic=str(opp["topic"]).strip(),
-                angle=str(opp.get("angle") or "").strip(), format=opp.get("format") if opp.get("format") in ("short", "long") else "short",
-                priority=_priority(opp), data={**opp, "competitors": competitors(opp, data["candidates"], data["probes"])},
+                id=new_id("opp"),
+                task_id=task_id,
+                status="new",
+                topic=str(opp["topic"]).strip(),
+                angle=str(opp.get("angle") or "").strip(),
+                format=opp.get("format") if opp.get("format") in ("short", "long") else "short",
+                priority=_priority(opp),
+                data={**opp, "competitors": competitors(opp, data["candidates"], data["probes"])},
                 expires_at=at + timedelta(days=float(days) if isinstance(days, int | float) and days > 0 else 7),
-                created_at=at, updated_at=at)
+                created_at=at,
+                updated_at=at,
+            )
             s.add(row)
             taken.append(row.topic)
             created.append(row.id)
         config.put_setting(s, "research", {"last_research_at": iso(at)})
         s.commit()
-    return {"signals": sum(len(p["items"]) for p in data["signals"]), "signal_errors": len(data.get("signal_errors") or []),
-            "candidates": len(data["candidates"]), "probes": len(data["probes"]), "opportunities": created,
-            "skipped": skipped}
+    return {
+        "signals": sum(len(p["items"]) for p in data["signals"]),
+        "signal_errors": len(data.get("signal_errors") or []),
+        "candidates": len(data["candidates"]),
+        "probes": len(data["probes"]),
+        "opportunities": created,
+        "skipped": skipped,
+    }

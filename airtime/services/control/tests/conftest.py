@@ -19,11 +19,11 @@ from sqlalchemy import create_engine, text
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-import stub  # noqa: E402
+import stub
 
-from control import timeutil  # noqa: E402
-from control.app import create_app  # noqa: E402
-from control.env import Env  # noqa: E402
+from control import timeutil
+from control.app import create_app
+from control.env import Env
 
 HERE = Path(__file__).parent
 CONTRACTS = HERE.parents[2] / "contracts"
@@ -44,10 +44,19 @@ def database_url(tmp_path):
 
 @pytest.fixture
 def env(tmp_path, database_url) -> Env:
-    return Env(database_url=database_url, airtime_data_dir=tmp_path / "data",
-               airtime_config_dir=HERE / "fixtures" / "config", airtime_fake=True, control_worker=False,
-               control_poll_s=0.001, control_upload_retry_s=0, brain_url="http://stub", scout_url="http://stub",
-               youtube_url="http://stub", engine_url="http://stub")
+    return Env(
+        database_url=database_url,
+        airtime_data_dir=tmp_path / "data",
+        airtime_config_dir=HERE / "fixtures" / "config",
+        airtime_fake=True,
+        control_worker=False,
+        control_poll_s=0.001,
+        control_upload_retry_s=0,
+        brain_url="http://stub",
+        scout_url="http://stub",
+        youtube_url="http://stub",
+        engine_url="http://stub",
+    )
 
 
 @dataclass
@@ -101,7 +110,8 @@ def validate():
     schemas = {p.name: json.loads(p.read_text()) for p in CONTRACTS.glob("*.schema.json")}
     registry = Registry().with_resources(
         [(name, Resource.from_contents(s)) for name, s in schemas.items()]
-        + [(s["$id"], Resource.from_contents(s)) for s in schemas.values() if "$id" in s])
+        + [(s["$id"], Resource.from_contents(s)) for s in schemas.values() if "$id" in s]
+    )
 
     def check(instance, schema_file: str, def_name: str | None = None) -> None:
         schema = schemas[schema_file]

@@ -27,8 +27,16 @@ from .models import Diagnosis, Event, Learning, Opportunity, Production, Revisio
 from .timeutil import iso, now, parse_dt
 
 router = APIRouter(prefix="/api")
-ACTIVE = ("briefing", "producing", "scoring", "revising", "finalizing", "awaiting_approval", "uploading",
-          "needs_attention")
+ACTIVE = (
+    "briefing",
+    "producing",
+    "scoring",
+    "revising",
+    "finalizing",
+    "awaiting_approval",
+    "uploading",
+    "needs_attention",
+)
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 
@@ -127,8 +135,11 @@ async def get_status(request: Request, fresh: bool = False) -> dict:
 
 def _alerts(s: Session, st: dict) -> list[dict]:
     alerts = []
-    for prd in s.scalars(select(Production).where(Production.state.in_(("needs_attention", "awaiting_approval")))
-                         .order_by(Production.updated_at.desc())):
+    for prd in s.scalars(
+        select(Production)
+        .where(Production.state.in_(("needs_attention", "awaiting_approval")))
+        .order_by(Production.updated_at.desc())
+    ):
         link = f"/productions/{prd.id}"
         if prd.state == "awaiting_approval":
             alerts.append({"level": "info", "message": f"{prd.topic}: ready to upload", "link": link})
@@ -143,10 +154,17 @@ def _alerts(s: Session, st: dict) -> list[dict]:
     if accounts is not None and not any(a.get("logged_in") and not _cooling(a) for a in accounts):
         alerts.append({"level": "warning", "message": "no Claude account is signed in and free", "link": "/settings"})
     if st.get("youtube") and not (st["youtube"].get("youtube") or {}).get("logged_in"):
-        alerts.append({"level": "warning", "message": "YouTube is not signed in in the Airtime Chrome", "link": "/settings"})
+        alerts.append(
+            {"level": "warning", "message": "YouTube is not signed in in the Airtime Chrome", "link": "/settings"}
+        )
     for task in s.scalars(select(Task).where(Task.state == "failed", Task.finished_at >= now() - timedelta(days=1))):
-        alerts.append({"level": "warning", "message": f"the {task.kind} run failed: {(task.error or {}).get('message')}",
-                       "link": None})
+        alerts.append(
+            {
+                "level": "warning",
+                "message": f"the {task.kind} run failed: {(task.error or {}).get('message')}",
+                "link": None,
+            }
+        )
     return alerts
 
 
@@ -160,8 +178,9 @@ async def overview(request: Request) -> dict:
     ctx = ctx_of(request)
     st = await status.collect(ctx)
     with ctx.session() as s:
-        active = list(s.scalars(select(Production).where(Production.state.in_(ACTIVE))
-                                .order_by(Production.created_at.desc())))
+        active = list(
+            s.scalars(select(Production).where(Production.state.in_(ACTIVE)).order_by(Production.created_at.desc()))
+        )
         queued = s.scalar(select(func.count()).select_from(Production).where(Production.state == "queued"))
         snap = s.scalar(select(Snapshot).order_by(Snapshot.taken_at.desc()).limit(1))
         per_market: dict[str, dict] = {}
@@ -175,18 +194,33 @@ async def overview(request: Request) -> dict:
         views_, revenue = channel.get("views"), channel.get("estimated_revenue_usd")
         session = ((st.get("youtube") or {}).get("youtube")) or {}
         return {
-            "pipeline": {"active": views.summaries(s, active), "queued": queued,
-                         "next_runs": ctx.worker.next_runs() if ctx.worker else [],
-                         "last_research_at": (config.get_setting(s, "research", {}) or {}).get("last_research_at")},
-            "channel": {"connected": bool(session.get("logged_in")), "channel_name": session.get("channel_name"),
-                        "subscribers": channel.get("subscribers"), "views_28d": views_,
-                        "watch_hours_28d": channel.get("watch_hours"), "revenue_28d_usd": revenue,
-                        "rpm_28d_usd": round(revenue / views_ * 1000, 3) if revenue is not None and views_ else None,
-                        "as_of": iso(snap.taken_at) if snap else None},
-            "markets": [{"code": m["code"], "name": m["name"], "weight": m["weight"], "enabled": m["enabled"],
-                         "views_28d": per_market.get(m["code"], {}).get("views") if snap else None,
-                         "revenue_28d_usd": per_market.get(m["code"], {}).get("revenue") if snap else None}
-                        for m in config.markets(s, ctx.files)],
+            "pipeline": {
+                "active": views.summaries(s, active),
+                "queued": queued,
+                "next_runs": ctx.worker.next_runs() if ctx.worker else [],
+                "last_research_at": (config.get_setting(s, "research", {}) or {}).get("last_research_at"),
+            },
+            "channel": {
+                "connected": bool(session.get("logged_in")),
+                "channel_name": session.get("channel_name"),
+                "subscribers": channel.get("subscribers"),
+                "views_28d": views_,
+                "watch_hours_28d": channel.get("watch_hours"),
+                "revenue_28d_usd": revenue,
+                "rpm_28d_usd": round(revenue / views_ * 1000, 3) if revenue is not None and views_ else None,
+                "as_of": iso(snap.taken_at) if snap else None,
+            },
+            "markets": [
+                {
+                    "code": m["code"],
+                    "name": m["name"],
+                    "weight": m["weight"],
+                    "enabled": m["enabled"],
+                    "views_28d": per_market.get(m["code"], {}).get("views") if snap else None,
+                    "revenue_28d_usd": per_market.get(m["code"], {}).get("revenue") if snap else None,
+                }
+                for m in config.markets(s, ctx.files)
+            ],
             "alerts": _alerts(s, st),
         }
 
@@ -303,7 +337,9 @@ async def dismiss(request: Request, opportunity_id: str) -> dict:
 async def signals(request: Request, market: str | None = None, max_age_h: int | None = None) -> Any:
     ctx = ctx_of(request)
     with ctx.session() as s:
-        codes = market.upper() if market else ",".join(m["code"] for m in config.markets(s, ctx.files, enabled_only=True))
+        codes = (
+            market.upper() if market else ",".join(m["code"] for m in config.markets(s, ctx.files, enabled_only=True))
+        )
     params = {"markets": codes, **({"max_age_h": max_age_h} if max_age_h else {})}
     return await ctx.clients.scout.get("/v1/signals", params=params)
 
@@ -421,8 +457,9 @@ async def live(request: Request, pid: str, after: int | None = None) -> Streamin
 
     async def stream():
         try:
-            async with engine.http.stream("GET", f"/v1/jobs/{job_id}/events", params={"after": after},
-                                          timeout=httpx.Timeout(10, read=None)) as response:
+            async with engine.http.stream(
+                "GET", f"/v1/jobs/{job_id}/events", params={"after": after}, timeout=httpx.Timeout(10, read=None)
+            ) as response:
                 if response.status_code >= 400:
                     yield _sse({"type": "error", "data": {"status": response.status_code}})
                     return
@@ -492,33 +529,56 @@ async def calibration(request: Request) -> dict:
     with ctx.session() as s:
         rubric = config.rubric(s, ctx.files)
         rows = []
-        for prd, video in s.execute(select(Production, Video).join(Video, Video.video_id == Production.video_id)
-                                    .order_by(Video.published_at.desc().nulls_last()).limit(100)).all():
-            card = s.scalar(select(Revision.scorecard).where(Revision.production_id == prd.id,
-                                                             Revision.revision == prd.chosen_revision))
+        for prd, video in s.execute(
+            select(Production, Video)
+            .join(Video, Video.video_id == Production.video_id)
+            .order_by(Video.published_at.desc().nulls_last())
+            .limit(100)
+        ).all():
+            card = s.scalar(
+                select(Revision.scorecard).where(
+                    Revision.production_id == prd.id, Revision.revision == prd.chosen_revision
+                )
+            )
             metrics = (video.latest or {}).get("metrics") or {}
-            rows.append({"production_id": prd.id, "video_id": video.video_id, "title": video.title,
-                         "published_at": iso(video.published_at), "total": (card or {}).get("total"),
-                         "scores": {d["id"]: d["score"] for d in (card or {}).get("dimensions") or []},
-                         "predicted": (card or {}).get("predicted"),
-                         "actual": {k: metrics.get(k) for k in ("views", "avg_view_pct", "viewed_vs_swiped_pct",
-                                                                 "estimated_revenue_usd")}})
-        return {"rubric": rubric,
-                "calibration": config.get_setting(s, "calibration") or {
-                    "active": False, "n_videos": 0, "min_videos": ctx.files.rubric["calibration"]["min_videos"]},
-                "markets_refit": config.get_setting(s, "market_refit") or {"active": False, "n_videos": 0},
-                "markets": config.markets(s, ctx.files),
-                "videos": rows}
+            rows.append(
+                {
+                    "production_id": prd.id,
+                    "video_id": video.video_id,
+                    "title": video.title,
+                    "published_at": iso(video.published_at),
+                    "total": (card or {}).get("total"),
+                    "scores": {d["id"]: d["score"] for d in (card or {}).get("dimensions") or []},
+                    "predicted": (card or {}).get("predicted"),
+                    "actual": {
+                        k: metrics.get(k)
+                        for k in ("views", "avg_view_pct", "viewed_vs_swiped_pct", "estimated_revenue_usd")
+                    },
+                }
+            )
+        return {
+            "rubric": rubric,
+            "calibration": config.get_setting(s, "calibration")
+            or {"active": False, "n_videos": 0, "min_videos": ctx.files.rubric["calibration"]["min_videos"]},
+            "markets_refit": config.get_setting(s, "market_refit") or {"active": False, "n_videos": 0},
+            "markets": config.markets(s, ctx.files),
+            "videos": rows,
+        }
 
 
 # ----------------------------------------------------------------------------- settings
 
 
 def _settings(s: Session, ctx: Ctx) -> dict:
-    return {"autopilot": config.autopilot(s, ctx.files), "edited": config.get_setting(s, "autopilot", {}),
-            "defaults": {"autopilot": ctx.files.autopilot}, "markets": config.markets(s, ctx.files),
-            "rubric": config.rubric(s, ctx.files), "translate_to": ctx.files.translate_to,
-            "fake": ctx.env.airtime_fake}
+    return {
+        "autopilot": config.autopilot(s, ctx.files),
+        "edited": config.get_setting(s, "autopilot", {}),
+        "defaults": {"autopilot": ctx.files.autopilot},
+        "markets": config.markets(s, ctx.files),
+        "rubric": config.rubric(s, ctx.files),
+        "translate_to": ctx.files.translate_to,
+        "fake": ctx.env.airtime_fake,
+    }
 
 
 @router.get("/settings")
@@ -584,8 +644,10 @@ async def events(request: Request, after: int | None = None) -> StreamingRespons
                 rows = list(s.scalars(select(Event).where(Event.seq > last).order_by(Event.seq).limit(200)))
             for e in rows:
                 last = e.seq
-                yield _sse({"seq": e.seq, "at": iso(e.at), "type": e.type, "production_id": e.production_id,
-                            "data": e.data}, e.seq)
+                yield _sse(
+                    {"seq": e.seq, "at": iso(e.at), "type": e.type, "production_id": e.production_id, "data": e.data},
+                    e.seq,
+                )
             if not rows:
                 idle += 1
                 if idle % 15 == 0:

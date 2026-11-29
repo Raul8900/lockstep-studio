@@ -26,8 +26,18 @@ from sqlalchemy.orm import Session
 
 from . import config, kit, planning, scoring
 from .clients import ClaudeUnavailable, ServiceError
-from .core import (ActionError, Ctx, StepFailed, Superseded, brain_learnings, brain_markets, brain_rubric,
-                   emit, poll, run_role)
+from .core import (
+    ActionError,
+    Ctx,
+    StepFailed,
+    Superseded,
+    brain_learnings,
+    brain_markets,
+    brain_rubric,
+    emit,
+    poll,
+    run_role,
+)
 from .ids import new_id
 from .models import Opportunity, Production, Revision
 from .timeutil import iso, now, parse_dt
@@ -99,15 +109,25 @@ async def drive(ctx: Ctx, pid: str) -> None:
             _settle(ctx, pid, state, service=exc)
         except Exception as exc:
             log.exception("production %s: the %s step failed", pid, state)
-            _settle(ctx, pid, state, reason="other", error={"code": "internal", "message": f"{type(exc).__name__}: {exc}"})
+            _settle(
+                ctx, pid, state, reason="other", error={"code": "internal", "message": f"{type(exc).__name__}: {exc}"}
+            )
         with ctx.session() as s:
             prd = s.get(Production, pid)
             if prd is None or prd.state == state:  # waiting (between upload attempts, a service down)
                 return
 
 
-def _settle(ctx: Ctx, pid: str, state: str, *, claude: ClaudeUnavailable | None = None,
-            service: ServiceError | None = None, reason: str = "other", error: dict | None = None) -> None:
+def _settle(
+    ctx: Ctx,
+    pid: str,
+    state: str,
+    *,
+    claude: ClaudeUnavailable | None = None,
+    service: ServiceError | None = None,
+    reason: str = "other",
+    error: dict | None = None,
+) -> None:
     with ctx.session() as s:
         prd = s.get(Production, pid)
         if prd is None or prd.state != state:
@@ -115,9 +135,14 @@ def _settle(ctx: Ctx, pid: str, state: str, *, claude: ClaudeUnavailable | None 
         transient = (prd.pending or {}).get("transient", 0)
         if claude is not None:
             retry_at = claude.retry_at or now() + timedelta(minutes=30)
-            attention(s, prd, "claude_unavailable", claude.to_dict(),
-                      f"no Claude account is available until {iso(retry_at)}; the step is retried then",
-                      retry_at=retry_at)
+            attention(
+                s,
+                prd,
+                "claude_unavailable",
+                claude.to_dict(),
+                f"no Claude account is available until {iso(retry_at)}; the step is retried then",
+                retry_at=retry_at,
+            )
         elif service is not None and service.transient and transient < MAX_TRANSIENT:
             prd.pending = {**prd.pending, "transient": transient + 1}
             prd.retry_at, prd.error = now() + timedelta(seconds=30), service.to_dict()
@@ -155,10 +180,19 @@ def default_markets(s: Session, ctx: Ctx, top: int = 5) -> list[dict]:
 def render_request(b: dict) -> str:
     """The brief in the engine's PROMPTING.md template, for a brief_writer answer without one."""
     lines = [f"Make a {round(b['duration_s']['target'])}-second short about {b['topic']}.", ""]
-    for label, value in (("Angle", b["angle"]), ("Audience", b["audience"]), ("Platform", "YouTube Shorts"),
-                         ("Tone", ", ".join(b["tone"])), ("", ""), ("Visuals", b["visual_direction"]),
-                         ("Give time to", "; ".join(b["give_time_to"])), ("Music", b["music_mood"]), ("", ""),
-                         ("Must include", "; ".join(b["must_include"])), ("Avoid", "; ".join(b["avoid"]))):
+    for label, value in (
+        ("Angle", b["angle"]),
+        ("Audience", b["audience"]),
+        ("Platform", "YouTube Shorts"),
+        ("Tone", ", ".join(b["tone"])),
+        ("", ""),
+        ("Visuals", b["visual_direction"]),
+        ("Give time to", "; ".join(b["give_time_to"])),
+        ("Music", b["music_mood"]),
+        ("", ""),
+        ("Must include", "; ".join(b["must_include"])),
+        ("Avoid", "; ".join(b["avoid"])),
+    ):
         if not label:
             lines.append("")
         elif value:
@@ -182,14 +216,22 @@ def build_brief(out: dict, prd: Production, rubric: dict, learnings: list[dict])
     b["markets"] = normalize_markets(b.get("markets")) or prd.markets
     b["title_options"] = [kit.title(t) for t in b["title_options"] if kit.title(t)] or [kit.title(prd.topic)]
     b["hook_options"] = b["hook_options"] or [b["angle"]]
-    b["competitors"] = [c for c in b.get("competitors") or []
-                        if isinstance(c, dict) and c.get("title") and str(c.get("url", "")).startswith("http")]
+    b["competitors"] = [
+        c
+        for c in b.get("competitors") or []
+        if isinstance(c, dict) and c.get("title") and str(c.get("url", "")).startswith("http")
+    ]
     b["learnings"] = [{"id": x["id"], "statement": x["statement"], "weight": x["weight"]} for x in learnings]
     b["rubric"] = brain_rubric(rubric)
     if len(b.get("engine_request_md") or "") < 20:
         b["engine_request_md"] = render_request(b)
-    return {"schema_version": "1", "brief_id": new_id("brf"), "opportunity_id": prd.opportunity_id,
-            "created_at": iso(now()), **b}
+    return {
+        "schema_version": "1",
+        "brief_id": new_id("brf"),
+        "opportunity_id": prd.opportunity_id,
+        "created_at": iso(now()),
+        **b,
+    }
 
 
 async def _briefing(ctx: Ctx, pid: str) -> None:
@@ -198,14 +240,28 @@ async def _briefing(ctx: Ctx, pid: str) -> None:
         opp = s.get(Opportunity, prd.opportunity_id) if prd.opportunity_id else None
         rubric = config.rubric(s, ctx.files)
         ap = config.autopilot(s, ctx.files)
-        opportunity = ({**{k: v for k, v in opp.data.items() if k != "competitors"}, "opportunity_id": opp.id}
-                       if opp else {"opportunity_id": None, "topic": prd.topic, "angle": prd.angle or "",
-                                    "format": "short", "markets": prd.markets,
-                                    "why": prd.notes or "requested by the owner"})
-        inp = {"now": iso(now()), "opportunity": opportunity, "markets": brain_markets(s, ctx.files),
-               "competitors": (opp.data.get("competitors") if opp else None) or [],
-               "learnings": brain_learnings(s, ctx.files, ap), "rubric": brain_rubric(rubric), "format": SHORT,
-               "engine_template_md": ctx.engine_template_md}
+        opportunity = (
+            {**{k: v for k, v in opp.data.items() if k != "competitors"}, "opportunity_id": opp.id}
+            if opp
+            else {
+                "opportunity_id": None,
+                "topic": prd.topic,
+                "angle": prd.angle or "",
+                "format": "short",
+                "markets": prd.markets,
+                "why": prd.notes or "requested by the owner",
+            }
+        )
+        inp = {
+            "now": iso(now()),
+            "opportunity": opportunity,
+            "markets": brain_markets(s, ctx.files),
+            "competitors": (opp.data.get("competitors") if opp else None) or [],
+            "learnings": brain_learnings(s, ctx.files, ap),
+            "rubric": brain_rubric(rubric),
+            "format": SHORT,
+            "engine_template_md": ctx.engine_template_md,
+        }
         if prd.notes:
             inp["owner_notes"] = prd.notes
     out = await run_role(ctx, Production, pid, "brief", "brief_writer", inp)
@@ -232,8 +288,9 @@ async def _producing(ctx: Ctx, pid: str) -> None:
         prd = s.get(Production, pid)
         job_id, brief, attempt = prd.job_id, prd.brief, prd.job_attempt
     if not job_id:
-        job = await ctx.clients.engine.post("/v1/jobs", {"request_id": f"{pid}:{attempt}", "brief": brief,
-                                                         "options": {}})
+        job = await ctx.clients.engine.post(
+            "/v1/jobs", {"request_id": f"{pid}:{attempt}", "brief": brief, "options": {}}
+        )
         with held(ctx, pid, "producing") as (s, prd):
             prd.job_id, prd.engine = job["job_id"], engine_view(job)
             emit(s, "production.engine", pid, prd.engine)
@@ -269,18 +326,30 @@ async def _await_cut(ctx: Ctx, pid: str, state: str, job_id: str) -> None:
                 emit(s, "production.engine", pid, view)
 
     engine = ctx.clients.engine
-    job = await poll(lambda: engine.get(f"/v1/jobs/{job_id}"),
-                     lambda j: j.get("state") in ("failed", "cancelled") or revision_done(j, expected),
-                     interval=ctx.env.control_poll_s, grace_s=ctx.env.control_unreachable_grace_s, on_value=save)
+    job = await poll(
+        lambda: engine.get(f"/v1/jobs/{job_id}"),
+        lambda j: j.get("state") in ("failed", "cancelled") or revision_done(j, expected),
+        interval=ctx.env.control_poll_s,
+        grace_s=ctx.env.control_unreachable_grace_s,
+        on_value=save,
+    )
     if not revision_done(job, expected):
         error = job.get("error")
-        raise StepFailed("engine_failed", {
-            "code": f"job_{job.get('state')}", "job_id": job_id, "service": "engine",
-            "message": (error.get("message") if isinstance(error, dict) else error) or f"the engine job {job.get('state')}"})
+        raise StepFailed(
+            "engine_failed",
+            {
+                "code": f"job_{job.get('state')}",
+                "job_id": job_id,
+                "service": "engine",
+                "message": (error.get("message") if isinstance(error, dict) else error)
+                or f"the engine job {job.get('state')}",
+            },
+        )
     handoff = await engine.get(f"/v1/jobs/{job_id}/revisions/{expected}/handoff")
     with held(ctx, pid, state) as (s, prd):
-        s.add(Revision(production_id=pid, revision=expected, state=handoff.get("status") or "completed",
-                       handoff=handoff))
+        s.add(
+            Revision(production_id=pid, revision=expected, state=handoff.get("status") or "completed", handoff=handoff)
+        )
         move(s, prd, "scoring", f"cut {expected} is ready")
 
 
@@ -299,8 +368,11 @@ def rename_paths(value, names: dict[str, str]):
 def critic_inputs(handoff: dict) -> tuple[list[str], dict]:
     """Contact sheet, ≤ 8 keyframes and the captions (role-inputs.md), and the handoff renamed to match."""
     frames = handoff.get("frames") or {}
-    paths = [frames.get("contact_sheet"), *[k.get("path") for k in (frames.get("keyframes") or [])[:8]],
-             (handoff.get("captions") or {}).get("srt")]
+    paths = [
+        frames.get("contact_sheet"),
+        *[k.get("path") for k in (frames.get("keyframes") or [])[:8]],
+        (handoff.get("captions") or {}).get("srt"),
+    ]
     files = [p for p in paths if p and os.path.isfile(p)]
     return files, rename_paths(handoff, {p: Path(p).name for p in files})
 
@@ -313,18 +385,37 @@ def review_notes(critic: dict, card: dict, rubric: dict, round_: int) -> dict:
     """The critic's notes as ReviewNotes for the next round (contract B)."""
     given = critic.get("review_notes") or {}
     notes = []
-    for i, n in enumerate(x for x in given.get("notes") or [] if isinstance(x, dict) and x.get("issue") and x.get("change")):
+    for i, n in enumerate(
+        x for x in given.get("notes") or [] if isinstance(x, dict) and x.get("issue") and x.get("change")
+    ):
         at = n.get("at_s")
-        notes.append({"priority": max(1, int(n.get("priority") or i + 1)), "dimension": str(n.get("dimension") or "general"),
-                      "at_s": float(at) if isinstance(at, int | float) and at >= 0 else None, "beat": n.get("beat"),
-                      "issue": str(n["issue"]), "change": str(n["change"]),
-                      "expected_gain": n.get("expected_gain") if isinstance(n.get("expected_gain"), int | float) else None})
+        notes.append(
+            {
+                "priority": max(1, int(n.get("priority") or i + 1)),
+                "dimension": str(n.get("dimension") or "general"),
+                "at_s": float(at) if isinstance(at, int | float) and at >= 0 else None,
+                "beat": n.get("beat"),
+                "issue": str(n["issue"]),
+                "change": str(n["change"]),
+                "expected_gain": n.get("expected_gain") if isinstance(n.get("expected_gain"), int | float) else None,
+            }
+        )
     feedback = given.get("engine_feedback_md") or "\n".join(
-        f"- {_clock(n['at_s']) + ', ' if n['at_s'] is not None else ''}{n['beat'] + ': ' if n['beat'] else ''}{n['change']}"
-        for n in sorted(notes, key=lambda n: n["priority"]))
-    return {"round": round_, "score": card["total"], "threshold": rubric["threshold"],
-            "summary": str(given.get("summary") or ""), "notes": notes, "keep": [str(k) for k in given.get("keep") or []],
-            "engine_feedback_md": feedback or "- Raise the weakest dimensions of the scorecard."}
+        "- "
+        + (f"{_clock(n['at_s'])}, " if n["at_s"] is not None else "")
+        + (f"{n['beat']}: " if n["beat"] else "")
+        + n["change"]
+        for n in sorted(notes, key=lambda n: n["priority"])
+    )
+    return {
+        "round": round_,
+        "score": card["total"],
+        "threshold": rubric["threshold"],
+        "summary": str(given.get("summary") or ""),
+        "notes": notes,
+        "keep": [str(k) for k in given.get("keep") or []],
+        "engine_feedback_md": feedback or "- Raise the weakest dimensions of the scorecard.",
+    }
 
 
 def decide(s: Session, prd: Production, rubric: dict) -> None:
@@ -333,19 +424,38 @@ def decide(s: Session, prd: Production, rubric: dict) -> None:
     latest = revs[-1]
     card = latest.scorecard
     if card["passed"]:
-        return move(s, prd, "finalizing", f"cut {latest.revision} passes with {card['total']:g}",
-                    chosen_revision=latest.revision)
+        return move(
+            s,
+            prd,
+            "finalizing",
+            f"cut {latest.revision} passes with {card['total']:g}",
+            chosen_revision=latest.revision,
+        )
     if latest.revision < rubric["max_rounds"] and not prd.pending.get("no_more_rounds"):
-        return move(s, prd, "revising",
-                    f"cut {latest.revision} scores {card['total']:g}; asking for revision {latest.revision + 1}",
-                    pending={**prd.pending, "revise": latest.review_notes})
+        return move(
+            s,
+            prd,
+            "revising",
+            f"cut {latest.revision} scores {card['total']:g}; asking for revision {latest.revision + 1}",
+            pending={**prd.pending, "revise": latest.review_notes},
+        )
     best = scoring.choose([(r.revision, r.scorecard) for r in revs])
     if best is None:
-        return attention(s, prd, "hard_gate", {"code": "hard_gate", "message": "every cut fails a hard gate"},
-                         "every cut fails a hard gate: choose a cut, ask for a revision, or upload anyway")
+        return attention(
+            s,
+            prd,
+            "hard_gate",
+            {"code": "hard_gate", "message": "every cut fails a hard gate"},
+            "every cut fails a hard gate: choose a cut, ask for a revision, or upload anyway",
+        )
     total = next(r.scorecard["total"] for r in revs if r.revision == best)
-    move(s, prd, "finalizing", f"cut {best} chosen ({total:g}, the best that passes the hard gates)",
-         chosen_revision=best)
+    move(
+        s,
+        prd,
+        "finalizing",
+        f"cut {best} chosen ({total:g}, the best that passes the hard gates)",
+        chosen_revision=best,
+    )
 
 
 async def _scoring(ctx: Ctx, pid: str) -> None:
@@ -356,8 +466,11 @@ async def _scoring(ctx: Ctx, pid: str) -> None:
     for rid, n, handoff, runs in todo:
         files, renamed = critic_inputs(handoff)
         with ctx.session() as s:
-            previous = [{"revision": r.revision, "scorecard": r.scorecard, "review_notes": r.review_notes}
-                        for r in revisions(s, pid) if r.scorecard and r.revision < n]
+            previous = [
+                {"revision": r.revision, "scorecard": r.scorecard, "review_notes": r.review_notes}
+                for r in revisions(s, pid)
+                if r.scorecard and r.revision < n
+            ]
         inp = {"round": n, "brief": brief, "handoff": renamed, "rubric": brain_rubric(rubric), "previous": previous}
         if runs:
             inp["rescore"] = runs  # a different input, so brain's cache does not answer a rescore
@@ -367,7 +480,12 @@ async def _scoring(ctx: Ctx, pid: str) -> None:
             card = scoring.scorecard(critic, handoff, rubric)
             rev.critic, rev.scorecard = critic, card
             rev.review_notes = review_notes(critic, card, rubric, n + 1)
-            emit(s, "production.scored", pid, {"revision": n, "total": card["total"], "gates_passed": card["gates_passed"]})
+            emit(
+                s,
+                "production.scored",
+                pid,
+                {"revision": n, "total": card["total"], "gates_passed": card["gates_passed"]},
+            )
     with held(ctx, pid, "scoring") as (s, prd):
         decide(s, prd, rubric)
 
@@ -386,28 +504,53 @@ async def _finalizing(ctx: Ctx, pid: str) -> None:
     hk = handoff.get("publish_kit") or {}
     thumbs = [t["path"] for t in hk.get("thumbnail_candidates") or [] if os.path.isfile(t.get("path") or "")][:4]
     languages = ctx.files.translate_to
-    seo = await run_role(ctx, Production, pid, f"seo:{n}", "seo", {
-        "brief": brief, "publish_kit": rename_paths(hk, {p: Path(p).name for p in thumbs}),
-        "script": {"title": handoff["script"].get("title"), "text": handoff["script"].get("text")},
-        "markets": markets, "languages": languages, "competitors": brief.get("competitors") or [],
-        "scorecard": card}, thumbs)
+    seo = await run_role(
+        ctx,
+        Production,
+        pid,
+        f"seo:{n}",
+        "seo",
+        {
+            "brief": brief,
+            "publish_kit": rename_paths(hk, {p: Path(p).name for p in thumbs}),
+            "script": {"title": handoff["script"].get("title"), "text": handoff["script"].get("text")},
+            "markets": markets,
+            "languages": languages,
+            "competitors": brief.get("competitors") or [],
+            "scorecard": card,
+        },
+        thumbs,
+    )
     srt = (handoff.get("captions") or {}).get("srt")
     cues = kit.read_srt(srt) if srt and os.path.isfile(srt) else []
     translations: dict[str, list[str]] = {}
     if cues and languages:
-        out = await run_role(ctx, Production, pid, f"translate:{n}", "translator", {
-            "source_language": (handoff.get("captions") or {}).get("language") or "en", "languages": languages,
-            "lines": [{"i": i, "text": c.text} for i, c in enumerate(cues)],
-            "context": {"topic": brief.get("topic") or handoff["script"].get("title"), "title": seo.get("title")}})
+        out = await run_role(
+            ctx,
+            Production,
+            pid,
+            f"translate:{n}",
+            "translator",
+            {
+                "source_language": (handoff.get("captions") or {}).get("language") or "en",
+                "languages": languages,
+                "lines": [{"i": i, "text": c.text} for i, c in enumerate(cues)],
+                "context": {"topic": brief.get("topic") or handoff["script"].get("title"), "title": seo.get("title")},
+            },
+        )
         translations = kit.complete_translations(out, len(cues))
     final = kit.build(ctx.env.airtime_data_dir / "publish" / pid, handoff, seo, cues, translations, thumbs)
     with held(ctx, pid, "finalizing") as (s, prd):
         ap = config.autopilot(s, ctx.files)
-        market = planning.main_market(brief.get("markets") or prd.markets,
-                                      config.markets(s, ctx.files, enabled_only=True), final["schedule_market"])
+        market = planning.main_market(
+            brief.get("markets") or prd.markets,
+            config.markets(s, ctx.files, enabled_only=True),
+            final["schedule_market"],
+        )
         at = planning.schedule_time(ap["timing"]["schedule_strategy"], market, now())
-        final.update(schedule_at=iso(at), schedule_market=market["code"] if market else None,
-                     visibility=ap["upload_visibility"])
+        final.update(
+            schedule_at=iso(at), schedule_market=market["code"] if market else None, visibility=ap["upload_visibility"]
+        )
         missing = [lang for lang in languages if lang not in translations] if cues else []
         note = "publish kit ready" + (f"; no captions in {', '.join(missing)}" if missing else "")
         upload_now = prd.approved or ap["auto_upload"]
@@ -420,9 +563,14 @@ def _with_attempt(upload: dict, attempt: dict) -> dict:
 
 
 def _merge_attempt(attempt: dict, status: dict) -> dict:
-    merged = {**attempt, "state": status.get("state") or attempt["state"], "error": status.get("error"),
-              "video_id": status.get("video_id") or attempt.get("video_id"),
-              "url": status.get("url") or attempt.get("url"), "steps": status.get("steps") or attempt.get("steps") or []}
+    merged = {
+        **attempt,
+        "state": status.get("state") or attempt["state"],
+        "error": status.get("error"),
+        "video_id": status.get("video_id") or attempt.get("video_id"),
+        "url": status.get("url") or attempt.get("url"),
+        "steps": status.get("steps") or attempt.get("steps") or [],
+    }
     if merged["state"] in ("published", "scheduled") and not merged["video_id"]:
         merged.update(state="failed", error={"code": "no_video_id", "message": "youtube reported no video id"})
     return merged
@@ -433,8 +581,13 @@ async def _uploading(ctx: Ctx, pid: str) -> None:
     with ctx.session() as s:
         prd = s.get(Production, pid)
         ap = config.autopilot(s, ctx.files)
-        upload = prd.upload or {"attempts": [], "max_attempts": ap["upload_max_attempts"], "video_id": None,
-                                "url": None, "manual": False}
+        upload = prd.upload or {
+            "attempts": [],
+            "max_attempts": ap["upload_max_attempts"],
+            "video_id": None,
+            "url": None,
+            "manual": False,
+        }
         final, brief_markets = prd.final_kit, (prd.brief or {}).get("markets") or prd.markets
         markets = config.markets(s, ctx.files, enabled_only=True)
     if not final:
@@ -457,10 +610,24 @@ async def _uploading(ctx: Ctx, pid: str) -> None:
         if at is not None and at < now() + planning.UPLOAD_LEAD / 2:  # the suggested time is (nearly) past
             market = planning.main_market(brief_markets, markets, final.get("schedule_market"))
             at = planning.schedule_time("market_prime_time", market, now())
-        request = kit.upload_request(final, upload_id=new_id("upl"), resume_video_id=resume, schedule_at=iso(at),
-                                     visibility=final.get("visibility") or ap["upload_visibility"])
-        attempt = {"n": len(attempts) + 1, "upload_id": request["upload_id"], "state": "queued", "error": None,
-                   "steps": [], "video_id": resume, "url": None, "schedule_at": iso(at), "started_at": iso(now())}
+        request = kit.upload_request(
+            final,
+            upload_id=new_id("upl"),
+            resume_video_id=resume,
+            schedule_at=iso(at),
+            visibility=final.get("visibility") or ap["upload_visibility"],
+        )
+        attempt = {
+            "n": len(attempts) + 1,
+            "upload_id": request["upload_id"],
+            "state": "queued",
+            "error": None,
+            "steps": [],
+            "video_id": resume,
+            "url": None,
+            "schedule_at": iso(at),
+            "started_at": iso(now()),
+        }
         save(attempt)
         try:
             status = await youtube.post("/v1/uploads", request)
@@ -469,13 +636,18 @@ async def _uploading(ctx: Ctx, pid: str) -> None:
         attempt = _merge_attempt(attempt, status)
         save(attempt)
     if attempt["state"] not in UPLOAD_FINAL:
+
         def progress(status: dict) -> None:
             save(_merge_attempt(attempt, status))
 
         try:
-            status = await poll(lambda: youtube.get(f"/v1/uploads/{attempt['upload_id']}"),
-                                lambda st: st.get("state") in UPLOAD_FINAL, interval=ctx.env.control_poll_s,
-                                grace_s=ctx.env.control_unreachable_grace_s, on_value=progress)
+            status = await poll(
+                lambda: youtube.get(f"/v1/uploads/{attempt['upload_id']}"),
+                lambda st: st.get("state") in UPLOAD_FINAL,
+                interval=ctx.env.control_poll_s,
+                grace_s=ctx.env.control_unreachable_grace_s,
+                on_value=progress,
+            )
         except ServiceError as exc:
             status = {"state": "failed", "error": exc.to_dict()}
         attempt = _merge_attempt(attempt, status)
@@ -485,21 +657,44 @@ async def _uploading(ctx: Ctx, pid: str) -> None:
         if attempt["state"] in ("published", "scheduled"):
             url = attempt.get("url") or f"https://youtube.com/shorts/{vid}"
             at = parse_dt(attempt.get("schedule_at")) if attempt["state"] == "scheduled" else None
-            move(s, prd, attempt["state"], f"uploaded as {vid} (attempt {n})", upload={**upload, "video_id": vid, "url": url},
-                 video_id=vid, video_url=url, schedule_at=at, published_at=at or now())
+            move(
+                s,
+                prd,
+                attempt["state"],
+                f"uploaded as {vid} (attempt {n})",
+                upload={**upload, "video_id": vid, "url": url},
+                video_id=vid,
+                video_url=url,
+                schedule_at=at,
+                published_at=at or now(),
+            )
         elif n >= upload["max_attempts"]:
             error = attempt.get("error")
-            attention(s, prd, "upload_failed", error if isinstance(error, dict) else {"code": "upload_failed", "message": str(error)},
-                      f"the upload failed {n} times: upload it by hand, then mark it uploaded", upload=upload)
+            attention(
+                s,
+                prd,
+                "upload_failed",
+                error if isinstance(error, dict) else {"code": "upload_failed", "message": str(error)},
+                f"the upload failed {n} times: upload it by hand, then mark it uploaded",
+                upload=upload,
+            )
         else:
             prd.upload, prd.retry_at = upload, now() + timedelta(seconds=ctx.env.control_upload_retry_s)
-            prd.timeline = [*prd.timeline, {"at": iso(now()), "state": "uploading",
-                                            "note": f"attempt {n} failed; trying again"}]
+            prd.timeline = [
+                *prd.timeline,
+                {"at": iso(now()), "state": "uploading", "note": f"attempt {n} failed; trying again"},
+            ]
             emit(s, "production.upload", pid, {"n": n, "state": attempt["state"]})
 
 
-HANDLERS = {"briefing": _briefing, "producing": _producing, "revising": _revising, "scoring": _scoring,
-            "finalizing": _finalizing, "uploading": _uploading}
+HANDLERS = {
+    "briefing": _briefing,
+    "producing": _producing,
+    "revising": _revising,
+    "scoring": _scoring,
+    "finalizing": _finalizing,
+    "uploading": _uploading,
+}
 
 
 # ----------------------------------------------------------------------------- the owner's actions
@@ -509,12 +704,29 @@ def _conflict(message: str) -> ActionError:
     return ActionError(409, "invalid_state", message)
 
 
-def create(s: Session, ctx: Ctx, *, topic: str, angle: str | None = None, markets: list | None = None,
-           notes: str | None = None, source: str = "manual", opportunity: Opportunity | None = None) -> Production:
-    prd = Production(id=new_id("prd"), state="queued", source=source, topic=topic.strip(),
-                     opportunity_id=opportunity.id if opportunity else None, angle=(angle or "").strip() or None,
-                     markets=normalize_markets(markets) or default_markets(s, ctx), notes=notes,
-                     pending={}, timeline=[])
+def create(
+    s: Session,
+    ctx: Ctx,
+    *,
+    topic: str,
+    angle: str | None = None,
+    markets: list | None = None,
+    notes: str | None = None,
+    source: str = "manual",
+    opportunity: Opportunity | None = None,
+) -> Production:
+    prd = Production(
+        id=new_id("prd"),
+        state="queued",
+        source=source,
+        topic=topic.strip(),
+        opportunity_id=opportunity.id if opportunity else None,
+        angle=(angle or "").strip() or None,
+        markets=normalize_markets(markets) or default_markets(s, ctx),
+        notes=notes,
+        pending={},
+        timeline=[],
+    )
     s.add(prd)
     move(s, prd, "queued", f"created from {opportunity.id}" if opportunity else "created")
     return prd
@@ -524,22 +736,30 @@ def from_opportunity(s: Session, ctx: Ctx, opp: Opportunity, source: str = "oppo
     if opp.status not in ("new", "expired"):
         raise _conflict(f"the opportunity is {opp.status}")
     opp.status = "producing"
-    return create(s, ctx, topic=opp.topic, angle=opp.angle, markets=opp.data.get("markets"), source=source,
-                  opportunity=opp)
+    return create(
+        s, ctx, topic=opp.topic, angle=opp.angle, markets=opp.data.get("markets"), source=source, opportunity=opp
+    )
 
 
 def autopilot(s: Session, ctx: Ctx, ap: dict) -> list[Production]:
     """Start the day's productions from the best opportunities (auto mode, within the daily cap)."""
     day = now().astimezone(ZoneInfo(ap["timezone"])).replace(hour=0, minute=0, second=0, microsecond=0)
-    made = s.scalar(select(func.count()).select_from(Production)
-                    .where(Production.source == "autopilot", Production.created_at >= day))
+    made = s.scalar(
+        select(func.count())
+        .select_from(Production)
+        .where(Production.source == "autopilot", Production.created_at >= day)
+    )
     room = ap["limits"]["max_productions_per_day"] - made
     since = now() - timedelta(days=ap["timing"]["topic_cooldown_days"])
-    recent = list(s.scalars(select(Production.topic).where(Production.created_at >= since,
-                                                           Production.state != "cancelled")))
+    recent = list(
+        s.scalars(select(Production.topic).where(Production.created_at >= since, Production.state != "cancelled"))
+    )
     created = []
-    for opp in s.scalars(select(Opportunity).where(Opportunity.status == "new")
-                         .order_by(Opportunity.priority.desc(), Opportunity.created_at)):
+    for opp in s.scalars(
+        select(Opportunity)
+        .where(Opportunity.status == "new")
+        .order_by(Opportunity.priority.desc(), Opportunity.created_at)
+    ):
         if len(created) >= room:
             break
         if (opp.expires_at and opp.expires_at < now()) or planning.duplicate_of(opp.topic, recent):
@@ -584,37 +804,73 @@ def approve_upload(s: Session, ctx: Ctx, prd: Production, revision: int | None =
         if prd.state != "awaiting_approval" and attention_reason not in ("hard_gate", "upload_failed"):
             raise _conflict(f"cannot upload from {prd.state}")
         _require_revision(s, prd, revision)
-        return move(s, prd, "finalizing", f"cut {revision} chosen; it uploads when its kit is ready",
-                    chosen_revision=revision, final_kit=None, upload=None, approved=True)
+        return move(
+            s,
+            prd,
+            "finalizing",
+            f"cut {revision} chosen; it uploads when its kit is ready",
+            chosen_revision=revision,
+            final_kit=None,
+            upload=None,
+            approved=True,
+        )
     if prd.state == "awaiting_approval":
         move(s, prd, "uploading", "upload approved", approved=True)
     elif attention_reason == "upload_failed":
         up = prd.upload or {"attempts": []}
         resume = next((a["video_id"] for a in reversed(up["attempts"]) if a.get("video_id")), up.get("resume_video_id"))
-        move(s, prd, "uploading", "upload tried again by the owner", approved=True,
-             upload={**up, "attempts": [], "resume_video_id": resume,
-                     "earlier_attempts": [*up.get("earlier_attempts", []), *up["attempts"]]})
+        move(
+            s,
+            prd,
+            "uploading",
+            "upload tried again by the owner",
+            approved=True,
+            upload={
+                **up,
+                "attempts": [],
+                "resume_video_id": resume,
+                "earlier_attempts": [*up.get("earlier_attempts", []), *up["attempts"]],
+            },
+        )
     elif attention_reason == "hard_gate":
         best = scoring.best_by_total([(r.revision, r.scorecard) for r in revisions(s, prd.id)])
         if best is None:
             raise _conflict("no cut is scored")
-        move(s, prd, "finalizing", f"upload anyway: cut {best}, the highest score", chosen_revision=best,
-             final_kit=None, upload=None, approved=True)
+        move(
+            s,
+            prd,
+            "finalizing",
+            f"upload anyway: cut {best}, the highest score",
+            chosen_revision=best,
+            final_kit=None,
+            upload=None,
+            approved=True,
+        )
     else:
         raise _conflict(f"cannot upload from {prd.state}")
 
 
 def choose(s: Session, prd: Production, revision: int) -> None:
     if prd.state != "awaiting_approval" and not (
-            prd.state == "needs_attention" and prd.attention_reason in ("hard_gate", "upload_failed")):
+        prd.state == "needs_attention" and prd.attention_reason in ("hard_gate", "upload_failed")
+    ):
         raise _conflict(f"cannot choose a cut in {prd.state}")
     _require_revision(s, prd, revision)
-    move(s, prd, "finalizing", f"cut {revision} chosen by the owner", chosen_revision=revision,
-         final_kit=None, upload=None)
+    move(
+        s,
+        prd,
+        "finalizing",
+        f"cut {revision} chosen by the owner",
+        chosen_revision=revision,
+        final_kit=None,
+        upload=None,
+    )
 
 
 def _reviewable(prd: Production) -> None:
-    if prd.state != "awaiting_approval" and not (prd.state == "needs_attention" and prd.attention_reason == "hard_gate"):
+    if prd.state != "awaiting_approval" and not (
+        prd.state == "needs_attention" and prd.attention_reason == "hard_gate"
+    ):
         raise _conflict(f"cannot do that in {prd.state}")
 
 
@@ -627,8 +883,17 @@ def request_revision(s: Session, prd: Production, notes_md: str | None) -> None:
     notes = {**revs[-1].review_notes, "round": revs[-1].revision + 1}
     if notes_md and notes_md.strip():
         notes["engine_feedback_md"] = f"{notes_md.strip()}\n{notes['engine_feedback_md']}".strip()
-    move(s, prd, "revising", "revision asked for by the owner", pending={**prd.pending, "revise": notes},
-         chosen_revision=None, final_kit=None, upload=None, approved=False)
+    move(
+        s,
+        prd,
+        "revising",
+        "revision asked for by the owner",
+        pending={**prd.pending, "revise": notes},
+        chosen_revision=None,
+        final_kit=None,
+        upload=None,
+        approved=False,
+    )
 
 
 def rescore(s: Session, prd: Production, revision: int | None) -> None:
@@ -642,8 +907,10 @@ def rescore(s: Session, prd: Production, revision: int | None) -> None:
 
 
 def edit_final_kit(s: Session, prd: Production, edit: dict) -> None:
-    if not prd.final_kit or (prd.state != "awaiting_approval" and not (
-            prd.state == "needs_attention" and prd.attention_reason == "upload_failed")):
+    if not prd.final_kit or (
+        prd.state != "awaiting_approval"
+        and not (prd.state == "needs_attention" and prd.attention_reason == "upload_failed")
+    ):
         raise _conflict(f"the publish kit cannot be edited in {prd.state}")
     if "schedule_at" in edit and edit["schedule_at"] is not None:
         at = parse_dt(edit["schedule_at"])
@@ -671,7 +938,8 @@ def parse_video_id(text: str) -> str | None:
         candidate = parts[0] if parts else ""
     elif host == "youtube.com" or host.endswith(".youtube.com"):
         candidate = parse_qs(url.query).get("v", [""])[0] or (
-            parts[1] if len(parts) >= 2 and parts[0] in ("shorts", "live", "embed", "v", "video") else "")
+            parts[1] if len(parts) >= 2 and parts[0] in ("shorts", "live", "embed", "v", "video") else ""
+        )
     else:
         return None
     return candidate if _VIDEO_ID.fullmatch(candidate) else None
@@ -690,5 +958,13 @@ def mark_uploaded(s: Session, ctx: Ctx, prd: Production, video_url: str) -> None
     url = f"https://youtube.com/shorts/{vid}"
     ap = config.autopilot(s, ctx.files)
     up = prd.upload or {"attempts": [], "max_attempts": ap["upload_max_attempts"]}
-    move(s, prd, "monitoring", f"uploaded by hand as {vid}", video_id=vid, video_url=url, published_at=now(),
-         upload={**up, "video_id": vid, "url": url, "manual": True})
+    move(
+        s,
+        prd,
+        "monitoring",
+        f"uploaded by hand as {vid}",
+        video_id=vid,
+        video_url=url,
+        published_at=now(),
+        upload={**up, "video_id": vid, "url": url, "manual": True},
+    )

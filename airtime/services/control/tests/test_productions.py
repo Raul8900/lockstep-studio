@@ -47,8 +47,19 @@ async def test_three_revisions_then_published(harness, validate):
     for rev in prd["revisions"]:
         validate(rev["review_notes"], "review-notes.schema.json")
     states = [t["state"] for t in prd["timeline"]]
-    assert states == ["queued", "briefing", "producing", "scoring", "revising", "scoring", "revising", "scoring",
-                      "finalizing", "uploading", "published"]
+    assert states == [
+        "queued",
+        "briefing",
+        "producing",
+        "scoring",
+        "revising",
+        "scoring",
+        "revising",
+        "scoring",
+        "finalizing",
+        "uploading",
+        "published",
+    ]
 
 
 async def test_best_passing_cut_waits_for_approval_then_schedules(harness):

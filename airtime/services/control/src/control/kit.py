@@ -76,8 +76,10 @@ def credits_text(handoff: dict) -> str:
     parts = []
     if music := clean((handoff.get("music") or {}).get("credit")):
         parts.append(f"Music: {music}")
-    media = ["; ".join(x for x in (m.get("title"), m.get("author"), m.get("licence"), m.get("source_url")) if x)
-             for m in handoff.get("media") or []]
+    media = [
+        "; ".join(x for x in (m.get("title"), m.get("author"), m.get("licence"), m.get("source_url")) if x)
+        for m in handoff.get("media") or []
+    ]
     if media := [clean(m) for m in media if m]:
         parts.append("Media: " + " | ".join(media))
     return "\n".join(parts)
@@ -95,7 +97,7 @@ def read_srt(path: str | os.PathLike) -> list[Cue]:
         lines = block.splitlines()
         at = next((i for i, line in enumerate(lines) if "-->" in line), None)
         if at is not None:
-            cues.append(Cue(lines[at].strip(), "\n".join(lines[at + 1:]).strip()))
+            cues.append(Cue(lines[at].strip(), "\n".join(lines[at + 1 :]).strip()))
     return cues
 
 
@@ -126,8 +128,9 @@ def place(src: str, dst: Path) -> Path:
     return dst
 
 
-def build(publish_dir: Path, handoff: dict, seo: dict, cues: list[Cue],
-          translations: dict[str, list[str]], thumbs: list[str]) -> dict:
+def build(
+    publish_dir: Path, handoff: dict, seo: dict, cues: list[Cue], translations: dict[str, list[str]], thumbs: list[str]
+) -> dict:
     """Write the publish folder and return the final kit (before scheduling)."""
     (publish_dir / "captions").mkdir(parents=True, exist_ok=True)
     hk = handoff.get("publish_kit") or {}
@@ -144,10 +147,14 @@ def build(publish_dir: Path, handoff: dict, seo: dict, cues: list[Cue],
     credits = credits_text(handoff)
     tags_line = hashtags(seo.get("hashtags") or hk.get("hashtags") or [])
     localizations = [
-        {"language": loc["language"], "title": title(loc.get("title")),
-         "description": description(loc.get("description"), [], credits)}
+        {
+            "language": loc["language"],
+            "title": title(loc.get("title")),
+            "description": description(loc.get("description"), [], credits),
+        }
         for loc in seo.get("localizations") or []
-        if isinstance(loc, dict) and loc.get("language") and clean(loc.get("title"))]
+        if isinstance(loc, dict) and loc.get("language") and clean(loc.get("title"))
+    ]
     return {
         "title": title(seo.get("title") or (hk.get("title_options") or [handoff["script"]["title"]])[0]),
         "title_alternates": [title(t) for t in seo.get("title_alternates") or []],
@@ -178,21 +185,37 @@ def apply_edit(kit: dict, edit: dict) -> dict:
     kit["description"] = description(kit.get("description"), kit["hashtags"], credits)
     kit["tags"] = tags(kit.get("tags") or [])
     kit["localizations"] = [
-        {"language": loc["language"], "title": title(loc.get("title")),
-         "description": description(loc.get("description"), [], credits)}
-        for loc in kit.get("localizations") or [] if loc.get("language") and clean(loc.get("title"))]
+        {
+            "language": loc["language"],
+            "title": title(loc.get("title")),
+            "description": description(loc.get("description"), [], credits),
+        }
+        for loc in kit.get("localizations") or []
+        if loc.get("language") and clean(loc.get("title"))
+    ]
     return kit
 
 
-def upload_request(kit: dict, *, upload_id: str, resume_video_id: str | None, visibility: str,
-                   schedule_at: str | None) -> dict:
+def upload_request(
+    kit: dict, *, upload_id: str, resume_video_id: str | None, visibility: str, schedule_at: str | None
+) -> dict:
     """POST /v1/uploads (contract H)."""
     return {
-        "upload_id": upload_id, "video_path": kit["video_path"], "resume_video_id": resume_video_id,
-        "title": kit["title"], "description": kit["description"], "tags": kit["tags"],
-        "thumbnail_path": kit.get("thumbnail_path"), "category": kit.get("category"),
-        "language": kit.get("default_language"), "made_for_kids": False,
-        "altered_content": bool(kit.get("altered_content")), "playlist": None,
-        "visibility": visibility, "schedule_at": schedule_at, "captions": kit.get("captions") or [],
-        "localizations": kit.get("localizations") or [], "dry_run": False,
+        "upload_id": upload_id,
+        "video_path": kit["video_path"],
+        "resume_video_id": resume_video_id,
+        "title": kit["title"],
+        "description": kit["description"],
+        "tags": kit["tags"],
+        "thumbnail_path": kit.get("thumbnail_path"),
+        "category": kit.get("category"),
+        "language": kit.get("default_language"),
+        "made_for_kids": False,
+        "altered_content": bool(kit.get("altered_content")),
+        "playlist": None,
+        "visibility": visibility,
+        "schedule_at": schedule_at,
+        "captions": kit.get("captions") or [],
+        "localizations": kit.get("localizations") or [],
+        "dry_run": False,
     }

@@ -71,8 +71,14 @@ def emit(s: Session, type_: str, production_id: str | None = None, data: dict | 
     s.add(Event(at=now(), type=type_, production_id=production_id, data=data or {}))
 
 
-async def poll(fetch: Callable[[], Awaitable[Any]], done: Callable[[Any], bool], *, interval: float,
-               grace_s: float, on_value: Callable[[Any], None] | None = None) -> Any:
+async def poll(
+    fetch: Callable[[], Awaitable[Any]],
+    done: Callable[[Any], bool],
+    *,
+    interval: float,
+    grace_s: float,
+    on_value: Callable[[Any], None] | None = None,
+) -> Any:
     """Fetch until done(value). A service that is down or restarting is waited for up to grace_s."""
     failing_since: float | None = None
     while True:
@@ -112,8 +118,9 @@ def save_data(ctx: Ctx, model: type, owner_id: str, **values) -> dict:
         return owner.data
 
 
-async def run_role(ctx: Ctx, model: type, owner_id: str, key: str, role: str, inp: dict,
-                   files: list[str] | tuple = ()) -> dict:
+async def run_role(
+    ctx: Ctx, model: type, owner_id: str, key: str, role: str, inp: dict, files: list[str] | tuple = ()
+) -> dict:
     """Run a brain role and return its output.
 
     The run id is kept on the owner row (production or task) under `key` while the run is in
@@ -133,18 +140,29 @@ async def run_role(ctx: Ctx, model: type, owner_id: str, key: str, role: str, in
         run = await brain.post("/v1/runs", {"role": role, "input": inp, "files": list(files), "wait": False})
         _set_pending(ctx, model, owner_id, key, run["run_id"])
     if run["state"] in ("queued", "running"):
-        run = await poll(lambda: brain.get(f"/v1/runs/{run['run_id']}"),
-                         lambda r: r["state"] not in ("queued", "running"),
-                         interval=ctx.env.control_poll_s, grace_s=ctx.env.control_unreachable_grace_s)
+        run = await poll(
+            lambda: brain.get(f"/v1/runs/{run['run_id']}"),
+            lambda r: r["state"] not in ("queued", "running"),
+            interval=ctx.env.control_poll_s,
+            grace_s=ctx.env.control_unreachable_grace_s,
+        )
     _set_pending(ctx, model, owner_id, key, None)
     if run["state"] != "succeeded":
         error = run.get("error") or {}
         if error.get("code") == "claude_unavailable":
-            raise ClaudeUnavailable("brain", "claude_unavailable", error.get("message") or "no Claude account",
-                                    details=error.get("details"))
-        raise StepFailed("other", {"code": error.get("code") or "brain_failed", "service": "brain",
-                                   "message": error.get("message") or f"the {role} run failed",
-                                   "run_id": run["run_id"], "role": role})
+            raise ClaudeUnavailable(
+                "brain", "claude_unavailable", error.get("message") or "no Claude account", details=error.get("details")
+            )
+        raise StepFailed(
+            "other",
+            {
+                "code": error.get("code") or "brain_failed",
+                "service": "brain",
+                "message": error.get("message") or f"the {role} run failed",
+                "run_id": run["run_id"],
+                "role": role,
+            },
+        )
     return run.get("output") or {}
 
 
@@ -159,16 +177,21 @@ def brain_markets(s: Session, files: Files) -> list[dict]:
 def brain_learnings(s: Session, files: Files, ap: dict, limit: int = 20) -> list[dict]:
     """Active learnings with a current weight above 0.05, heaviest first (role-inputs.md)."""
     at, half_life = now(), ap["timing"]["half_life_days"]
-    rows = [(learning.current_weight(x, half_life, at), x)
-            for x in s.scalars(select(Learning).where(Learning.status == "active"))]
+    rows = [
+        (learning.current_weight(x, half_life, at), x)
+        for x in s.scalars(select(Learning).where(Learning.status == "active"))
+    ]
     rows.sort(key=lambda r: -r[0])
-    return [{"id": x.id, "statement": x.statement, "weight": round(w, 3), "scope": x.scope}
-            for w, x in rows if w > 0.05][:limit]
+    return [
+        {"id": x.id, "statement": x.statement, "weight": round(w, 3), "scope": x.scope} for w, x in rows if w > 0.05
+    ][:limit]
 
 
 def brain_rubric(rubric: dict) -> dict:
-    return {"threshold": rubric["threshold"],
-            "dimensions": [{"id": d["id"], "weight": d["weight"], "what": d["what"]} for d in rubric["dimensions"]]}
+    return {
+        "threshold": rubric["threshold"],
+        "dimensions": [{"id": d["id"], "weight": d["weight"], "what": d["what"]} for d in rubric["dimensions"]],
+    }
 
 
 def recent_topics(s: Session, days: int = 60) -> list[dict]:
@@ -177,8 +200,22 @@ def recent_topics(s: Session, days: int = 60) -> list[dict]:
     for prd in s.scalars(select(Production).order_by(Production.created_at.desc()).limit(100)):
         if prd.created_at.timestamp() < since or prd.state == "cancelled":
             continue
-        diagnosis = (s.scalar(select(Diagnosis).where(Diagnosis.video_id == prd.video_id)
-                              .order_by(Diagnosis.created_at.desc()).limit(1)) if prd.video_id else None)
-        out.append({"topic": prd.topic, "angle": prd.angle, "published_at": iso(prd.published_at),
-                    "verdict": diagnosis.data.get("verdict") if diagnosis else None})
+        diagnosis = (
+            s.scalar(
+                select(Diagnosis)
+                .where(Diagnosis.video_id == prd.video_id)
+                .order_by(Diagnosis.created_at.desc())
+                .limit(1)
+            )
+            if prd.video_id
+            else None
+        )
+        out.append(
+            {
+                "topic": prd.topic,
+                "angle": prd.angle,
+                "published_at": iso(prd.published_at),
+                "verdict": diagnosis.data.get("verdict") if diagnosis else None,
+            }
+        )
     return out

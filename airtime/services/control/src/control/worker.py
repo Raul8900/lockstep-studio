@@ -28,17 +28,29 @@ from .timeutil import iso, now
 
 log = logging.getLogger(__name__)
 
-CRONS = {"research": "research_cron", "production": "production_cron", "analytics": "analytics_cron",
-         "learning": "learning_cron"}
-MODES = {"off": (), "assist": ("research", "analytics", "learning"),
-         "auto": ("research", "production", "analytics", "learning")}
+CRONS = {
+    "research": "research_cron",
+    "production": "production_cron",
+    "analytics": "analytics_cron",
+    "learning": "learning_cron",
+}
+MODES = {
+    "off": (),
+    "assist": ("research", "analytics", "learning"),
+    "auto": ("research", "production", "analytics", "learning"),
+}
 
 
 def in_production(s) -> int:
     """Productions holding an engine slot: in a work state, or waiting for Claude in one."""
-    rows = s.scalars(select(Production).where(or_(
-        Production.state.in_(productions.WORK),
-        (Production.state == "needs_attention") & (Production.attention_reason == "claude_unavailable"))))
+    rows = s.scalars(
+        select(Production).where(
+            or_(
+                Production.state.in_(productions.WORK),
+                (Production.state == "needs_attention") & (Production.attention_reason == "claude_unavailable"),
+            )
+        )
+    )
     return sum(1 for p in rows if p.state in productions.WORK or p.resume_state in productions.WORK)
 
 
@@ -96,22 +108,34 @@ class Worker:
         at = now()
         with self.ctx.session() as s:
             ap = config.autopilot(s, self.ctx.files)
-            for prd in s.scalars(select(Production).where(Production.state == "needs_attention",
-                                                          Production.attention_reason == "claude_unavailable",
-                                                          Production.retry_at <= at)):
+            for prd in s.scalars(
+                select(Production).where(
+                    Production.state == "needs_attention",
+                    Production.attention_reason == "claude_unavailable",
+                    Production.retry_at <= at,
+                )
+            ):
                 productions.move(s, prd, prd.resume_state or "queued", "trying again: Claude may be available")
-            for prd in s.scalars(select(Production).where(Production.state == "scheduled",
-                                                          Production.schedule_at <= at)):
+            for prd in s.scalars(
+                select(Production).where(Production.state == "scheduled", Production.schedule_at <= at)
+            ):
                 productions.move(s, prd, "published", "the scheduled time has come", published_at=prd.schedule_at)
             room = ap["limits"]["max_concurrent"] - in_production(s)
             if room > 0:
-                for prd in s.scalars(select(Production).where(Production.state == "queued")
-                                     .order_by(Production.created_at).limit(room)):
+                for prd in s.scalars(
+                    select(Production).where(Production.state == "queued").order_by(Production.created_at).limit(room)
+                ):
                     productions.move(s, prd, "briefing", "started")
-            driven = [p.id for p in s.scalars(select(Production).where(Production.state.in_(productions.DRIVEN)))
-                      if p.retry_at is None or p.retry_at <= at]
-            runnable = [t.id for t in s.scalars(select(Task).where(Task.state.in_(("queued", "waiting"))))
-                        if t.retry_at is None or t.retry_at <= at]
+            driven = [
+                p.id
+                for p in s.scalars(select(Production).where(Production.state.in_(productions.DRIVEN)))
+                if p.retry_at is None or p.retry_at <= at
+            ]
+            runnable = [
+                t.id
+                for t in s.scalars(select(Task).where(Task.state.in_(("queued", "waiting"))))
+                if t.retry_at is None or t.retry_at <= at
+            ]
             s.commit()
         for pid in driven:
             self.spawn(f"prd:{pid}", productions.drive(self.ctx, pid))
@@ -147,9 +171,16 @@ class Worker:
             ap = config.autopilot(s, self.ctx.files)
         tz = ZoneInfo(ap["timezone"])
         for job, key in CRONS.items():
-            self.scheduler.add_job(self.fire, CronTrigger.from_crontab(ap["schedules"][key], timezone=tz), args=[job],
-                                   id=job, replace_existing=True, coalesce=True, max_instances=1,
-                                   misfire_grace_time=3600)
+            self.scheduler.add_job(
+                self.fire,
+                CronTrigger.from_crontab(ap["schedules"][key], timezone=tz),
+                args=[job],
+                id=job,
+                replace_existing=True,
+                coalesce=True,
+                max_instances=1,
+                misfire_grace_time=3600,
+            )
 
     def next_runs(self) -> list[dict]:
         if self.scheduler is None:
@@ -157,8 +188,9 @@ class Worker:
         with self.ctx.session() as s:
             mode = config.autopilot(s, self.ctx.files)["mode"]
         jobs = [j for j in self.scheduler.get_jobs() if j.id in MODES.get(mode, ())]
-        return sorted(({"job": j.id, "at": iso(j.next_run_time)} for j in jobs if j.next_run_time),
-                      key=lambda r: r["at"])
+        return sorted(
+            ({"job": j.id, "at": iso(j.next_run_time)} for j in jobs if j.next_run_time), key=lambda r: r["at"]
+        )
 
     async def fire(self, job: str) -> None:
         with self.ctx.session() as s:

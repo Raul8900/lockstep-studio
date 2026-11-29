@@ -55,29 +55,52 @@ def scorecard(critic: dict, handoff: dict, rubric: dict) -> dict:
     dims = []
     for dim in rubric["dimensions"]:
         if dim["id"] == "technical":
-            dims.append({"id": "technical", "score": tech_score, "weight": dim["weight"],
-                         "evidence": "computed from the engine's QA", "issues": tech_issues})
+            dims.append(
+                {
+                    "id": "technical",
+                    "score": tech_score,
+                    "weight": dim["weight"],
+                    "evidence": "computed from the engine's QA",
+                    "issues": tech_issues,
+                }
+            )
             continue
         given = by_id.get(dim["id"])
         try:
             score = min(100.0, max(0.0, float(given["score"]))) if given else 0.0
         except (TypeError, ValueError):
             given, score = None, 0.0
-        dims.append({"id": dim["id"], "score": score, "weight": dim["weight"],
-                     "evidence": (given or {}).get("evidence"),
-                     "issues": list((given or {}).get("issues") or [])
-                     or ([] if given else ["the critic did not score this dimension"])})
+        dims.append(
+            {
+                "id": dim["id"],
+                "score": score,
+                "weight": dim["weight"],
+                "evidence": (given or {}).get("evidence"),
+                "issues": list((given or {}).get("issues") or [])
+                or ([] if given else ["the critic did not score this dimension"]),
+            }
+        )
     total_weight = sum(d["weight"] for d in dims) or 1.0
     raw = round(sum(d["weight"] * d["score"] for d in dims) / total_weight, 1)
     scores = {d["id"]: d["score"] for d in dims}
-    failed = [f"{g['dimension']} {scores.get(g['dimension'], 0):g} < {g['min']:g}"
-              for g in rubric.get("hard_gates", []) if scores.get(g["dimension"], 0.0) < g["min"]]
+    failed = [
+        f"{g['dimension']} {scores.get(g['dimension'], 0):g} < {g['min']:g}"
+        for g in rubric.get("hard_gates", [])
+        if scores.get(g["dimension"], 0.0) < g["min"]
+    ]
     threshold = rubric["threshold"]
     total = min(raw, threshold - 1) if failed else raw
-    return {"scorecard_id": new_id("sc"), "total": total, "raw_total": raw, "threshold": threshold,
-            "gates_passed": not failed, "failed_gates": failed,
-            "passed": not failed and total >= threshold, "dimensions": dims,
-            "predicted": critic.get("predicted")}
+    return {
+        "scorecard_id": new_id("sc"),
+        "total": total,
+        "raw_total": raw,
+        "threshold": threshold,
+        "gates_passed": not failed,
+        "failed_gates": failed,
+        "passed": not failed and total >= threshold,
+        "dimensions": dims,
+        "predicted": critic.get("predicted"),
+    }
 
 
 def choose(cards: list[tuple[int, dict]]) -> int | None:

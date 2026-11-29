@@ -29,16 +29,30 @@ async def collect(ctx: Ctx, *, fresh: bool = False) -> dict:
         return cached["value"]
     names = list(ctx.clients.all())
     checks = [_ask(ctx, name, "/healthz") for name in names]
-    details = [_ask(ctx, "brain", "/v1/accounts"), _ask(ctx, "youtube", "/v1/session"), _ask(ctx, "engine", "/v1/engine")]
+    details = [
+        _ask(ctx, "brain", "/v1/accounts"),
+        _ask(ctx, "youtube", "/v1/session"),
+        _ask(ctx, "engine", "/v1/engine"),
+    ]
     results = await asyncio.gather(*checks, *details)
-    services = {"control": {"ok": True, "url": f"http://{ctx.env.airtime_host}:{ctx.env.control_port}",
-                            "detail": {"version": __version__, "fake": ctx.env.airtime_fake}}}
+    services = {
+        "control": {
+            "ok": True,
+            "url": f"http://{ctx.env.airtime_host}:{ctx.env.control_port}",
+            "detail": {"version": __version__, "fake": ctx.env.airtime_fake},
+        }
+    }
     for name, (ok, body) in zip(names, results, strict=False):
         services[name] = {"ok": ok, "url": ctx.clients.all()[name].url, "detail": body}
-    (claude_ok, claude), (yt_ok, youtube), (engine_ok, engine) = results[len(names):]
-    value = {"services": services, "claude": claude if claude_ok else None,
-             "youtube": youtube if yt_ok else None, "engine": engine if engine_ok else None,
-             "errors": {k: v for k, (ok, v) in zip(("claude", "youtube", "engine"), results[len(names):], strict=True)
-                        if not ok}}
+    (claude_ok, claude), (yt_ok, youtube), (engine_ok, engine) = results[len(names) :]
+    value = {
+        "services": services,
+        "claude": claude if claude_ok else None,
+        "youtube": youtube if yt_ok else None,
+        "engine": engine if engine_ok else None,
+        "errors": {
+            k: v for k, (ok, v) in zip(("claude", "youtube", "engine"), results[len(names) :], strict=True) if not ok
+        },
+    }
     ctx.status_cache = {"at": time.monotonic(), "value": value}
     return value

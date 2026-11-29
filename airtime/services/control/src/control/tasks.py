@@ -28,27 +28,38 @@ OPEN = ("queued", "running", "waiting")
 CLAUDE_RETRY_DEFAULT = timedelta(minutes=30)
 
 
-def enqueue(s: Session, kind: str, trigger: str, params: dict | None = None,
-            key: str | None = None) -> tuple[Task, bool]:
+def enqueue(
+    s: Session, kind: str, trigger: str, params: dict | None = None, key: str | None = None
+) -> tuple[Task, bool]:
     """A new task, or the open one of the same kind (and key): one at a time."""
     for task in s.scalars(select(Task).where(Task.kind == kind, Task.state.in_(OPEN))):
         if (task.params or {}).get("key") == key:
             return task, False
-    task = Task(id=new_id("task"), kind=kind, state="queued", trigger=trigger,
-                params={**(params or {}), "key": key}, data={}, pending={}, created_at=now())
+    task = Task(
+        id=new_id("task"),
+        kind=kind,
+        state="queued",
+        trigger=trigger,
+        params={**(params or {}), "key": key},
+        data={},
+        pending={},
+        created_at=now(),
+    )
     s.add(task)
     emit(s, "task.queued", None, {"task_id": task.id, "kind": kind, "trigger": trigger})
     return task, True
 
 
-def _finish(ctx: Ctx, task_id: str, state: str, *, result: dict | None = None, error: dict | None = None,
-            retry_at=None) -> None:
+def _finish(
+    ctx: Ctx, task_id: str, state: str, *, result: dict | None = None, error: dict | None = None, retry_at=None
+) -> None:
     with ctx.session() as s:
         task = s.get(Task, task_id)
         task.state, task.result, task.error, task.retry_at = state, result, error, retry_at
         task.finished_at = None if state == "waiting" else now()
-        emit(s, f"task.{state}", None, {"task_id": task.id, "kind": task.kind, "error": error,
-                                         "retry_at": iso(retry_at)})
+        emit(
+            s, f"task.{state}", None, {"task_id": task.id, "kind": task.kind, "error": error, "retry_at": iso(retry_at)}
+        )
         s.commit()
 
 
@@ -107,12 +118,18 @@ async def run_learning(ctx: Ctx, task_id: str) -> dict:
         refit = learning.refit_markets(s, ctx.files, config.autopilot(s, ctx.files), now())
         emit(s, "learning.updated", None, {**changes, "decayed_out": retired})
         s.commit()
-    return {"learner": "ran" if ask else "skipped (no new diagnoses)", **changes,
-            "retired": [*retired, *changes["retired"]],
-            "calibration": {"active": calibration["active"], "n_videos": calibration["n_videos"]},
-            "markets_refit": {"active": refit["active"], "n_videos": refit["n_videos"]}}
+    return {
+        "learner": "ran" if ask else "skipped (no new diagnoses)",
+        **changes,
+        "retired": [*retired, *changes["retired"]],
+        "calibration": {"active": calibration["active"], "n_videos": calibration["n_videos"]},
+        "markets_refit": {"active": refit["active"], "n_videos": refit["n_videos"]},
+    }
 
 
 RUNNERS: dict[str, Callable[[Ctx, str], Awaitable[dict]]] = {
-    "research": research.run, "analytics": monitoring.run_analytics,
-    "diagnosis": monitoring.run_diagnosis, "learning": run_learning}
+    "research": research.run,
+    "analytics": monitoring.run_analytics,
+    "diagnosis": monitoring.run_diagnosis,
+    "learning": run_learning,
+}
