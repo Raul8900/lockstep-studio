@@ -103,6 +103,15 @@ def _set_pending(ctx: Ctx, model: type, owner_id: str, key: str, value: str | No
         s.commit()
 
 
+def save_data(ctx: Ctx, model: type, owner_id: str, **values) -> dict:
+    """Merge checkpoints into a task's (or production's) `data`."""
+    with ctx.session() as s:
+        owner = s.get(model, owner_id)
+        owner.data = {**(owner.data or {}), **values}
+        s.commit()
+        return owner.data
+
+
 async def run_role(ctx: Ctx, model: type, owner_id: str, key: str, role: str, inp: dict,
                    files: list[str] | tuple = ()) -> dict:
     """Run a brain role and return its output.
