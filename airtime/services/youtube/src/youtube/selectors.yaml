@@ -1,0 +1,199 @@
+# Every selector the YouTube flows use. Each key lists Playwright selectors tried in order; the
+# first one that matches (visible, unless the flow says attached) is used. CSS pierces shadow DOM;
+# :has-text(), :text-is() and xpath= are Playwright extensions. {name}, {value} and {visibility}
+# are filled in by the flow (quoted safely). Studio is always opened in English (hl=en).
+#
+# Fix a failing step after `airtime calibrate`: edit this file, or put only the changed keys in
+# $AIRTIME_DATA_DIR/youtube/selectors.yaml, which is merged over this one when the service starts.
+#
+# Provenance: [seen] = used by maintained open-source Studio uploaders (fawazahmed0/youtube-uploader,
+# linouk23/youtube_uploader_selenium, offish/opplast); [guess] = not verified yet; calibration
+# confirms or corrects both. Text fallbacks rely on the English UI.
+
+session:
+  # A signed-out Studio redirects to Google's sign-in page; any of these in the final URL = signed out.
+  signed_out_url: ["accounts.google.com", "/ServiceLogin", "/signin/"]
+  channel_name:                                   # [guess] the channel name in the left drawer
+    - "ytcp-navigation-drawer #entity-name"
+    - "#entity-name"
+    - "ytcp-navigation-drawer .entity-name"
+  subscriber_count:                               # [guess] dashboard "Current subscribers" figure
+    - "xpath=//*[normalize-space(text())='Current subscribers']/following::*[normalize-space(text())!=''][1]"
+
+upload:
+  create_button: ["#create-icon", "ytcp-button#create-icon", "[aria-label='Create']"]          # [seen]
+  upload_menu_item: ["#text-item-0", "tp-yt-paper-item:has-text('Upload videos')"]             # [seen]
+  dialog: ["ytcp-uploads-dialog"]                                                              # [seen]
+  file_input:                                     # attached, not visible
+    - "ytcp-uploads-file-picker input[type=file]"
+    - "input[type=file][name=Filedata]"
+    - "ytcp-uploads-dialog input[type=file]"
+  details_ready: ["ytcp-uploads-dialog #title-textarea #textbox", "#title-textarea #textbox"]  # [seen]
+  error: [".error-area.ytcp-uploads-dialog", "ytcp-uploads-dialog .error-short", "#error-message"]  # [seen]
+  progress_label: ["ytcp-video-upload-progress .progress-label", "span.progress-label"]       # [seen]
+  video_link:                                                                                  # [seen]
+    - "ytcp-video-info a[href*='youtu']"
+    - ".video-url-fadeable a"
+    - "a[href^='https://youtu.be/'], a[href^='https://youtube.com/shorts/']"
+  next_button: ["ytcp-uploads-dialog #next-button", "#next-button", "xpath=//*[normalize-space(text())='Next']/parent::*[not(@disabled)]"]  # [seen]
+  visibility_step: ["#privacy-radios", "ytcp-uploads-review"]                                 # [seen]
+  done_button:                                                                                 # [seen]
+    - "ytcp-uploads-dialog #done-button"
+    - "#done-button"
+    - "xpath=//*[normalize-space(text())='Publish' or normalize-space(text())='Save' or normalize-space(text())='Schedule']/parent::*[not(@disabled)]"
+  # After Publish / Save / Schedule: the share dialog, the "still processing" dialog or the
+  # prechecks warning. Its close button ends the upload.
+  finished_close:
+    - "ytcp-video-share-dialog #close-button"                                                  # [seen]
+    - "ytcp-uploads-still-processing-dialog #close-button"                                     # [seen]
+    - "#dialog-buttons #secondary-action-button"                                               # [seen]
+    - "tp-yt-paper-dialog:visible ytcp-button:has-text('Close')"
+  close_dialog: ["ytcp-uploads-dialog #close-button", "ytcp-uploads-dialog [aria-label='Close']"]  # [guess] calibration only
+  monetization_step: ["ytcp-uploads-dialog ytcp-video-monetization", "#child-input ytcp-video-monetization"]  # [seen]
+
+details:
+  title: ["#title-textarea #textbox", "ytcp-social-suggestions-textbox#title-textarea [contenteditable=true]"]   # [seen]
+  description: ["#description-textarea #textbox", "#description-container #textbox"]          # [seen]
+  thumbnail_input: ["input#file-loader", "input[type=file][accept*='image']"]                 # [seen] attached
+  playlist_trigger:                                                                            # [seen]
+    - "ytcp-video-metadata-playlists ytcp-dropdown-trigger"
+    - "ytcp-video-metadata-playlists .dropdown-trigger-text"
+    - "xpath=//*[normalize-space(text())='Select']"
+  playlist_search: ["ytcp-playlist-dialog #search-input", "#search-input"]                    # [seen]
+  playlist_item:                                                                               # [seen]
+    - "ytcp-playlist-dialog #items label:has-text({name})"
+    - "ytcp-checkbox-group #checkbox-label:has-text({name})"
+    - "xpath=//*[normalize-space(text())={name}]"
+  playlist_done: ["ytcp-playlist-dialog .done-button", "ytcp-button.done-button", "ytcp-button:has-text('Done')"]  # [seen]
+  made_for_kids_yes: ["tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_MFK]"]               # [seen]
+  made_for_kids_no: ["tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]"]            # [seen]
+  show_more: ["#toggle-button", "ytcp-button:has-text('Show more')"]                          # [seen]
+  advanced: ["ytcp-video-metadata-editor-advanced"]                                           # [seen]
+  altered_yes: ["tp-yt-paper-radio-button[name=VIDEO_HAS_ALTERED_CONTENT_YES]"]               # [seen]
+  altered_no: ["tp-yt-paper-radio-button[name=VIDEO_HAS_ALTERED_CONTENT_NO]"]                 # [seen]
+  tags_input: ["#tags-container #text-input", "input[aria-label='Tags']", "[aria-label='Tags']"]  # [seen]
+  tags_clear: ["#tags-container #clear-button"]                                               # [seen] edit page: removes all tags
+  tag_remove: ["#tags-container ytcp-chip #delete-icon", "#chip-bar ytcp-chip [icon=close]"]  # [guess] edit page, one tag
+  language_trigger:                                                                            # [seen] by label text
+    - "ytcp-form-language-input ytcp-dropdown-trigger"
+    - "#language-input ytcp-dropdown-trigger"
+    - "xpath=//*[normalize-space(text())='Video language']"
+  category_trigger:                                                                            # [seen]
+    - "#category > ytcp-select > ytcp-text-dropdown-trigger"
+    - "#category ytcp-dropdown-trigger"
+    - "#category ytcp-text-dropdown-trigger"
+  caption_cert_trigger:                                                                        # [guess]
+    - "#caption-certification ytcp-dropdown-trigger"
+    - "ytcp-form-select#caption-certification ytcp-text-dropdown-trigger"
+  # One item of an open dropdown (language, category, caption certification).
+  option: ["tp-yt-paper-listbox tp-yt-paper-item:text-is({name})", "[role=option]:text-is({name})", "tp-yt-paper-item:has-text({name})"]
+
+visibility:
+  radio: ["#privacy-radios tp-yt-paper-radio-button[name={visibility}]", "tp-yt-paper-radio-button[name={visibility}]"]  # [seen]
+  schedule_expand: ["#second-container-expand-button", "#schedule-radio-button"]              # [seen]
+  date_trigger: ["#datepicker-trigger"]                                                        # [seen]
+  date_input: ["ytcp-date-picker tp-yt-paper-input input", "ytcp-date-picker input"]          # [seen]
+  time_input: ["#time-of-day-container input", "ytcp-form-input-container#time-of-day-container input"]  # [seen]
+
+edit:                                             # a video's edit page (resume_video_id)
+  page_ready: ["ytcp-video-metadata-editor #title-textarea #textbox", "#title-textarea #textbox"]
+  processing_error: ["ytcp-video-metadata-editor .error-message", "text=Processing abandoned"]  # [guess]
+  visibility_trigger: ["ytcp-video-metadata-visibility #select-button", "ytcp-video-metadata-visibility ytcp-dropdown-trigger"]  # [guess]
+  visibility_done: ["ytcp-video-visibility-select #save-button", "ytcp-video-visibility-select #done-button"]  # [guess]
+  save: ["ytcp-button#save", "#save"]                                                         # [seen]
+  saved: ["ytcp-button#save[disabled]", "ytcp-button#save[aria-disabled=true]", "text=Changes saved"]  # [guess]
+
+translations:                                     # /video/<id>/translations ("Subtitles" page) [guess]
+  add_language: ["#add-translations-button", "ytcp-button:has-text('Add language')"]
+  row: ["ytgn-video-translation-row:has-text({name})", "[role=row]:has-text({name})"]
+  metadata_add: ["#metadata-add", ".metadata-cell ytcp-button", "ytcp-button[aria-label*='title and description' i]"]
+  captions_add: ["#captions-add", ".captions-cell ytcp-button", "ytcp-button[aria-label*='subtitles' i]"]
+  title_input: ["#translated-title textarea", "#translated-title #textbox"]
+  description_input: ["#translated-description textarea", "#translated-description #textbox"]
+  publish: ["ytcp-button#publish-button", "#publish-button", "ytcp-button:has-text('Publish')"]
+  upload_file: ["#choose-upload-file", "ytcp-ve:has-text('Upload file')"]
+  with_timing: ["tp-yt-paper-radio-button[name=WITH_TIMING]", "tp-yt-paper-radio-button:has-text('With timing')"]
+  continue: ["ytcp-button#confirm-button", "ytcp-button:has-text('Continue')"]
+  file_input: ["ytgn-captions-file-upload input[type=file]", "input[type=file][accept*='.srt']"]  # attached
+  published: ["ytgn-video-translation-row:has-text({name}) :text-is('Published')", "[role=row]:has-text({name}) :text-is('Published')"]
+
+analytics:
+  # Advanced mode, filled with: studio, channel_id, entity_type, entity_id, time_period, metrics
+  # (as &t_metrics=… pairs) and dimension. [guess] from Studio's own explore links.
+  explore_url: "{studio}/channel/{channel_id}/analytics/tab-overview/period-default/explore?entity_type={entity_type}&entity_id={entity_id}&time_period={time_period}&explore_type=TABLE_AND_CHART&metric=VIEWS&granularity=DAY{metrics}&dimension={dimension}&o_column=VIEWS&o_direction=ANALYTICS_ORDER_DIRECTION_DESC&hl=en"
+  engagement_url: "{studio}/video/{video_id}/analytics/tab-engagement/period-default?hl=en"
+  periods: {last_7_days: week, last_28_days: 4_weeks, last_90_days: quarter, lifetime: lifetime}
+  metrics: [VIEWS, ENGAGED_VIEWS, WATCH_TIME, AVERAGE_WATCH_TIME, AVERAGE_WATCH_PERCENTAGE,
+            VIDEO_THUMBNAIL_IMPRESSIONS, VIDEO_THUMBNAIL_IMPRESSIONS_VTR, SHORTS_FEED_IMPRESSIONS_VTR,
+            RATINGS_LIKES, COMMENTS, SHARINGS, SUBSCRIBERS_GAINED, TOTAL_ESTIMATED_EARNINGS, RPM]
+  dimensions: {video: VIDEO, country: COUNTRY, traffic: TRAFFIC_SOURCE_TYPE}
+  table_ready: ["yta-explore-table", "yta-explore-page", "#explore-table"]
+  export_button: ["#export-button", "ytcp-icon-button[aria-label='Export current view']", "[aria-label='Export current view']"]
+  export_csv: ["tp-yt-paper-item:has-text('Comma-separated values')", "[role=menuitem]:has-text('.csv')"]
+  json_url_contains: "/youtubei/v1/yta_web/"     # best-effort JSON: these responses are saved and scanned
+  # CSV header (English) → snapshot field; the first header present wins. [guess]
+  columns:
+    views: ["Views"]
+    engaged_views: ["Engaged views"]
+    watch_hours: ["Watch time (hours)"]
+    avg_view_duration_s: ["Average view duration"]
+    avg_view_pct: ["Average percentage viewed (%)"]
+    impressions: ["Impressions"]
+    ctr_pct: ["Impressions click-through rate (%)"]
+    viewed_vs_swiped_pct: ["Stayed to watch (%)", "Viewed (vs. swiped away) (%)"]
+    likes: ["Likes"]
+    comments: ["Comments added", "Comments"]
+    shares: ["Shares"]
+    subscribers_gained: ["Subscribers gained"]
+    estimated_revenue_usd: ["Estimated revenue (USD)", "Your estimated revenue (USD)"]
+    rpm_usd: ["RPM (USD)"]
+  id_columns:
+    video_id: ["Content", "Video"]
+    title: ["Video title"]
+    published_at: ["Video publish time"]
+    duration_s: ["Duration"]
+    country: ["Geography", "Country"]
+    source: ["Traffic source"]
+    date: ["Date"]
+
+search:
+  consent_reject:
+    - "button[aria-label^='Reject all']"
+    - "form[action*='consent'] button:has-text('Reject all')"
+  results_ready: ["ytd-search", "#contents ytd-video-renderer", "ytd-item-section-renderer"]
+  # sp= filters (protobuf field numbers), read from the filter menu's own links on 2026-11-28.
+  sort: {relevance: 0, rating: 1, upload_date: 2, popularity: 3, view_count: 3}
+  upload_date: {hour: 1, today: 2, week: 3, month: 4, year: 5}
+  type: {video: 1, channel: 2, playlist: 3, movie: 4, shorts: 9}
+
+# English names Studio shows for a language code (video language, translations, subtitles).
+languages:
+  en: English
+  hi: Hindi
+  es: Spanish
+  fr: French
+  de: German
+  pt: Portuguese
+  ja: Japanese
+  ko: Korean
+  id: Indonesian
+  it: Italian
+  ar: Arabic
+  ru: Russian
+  bn: Bengali
+  ta: Tamil
+  te: Telugu
+  mr: Marathi
+  tr: Turkish
+  vi: Vietnamese
+  pl: Polish
+  nl: Dutch
+  zh: Chinese
+
+texts:
+  caption_certification: "This content has never aired on television in the U.S."
+  uploading: "(?i)uploading"
+  checks_done: "(?i)checks complete"
+  # a result (found / claim / restriction) that is not "No issues found" / "No copyright issues found"
+  checks_issue: "(?i)^(?!.*\\bno (?:copyright )?issues found)(?=.*(?:found|claim|restrict)).*(?:copyright|issues? found|restrict)"
+  daily_limit: "(?i)daily upload limit"
