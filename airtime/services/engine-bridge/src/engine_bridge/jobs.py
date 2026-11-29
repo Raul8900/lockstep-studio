@@ -29,6 +29,8 @@ RESUME_REASONS = {"rate_limited": "its Claude account hit a usage limit",
                   "auth_failed": "its Claude account was signed out"}
 
 
+ACCOUNT_RECHECK_S = 300  # how often a job waiting for a Claude account asks again
+
 class JobError(Exception):
     def __init__(self, code: str, message: str, status: int = 409, details=None):
         super().__init__(message)
@@ -326,6 +328,9 @@ class JobManager:
                 await self._wait_for_account(job, e)
                 exclude = []
                 continue
+            if job.get("retry_at"):
+                job["retry_at"] = None
+                self.store.save_job(job)
             rec["_sessions"] = rec.get("_sessions", 0) + 1
             result = await self._one_session(job, n, wt, slug, task + (resume_note(resume, slug) if resume else ""),
                                              lease)
@@ -348,14 +353,15 @@ class JobManager:
                            details={"outcome": result.outcome, "exit_code": result.exit_code})
 
     async def _wait_for_account(self, job: dict, e: NoAccount) -> None:
+        """Wait for an account, but ask again every few minutes: another account may be signed in
+        or come back from its cooldown long before the earliest known reset."""
         retry_at = e.retry_at or now() + timedelta(minutes=self.s.cooldown_default_min)
-        job["retry_at"] = iso(retry_at)
-        self.store.save_job(job)
-        self.emit(job, "log", {"message": "waiting for a Claude account", "reason": str(e),
-                               "retry_at": job["retry_at"]})
-        await asyncio.sleep(max(5.0, (retry_at - now()).total_seconds()))
-        job["retry_at"] = None
-        self.store.save_job(job)
+        if job.get("retry_at") != iso(retry_at):
+            job["retry_at"] = iso(retry_at)
+            self.store.save_job(job)
+            self.emit(job, "log", {"message": "waiting for a Claude account", "reason": str(e),
+                                   "retry_at": job["retry_at"]})
+        await asyncio.sleep(min(ACCOUNT_RECHECK_S, max(5.0, (retry_at - now()).total_seconds())))
 
     async def _one_session(self, job: dict, n: int, wt: Path, slug: str, prompt: str, lease):
         rec = self._rev(job, n)
