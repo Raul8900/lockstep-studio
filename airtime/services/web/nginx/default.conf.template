@@ -1,0 +1,45 @@
+# Rendered by envsubst at container start. Compose runs this with network_mode: host, so it binds
+# loopback only. CONTROL_URL has no trailing slash: /api/... is passed to control unchanged.
+server {
+    listen 127.0.0.1:${WEB_PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # control: JSON, the SSE streams (/api/events, /api/productions/{id}/live) and /api/files with Range.
+    location /api/ {
+        proxy_pass ${CONTROL_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_request_buffering off;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+        client_max_body_size 64m;
+    }
+
+    # Hashed build assets never change.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Client-side routes fall back to the app; index.html is always revalidated.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}
