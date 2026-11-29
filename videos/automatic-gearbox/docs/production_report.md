@@ -4,13 +4,13 @@ All figures in the numbered sections were measured on the delivered file by `eng
 
 ## 1. Deliverable
 
-`automatic_gearbox_vertical.mp4` — 65.8 MB, 50.03 s (0:50.0).
+`automatic_gearbox_vertical.mp4` — 65.7 MB, 50.03 s (0:50.0).
 
 | Requirement | Measured | Result |
 |---|---|---|
 | 1080 × 1920, 9:16 portrait | 1080 × 1920, 9:16 | PASS |
 | 30 fps or higher | 30 fps constant, 1501 frames | PASS |
-| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 10.24 Mbps | PASS |
+| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 10.22 Mbps | PASS |
 | AAC audio | AAC-LC, 48 kHz, 2 ch, 269 kbps | PASS |
 | MP4 container | MP4 (ISO BMFF), index at the front for streaming: yes | PASS |
 | 60 s maximum | 50.03 s | PASS |

@@ -1,10 +1,10 @@
 {
  "file": {
   "path": "dist/automatic_gearbox_vertical.mp4",
-  "size_mb": 65.8,
+  "size_mb": 65.7,
   "container": "QuickTime / MOV",
   "duration_s": 50.033,
-  "overall_bitrate_mbps": 10.51,
+  "overall_bitrate_mbps": 10.5,
   "faststart": true
  },
  "video": {
@@ -17,7 +17,7 @@
   "pix_fmt": "yuv420p",
   "fps": 30.0,
   "frames": 1501,
-  "bitrate_mbps": 10.24,
+  "bitrate_mbps": 10.22,
   "color": "bt709/bt709/bt709 tv"
  },
  "audio": {
@@ -32,8 +32,8 @@
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.991978,
-  "psnr_avg_db": 47.56809
+  "ssim_all": 0.991984,
+  "psnr_avg_db": 47.567709
  },
  "loudness": {
   "integrated_lufs": -14.0,
