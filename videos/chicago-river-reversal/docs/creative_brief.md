@@ -154,7 +154,15 @@ transition sentences.
 
 ## Look
 
-To be decided at step 2/3 (`style.json`): clean stylised 3D, matte, not photoreal or shiny.
+`style.json` → **museum-model-1900**. The 3D world is a clean, matte relief model under soft
+daylight: warm sand land, a green ridge, deep teal lake and river water, off-white city blocks,
+no gloss, reflections or photoreal water (the channel's research: stylised beats shiny). The
+1900 photogravures get their own warm sepia grade (contrast 1.12, saturation 0.6, sepia 0.32)
+and sit as framed prints over the dimmed model, so archive and animation read as one film; the
+time-lapse of today gets a light grade. Captions are the skill defaults (white, key word in warm
+yellow `#FFC94A`); overlay colours are roles: accent yellow for dates and distances, alert red
+for deaths and filth, subject blue for water and run-off. Cuts by default; flash or dip only on
+the photographs.
 
 ## Sound and voice
 

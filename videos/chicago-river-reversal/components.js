@@ -211,7 +211,7 @@ function chicagoWorld() {
       fog.near = lerp(40, 400, wide); fog.far = lerp(260, 1400, wide);
       const dug = K.canalDug(t), sew = K.sewage(t), ph = K.phase(t);
       canal.visible = dug > 0; mud.visible = dug === 0;
-      riverM.color.set(CH.WATER).lerp(new T.Color(CH.SEWAGE), 0.75 * sew);
+      riverM.color.set(CH.WATER).lerp(new T.Color(CH.SEWAGE), 0.5 * sew);
       /* chevrons on the river: spacing PATH.L / NCH, moving with the flow */
       const sp = PATH.L / NCH, spd = 0.42;
       for (let i = 0; i < NCH; i++) {

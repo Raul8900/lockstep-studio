@@ -10,40 +10,40 @@ Every claim is in docs/sources.md (facts table).
 VOICE = "af_heart"
 SPEED = 1.15
 LEAD_IN = 0.25
-TAIL = 2.0
+TAIL = 1.0
 
 BEATS = [
     {"id": "hook", "title": "Backwards", "takes": [
-        ("January 2nd, 1900. {p:0.2} That's the day Chicago made its river flow backwards.", 0.35),
+        ("January second, 1900. {p:0.2} That's the day Chicago made its river flow backwards.", 0.25),
     ]},
     {"id": "sewer", "title": "The sewer and the tap", "takes": [
         ("For decades, the river carried the city's sewage into Lake Michigan.", 0.20),
-        ("And two miles out, the city drank from the same lake.", 0.35),
+        ("And two miles out, the city drank from the same lake.", 0.25),
     ]},
     {"id": "typhoid", "title": "The cost", "takes": [
-        ("In one year, typhoid killed nearly two thousand people here.", 0.55),
+        ("In one year, typhoid killed nearly two thousand people here.", 0.4),
     ]},
     {"id": "ridge", "title": "The ridge", "takes": [
         ("But just west of the city ran a ridge only about fifteen feet high.", 0.20),
-        ("One side drained to the lake. {p:0.15} The other, to the Mississippi.", 0.40),
+        ("One side drained to the lake. {p:0.15} The other, to the Mississippi.", 0.30),
     ]},
     {"id": "cut", "title": "The cut", "speed": 1.03, "takes": [
-        ("So they cut through it: a canal twenty-eight miles long, dug below the level of the lake.", 0.35),
-        ("Now the lake was the high ground. {p:0.25} And water runs downhill.", 1.60),
+        ("So they cut through it: a canal twenty-eight miles long, dug below the level of the lake.", 0.25),
+        ("Now the lake was the high ground. {p:0.25} And water runs downhill.", 1.40),
     ]},
     {"id": "dig", "title": "The real dig", "takes": [
         ("Giant machines and dynamite took eight years to carve it.", 1.80),
     ]},
     {"id": "dam", "title": "The last dam", "takes": [
         ("That January morning, they broke the last dam.", 0.40),
-        ("The river turned around.", 1.40),
+        ("The river turned around.", 1.20),
     ]},
     {"id": "missouri", "title": "Downstream", "takes": [
-        ("Downstream, Missouri sued, claiming fifteen hundred tons of filth a day.", 0.30),
-        ("The Supreme Court threw the case out.", 0.50),
+        ("Downstream, Missouri sued, claiming fifteen hundred tons of filth a day.", 0.20),
+        ("The Supreme Court threw the case out.", 0.40),
     ]},
     {"id": "today", "title": "Still backwards", "takes": [
-        ("Today, it still flows the wrong way. {p:0.2} A hundred and twenty-six years, and counting.", 1.20),
+        ("Today, it still flows the wrong way. {p:1.1} A hundred and twenty-six years, and counting.", 0.80),
     ]},
 ]
 

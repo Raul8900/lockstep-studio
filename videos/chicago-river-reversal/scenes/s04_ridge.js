@@ -26,7 +26,7 @@
       ctx.beginPath(); ctx.moveTo(x - 22, top[1]); ctx.lineTo(x, top[1]); ctx.lineTo(x, base[1]); ctx.lineTo(x - 22, base[1]); ctx.stroke(); ctx.restore();
       text(ctx, '≈15 FT', x + 18, (top[1] + base[1]) / 2 + 24, { size: 66, weight: 900, family: F.disp, color: COL.accent, alpha: kb, stroke: 'rgba(0,0,0,0.6)', strokeW: 10 });
     }
-    text(ctx, 'heights exaggerated', W - 70, 1100, { size: 26, weight: 500, color: 'rgba(255,255,255,0.85)', align: 'right', alpha: win(t, c.ridge, c.end, 0.4, 0.3), stroke: 'rgba(0,0,0,0.5)', strokeW: 4 });
+    text(ctx, 'heights exaggerated', 80, 1110, { size: 26, weight: 500, color: 'rgba(255,255,255,0.85)', align: 'left', alpha: win(t, c.ridge, c.end, 0.4, 0.3), stroke: 'rgba(0,0,0,0.5)', strokeW: 4 });
     const kl = tw(t, c.lake - 0.4, c.lake + 0.3, E.lin), km = tw(t, c.miss - 0.4, c.miss + 0.3, E.lin);
     text(ctx, 'TO THE LAKE →', W - 80, 430, { size: 58, weight: 900, family: F.disp, color: COL.subject, align: 'right', alpha: kl, stroke: 'rgba(0,0,0,0.6)', strokeW: 9 });
     text(ctx, '← TO THE MISSISSIPPI', 80, 520, { size: 58, weight: 900, family: F.disp, color: COL.subject, align: 'left', alpha: km, stroke: 'rgba(0,0,0,0.6)', strokeW: 9 });

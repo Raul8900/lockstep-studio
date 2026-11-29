@@ -3,15 +3,54 @@
   "output": "chicago_river_reversal_vertical",
   "max_seconds": 60,
   "chapters": [
-    { "id": "hook",     "mood": "drone" },
-    { "id": "sewer",    "mood": "tension" },
-    { "id": "typhoid",  "mood": "tension" },
-    { "id": "ridge",    "mood": "build" },
-    { "id": "cut",      "mood": "build" },
-    { "id": "dig",      "mood": "build" },
-    { "id": "dam",      "mood": "finale" },
-    { "id": "missouri", "mood": "tension" },
-    { "id": "today",    "mood": "finale" }
+    {
+      "id": "hook",
+      "mood": "drone"
+    },
+    {
+      "id": "sewer",
+      "mood": "dark"
+    },
+    {
+      "id": "typhoid",
+      "mood": "tense"
+    },
+    {
+      "id": "ridge",
+      "mood": "light"
+    },
+    {
+      "id": "cut",
+      "mood": "mechanical"
+    },
+    {
+      "id": "dig",
+      "mood": "build"
+    },
+    {
+      "id": "dam",
+      "mood": "bright"
+    },
+    {
+      "id": "missouri",
+      "mood": "tense"
+    },
+    {
+      "id": "today",
+      "mood": "finale"
+    }
   ],
-  "lint": { "ignore": [ { "rule": "hex-colour", "file": "components.js", "why": "the painted materials of the relief model (lake, land, city, soil), not overlay colours" } ] }
+  "lint": {
+    "ignore": [
+      {
+        "rule": "hex-colour",
+        "file": "components.js",
+        "why": "the painted materials of the relief model (lake, land, city, soil), not overlay colours"
+      }
+    ]
+  },
+  "music": {
+    "track": "lightless-dawn",
+    "start": 0
+  }
 }
