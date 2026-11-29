@@ -1,0 +1,189 @@
+{
+ "meta": {
+  "voice": "draft-estimate",
+  "speed": 1.15,
+  "sample_rate": 24000,
+  "duration": 55.848,
+  "speech_end": 53.848,
+  "word_count": 151
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "Backwards",
+   "t0": 0.25,
+   "t1": 4.459,
+   "speed": 1.15
+  },
+  {
+   "id": "sewer",
+   "title": "The sewer and the tap",
+   "t0": 4.809,
+   "t1": 11.67,
+   "speed": 1.15
+  },
+  {
+   "id": "typhoid",
+   "title": "The cost",
+   "t0": 12.02,
+   "t1": 15.08,
+   "speed": 1.15
+  },
+  {
+   "id": "ridge",
+   "title": "The ridge",
+   "t0": 15.63,
+   "t1": 23.05,
+   "speed": 1.15
+  },
+  {
+   "id": "cut",
+   "title": "The cut",
+   "t0": 23.45,
+   "t1": 32.301,
+   "speed": 1.03
+  },
+  {
+   "id": "dig",
+   "title": "The real dig",
+   "t0": 33.901,
+   "t1": 36.786,
+   "speed": 1.15
+  },
+  {
+   "id": "dam",
+   "title": "The last dam",
+   "t0": 38.586,
+   "t1": 42.532,
+   "speed": 1.15
+  },
+  {
+   "id": "missouri",
+   "title": "Downstream",
+   "t0": 43.932,
+   "t1": 49.348,
+   "speed": 1.15
+  },
+  {
+   "id": "today",
+   "title": "Still backwards",
+   "t0": 49.848,
+   "t1": 53.848,
+   "speed": 1.15
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "January 2nd, 1900. That's the day Chicago made its river flow backwards.",
+   "t0": 0.25,
+   "t1": 4.459,
+   "pause_after": 0.35
+  },
+  {
+   "take": 1,
+   "beat": "sewer",
+   "text": "For decades, the river carried the city's sewage into Lake Michigan.",
+   "t0": 4.809,
+   "t1": 8.544,
+   "pause_after": 0.2
+  },
+  {
+   "take": 2,
+   "beat": "sewer",
+   "text": "And two miles out, the city drank from the same lake.",
+   "t0": 8.744,
+   "t1": 11.67,
+   "pause_after": 0.35
+  },
+  {
+   "take": 3,
+   "beat": "typhoid",
+   "text": "In one year, typhoid killed nearly two thousand people here.",
+   "t0": 12.02,
+   "t1": 15.08,
+   "pause_after": 0.55
+  },
+  {
+   "take": 4,
+   "beat": "ridge",
+   "text": "But just west of the city ran a ridge only about fifteen feet high.",
+   "t0": 15.63,
+   "t1": 19.251,
+   "pause_after": 0.2
+  },
+  {
+   "take": 5,
+   "beat": "ridge",
+   "text": "One side drained to the lake. The other, to the Mississippi.",
+   "t0": 19.451,
+   "t1": 23.05,
+   "pause_after": 0.4
+  },
+  {
+   "take": 6,
+   "beat": "cut",
+   "text": "So they cut through it: a canal twenty-eight miles long, dug below the level of the lake.",
+   "t0": 23.45,
+   "t1": 28.578,
+   "pause_after": 0.35
+  },
+  {
+   "take": 7,
+   "beat": "cut",
+   "text": "Now the lake was the high ground. And water runs downhill.",
+   "t0": 28.928,
+   "t1": 32.301,
+   "pause_after": 1.6
+  },
+  {
+   "take": 8,
+   "beat": "dig",
+   "text": "Giant machines and dynamite took eight years to carve it.",
+   "t0": 33.901,
+   "t1": 36.786,
+   "pause_after": 1.8
+  },
+  {
+   "take": 9,
+   "beat": "dam",
+   "text": "That January morning, they broke the last dam.",
+   "t0": 38.586,
+   "t1": 40.873,
+   "pause_after": 0.4
+  },
+  {
+   "take": 10,
+   "beat": "dam",
+   "text": "The river turned around.",
+   "t0": 41.273,
+   "t1": 42.532,
+   "pause_after": 1.4
+  },
+  {
+   "take": 11,
+   "beat": "missouri",
+   "text": "Downstream, Missouri sued, claiming fifteen hundred tons of filth a day.",
+   "t0": 43.932,
+   "t1": 47.149,
+   "pause_after": 0.3
+  },
+  {
+   "take": 12,
+   "beat": "missouri",
+   "text": "The Supreme Court threw the case out.",
+   "t0": 47.449,
+   "t1": 49.348,
+   "pause_after": 0.5
+  },
+  {
+   "take": 13,
+   "beat": "today",
+   "text": "Today, it still flows the wrong way. A hundred and twenty-six years, and counting.",
+   "t0": 49.848,
+   "t1": 53.848,
+   "pause_after": 1.2
+  }
+ ]
+}

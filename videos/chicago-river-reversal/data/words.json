@@ -1,0 +1,1210 @@
+[
+{
+"w": "January",
+"t0": 0.25,
+"t1": 0.664,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "2nd,",
+"t0": 0.694,
+"t1": 1.053,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "1900.",
+"t0": 1.083,
+"t1": 1.673,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "That's",
+"t0": 1.903,
+"t1": 2.086,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "the",
+"t0": 2.116,
+"t1": 2.299,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "day",
+"t0": 2.329,
+"t1": 2.512,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "Chicago",
+"t0": 2.542,
+"t1": 2.957,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "made",
+"t0": 2.987,
+"t1": 3.285,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "its",
+"t0": 3.315,
+"t1": 3.498,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "river",
+"t0": 3.528,
+"t1": 3.827,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "flow",
+"t0": 3.857,
+"t1": 4.04,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "backwards.",
+"t0": 4.07,
+"t1": 4.429,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "For",
+"t0": 4.809,
+"t1": 4.992,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "decades,",
+"t0": 5.022,
+"t1": 5.496,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 5.526,
+"t1": 5.709,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "river",
+"t0": 5.739,
+"t1": 6.038,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "carried",
+"t0": 6.068,
+"t1": 6.367,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 6.397,
+"t1": 6.58,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "city's",
+"t0": 6.61,
+"t1": 6.908,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "sewage",
+"t0": 6.938,
+"t1": 7.353,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "into",
+"t0": 7.383,
+"t1": 7.681,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "Lake",
+"t0": 7.711,
+"t1": 8.01,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "Michigan.",
+"t0": 8.04,
+"t1": 8.514,
+"beat": "sewer",
+"take": 1,
+"cls": null
+},
+{
+"w": "And",
+"t0": 8.744,
+"t1": 8.927,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "two",
+"t0": 8.957,
+"t1": 9.14,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "miles",
+"t0": 9.17,
+"t1": 9.469,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "out,",
+"t0": 9.499,
+"t1": 9.742,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "the",
+"t0": 9.772,
+"t1": 9.955,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "city",
+"t0": 9.985,
+"t1": 10.284,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "drank",
+"t0": 10.314,
+"t1": 10.497,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "from",
+"t0": 10.527,
+"t1": 10.71,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "the",
+"t0": 10.74,
+"t1": 10.923,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "same",
+"t0": 10.953,
+"t1": 11.252,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "lake.",
+"t0": 11.282,
+"t1": 11.64,
+"beat": "sewer",
+"take": 2,
+"cls": null
+},
+{
+"w": "In",
+"t0": 12.02,
+"t1": 12.203,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "one",
+"t0": 12.233,
+"t1": 12.532,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "year,",
+"t0": 12.562,
+"t1": 12.805,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "typhoid",
+"t0": 12.835,
+"t1": 13.134,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "killed",
+"t0": 13.164,
+"t1": 13.463,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "nearly",
+"t0": 13.493,
+"t1": 13.791,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "two",
+"t0": 13.821,
+"t1": 14.004,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "thousand",
+"t0": 14.034,
+"t1": 14.333,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "people",
+"t0": 14.363,
+"t1": 14.662,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "here.",
+"t0": 14.692,
+"t1": 15.05,
+"beat": "typhoid",
+"take": 3,
+"cls": null
+},
+{
+"w": "But",
+"t0": 15.63,
+"t1": 15.813,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "just",
+"t0": 15.843,
+"t1": 16.027,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "west",
+"t0": 16.057,
+"t1": 16.24,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "of",
+"t0": 16.27,
+"t1": 16.453,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "the",
+"t0": 16.483,
+"t1": 16.666,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "city",
+"t0": 16.696,
+"t1": 16.994,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "ran",
+"t0": 17.024,
+"t1": 17.207,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "a",
+"t0": 17.237,
+"t1": 17.42,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "ridge",
+"t0": 17.45,
+"t1": 17.749,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "only",
+"t0": 17.779,
+"t1": 18.078,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "about",
+"t0": 18.108,
+"t1": 18.407,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "fifteen",
+"t0": 18.437,
+"t1": 18.735,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "feet",
+"t0": 18.765,
+"t1": 18.948,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "high.",
+"t0": 18.978,
+"t1": 19.221,
+"beat": "ridge",
+"take": 4,
+"cls": null
+},
+{
+"w": "One",
+"t0": 19.451,
+"t1": 19.75,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "side",
+"t0": 19.78,
+"t1": 20.079,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "drained",
+"t0": 20.109,
+"t1": 20.407,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "to",
+"t0": 20.437,
+"t1": 20.62,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "the",
+"t0": 20.65,
+"t1": 20.833,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "lake.",
+"t0": 20.863,
+"t1": 21.222,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "The",
+"t0": 21.402,
+"t1": 21.585,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "other,",
+"t0": 21.615,
+"t1": 21.974,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "to",
+"t0": 22.004,
+"t1": 22.187,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "the",
+"t0": 22.217,
+"t1": 22.4,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "Mississippi.",
+"t0": 22.43,
+"t1": 23.02,
+"beat": "ridge",
+"take": 5,
+"cls": null
+},
+{
+"w": "So",
+"t0": 23.45,
+"t1": 23.658,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "they",
+"t0": 23.688,
+"t1": 23.896,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "cut",
+"t0": 23.926,
+"t1": 24.134,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "through",
+"t0": 24.164,
+"t1": 24.371,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "it:",
+"t0": 24.401,
+"t1": 24.669,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "a",
+"t0": 24.699,
+"t1": 24.907,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "canal",
+"t0": 24.937,
+"t1": 25.274,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "twenty-eight",
+"t0": 25.304,
+"t1": 25.77,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "miles",
+"t0": 25.8,
+"t1": 26.137,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "long,",
+"t0": 26.167,
+"t1": 26.435,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "dug",
+"t0": 26.465,
+"t1": 26.673,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "below",
+"t0": 26.703,
+"t1": 27.04,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 27.07,
+"t1": 27.278,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "level",
+"t0": 27.308,
+"t1": 27.645,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "of",
+"t0": 27.675,
+"t1": 27.883,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 27.913,
+"t1": 28.121,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "lake.",
+"t0": 28.151,
+"t1": 28.548,
+"beat": "cut",
+"take": 6,
+"cls": null
+},
+{
+"w": "Now",
+"t0": 28.928,
+"t1": 29.135,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "the",
+"t0": 29.165,
+"t1": 29.373,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "lake",
+"t0": 29.403,
+"t1": 29.74,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "was",
+"t0": 29.77,
+"t1": 29.978,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "the",
+"t0": 30.008,
+"t1": 30.216,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "high",
+"t0": 30.246,
+"t1": 30.454,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "ground.",
+"t0": 30.484,
+"t1": 30.752,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "And",
+"t0": 31.032,
+"t1": 31.24,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "water",
+"t0": 31.27,
+"t1": 31.607,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "runs",
+"t0": 31.637,
+"t1": 31.844,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "downhill.",
+"t0": 31.874,
+"t1": 32.271,
+"beat": "cut",
+"take": 7,
+"cls": null
+},
+{
+"w": "Giant",
+"t0": 33.901,
+"t1": 34.084,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "machines",
+"t0": 34.114,
+"t1": 34.529,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "and",
+"t0": 34.559,
+"t1": 34.742,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "dynamite",
+"t0": 34.772,
+"t1": 35.302,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "took",
+"t0": 35.332,
+"t1": 35.515,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "eight",
+"t0": 35.545,
+"t1": 35.728,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "years",
+"t0": 35.758,
+"t1": 35.941,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "to",
+"t0": 35.971,
+"t1": 36.154,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "carve",
+"t0": 36.184,
+"t1": 36.483,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "it.",
+"t0": 36.513,
+"t1": 36.756,
+"beat": "dig",
+"take": 8,
+"cls": null
+},
+{
+"w": "That",
+"t0": 38.586,
+"t1": 38.769,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "January",
+"t0": 38.799,
+"t1": 39.213,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "morning,",
+"t0": 39.243,
+"t1": 39.602,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "they",
+"t0": 39.632,
+"t1": 39.815,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "broke",
+"t0": 39.845,
+"t1": 40.144,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "the",
+"t0": 40.174,
+"t1": 40.357,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "last",
+"t0": 40.387,
+"t1": 40.57,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "dam.",
+"t0": 40.6,
+"t1": 40.843,
+"beat": "dam",
+"take": 9,
+"cls": null
+},
+{
+"w": "The",
+"t0": 41.273,
+"t1": 41.456,
+"beat": "dam",
+"take": 10,
+"cls": null
+},
+{
+"w": "river",
+"t0": 41.486,
+"t1": 41.784,
+"beat": "dam",
+"take": 10,
+"cls": null
+},
+{
+"w": "turned",
+"t0": 41.814,
+"t1": 42.113,
+"beat": "dam",
+"take": 10,
+"cls": null
+},
+{
+"w": "around.",
+"t0": 42.143,
+"t1": 42.502,
+"beat": "dam",
+"take": 10,
+"cls": null
+},
+{
+"w": "Downstream,",
+"t0": 43.932,
+"t1": 44.291,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "Missouri",
+"t0": 44.321,
+"t1": 44.735,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "sued,",
+"t0": 44.765,
+"t1": 45.008,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "claiming",
+"t0": 45.038,
+"t1": 45.337,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "fifteen",
+"t0": 45.367,
+"t1": 45.665,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "hundred",
+"t0": 45.695,
+"t1": 45.994,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "tons",
+"t0": 46.024,
+"t1": 46.207,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "of",
+"t0": 46.237,
+"t1": 46.42,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "filth",
+"t0": 46.45,
+"t1": 46.633,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "a",
+"t0": 46.663,
+"t1": 46.846,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "day.",
+"t0": 46.876,
+"t1": 47.119,
+"beat": "missouri",
+"take": 11,
+"cls": null
+},
+{
+"w": "The",
+"t0": 47.449,
+"t1": 47.632,
+"beat": "missouri",
+"take": 12,
+"cls": null
+},
+{
+"w": "Supreme",
+"t0": 47.662,
+"t1": 48.077,
+"beat": "missouri",
+"take": 12,
+"cls": null
+},
+{
+"w": "Court",
+"t0": 48.107,
+"t1": 48.29,
+"beat": "missouri",
+"take": 12,
+"cls": null
+},
+{
+"w": "threw",
+"t0": 48.32,
+"t1": 48.503,
+"beat": "missouri",
+"take": 12,
+"cls": null
+},
+{
+"w": "the",
+"t0": 48.533,
+"t1": 48.716,
+"beat": "missouri",
+"take": 12,
+"cls": null
+},
+{
+"w": "case",
+"t0": 48.746,
+"t1": 49.044,
+"beat": "missouri",
+"take": 12,
+"cls": null
+},
+{
+"w": "out.",
+"t0": 49.074,
+"t1": 49.318,
+"beat": "missouri",
+"take": 12,
+"cls": null
+},
+{
+"w": "Today,",
+"t0": 49.848,
+"t1": 50.206,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "it",
+"t0": 50.236,
+"t1": 50.419,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "still",
+"t0": 50.449,
+"t1": 50.632,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "flows",
+"t0": 50.662,
+"t1": 50.845,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "the",
+"t0": 50.875,
+"t1": 51.058,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "wrong",
+"t0": 51.088,
+"t1": 51.271,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "way.",
+"t0": 51.301,
+"t1": 51.544,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "A",
+"t0": 51.774,
+"t1": 51.958,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "hundred",
+"t0": 51.988,
+"t1": 52.286,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "and",
+"t0": 52.316,
+"t1": 52.499,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "twenty-six",
+"t0": 52.529,
+"t1": 52.944,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "years,",
+"t0": 52.974,
+"t1": 53.217,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "and",
+"t0": 53.247,
+"t1": 53.43,
+"beat": "today",
+"take": 13,
+"cls": null
+},
+{
+"w": "counting.",
+"t0": 53.46,
+"t1": 53.818,
+"beat": "today",
+"take": 13,
+"cls": null
+}
+]

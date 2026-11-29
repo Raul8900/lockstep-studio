@@ -1,0 +1,9 @@
+{
+  "name": "museum-model-1900",
+  "about": "A clean, matte relief model of Chicago in 1900 under soft daylight, like a museum table model seen by a moving camera; the 1900 photogravures and today's river get a warm, slightly desaturated grade so they sit in the same film. White captions, key words in warm yellow (skill defaults otherwise).",
+  "palette": { "accent": "#FFC94A", "alert": "#FF6A4D", "good": "#8BE0A4", "subject": "#7FD3EA", "data": "#C9B8FF" },
+  "grade": { "contrast": 1.06, "saturate": 0.9, "brightness": 1.0 },
+  "captions": { "key": "#FFC94A" },
+  "post": { "bloom": 0.1, "vignette": 0.45 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

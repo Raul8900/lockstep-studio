@@ -97,10 +97,10 @@ Modelling references (looked at before modelling; checked against at step 3; not
 
 | Beat | What fills the frame | Camera | Overlay | Media |
 |---|---|---|---|---|
-| hook | 3D: the 1900 city at the lake shore from a low oblique aerial, the river's chevrons running east *into* the lake; on "backwards" they stop and run west. Moving from frame one, no title. | slow dolly along the river toward the lake | date stamp **2 JAN 1900**, top third, clear of the river and the captions | built in code |
+| hook | 3D: the 1900 city seen from the west, looking down the river to the lake and the crib, the river's chevrons running east *into* the lake; on "backwards" they stop and run west. Moving from frame one, no title. | slow dolly along the river toward the lake | date stamp **2 JAN 1900**, top third, clear of the river and the captions | built in code |
 | sewer | 3D: follow the flow out of the river mouth; a brown plume spreads into the lake; pull out to the crib (modelled from ref 7) with its intake tunnel back to shore; the plume drifts toward it | follow, then pull out and rise | dashed line shore → crib, **2 MILES** | built in code |
 | typhoid | 3D: back over the city; about 2,000 small markers rise across the blocks | slow push in, tilting down | **≈2,000** "typhoid deaths, 1891" | built in code |
-| ridge | 3D: swing west to the low ridge; rain falls on it; drops on the east side run to the lake, on the west side to the Des Plaines and the Mississippi | crane up and over the ridge | height bracket **≈15 FT**; two arrows "→ LAKE", "→ MISSISSIPPI" | built in code |
+| ridge | 3D cutaway (the same slice as the next beat, before digging): the lake on the right, the plain, the low ridge (height exaggerated, said on screen), the Des Plaines valley on the left; rain falls on the ridge, the run-off splits right to the lake and left to the Mississippi | slow track along the slice | height bracket **≈15 FT** (lake level to crest); "TO THE LAKE →", "← TO THE MISSISSIPPI" | built in code |
 | cut | 3D cutaway: a slice through the ridge; the dashed lake-surface line carried inland; the canal is cut down through it, its bed under the line; lake water pours in and runs west (held 1.6 s on "water runs downhill") | side tracking shot along the cut, slight orbit | **28 MILES** along the canal; the dashed line labelled "lake level" | built in code |
 | dig | REAL: "Lidgerwood steam dredge and hoist at work", then "1000 lb. dynamite blast" (held 1.8 s on the blast) | slow pan across the dredge panorama; push into the blast | **8 YEARS** (1892–1900), small stamp | `steam-dredge`, `dynamite-blast` (1900 book, PD) |
 | dam | REAL: "Turning in of the water, Jan. 2nd, 1900": the crowd at the cut and the water pouring in; then on "The river turned around" back to the hook's 3D shot, chevrons reversing (held 1.4 s) | push in toward the water; then the hook's dolly | the plate's caption as a small source line | `turning-in-1900` (1900 book, PD) + built in code |
@@ -116,6 +116,10 @@ Media taken (media/credits.json):
 - `south-branch-1900` — Detroit Publishing Co., 1900, PD (Wikimedia) — optional, see below.
 - `crib-stereo` — reference only (500 px).
 - `today-timelapse` — "Chicago River time lapse", Wikimedia, CC BY 3.0, 1920 × 1080, 22 s.
+
+Choices put to the person (step 2 review) — answered: today = real time-lapse then 3D; missouri = 3D only; sewer = 3D only.
+
+Step 3 notes: the ridge beat moved from the plan view into the cutaway (in the plan view a fifteen-foot ridge could not be seen; in the slice it reads at once, and the next beat digs through the same hump). The model's ridge has a gap along the canal's line — the Chicago Portage, which really crossed the moraine through a gap. Scenes are timed from *draft* word timings estimated from the script; `lockstep voice` replaces them at step 4 and every cue follows.
 
 Choices put to the person (step 2 review):
 - **today**: the real time-lapse (proves it is still there; phone quality, shot through glass)
