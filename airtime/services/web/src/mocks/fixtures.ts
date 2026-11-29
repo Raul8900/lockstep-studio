@@ -1208,7 +1208,7 @@ export function overview(): Overview {
             : p.detail.attention_reason === 'hard_gate'
               ? `${p.detail.topic}: every cut failed the accuracy gate. Choose a cut and upload anyway, or revise.`
               : p.detail.attention_reason === 'claude_unavailable'
-                ? `${p.detail.topic}: waiting for a Claude account; retries when "second" comes out of cooldown.`
+                ? `${p.detail.topic}: waiting for a Claude account; retries when "third" comes out of cooldown.`
                 : `${p.detail.topic}: the engine stopped without a cut.`,
         link: `/productions/${p.detail.production_id}`,
       })),
@@ -1253,9 +1253,9 @@ export const SETTINGS: AutopilotSettings = {
 export const ACCOUNTS: ClaudeAccounts = {
   strategy: 'least_used',
   accounts: [
-    { id: 'main', config_dir: '~/.claude', enabled: true, logged_in: false, subscription_type: null, org_name: null, cooling_down_until: null, last_error: 'not signed in', last_used_at: null, usage_5h: { input_tokens: 0, output_tokens: 0, runs: 0 }, usage_7d: { input_tokens: 0, output_tokens: 0, runs: 0 }, discovered: true },
-    { id: 'second', config_dir: '~/.claude-second', enabled: true, logged_in: true, subscription_type: 'team', org_name: 'Team', cooling_down_until: ahead(1.3), last_error: "You've hit your 5-hour limit · resets 2:10am (Asia/Kolkata)", last_used_at: ago(0.4), usage_5h: { input_tokens: 2_140_000, output_tokens: 412_000, runs: 23 }, usage_7d: { input_tokens: 9_800_000, output_tokens: 1_900_000, runs: 131 }, discovered: true },
-    { id: 'third', config_dir: '~/.claude-third', enabled: true, logged_in: true, subscription_type: 'max', org_name: null, cooling_down_until: null, last_error: null, last_used_at: ago(0.05), usage_5h: { input_tokens: 860_000, output_tokens: 190_000, runs: 9 }, usage_7d: { input_tokens: 3_100_000, output_tokens: 640_000, runs: 44 }, discovered: true },
+    { id: 'main', config_dir: '~/.claude', enabled: true, logged_in: true, subscription_type: 'team', org_name: 'Team', cooling_down_until: null, last_error: null, last_used_at: ago(0.05), usage_5h: { input_tokens: 2_140_000, output_tokens: 412_000, runs: 23 }, usage_7d: { input_tokens: 9_800_000, output_tokens: 1_900_000, runs: 131 }, discovered: true },
+    { id: 'second', config_dir: '~/.claude-second', enabled: true, logged_in: false, subscription_type: null, org_name: null, cooling_down_until: null, last_error: 'not signed in', last_used_at: ago(26), usage_5h: { input_tokens: 0, output_tokens: 0, runs: 0 }, usage_7d: { input_tokens: 3_100_000, output_tokens: 640_000, runs: 44 }, discovered: true },
+    { id: 'third', config_dir: '~/.claude-third', enabled: true, logged_in: true, subscription_type: 'max', org_name: null, cooling_down_until: ahead(1.3), last_error: "You've hit your 5-hour limit · resets 2:10am (Asia/Kolkata)", last_used_at: ago(0.4), usage_5h: { input_tokens: 860_000, output_tokens: 190_000, runs: 9 }, usage_7d: { input_tokens: 4_200_000, output_tokens: 810_000, runs: 61 }, discovered: true },
   ],
 }
 
