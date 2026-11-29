@@ -213,3 +213,13 @@ def test_slugify_folds_accents():
 
     assert slugify("Super El Niño 2026: the Pacific just sloshed east") == "super-el-nino-2026-the-pacific-just"
     assert slugify("日本語だけ") == "video"
+
+
+def test_stream_reader_live_turns_and_usage():
+    r = StreamReader(lambda *a, **k: None, lambda *a: None, lambda: None)
+    for i in (1, 1, 2):  # two events of message 1 (streamed blocks), one of message 2
+        r.feed(json.dumps({"type": "assistant", "message": {"id": f"m{i}", "usage": {"input_tokens": 10 * i,
+                                                                                    "output_tokens": i},
+                                                            "content": []}}))
+    assert r.turns() == 2
+    assert r.usage()["input_tokens"] == 30 and r.usage()["output_tokens"] == 3

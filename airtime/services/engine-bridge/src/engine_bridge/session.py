@@ -159,6 +159,10 @@ class StreamReader:
                 if stage and stage != self.get_stage():
                     self.set_stage(stage, {"tool": name, "summary": tool_summary(name, inp)})
 
+    def turns(self) -> int:
+        """Model turns so far (one per assistant message id), before the final result reports them."""
+        return len(self._msg_usage)
+
     def usage(self) -> dict:
         u = (self.result or {}).get("usage")
         if isinstance(u, dict) and u:

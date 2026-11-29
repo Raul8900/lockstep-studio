@@ -43,6 +43,7 @@ class JobManager:
         self._workers: list[asyncio.Task] = []
         self._wake = asyncio.Event()
         self._stopping = False
+        self._live: dict[str, tuple[StreamReader, float]] = {}  # job id -> the session in flight
 
     # --- lifecycle --------------------------------------------------------------------------------
     async def start(self) -> None:
@@ -172,6 +173,16 @@ class JobManager:
     def view(self, job: dict) -> dict:
         out = {k: job.get(k) for k in ("job_id", "request_id", "state", "stage", "revision", "slug", "error",
                                         "retry_at", "claude", "created_at", "updated_at", "engine", "worktree")}
+        live = self._live.get(job["job_id"])
+        if live and out.get("claude"):
+            # The session in flight: add what its stream has reported so far, so the dashboard shows
+            # tokens, turns and time while the engine works (the job record holds finished sessions).
+            reader, t0 = live
+            c, usage = dict(out["claude"]), reader.usage()
+            c["usage"] = {k: (c.get("usage") or {}).get(k, 0) + usage.get(k, 0) for k in USAGE_KEYS}
+            c["turns"] = (c.get("turns") or 0) + reader.turns()
+            c["duration_ms"] = (c.get("duration_ms") or 0) + int((time.monotonic() - t0) * 1000)
+            out["claude"] = c
         out["revisions"] = [{k: v for k, v in r.items() if not k.startswith("_")} for r in job["revisions"]]
         out["artifacts_dir"] = str(self.s.artifacts_dir / job["job_id"])
         return out
@@ -363,10 +374,12 @@ class JobManager:
                                "session": rec["_sessions"], "session_id": session_id})
         transcript = self.s.engine_dir / "transcripts" / job["job_id"] / f"rev-{n}-s{rec['_sessions']}.jsonl"
         t0, result = time.monotonic(), None
+        self._live[job["job_id"]] = (reader, t0)
         try:
             result = await run_session(cmd, cwd=wt, env=env, prompt=prompt, transcript=transcript, reader=reader,
                                        timeout_s=self.s.job_timeout_min * 60 - rec.get("_run_s", 0), watcher=watcher)
         finally:
+            self._live.pop(job["job_id"], None)
             rec["_run_s"] = rec.get("_run_s", 0) + time.monotonic() - t0
             usage = result.usage if result else reader.usage()
             outcome = result.outcome if result and result.outcome in ("ok", "rate_limited", "auth_failed") else (
