@@ -4,7 +4,6 @@ With resume_video_id the same steps run on that video's edit page instead of a n
 import asyncio
 import re
 import time
-from datetime import timedelta
 
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 
@@ -14,7 +13,6 @@ from ..util import now
 from .common import Flow, with_hl
 
 VIDEO_ID_RE = re.compile(r"(?:youtu\.be/|/shorts/|[?&]v=|/video/)([A-Za-z0-9_-]{11})")
-MIN_SCHEDULE_LEAD = timedelta(minutes=15)  # Studio refuses times too close to now
 # Studio shows the schedule in the browser's own time zone: let the browser convert it, as
 # "Nov 30, 2026" and "9:30 PM" (no time zone database needed here).
 LOCAL_TIME_JS = """(iso) => {
@@ -29,9 +27,7 @@ async def run_upload(f: Flow, req: UploadRequest) -> dict:
     """Returns {state, video_id, url}; raises NeedsAttention when Studio does not look as expected."""
     await f.require_studio()
     visibility = "private" if req.dry_run else req.visibility
-    schedule = req.schedule_at if visibility == "public" and not req.dry_run else None
-    if schedule and schedule < now() + MIN_SCHEDULE_LEAD:
-        schedule = None  # the time has passed while waiting: publish now
+    schedule = req.publish_at(now())
 
     if req.resume_video_id:
         video_id = req.resume_video_id

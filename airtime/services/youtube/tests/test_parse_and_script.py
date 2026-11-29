@@ -105,3 +105,37 @@ def test_chrome_script_unknown_profile(tmp_path):
     env = _chrome_dirs(tmp_path) | {"CHROME_PROFILE_NAME": "Nope"}
     out = subprocess.run(["bash", str(SCRIPT), "--dry-run"], env=env, capture_output=True, text=True)
     assert out.returncode != 0 and "0 Chrome profiles are named 'Nope'" in out.stderr
+
+
+def test_publish_at_and_tags():
+    from datetime import UTC, datetime, timedelta
+
+    from youtube.models import UploadRequest
+
+    at = datetime(2026, 11, 29, 10, 7, tzinfo=UTC)
+    base = {
+        "upload_id": "upl_x",
+        "video_path": "/v.mp4",
+        "title": "t",
+        "description": "",
+        "visibility": "public",
+    }
+    assert UploadRequest(**base, schedule_at=at + timedelta(hours=2)).publish_at(at) == at + timedelta(
+        hours=2
+    )
+    assert UploadRequest(**base, schedule_at=at - timedelta(minutes=1)).publish_at(at) is None  # passed: now
+    soon = UploadRequest(**base, schedule_at=at + timedelta(minutes=5)).publish_at(at)
+    assert soon == datetime(2026, 11, 29, 10, 30, tzinfo=UTC)  # too close: the next quarter hour after 15 min
+    assert UploadRequest(**base, schedule_at=at + timedelta(hours=2), dry_run=True).publish_at(at) is None
+    with pytest.raises(ValueError, match="comma"):
+        UploadRequest(**base, tags=["space, science"])
+
+
+def test_checks_issue_and_xpath_names():
+    sel = Selectors.load()
+    issue = sel.text("checks_issue")
+    assert not issue.search("Checks complete. No issues found.")
+    assert not issue.search("Checking for copyright issues")
+    assert issue.search("Checks complete. Copyright-protected content found.")
+    xpath = [c for c in sel.candidates("details.playlist_item", name='It\'s "x"') if c.startswith("xpath=")]
+    assert xpath == ['xpath=//*[normalize-space(text())=concat("It\'s ", \'"\', "x", \'"\', "")]']

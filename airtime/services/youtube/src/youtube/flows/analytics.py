@@ -5,6 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Response
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 
@@ -105,11 +106,15 @@ async def run_analytics(f: Flow, chrome: Chrome, req: SyncRequest) -> dict[str, 
             channel[key] = round(sum(values), 3) if values else None
     dates = sorted(d for r in table["chart"] if (d := parse.column(r, cfg["id_columns"]["date"])))
     end = now().date()
-    start = end - timedelta(days=PERIOD_DAYS.get(req.period, 0))
+    if req.period in PERIOD_DAYS:
+        start = (end - timedelta(days=PERIOD_DAYS[req.period])).isoformat()
+    else:  # lifetime: from the oldest video in the export
+        published = sorted(v["published_at"][:10] for v in videos.values() if v["published_at"])
+        start = published[0] if published else end.isoformat()
     return {
         "taken_at": iso(),
         "period": {
-            "start": dates[0][:10] if dates else start.isoformat(),
+            "start": dates[0][:10] if dates else start,
             "end": dates[-1][:10] if dates else end.isoformat(),
         },
         "channel": channel,
@@ -190,6 +195,8 @@ async def _breakdowns(
         ]
     except NeedsAttention as e:
         missing.append(f"{vid}: countries and traffic sources ({e.message})")
+    except PlaywrightError as e:  # a slow or broken page: keep what was already exported
+        missing.append(f"{vid}: countries and traffic sources ({str(e).splitlines()[0]})")
     first = len(captured)
     try:
         await f.page.goto(

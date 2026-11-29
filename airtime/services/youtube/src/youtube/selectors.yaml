@@ -194,5 +194,6 @@ texts:
   caption_certification: "This content has never aired on television in the U.S."
   uploading: "(?i)uploading"
   checks_done: "(?i)checks complete"
-  checks_issue: "(?i)copyright|(?<!no )issues found|restrict"
+  # a result (found / claim / restriction) that is not "No issues found" / "No copyright issues found"
+  checks_issue: "(?i)^(?!.*\\bno (?:copyright )?issues found)(?=.*(?:found|claim|restrict)).*(?:copyright|issues? found|restrict)"
   daily_limit: "(?i)daily upload limit"

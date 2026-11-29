@@ -16,6 +16,10 @@ from .common import Flow
 INITIAL_DATA = re.compile(r"var ytInitialData\s*=\s*(\{.*?\});\s*</script>", re.S)
 
 
+class InvalidFilter(ValueError):
+    pass
+
+
 def search_url(settings: Settings, sel: Selectors, req: SearchRequest) -> str:
     maps = sel.raw("search")
     for name, value, table in (
@@ -24,7 +28,7 @@ def search_url(settings: Settings, sel: Selectors, req: SearchRequest) -> str:
         ("type", req.filters.type, "type"),
     ):
         if value and value not in maps[table]:
-            raise ValueError(f"unknown {name} filter {value!r}; one of {sorted(maps[table])}")
+            raise InvalidFilter(f"unknown {name} filter {value!r}; one of {sorted(maps[table])}")
     params = {"search_query": req.query, "hl": "en", "gl": req.market}
     if sp := parse.search_sp(req.filters.sort, req.filters.upload_date, req.filters.type, maps):
         params["sp"] = sp

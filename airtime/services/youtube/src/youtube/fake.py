@@ -69,9 +69,7 @@ async def upload(rec: Recorder, req: UploadRequest, delay: float) -> dict:
         await step("select_file", f"video {vid} is uploading ({Path(req.video_path).stat().st_size} bytes)")
     await step("details", req.title)
     await step("more_options", f"{len(req.tags)} tags, language {req.language}, category {req.category}")
-    schedule = req.schedule_at if req.visibility == "public" and not req.dry_run else None
-    if schedule and schedule <= now():
-        schedule = None
+    schedule = req.publish_at(now())
     if schedule:
         await step("schedule", f"scheduled for {iso(schedule)}")
     else:

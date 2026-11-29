@@ -28,6 +28,14 @@ def _merge(base: dict, over: dict) -> dict:
     return base
 
 
+def _xpath_literal(text: str) -> str:
+    if '"' not in text:
+        return f'"{text}"'
+    if "'" not in text:
+        return f"'{text}'"
+    return "concat(" + ", '\"', ".join(f'"{part}"' for part in text.split('"')) + ")"
+
+
 class Selectors:
     def __init__(self, data: dict[str, Any]):
         self.data = data
@@ -51,7 +59,9 @@ class Selectors:
         out = []
         for sel in [value] if isinstance(value, str) else value:
             for k, v in subs.items():
-                sel = sel.replace("{" + k + "}", json.dumps(v, ensure_ascii=False) if k == "name" else v)
+                if k == "name":
+                    v = _xpath_literal(v) if sel.startswith("xpath=") else json.dumps(v, ensure_ascii=False)
+                sel = sel.replace("{" + k + "}", v)
             out.append(sel)
         return out
 

@@ -1,6 +1,7 @@
 """Request and response shapes of contract H (airtime/contracts/youtube.schema.json)."""
 
-from datetime import datetime
+import math
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -15,6 +16,8 @@ def _no_angle_brackets(value: str) -> str:
         raise ValueError("YouTube rejects < and > in titles, descriptions and tags")
     return value
 
+
+MIN_SCHEDULE_LEAD = timedelta(minutes=15)  # Studio refuses a schedule closer to now than this
 
 Title = Annotated[str, Field(min_length=1, max_length=100), AfterValidator(_no_angle_brackets)]
 Description = Annotated[str, Field(max_length=5000), AfterValidator(_no_angle_brackets)]
@@ -56,6 +59,8 @@ class UploadRequest(BaseModel):
     @classmethod
     def _tags(cls, tags: list[str]) -> list[str]:
         tags = [_no_angle_brackets(t.strip()) for t in tags if t.strip()]
+        if any("," in t for t in tags):
+            raise ValueError("a tag cannot contain a comma (Studio splits tags at commas)")
         # Studio counts a tag with a space as quoted, plus a comma between tags: 500 at most.
         if sum(len(t) + (2 if " " in t else 0) for t in tags) + max(len(tags) - 1, 0) > 500:
             raise ValueError("tags exceed YouTube's 500-character limit")
@@ -66,6 +71,17 @@ class UploadRequest(BaseModel):
         if self.schedule_at and self.schedule_at.tzinfo is None:
             raise ValueError("schedule_at needs a time zone (UTC ISO-8601, e.g. 2026-11-29T00:00:00Z)")
         return self
+
+    def publish_at(self, at: datetime) -> datetime | None:
+        """When Studio should publish: None means now. Only a public, non-dry-run upload is
+        scheduled; a time that has passed publishes now; a time closer than Studio allows moves
+        to the next quarter hour after the shortest lead."""
+        if self.dry_run or self.visibility != "public" or not self.schedule_at or self.schedule_at <= at:
+            return None
+        if self.schedule_at >= at + MIN_SCHEDULE_LEAD:
+            return self.schedule_at
+        quarter = math.ceil((at + MIN_SCHEDULE_LEAD).timestamp() / 900) * 900
+        return datetime.fromtimestamp(quarter, UTC)
 
 
 class Step(BaseModel):

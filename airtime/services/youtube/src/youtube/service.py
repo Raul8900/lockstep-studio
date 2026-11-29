@@ -68,27 +68,28 @@ class Service:
         self._clean_old()
         for path in sorted(self.tasks_dir.glob("*.json")):
             try:
-                record = json.loads(path.read_text())
-            except (OSError, ValueError):
-                continue
-            if "upload" in record:
-                status = UploadStatus(**record["upload"])
-                self.requests[status.upload_id] = UploadRequest(**record["request"])
-                self.uploads[status.upload_id] = status
-                if status.state == "queued":
-                    self.queue.put_nowait(status.upload_id)
-                elif status.state == "running":
-                    self._stopped(status, "the youtube service restarted during the upload")
-            elif "sync" in record:
-                sync = SyncStatus(**record["sync"])
-                self.syncs[sync.sync_id] = sync
-                if sync.state in ("queued", "running"):
-                    sync.state, sync.error = (
-                        "failed",
-                        {"code": "interrupted", "message": "the service restarted"},
-                    )
-                    self._save_sync(sync)
+                self._load(json.loads(path.read_text()))
+            except (OSError, ValueError, KeyError, TypeError) as e:  # ValidationError is a ValueError
+                log.warning("skipping unreadable task record %s: %s", path.name, e)
+                path.rename(path.with_suffix(".bad"))
         self._spawn(self._upload_worker())
+
+    def _load(self, record: dict) -> None:
+        if "upload" in record:
+            status = UploadStatus(**record["upload"])
+            request = UploadRequest(**record["request"])
+            self.requests[status.upload_id], self.uploads[status.upload_id] = request, status
+            if status.state == "queued":
+                self.queue.put_nowait(status.upload_id)
+            elif status.state == "running":
+                self._stopped(status, "the youtube service restarted during the upload")
+        elif "sync" in record:
+            sync = SyncStatus(**record["sync"])
+            self.syncs[sync.sync_id] = sync
+            if sync.state in ("queued", "running"):
+                sync.state = "failed"
+                sync.error = {"code": "interrupted", "message": "the service restarted", "details": {}}
+                self._save_sync(sync)
 
     async def stop(self) -> None:
         for task in list(self._background):
@@ -147,8 +148,11 @@ class Service:
     async def session(self, fresh: bool = False) -> dict:
         if self.settings.fake:
             return fake.SESSION
-        if self._session and not fresh and time.monotonic() - self._session[0] < self.settings.session_ttl_s:
-            return self._session[1]
+        if self._session and (
+            self.studio.locked()
+            or (not fresh and time.monotonic() - self._session[0] < self.settings.session_ttl_s)
+        ):
+            return self._session[1]  # while a flow runs, never open a second Studio tab
         try:
             info = await chrome_version(self.settings.cdp_url)
         except Exception:
@@ -258,7 +262,7 @@ class Service:
         async with self.searching:
             return await run_search(self.chrome, self.settings, self.sel, rec, req)
 
-    def calibration_video(self, given: str | None) -> str | None:
+    def _calibration_video(self, given: str | None) -> str | None:
         if given:
             return given
         default = self.settings.root / "calibration.mp4"
@@ -293,7 +297,9 @@ class Service:
 
         async def run(f: Flow) -> list[CalibrationStep]:
             holder.append(Calibration(f))
-            return await run_calibration(holder[0], self.chrome, self.calibration_video(video_path))
+            return await run_calibration(
+                holder[0], self.chrome, await asyncio.to_thread(self._calibration_video, video_path)
+            )
 
         async with self.studio:
             try:

@@ -12,9 +12,10 @@ from starlette.exceptions import HTTPException
 from . import __version__
 from .browser import ChromeUnreachable
 from .config import Settings, get_settings
+from .flows.search import InvalidFilter
 from .models import CalibrateRequest, SearchRequest, SyncRequest, UploadRequest
 from .recorder import NeedsAttention
-from .service import Service
+from .service import Service, error_of
 
 
 class ApiError(Exception):
@@ -72,7 +73,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def readyz() -> JSONResponse:
         """Chrome reachable over CDP and the data folder writable; the YouTube sign-in is
         reported but does not make the service unready (the owner signs in by hand)."""
-        session = await service.session(fresh=True)
+        session = await service.session()
         writable = _writable(settings.root)
         ok = session["chrome"]["reachable"] and writable
         body = {
@@ -133,8 +134,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def search(req: SearchRequest) -> dict:
         try:
             return await service.search(req)
-        except ValueError as e:
+        except InvalidFilter as e:
             raise ApiError(422, "invalid_filter", str(e)) from e
+        except (ChromeUnreachable, NeedsAttention, ApiError):
+            raise
+        except Exception as e:  # a timeout or a page that did not parse
+            _, error = error_of(e)
+            raise ApiError(502, error["code"], error["message"]) from e
 
     @app.post("/v1/calibrate")
     async def calibrate(req: Annotated[CalibrateRequest | None, Body()] = None) -> dict:
