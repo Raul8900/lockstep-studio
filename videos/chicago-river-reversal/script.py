@@ -2,8 +2,8 @@
 
 Then and now (reference/story.md): the dated fact cold → the river carrying sewage into the lake the
 city drinks from → the cost → the low ridge → the cut (the mechanism, given time) → the real
-construction photographs → the dam breaks → the twist downstream → today, which loops back into
-the first line. One number per beat; about 145 words; under 60 seconds with three held moments.
+construction photographs → the dam breaks → the twist downstream → today, ending on a number that runs
+straight into the first line (the B-2 Short's dated-event hook pattern). One number per beat; about 145 words; under 60 seconds with three held moments.
 Every claim is in docs/sources.md (facts table).
 """
 
@@ -14,7 +14,7 @@ TAIL = 2.0
 
 BEATS = [
     {"id": "hook", "title": "Backwards", "takes": [
-        ("On January 2nd, 1900, Chicago made its river flow backwards.", 0.35),
+        ("January 2nd, 1900. {p:0.2} That's the day Chicago made its river flow backwards.", 0.35),
     ]},
     {"id": "sewer", "title": "The sewer and the tap", "takes": [
         ("For decades, the river carried the city's sewage into Lake Michigan.", 0.20),
@@ -43,7 +43,7 @@ BEATS = [
         ("The Supreme Court threw the case out.", 0.50),
     ]},
     {"id": "today", "title": "Still backwards", "takes": [
-        ("Today, the river in the middle of Chicago still flows the wrong way.", 1.20),
+        ("Today, it still flows the wrong way. {p:0.2} A hundred and twenty-six years, and counting.", 1.20),
     ]},
 ]
 

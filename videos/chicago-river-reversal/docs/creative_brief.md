@@ -2,7 +2,11 @@
 
 Requested via another session (29 Nov 2026): a vertical Short, under 60 s, cold open on a dated
 fact, one number per beat, the last line looping into the first, plain title, clean stylised 3D,
-real archive photos of the canal and river where they help. Approval checkpoints: (1) script +
+real archive photos of the canal and river where they help. Test #4 of a 10-video plan: it
+repeats the dated-event hook of #3 (the B-2 Short: "44 hours. That's how long a B-2 bomber stayed
+in the air in October 2001.") and changes nothing else on purpose: voice, music and caption style
+stay at the skill defaults. The first frame already moves and shows the river, never a title;
+labels and numbers stay clear of the subject and the captions. Approval checkpoints: (1) script +
 facts table, (2) references and real media, (3) full-size stills, (4) voice, animation, render.
 
 ## Audience and promise
@@ -30,7 +34,8 @@ Protagonist: the river itself (the hero thing). The mystery in line one: a city 
 backwards, on a date. The escalation: the sewer and the tap are the same lake → people die → the
 clue (a low ridge) → the fix needs no pump, just a cut below the lake → the real dig → the dam
 breaks → the turn: the sewage now goes downstream and Missouri sues → today it still runs "the
-wrong way", which loops into "On January 2nd, 1900, Chicago made its river flow backwards."
+wrong way": "a hundred and twenty-six years, and counting", a number that runs straight into the
+first line, "January 2nd, 1900. That's the day Chicago made its river flow backwards."
 
 | Beat | Job | Its one number |
 |---|---|---|
@@ -42,13 +47,14 @@ wrong way", which loops into "On January 2nd, 1900, Chicago made its river flow 
 | dig | the real thing: archive photos of the cut | 8 years |
 | dam | that morning, the last dam; the river turns around | — |
 | missouri | the twist: the sewage goes downstream; Missouri sues; thrown out | 1,500 tons a day |
-| today | still flowing the wrong way (loops into the hook) | — |
+| today | still flowing the wrong way; ends on a number that loops into the hook | 126 years |
 
 ## Hook
 
-1. **"On January 2nd, 1900, Chicago made its river flow backwards."** Picture: the river in the
-   stylised city, water arrows flowing *in* to the lake, freezing, then reversing. Kept: a dated
-   fact, an impossible claim, a picture that shows it inside two seconds. Answered by "cut".
+1. **"January 2nd, 1900. That's the day Chicago made its river flow backwards."** The B-2 Short's
+   pattern (the number, then "That's…"), repeated on purpose for test #4. Picture from frame one:
+   the river in the stylised city, already moving, its flow arrows running into the lake, then
+   reversing. A dated fact and an impossible claim inside two seconds. Answered by "cut".
 2. "In 1891, typhoid killed nearly two thousand people in Chicago." Strong number, but it opens on
    disease rather than on the hero.
 3. "Chicago's river is only fifteen feet away from flowing to the Gulf of Mexico." Clever but
@@ -68,7 +74,7 @@ To be written at step 2 (references and real media), each shot naming its media.
 
 ## Pacing
 
-Target about 55 s (148 words at `SPEED` 1.15; the cut at 1.03).
+Target about 57 s (151 words at `SPEED` 1.15; the cut at 1.03).
 
 | Beat | Seconds | Pace |
 |---|---|---|
@@ -80,7 +86,7 @@ Target about 55 s (148 words at `SPEED` 1.15; the cut at 1.03).
 | dig | 5 | real photographs; **held 1.8 s** |
 | dam | 4.5 | **held 1.4 s** on "The river turned around" |
 | missouri | 6.5 | steady |
-| today | 5 | last picture held 1.2 s + tail, flowing into the loop |
+| today | 6 | last picture held 1.2 s + tail, flowing into the loop |
 
 The held moments (4.8 s together) are paid for by a one-line hook, a one-line typhoid beat and no
 transition sentences.
@@ -91,7 +97,7 @@ To be decided at step 2/3 (`style.json`): clean stylised 3D, matte, not photorea
 
 ## Sound and voice
 
-af_heart at 1.15, the cut at 1.03. Music and effects decided at step 4.
+Skill defaults, unchanged for the test: af_heart at 1.15 (the cut at 1.03), a licensed Incompetech track, default captions. `git pull origin foundation-v3` before recording (a caption-spacing fix lands there).
 
 ## What would make this fail
 
@@ -100,4 +106,4 @@ af_heart at 1.15, the cut at 1.03. Music and effects decided at step 4.
 - **Wrong numbers.** Every figure is in docs/sources.md; the 1885 myth and the disputed excavation
   volume are left out.
 - **The loop jars.** The last picture must match the first (the same river, the same camera),
-  so "the wrong way" flows into "On January 2nd, 1900".
+  so "a hundred and twenty-six years" runs into "January 2nd, 1900".
