@@ -687,6 +687,8 @@ export interface ClaudeAccount {
   last_used_at?: ISODate | null
   usage_5h?: Partial<AccountUsage> | null
   usage_7d?: Partial<AccountUsage> | null
+  /** true when found by a `discover` pattern (every ~/.claude* folder), false for an explicit entry. */
+  discovered?: boolean
 }
 
 export interface ClaudeAccounts {
