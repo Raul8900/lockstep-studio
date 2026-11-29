@@ -321,10 +321,16 @@ function Accounts({ pool }: { pool: ClaudeAccounts | null }) {
   )
 }
 
+type DoctorReport = { status?: string; summary?: string; checked_at?: string; overlay_files?: number; output?: string }
+
 function Engine({ status }: { status: SystemStatus }) {
   const e = status.engine
   if (!e) return null
-  const doctor = typeof e.doctor === 'string' ? e.doctor : e.doctor ? JSON.stringify(e.doctor) : null
+  // engine-bridge reports the doctor as {status, summary, checked_at, overlay_files, output}; older
+  // reports were a bare string.
+  const report = e.doctor && typeof e.doctor === 'object' ? (e.doctor as DoctorReport) : null
+  const doctor = typeof e.doctor === 'string' ? e.doctor : (report?.status ?? report?.summary ?? null)
+  const overlay = e.overlay_files ?? report?.overlay_files
   const queue = e.queue == null ? null : typeof e.queue === 'object' ? Object.entries(e.queue).map(([k, v]) => `${v} ${k}`).join(' · ') : String(e.queue)
   return (
     <Card title="Engine">
@@ -332,8 +338,24 @@ function Engine({ status }: { status: SystemStatus }) {
         rows={[
           ['Ref', e.ref],
           ['Commit', <Mono>{shortCommit(e.commit)}</Mono>],
-          ['Source', e.source ? `${humanize(e.source)}${e.overlay_files ? ` · ${e.overlay_files} uncommitted files overlaid` : ''}` : '—'],
-          ['Doctor', doctor ? <span className={doctor === 'ok' ? 'text-good-ink' : 'text-warn-ink'}>{doctor}</span> : '—'],
+          ['Source', e.source ? `${humanize(e.source)}${overlay ? ` · ${overlay} uncommitted files overlaid` : ''}` : '—'],
+          [
+            'Doctor',
+            doctor ? (
+              <div>
+                <span className={doctor === 'ok' ? 'text-good-ink' : 'text-warn-ink'}>{doctor}</span>
+                {report?.checked_at ? <span className="text-fg-3"> · checked {fmtRelative(report.checked_at)}</span> : null}
+                {report?.output ? (
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-xs text-fg-3">bin/lockstep doctor</summary>
+                    <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap text-xs text-fg-2">{report.output}</pre>
+                  </details>
+                ) : null}
+              </div>
+            ) : (
+              '—'
+            ),
+          ],
           ['Queue', queue ?? '—'],
         ]}
       />
