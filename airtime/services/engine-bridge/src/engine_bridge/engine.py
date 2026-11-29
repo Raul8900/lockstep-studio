@@ -197,8 +197,8 @@ class Engine:
 
     async def _doctor(self) -> dict:
         if self.s.fake:
-            self.doctor_result = {"status": "ok", "summary": "skipped (AIRTIME_FAKE=1)", "commit": "fake",
-                                  "checked_at": iso()}
+            self.doctor_result = {"status": "ok", "summary": "skipped (AIRTIME_FAKE=1)", "ref": self.s.engine_ref,
+                                  "commit": "fake", "source": self.s.engine_source, "checked_at": iso()}
             return self.doctor_result
         try:
             wt, info = await self.prepare("_probe")
