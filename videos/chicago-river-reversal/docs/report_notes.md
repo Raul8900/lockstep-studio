@@ -33,6 +33,8 @@ Every line is in the facts table in docs/sources.md, each checked against a page
 | Video at 60.8 s | pauses | trimmed setup pauses and the tail; every held moment kept ≥ 1.2 s |
 | “January 2nd” | possible misreading | written out “second” (the transcriber still prints “2”; the word lasts 0.63 s, i.e. “second”) |
 | Real footage under 4 s and talked over | first plan | the time-lapse now runs about 4 s with a 1.1 s held moment |
+| Missouri opened on ~0.5 s of near-empty ground | the pull-out started too low | starts high over the city and canal |
+| Water under “runs downhill” caption; “126 YEARS” touching the footage | framing | camera raised; footage moved down, credit between |
 
 ## Creative self-assessment
 

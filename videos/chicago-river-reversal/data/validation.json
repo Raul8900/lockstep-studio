@@ -1,10 +1,10 @@
 {
  "file": {
   "path": "dist/chicago_river_reversal_vertical.mp4",
-  "size_mb": 58.6,
+  "size_mb": 58.7,
   "container": "QuickTime / MOV",
   "duration_s": 59.2,
-  "overall_bitrate_mbps": 7.92,
+  "overall_bitrate_mbps": 7.93,
   "faststart": true
  },
  "video": {
@@ -17,7 +17,7 @@
   "pix_fmt": "yuv420p",
   "fps": 30.0,
   "frames": 1776,
-  "bitrate_mbps": 7.65,
+  "bitrate_mbps": 7.66,
   "color": "bt709/bt709/bt709 tv"
  },
  "audio": {
@@ -32,8 +32,8 @@
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.993424,
-  "psnr_avg_db": 49.797098
+  "ssim_all": 0.993386,
+  "psnr_avg_db": 49.795741
  },
  "loudness": {
   "integrated_lufs": -14.0,

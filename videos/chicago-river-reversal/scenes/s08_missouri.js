@@ -12,7 +12,7 @@
   sfx(c.out, 'stamp', 0.7);
   addScene('missouri', function (ctx, t) {
     const v = view3d(ctx, world, t, camPath(t, [
-      [c.start, { from: [-6, 9, 16], to: [-10, 0, 7], fov: 42 }],
+      [c.start, { from: [3.5, 14, -4], to: [-12, 0, 12], fov: 44 }],
       [c.sued, { from: [14, 62, -22], to: [-50, 0, 72], fov: 44 }],
       [c.end, { from: [12, 64, -24], to: [-52, 0, 74], fov: 44 }],
     ]));

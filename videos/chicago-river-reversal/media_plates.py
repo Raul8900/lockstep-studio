@@ -26,7 +26,6 @@ PLATES = {
     "turning-in-1900": (30, (1541, 532, 3011, 1864), "Turning in of the water, Jan. 2nd, 1900"),
     "steam-dredge":    (42, (705, 1300, 2885, 2002), "Sec. 5. Lidgerwood steam dredge and hoist at work"),
     "dynamite-blast":  (18, (1526, 103, 2978, 1001), "1000 lb. dynamite blast"),
-    "bear-trap-dam":   (26, (1736, 813, 2979, 2166), "Bear Trap Dam, showing flow of 300,000 cubic feet a minute (Lockport)"),
 }
 
 
