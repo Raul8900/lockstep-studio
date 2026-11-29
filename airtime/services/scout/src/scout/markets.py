@@ -25,8 +25,11 @@ def load_markets(path: Path) -> dict[str, Market]:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
         raise ValueError(f"cannot read {path}: {exc}") from exc
+    rows = data.get("markets") if isinstance(data, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError(f"{path}: expected `markets:` with one mapping per market")
     markets: dict[str, Market] = {}
-    for row in data.get("markets") or []:
+    for row in rows:
         code = str(row.get("code", "")).upper()
         languages = tuple(str(lang).lower() for lang in row.get("languages") or [])
         if len(code) != 2 or not languages:

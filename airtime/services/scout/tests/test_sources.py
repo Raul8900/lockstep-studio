@@ -7,7 +7,9 @@ import pytest
 
 from scout.fake import RECORDINGS
 from scout.http import FetchError
+from scout.markets import load_markets
 from scout.sources import (
+    _rfc822,
     _traffic,
     is_article,
     parse_autocomplete,
@@ -125,3 +127,19 @@ def test_hacker_news_by_points():
     assert ask[0].url == "https://news.ycombinator.com/item?id=7" and ask[0].first_seen == NOW
     with pytest.raises(FetchError):
         parse_hacker_news({"message": "rate limited"}, NOW)
+
+
+@pytest.mark.parametrize("title", ["User_talk:Jimbo_Wales", "Wikipedia_talk:Requests"])
+def test_namespaces_with_underscores_are_not_articles(title):
+    assert not is_article(title)
+
+
+def test_rfc822_minus_zero_is_utc():
+    assert _rfc822("Sun, 29 Nov 2026 10:00:00 -0000") == datetime(2026, 11, 29, 10, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("text", ["- {code: US, languages: [en]}\n", "markets: [US, IN]\n"])
+def test_markets_of_the_wrong_shape(tmp_path, text):
+    (tmp_path / "markets.yaml").write_text(text)
+    with pytest.raises(ValueError):
+        load_markets(tmp_path / "markets.yaml")

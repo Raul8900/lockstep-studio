@@ -74,6 +74,7 @@ class Scout:
         return await self.collector.signals(self.select(codes), max_age_h)
 
     async def probe(self, request: ProbeRequest) -> ProbeResponse:
+        self.select([query.market for query in request.queries])  # raises UnknownMarket
         return await self.prober.probe(request)
 
     def sources(self) -> SourcesResponse:

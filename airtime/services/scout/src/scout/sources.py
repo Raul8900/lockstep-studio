@@ -129,16 +129,19 @@ def _traffic(text: str | None) -> int | None:
 
 def _rfc822(text: str | None) -> datetime | None:
     try:
-        return parsedate_to_datetime(text).astimezone(UTC).replace(microsecond=0)
+        parsed = parsedate_to_datetime(text)
     except (TypeError, ValueError):
         return None
+    if parsed.tzinfo is None:  # "-0000": UTC, not the container's local time
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC).replace(microsecond=0)
 
 
 # --- Wikimedia: most-viewed Wikipedia articles per country and per language wiki --------------
 
-# A namespace prefix: "Special:Search", "Wikipedia:Portada", "विशेष:खोज" (an article title with a
-# colon has a space after it, "Mission:_Impossible").
-_NAMESPACED = re.compile(r"^[^_:]+:[^_]")
+# A namespace prefix: "Special:Search", "User_talk:X", "विशेष:खोज" (an article title with a colon
+# has a space after it, "Mission:_Impossible").
+_NAMESPACED = re.compile(r"^[^:]+:[^_]")
 _MAIN_PAGES = {
     "-", "Main_Page", "メインページ", "मुखपृष्ठ", "Заглавная_страница", "Pagina_principale",
     "Hoofdpagina", "Anasayfa", "الصفحة_الرئيسية",

@@ -3,10 +3,12 @@
 import json
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from conftest import validate
 from scout.api import create_app
+from scout.core import UnknownMarket
 from scout.models import ProbeRequest, SearchResponse, VideoResult
 from scout.probe import probe_stats
 
@@ -91,3 +93,23 @@ def test_api(settings, transport):
         assert bad.status_code == 422 and bad.json()["error"]["code"] == "invalid_request"
         sources = client.get("/v1/sources").json()["sources"]
         assert {s["id"]: s["status"] for s in sources}["google_trends"] == "ok"
+
+
+async def test_unknown_probe_market_is_refused(scout):
+    with pytest.raises(UnknownMarket):
+        await scout.probe(
+            ProbeRequest.model_validate({"queries": [{"query": "x", "market": "UK"}]})
+        )
+
+
+async def test_stale_suggestions_when_autocomplete_fails(scout, transport, clock):
+    await scout.probe(REQUEST)
+    clock.advance(hours=7)  # past the suggestions TTL (6 h), within the search TTL (12 h)
+    transport.override = lambda r: (
+        httpx.Response(429) if r.url.host == "suggestqueries.google.com" else None
+    )
+    probe = (await scout.probe(REQUEST)).probes[0]
+    assert probe.suggestions and probe.missing == []
+    assert [(e.source, e.code) for e in probe.errors] == [("probe_suggestions", "http_429")]
+    health = {source.id: source.status for source in scout.sources().sources}
+    assert health["probe_suggestions"] == "down" and health["youtube_autocomplete"] == "unknown"

@@ -21,7 +21,9 @@ the newest published day (yesterday UTC, or up to `SCOUT_WIKIMEDIA_MAX_LAG_DAYS`
 the first time scout saw the title. Requests carry the User-Agent
 `Airtime/0.1 (self-hosted trend research)` and nothing that identifies the owner. Each host gets
 one request at a time with a minimum gap (Trends 1 s, Wikimedia 0.2 s, autocomplete 0.5 s,
-HN 1 s), and timeouts, 429 and 5xx are retried with backoff (`Retry-After` honoured, at most 30 s).
+HN 1 s), and timeouts, 429 and 5xx are retried with backoff (`Retry-After` honoured, at most 30 s)
+that every caller of that host waits out. The client speaks HTTP/2: Wikimedia's bot filter refuses
+HTTP/1.1 Python clients whose User-Agent has no contact details.
 
 ## API (127.0.0.1:`$SCOUT_PORT`, default 8002)
 
@@ -40,10 +42,12 @@ HN 1 s), and timeouts, 429 and 5xx are retried with backoff (`Retry-After` honou
   views) and `shorts_share` (among results whose kind is known). Queries run one at a time. If
   the youtube service is down, the probe still carries the suggestions, `missing: ["results",
   "stats"]` and the reason in `errors` (stats are then null and `result_count` is left out), and
-  the remaining queries of that request do not wait for it again. Suggestions are cached 6 h,
+  the remaining queries of that request do not wait for it again. If autocomplete fails, an older
+  cached answer is served with the error. A market not in `markets.yaml` → 400 `unknown_market`. Suggestions are cached 6 h,
   search answers 12 h.
 - `GET /v1/sources` → each source's status (`ok`, `degraded`, `down`, `unknown`), last attempt,
-  last success, last error and per-key detail (keys starting `probe:` are probe suggestions).
+  last success, last error and per-key detail; `probe_suggestions` and `youtube_search` are the
+  probe side.
 - `GET /healthz`; `GET /readyz` (markets.yaml readable, cache database answering).
 - Errors: `{"error": {"code", "message", "details"}}`.
 

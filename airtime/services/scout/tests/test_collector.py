@@ -88,3 +88,13 @@ async def test_fake_mode_needs_no_network(settings):
         assert all(pack.items and not pack.errors for pack in response.packs)
     finally:
         await scout.aclose()
+
+
+async def test_an_unexpected_error_costs_only_its_key(scout, transport):
+    transport.override = lambda r: (
+        httpx.Response(200, json={"items": [{"articles": ["not a dict"]}]})
+        if "top-per-country" in r.url.path else None
+    )  # fmt: skip
+    pack = (await scout.signals(["US"])).packs[0]
+    assert [(e.source, e.code) for e in pack.errors] == [("wikimedia_country", "bad_response")]
+    assert {item.source for item in pack.items} >= {"google_trends", "wikimedia_language"}

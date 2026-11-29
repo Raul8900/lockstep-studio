@@ -76,7 +76,9 @@ class Http:
                     raise error
             if attempt == self.retries:
                 raise error
-            await asyncio.sleep(_backoff(response, attempt))
+            if self.polite:  # every caller of this host waits, not only this one
+                at = time.monotonic() + _backoff(response, attempt)
+                self._next_at[host] = max(self._next_at.get(host, 0.0), at)
         raise AssertionError("unreachable")
 
 

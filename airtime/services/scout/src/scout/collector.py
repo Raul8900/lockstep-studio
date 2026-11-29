@@ -4,6 +4,7 @@ fails, the old answer is served as `stale` while it is within max_age_h. A key i
 more often than SCOUT_MIN_REFETCH_S, so a failing source is not hammered."""
 
 import asyncio
+import logging
 import time
 from collections import defaultdict
 from collections.abc import Callable
@@ -23,9 +24,11 @@ from scout.models import (
     SourcesResponse,
 )
 from scout.settings import Settings
-from scout.sources import SOURCES, SOURCES_BY_ID, Source
+from scout.sources import AUTOCOMPLETE, SOURCES, SOURCES_BY_ID, Source
 from scout.store import Entry, Store
 from scout.timeutil import utcnow
+
+log = logging.getLogger("scout")
 
 
 @dataclass
@@ -56,7 +59,7 @@ class Collector:
             dict.fromkeys((src.id, key) for m in markets for src in SOURCES for key in src.keys(m))
         )
         served = await asyncio.gather(
-            *(self._serve(SOURCES_BY_ID[source], key, max_age_s) for source, key in pairs)
+            *(self._serve_safely(SOURCES_BY_ID[source], key, max_age_s) for source, key in pairs)
         )
         by_pair = {(part.source, part.key): part for part in served}
         self.store.prune(self.now() - timedelta(days=self.settings.retention_days))
@@ -83,6 +86,17 @@ class Collector:
             ],
         )
 
+    async def _serve_safely(self, source: Source, key: str, max_age_s: float) -> Served:
+        """One key's trouble (a locked database, a bug) never costs the other keys their data."""
+        try:
+            return await self._serve(source, key, max_age_s)
+        except Exception as exc:
+            log.exception("serving %s/%s failed", source.id, key)
+            error = SourceError(
+                source=source.id, key=key, code="internal", message=f"{type(exc).__name__}: {exc}"
+            )
+            return Served(source.id, key, "failed", error=error)
+
     async def _serve(self, source: Source, key: str, max_age_s: float) -> Served:
         async with self._locks[(source.id, key)]:  # one fetch per key, however many callers
             now = self.now()
@@ -92,11 +106,14 @@ class Collector:
                 return self._cached(source, key, entry, "cached")
             [last] = self.store.health(source.id, key) or [None]
             error = None
-            if last and (now - last.attempted_at).total_seconds() < self.settings.min_refetch_s:
+            since = (now - last.attempted_at).total_seconds() if last else None
+            if since is not None and since < self.settings.min_refetch_s:
                 if not last.ok:  # it failed moments ago: don't ask again yet
+                    wait = int(self.settings.min_refetch_s - since)
                     error = SourceError(
                         source=source.id, key=key, code=last.error_code or "error",
-                        message=f"{last.error} (retried after {self.settings.min_refetch_s} s)",
+                        message=f"{last.error} (last attempt {int(since)} s ago; "
+                        f"not retried for another {wait} s)",
                     )  # fmt: skip
             else:
                 try:
@@ -119,7 +136,9 @@ class Collector:
         try:
             try:
                 fetched = await source.fetch(self.http, key, self.settings, now)
-            except (KeyError, TypeError, ValueError) as exc:  # an answer in an unexpected shape
+            except FetchError:
+                raise
+            except Exception as exc:  # an answer in an unexpected shape
                 raise FetchError("bad_response", f"{type(exc).__name__}: {exc}") from exc
         except FetchError as exc:
             latency = int((time.monotonic() - started) * 1000)
@@ -156,6 +175,7 @@ class Collector:
 
 # Probe-side sources, listed in GET /v1/sources next to the signal sources.
 PROBE_SOURCES = [
+    ("probe_suggestions", "YouTube autocomplete for probe queries", "ttl_suggestions_s"),
     ("youtube_search", "YouTube search through the youtube service", "ttl_youtube_search_s"),
 ]
 
@@ -173,7 +193,9 @@ def sources_health(settings: Settings, store: Store) -> SourcesResponse:
             sid,
             name,
             "probe",
-            f"{settings.youtube_url.rstrip('/')}/v1/search",
+            AUTOCOMPLETE
+            if sid == "probe_suggestions"
+            else f"{settings.youtube_url.rstrip('/')}/v1/search",
             getattr(settings, ttl),
         )
         for sid, name, ttl in PROBE_SOURCES

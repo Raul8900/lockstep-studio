@@ -26,7 +26,7 @@ from scout.store import Store
 from scout.timeutil import utcnow
 
 SEARCH = "youtube_search"
-SUGGESTIONS = "youtube_autocomplete"
+SUGGESTIONS = "probe_suggestions"
 
 
 class Prober:
@@ -74,8 +74,9 @@ class Prober:
         )
         missing, errors = [], []
         if suggest_error:
-            missing.append("suggestions")
             errors.append(suggest_error)
+            if not suggestions:
+                missing.append("suggestions")
         if search_error:
             missing += ["results", "stats"]
             errors.append(search_error)
@@ -95,10 +96,10 @@ class Prober:
         self, q: ProbeQuery, language: str, cache_key: str
     ) -> tuple[list[str], SourceError | None]:
         now = self.now()
-        entry = self.store.get("probe_suggestions", cache_key)
+        entry = self.store.get(SUGGESTIONS, cache_key)
         if entry and entry.age_s(now) < self.settings.ttl_suggestions_s:
             return list(entry.payload), None  # type: ignore[call-overload]
-        health_key = f"probe:{q.market}:{language}"
+        health_key = f"{q.market}:{language}"
         started = time.monotonic()
         try:
             suggestions = await suggest(self.http, q.query, q.market, language)
@@ -106,11 +107,14 @@ class Prober:
             self.store.record(
                 SUGGESTIONS, health_key, now, ok=False, error_code=exc.code, error=exc.message
             )
-            return [], SourceError(
+            error = SourceError(
                 source=SUGGESTIONS, key=health_key, code=exc.code, message=exc.message
             )
+            if entry:  # an older answer beats none; the error says why it is not fresh
+                return list(entry.payload), error  # type: ignore[call-overload]
+            return [], error
         latency = int((time.monotonic() - started) * 1000)
-        self.store.put("probe_suggestions", cache_key, now, suggestions)
+        self.store.put(SUGGESTIONS, cache_key, now, suggestions)
         self.store.record(
             SUGGESTIONS, health_key, now, ok=True, item_count=len(suggestions), latency_ms=latency
         )

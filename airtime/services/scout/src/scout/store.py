@@ -157,7 +157,8 @@ class Store:
         return {row["title"]: from_iso(row["first_seen"]) for row in rows}
 
     def prune(self, before: datetime) -> None:
-        """Forget titles not seen, and cached answers not refreshed, since `before`."""
+        """Forget titles, cached answers and key health not seen or tried since `before`."""
         with self.db:
             self.db.execute("DELETE FROM seen WHERE last_seen < ?", (to_iso(before),))
             self.db.execute("DELETE FROM cache WHERE fetched_at < ?", (to_iso(before),))
+            self.db.execute("DELETE FROM health WHERE attempted_at < ?", (to_iso(before),))
