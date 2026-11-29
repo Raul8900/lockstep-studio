@@ -23,8 +23,16 @@ class FetchError(Exception):
 
 
 class Http:
-    def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
+    def __init__(
+        self,
+        settings: Settings,
+        transport: httpx.AsyncBaseTransport | None = None,
+        *,
+        polite: bool = True,
+    ):
+        """`polite=False` drops the gaps between requests: for recordings and tests only."""
         self.retries = settings.http_retries
+        self.polite = polite
         self.client = httpx.AsyncClient(
             timeout=settings.http_timeout_s,
             headers={"User-Agent": settings.user_agent},
@@ -55,7 +63,7 @@ class Http:
                 except httpx.HTTPError as exc:
                     error = FetchError("network", f"{host}: {type(exc).__name__}: {exc}")
                 finally:
-                    self._next_at[host] = time.monotonic() + min_interval_s
+                    self._next_at[host] = time.monotonic() + (min_interval_s if self.polite else 0)
             if response is not None and response.is_success:
                 return response
             if response is not None:

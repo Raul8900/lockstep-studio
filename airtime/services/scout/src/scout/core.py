@@ -1,6 +1,8 @@
 """Everything scout needs, wired once and shared by the API and the CLI."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 
 import httpx
 
@@ -12,6 +14,7 @@ from scout.models import ProbeRequest, ProbeResponse, SignalsResponse, SourcesRe
 from scout.probe import Prober
 from scout.settings import Settings
 from scout.store import Store
+from scout.timeutil import utcnow
 
 
 class UnknownMarket(ValueError):
@@ -29,19 +32,26 @@ class Scout:
     prober: Prober
 
     @classmethod
-    def open(cls, settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> "Scout":
-        """In fake mode every outbound request is answered by the fake transport (no network)."""
+    def open(
+        cls,
+        settings: Settings,
+        transport: httpx.AsyncBaseTransport | None = None,
+        now: Callable[[], datetime] = utcnow,
+    ) -> "Scout":
+        """In fake mode every outbound request is answered by the fake transport (no network).
+        With a transport given here (tests) or the fake one, there is no real host to wait for."""
+        polite = transport is None and not settings.fake
         if transport is None and settings.fake:
             transport = fake_transport()
         store = Store(settings.cache_path)
-        http = Http(settings, transport)
+        http = Http(settings, transport, polite=polite)
         markets = lambda: load_markets(settings.markets_path)  # noqa: E731 (re-read: it may change)
         return cls(
             settings,
             store,
             http,
-            Collector(settings, store, http),
-            Prober(settings, store, http, markets),
+            Collector(settings, store, http, now),
+            Prober(settings, store, http, markets, now),
         )
 
     async def aclose(self) -> None:
