@@ -39,6 +39,18 @@ load_env() {
   source "$file"
   set +a
   export DOCKER_CONTEXT="${DOCKER_CONTEXT:-default}"
+  use_docker_config
+}
+
+# Docker's own config on this machine sends every registry lookup through Docker Desktop's credential
+# helper, which is not installed, so builds fail before they start. Airtime pulls only public images,
+# so it gives Docker a config of its own without a credential helper (plugins are found in the system
+# folders either way). AIRTIME_DOCKER_CONFIG points it elsewhere.
+use_docker_config() {
+  local dir="${AIRTIME_DOCKER_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/airtime/docker}"
+  mkdir -p "$dir"
+  [[ -f $dir/config.json ]] || echo '{}' >"$dir/config.json"
+  export DOCKER_CONFIG="$dir"
 }
 
 compose() {
@@ -69,8 +81,8 @@ healthy() {  # healthy <service> → 0 when it answers
   port="$(service_port "$svc")"
   case $svc in
     postgres) (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null ;;
-    web) curl -fsS -m 3 -o /dev/null "http://127.0.0.1:$port/" ;;
-    *) curl -fsS -m 3 -o /dev/null "http://127.0.0.1:$port/healthz" ;;
+    web) curl -fsS -m 3 -o /dev/null "http://127.0.0.1:$port/" 2>/dev/null ;;
+    *) curl -fsS -m 3 -o /dev/null "http://127.0.0.1:$port/healthz" 2>/dev/null ;;
   esac
 }
 

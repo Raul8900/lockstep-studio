@@ -80,15 +80,25 @@ wait_until 300 "the upload" uploaded
 api GET "/productions/$PRD" | jq -c '{state, upload: {video_id: .upload.video_id, attempts: (.upload.attempts | length)}}'
 
 step "analytics"
-api POST /analytics/sync '{"period":"last_28_days"}' | jq -c .
+api POST /analytics/sync '{"period":"last_28_days"}' | jq -c '{task_id, state}'
 videos() { api GET /videos | jq -e 'if type == "array" then . else .items end | length > 0'; }
 wait_until 300 "analytics for the video" videos
 VID="$(api GET /videos | jq -r 'if type == "array" then . else .items end | .[0].video_id')"
-api GET "/videos/$VID" | jq -c '{video_id, views: (.snapshots[-1].metrics.views // .metrics.views // null), diagnosis: (.diagnosis.verdict // null)}'
+api GET "/videos/$VID" | jq -c '{video_id, views: (.snapshots[-1].metrics.views // .metrics.views // null)}'
 
-step "learning"
-api POST /learning/run '{}' | jq -c . || fail "learning run failed"
-api GET /learnings | jq -c 'if type == "array" then . else .items end | length as $n | {learnings: $n}'
+step "diagnosis (analyst)"
+api POST "/videos/$VID/diagnose" '{}' | jq -c '{task_id, state}'
+diagnosed() { api GET "/videos/$VID" | jq -e '.diagnosis != null'; }
+wait_until 300 "the diagnosis" diagnosed
+api GET "/videos/$VID" | jq -c '.diagnosis | {verdict, primary_cause, retention_drops: (.retention_drops | length)}'
+
+step "learning (learner)"
+TASK="$(api POST /learning/run '{"force":true}' | jq -r '.task_id')"
+learned() { [[ $(api GET "/tasks/$TASK" | jq -r '.state') =~ ^(succeeded|failed)$ ]]; }
+wait_until 300 "the learning run" learned
+[[ $(api GET "/tasks/$TASK" | jq -r '.state') == succeeded ]] || fail "learning failed: $(api GET "/tasks/$TASK" | jq -c '.error')"
+api GET /learnings | jq -e 'if type == "array" then . else .items end | length > 0' >/dev/null || fail "no learnings after a forced run"
+api GET /learnings | jq -c 'if type == "array" then . else .items end | {learnings: length, first: (.[0] | {statement, current_weight, expires_in_days})}'
 api GET /calibration | jq -c 'keys'
 
 step "events"
