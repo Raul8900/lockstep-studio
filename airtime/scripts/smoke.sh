@@ -101,6 +101,27 @@ api GET /learnings | jq -e 'if type == "array" then . else .items end | length >
 api GET /learnings | jq -c 'if type == "array" then . else .items end | {learnings: length, first: (.[0] | {statement, current_weight, expires_in_days})}'
 api GET /calibration | jq -c 'keys'
 
+step "three failed uploads, then the owner uploads by hand"
+# Fake youtube fails every attempt whose title carries "[fake-fail-upload]" (fake mode only).
+PRD2="$(api POST /productions '{"topic":"Smoke test: an upload that keeps failing"}' | jq -r '.production_id // .id')"
+[[ $PRD2 == prd_* ]] || fail "no production id for the upload-failure run: $PRD2"
+state2() { api GET "/productions/$PRD2" | jq -r '.state'; }
+ready2() { [[ $(state2) =~ ^(awaiting_approval|needs_attention|failed|cancelled)$ ]]; }
+wait_until 900 "the second production to be ready" ready2
+[[ $(state2) == awaiting_approval ]] || fail "second production ended in $(state2)"
+api PUT "/productions/$PRD2/final-kit" '{"title":"Smoke: an upload that keeps failing [fake-fail-upload]"}' >/dev/null
+api POST "/productions/$PRD2/upload" '{}' | jq -c '{state}'
+gave_up() { [[ $(state2) =~ ^(needs_attention|failed|scheduled|published|monitoring)$ ]]; }
+wait_until 600 "three upload attempts" gave_up
+api GET "/productions/$PRD2" | jq -c '{state, attention_reason, attempts: [.upload.attempts[] | {n, state, video_id}]}'
+[[ $(api GET "/productions/$PRD2" | jq -r '.attention_reason') == upload_failed ]] || fail "expected needs_attention: upload_failed"
+api GET "/productions/$PRD2" | jq -e '(.upload.attempts | length) == 3 and ([.upload.attempts[].video_id] | unique | length) == 1' >/dev/null \
+  || fail "expected 3 attempts on one video (resume_video_id), not new uploads"
+VID2="$(api GET "/productions/$PRD2" | jq -r '.upload.attempts[0].video_id')"
+api POST "/productions/$PRD2/mark-uploaded" "{\"video_url\":\"https://youtube.com/shorts/$VID2\"}" | jq -c '{state}'
+[[ $(state2) =~ ^(published|monitoring|scheduled)$ ]] || fail "mark-uploaded left the production in $(state2)"
+api GET "/productions/$PRD2" | jq -c '{state, upload: {video_id: .upload.video_id, manual: .upload.manual}}'
+
 step "events"
 curl -fsS -m 5 -N "$API/events?after=0" 2>/dev/null | head -c 600 || true
 echo

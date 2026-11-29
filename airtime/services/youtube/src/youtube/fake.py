@@ -5,11 +5,12 @@ import asyncio
 import base64
 import hashlib
 import random
+import re
 from pathlib import Path
 
 from .models import CalibrationStep, SearchRequest, SyncRequest, UploadRequest
 from .parse import probe_stats
-from .recorder import Recorder
+from .recorder import NeedsAttention, Recorder
 from .util import iso, now
 
 CHANNEL_ID = "UCFakeAirtimeChannel0001"
@@ -40,6 +41,13 @@ SOURCES = [
 PERIOD_DAYS = {"last_7_days": 7, "last_28_days": 28, "last_90_days": 90, "lifetime": 365}
 
 
+# Fake mode only: a title carrying "[fake-fail-upload]" makes every attempt stop at the Visibility step,
+# and "[fake-fail-upload:N]" the first N attempts of one video, after the video exists (so control learns
+# its id and retries with resume_video_id). The smoke test drives control's three-attempt rule with it.
+FAIL_MARK = re.compile(r"\[fake-fail-upload(?::(\d+))?\]")
+_attempts: dict[str, int] = {}  # video id -> attempts seen
+
+
 def video_id(seed: str) -> str:
     return base64.urlsafe_b64encode(hashlib.sha256(seed.encode()).digest()).decode()[:11]
 
@@ -68,6 +76,13 @@ async def upload(rec: Recorder, req: UploadRequest, delay: float) -> dict:
         rec.set_video(vid)
         await step("select_file", f"video {vid} is uploading ({Path(req.video_path).stat().st_size} bytes)")
     await step("details", req.title)
+    mark = FAIL_MARK.search(req.title)
+    if mark:
+        n = _attempts[vid] = _attempts.get(vid, 0) + 1
+        if mark.group(1) is None or n <= int(mark.group(1)):
+            await rec.step("visibility", False, "fake: the Visibility step did not appear")
+            raise NeedsAttention("selector_not_found", f"fake upload failure on attempt {n} (the title asks for it)",
+                                 {"step": "visibility", "attempt": n})
     await step("more_options", f"{len(req.tags)} tags, language {req.language}, category {req.category}")
     schedule = req.publish_at(now())
     if schedule:

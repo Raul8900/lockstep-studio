@@ -206,3 +206,10 @@ def test_stale_validation_is_not_a_pass(tmp_path):
     h = handoff(1)
     assert not h["qa"]["passed"] and h["status"] == "unfinished"
     assert any("older than this cut" in i for i in h["qa"]["issues"])
+
+
+def test_slugify_folds_accents():
+    from engine_bridge.util import slugify
+
+    assert slugify("Super El Niño 2026: the Pacific just sloshed east") == "super-el-nino-2026-the-pacific-just"
+    assert slugify("日本語だけ") == "video"

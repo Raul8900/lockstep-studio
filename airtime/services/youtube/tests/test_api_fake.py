@@ -79,6 +79,24 @@ def test_schedule_and_resume(client, media):
     assert "open_edit_page" in [s["name"] for s in status["steps"]]
 
 
+
+def test_fake_failure_marker_then_resume(client, media):
+    """Fake mode only: "[fake-fail-upload:2]" fails the first two attempts after the video exists, so
+    the third attempt resumes that same video and succeeds (what control's three-attempt rule does)."""
+    first = upload_body(media, title="A title [fake-fail-upload:2]")
+    client.post("/v1/uploads", json=first)
+    s1 = poll(client, f"/v1/uploads/{first['upload_id']}")
+    assert s1["state"] == "needs_attention" and s1["error"]["code"] == "selector_not_found"
+    vid = s1["video_id"]
+    assert vid
+    second = upload_body(media, title=first["title"], resume_video_id=vid)
+    client.post("/v1/uploads", json=second)
+    assert poll(client, f"/v1/uploads/{second['upload_id']}")["state"] == "needs_attention"
+    third = upload_body(media, title=first["title"], resume_video_id=vid)
+    client.post("/v1/uploads", json=third)
+    s3 = poll(client, f"/v1/uploads/{third['upload_id']}")
+    assert s3["state"] == "published" and s3["video_id"] == vid
+
 def test_upload_validation(client, media):
     r = client.post("/v1/uploads", json=upload_body(media, video_path="/nonexistent/video.mp4"))
     assert r.status_code == 422 and r.json()["error"]["code"] == "file_not_found"

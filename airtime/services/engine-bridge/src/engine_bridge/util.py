@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -35,6 +36,8 @@ def parse_iso(s: str | None) -> datetime | None:
 
 
 def slugify(text: str, limit: int = 40) -> str:
+    # "El Niño" → "el-nino", not "el-ni-o": fold accents to ASCII before dropping what is left.
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "video"
     if len(s) > limit:
         s = s[:limit].rsplit("-", 1)[0] if "-" in s[:limit] else s[:limit]
