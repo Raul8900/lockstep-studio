@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, utils
 
 UPLOAD_LEAD = timedelta(hours=1)  # a scheduled time is at least this far ahead (the upload needs time)
 DUPLICATE_SCORE = 88  # rapidfuzz token_set_ratio at or above which two topics are the same story
@@ -43,6 +43,6 @@ def schedule_time(strategy: str, market: dict | None, after: datetime) -> dateti
 def duplicate_of(topic: str, others: list[str]) -> str | None:
     """The first of `others` that is the same story as `topic`, if any."""
     for other in others:
-        if other and fuzz.token_set_ratio(topic.lower(), other.lower()) >= DUPLICATE_SCORE:
+        if other and fuzz.token_set_ratio(topic, other, processor=utils.default_process) >= DUPLICATE_SCORE:
             return other
     return None
