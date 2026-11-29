@@ -8,8 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from engine_bridge.accounts import (AccountPool, Lease, NoAccount, child_env, classify_failure,
-                                    local_config_dirs, parse_reset)
+from engine_bridge.accounts import (
+    AccountPool,
+    Lease,
+    NoAccount,
+    child_env,
+    classify_failure,
+    local_config_dirs,
+    parse_reset,
+)
 from engine_bridge.handoff import credits_text, script_lines, sources_from_md
 from engine_bridge.session import StreamReader, Watcher, claude_command, stage_for_tool
 from engine_bridge.settings import Settings
