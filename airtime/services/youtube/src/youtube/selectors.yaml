@@ -86,7 +86,7 @@ details:
     - "#caption-certification ytcp-dropdown-trigger"
     - "ytcp-form-select#caption-certification ytcp-text-dropdown-trigger"
   # One item of an open dropdown (language, category, caption certification).
-  option: ["tp-yt-paper-listbox tp-yt-paper-item:text-is({name})", "[role=option]:text-is({name})", "tp-yt-paper-item:has-text({name})"]
+  option: ["ytcp-text-menu yt-formatted-string.item-text:text-is({name})", "tp-yt-paper-listbox tp-yt-paper-item:text-is({name})", "[role=option]:text-is({name})", "tp-yt-paper-item:has-text({name})"]
 
 visibility:
   radio: ["#privacy-radios tp-yt-paper-radio-button[name={visibility}]", "tp-yt-paper-radio-button[name={visibility}]"]  # [seen]
@@ -98,6 +98,7 @@ visibility:
 edit:                                             # a video's edit page (resume_video_id)
   page_ready: ["ytcp-video-metadata-editor #title-textarea #textbox", "#title-textarea #textbox"]
   processing_error: ["ytcp-video-metadata-editor .error-message", "text=Processing abandoned"]  # [guess]
+  edit_draft: ["ytcp-button:has-text('Edit draft')", "button:has-text('Edit draft')"]  # [seen]
   visibility_trigger: ["ytcp-video-metadata-visibility #select-button", "ytcp-video-metadata-visibility ytcp-dropdown-trigger"]  # [guess]
   visibility_done: ["ytcp-video-visibility-select #save-button", "ytcp-video-visibility-select #done-button"]  # [guess]
   save: ["ytcp-button#save", "#save"]                                                         # [seen]

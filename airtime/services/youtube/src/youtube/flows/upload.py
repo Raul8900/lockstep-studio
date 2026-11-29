@@ -41,37 +41,52 @@ async def run_upload(f: Flow, req: UploadRequest) -> dict:
                 "video_broken", f"video {video_id} shows a processing error; upload it again"
             )
         await f.step("open_edit_page", f"resuming video {video_id}")
-        await fill_details(f, req, edit=True)
-        await set_visibility(f, visibility, schedule, edit=True)
-        await f.click("edit.save")
-        await f.find("edit.saved", timeout=60)
-        await f.step("save", "saved")
-        url = await video_url(f, video_id)
+        draft = await f.sel.probe(f.page, "edit.edit_draft")
+        if draft:
+            # A draft (the upload stopped before Publish) has no visibility control on its edit page:
+            # reopen it in the upload dialog and finish the same wizard a new upload goes through.
+            await draft[1].click()
+            await wait_details(f)
+            url = await video_url(f, video_id)
+            await f.step("edit_draft", f"draft {video_id} reopened")
+            await finish_wizard(f, req, visibility, schedule)
+        else:
+            await fill_details(f, req, edit=True)
+            await set_visibility(f, visibility, schedule, edit=True)
+            await f.click("edit.save")
+            await f.find("edit.saved", timeout=60)
+            await f.step("save", "saved")
+            url = await video_url(f, video_id)
     else:
         await f.click("upload.create_button")
         await f.click("upload.upload_menu_item")
         file_input = await f.find("upload.file_input", attached=True)
         await f.step("open_upload_dialog")
         await f.pause(1, 2.5)
-        await file_input.set_input_files(req.video_path)
+        await set_file_by_path(f.page, file_input, req.video_path)
         await wait_details(f)
         url, video_id = await read_video_link(f)
         f.rec.set_video(video_id)
         await f.step("select_file", f"video {video_id} is uploading")
-        await fill_details(f, req, edit=False)
-        await to_visibility_step(f)
-        await set_visibility(f, visibility, schedule, edit=False)
-        await wait_processing(f)
-        await f.click("upload.done_button")
-        await f.click("upload.finished_close", timeout=90)
-        await f.wait_for(lambda: _hidden(f, "upload.dialog"), "the upload dialog closed", timeout=30)
-        await f.step("publish", "dry run: saved as private" if req.dry_run else None)
+        await finish_wizard(f, req, visibility, schedule)
 
     for item in req.localizations:
         await add_localization(f, video_id, item.language, item.title, item.description)
     for caption in req.captions:
         await add_captions(f, video_id, caption.language, caption.path)
     return {"state": "scheduled" if schedule else "published", "video_id": video_id, "url": url}
+
+
+async def finish_wizard(f: Flow, req: UploadRequest, visibility: str, schedule) -> None:
+    """The upload dialog from the details form to Publish: details, visibility, checks, done."""
+    await fill_details(f, req, edit=False)
+    await to_visibility_step(f)
+    await set_visibility(f, visibility, schedule, edit=False)
+    await wait_processing(f)
+    await f.click("upload.done_button")
+    await f.click("upload.finished_close", timeout=90)
+    await f.wait_for(lambda: _hidden(f, "upload.dialog"), "the upload dialog closed", timeout=30)
+    await f.step("publish", "dry run: saved as private" if req.dry_run else None)
 
 
 async def _hidden(f: Flow, key: str) -> bool:
@@ -148,7 +163,8 @@ async def fill_details(f: Flow, req: UploadRequest, edit: bool) -> None:
                 "unknown_language", f"no Studio name for language {req.language!r} in selectors.yaml"
             )
         await f.choose("details.language_trigger", name)
-    if req.captions:
+    # Caption certification only shows on some videos (US TV rules); it is optional, so skip it when absent.
+    if req.captions and await f.sel.probe(f.page, "details.caption_cert_trigger"):
         await f.choose("details.caption_cert_trigger", f.sel.raw("texts.caption_certification"))
     if req.category:
         await f.choose("details.category_trigger", req.category)
@@ -285,3 +301,18 @@ async def add_captions(f: Flow, video_id: str, language: str, path: str) -> None
     await f.click("translations.publish")
     await f.wait_for(lambda: _hidden(f, "translations.publish"), "the subtitles were published", timeout=60)
     await f.step(f"captions_{language}", f"{name}: {path.rsplit('/', 1)[-1]}")
+
+
+async def set_file_by_path(page, file_input, path: str) -> None:
+    """Give Chrome the file by its path over CDP (DOM.setFileInputFiles), so Chrome reads it itself.
+    Playwright's set_input_files streams the bytes when it thinks the browser is elsewhere and refuses
+    files over 50 MB; here Chrome runs on this machine and the data folder has the same path for both."""
+    await file_input.evaluate("el => { window.__airtimeFileInput = el; }")
+    cdp = await page.context.new_cdp_session(page)
+    try:
+        ref = await cdp.send("Runtime.evaluate", {"expression": "window.__airtimeFileInput"})
+        object_id = ref["result"]["objectId"]
+        await cdp.send("DOM.setFileInputFiles", {"files": [path], "objectId": object_id})
+    finally:
+        await page.evaluate("() => { delete window.__airtimeFileInput; }")
+        await cdp.detach()

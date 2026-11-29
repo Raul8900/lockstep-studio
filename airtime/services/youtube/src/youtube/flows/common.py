@@ -111,8 +111,18 @@ class Flow:
     async def choose(self, trigger_key: str, option: str) -> None:
         """Open a dropdown and pick the option whose text is exactly `option`."""
         trigger = await self.click(trigger_key)
-        await self.click("details.option", name=option)
-        await self.wait_for(lambda: _text_has(trigger, option), f"{trigger_key} shows {option!r}")
+        try:
+            await self.click("details.option", name=option, timeout=4)
+        except NeedsAttention:
+            # Studio words options its own way ("Science and technology" for "Science & Technology"):
+            # match ignoring case, with "&" read as "and".
+            option = re.sub(r"\s*&\s*", " and ", option).strip()
+            pattern = "^" + re.escape(option) + "$"
+            loc = self.page.locator(
+                "ytcp-text-menu yt-formatted-string.item-text:visible, tp-yt-paper-item:visible, [role=option]:visible"
+            ).filter(has_text=re.compile(pattern, re.I)).first
+            await loc.click(timeout=8000)
+        await self.wait_for(lambda: _text_has(trigger, option.split(" and ")[0]), f"{trigger_key} shows {option!r}")
 
     async def checked(self, key: str, **subs: str) -> None:
         loc = await self.click(key, **subs)
