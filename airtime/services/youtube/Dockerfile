@@ -5,7 +5,9 @@ FROM python:3.12-slim-bookworm
 ARG AIRTIME_UID=1000
 ARG AIRTIME_GID=1000
 
-COPY --from=ghcr.io/astral-sh/uv:0.7.19 /uv /uvx /bin/
+# libatomic1: the Node.js that the playwright wheel bundles as its driver needs it
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv==0.7.19
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PYTHONUNBUFFERED=1 \
     PATH=/app/.venv/bin:$PATH YOUTUBE_PORT=8003
 

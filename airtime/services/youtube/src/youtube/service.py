@@ -166,8 +166,9 @@ class Service:
                     self.settings, self.sel, self.recorder("session"), page
                 ).open_studio()
                 youtube = {"logged_in": bool(channel_id), "channel_id": channel_id, "channel_name": name}
-            except Exception as e:
+            except Exception as e:  # unknown, not signed out: say why
                 log.warning("session check: %s", e)
+                youtube["error"] = f"the sign-in could not be checked: {str(e).splitlines()[0]}"
             finally:
                 if page:
                     await page.close()
