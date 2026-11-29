@@ -54,8 +54,9 @@ make an alias). Everything binds 127.0.0.1.
 
 `airtime smoke` brings up the `airtime-fake` stack (its own database and `~/.local/share/airtime/fake`),
 runs research → production → two revisions → upload to the fake Studio → analytics → learning, and
-stops it. `airtime --fake up` keeps it running for clicking through the dashboard. Real and fake
-stacks use the same ports, so stop one before starting the other.
+stops it. `airtime --fake up` keeps it running for clicking through the dashboard at
+http://127.0.0.1:18080. The fake stack has its own ports (18000–18004, 18080, Postgres 15433), so it
+runs beside the real one.
 
 ## The engine
 

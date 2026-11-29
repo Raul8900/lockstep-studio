@@ -15,8 +15,8 @@
 #   serve <brain|engine-bridge>   run one host service in the foreground (systemd uses this)
 #   dev <service>          run one service in the foreground for debugging
 #
-# --fake uses .env.fake and the separate `airtime-fake` compose project: no real Claude, YouTube,
-# engine or network. Real and fake stacks share ports, so only one runs at a time.
+# --fake uses .env.fake and the separate `airtime-fake` compose project on ports 18000… (Postgres
+# 15433): no real Claude, YouTube, engine or network. It can run beside the real stack.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
@@ -98,6 +98,8 @@ host_entry() {  # the console script each host service's pyproject defines
 
 write_env() {  # write_env <file> <fake 0|1> <data dir> <dry-run 0|1> <force 0|1>
   local file=$1 fake=$2 data=$3 dry=$4 force=$5 engine_repo uv claude tz host_path dir
+  local o=0  # port offset: the fake stack listens on 18000… so it can run beside the real one
+  if ((fake)); then o=10000; fi
   engine_repo="$(git -C "$ROOT" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
   uv="$(command -v uv || true)"
   claude="$(command -v claude || true)"
@@ -125,20 +127,20 @@ AIRTIME_CLAUDE_BIN=${claude:-claude}
 AIRTIME_CLAUDE_CONFIG_DIRS=
 AIRTIME_UV=$uv
 AIRTIME_HOST_PATH=$host_path
-CONTROL_PORT=8000
-BRAIN_PORT=8001
-SCOUT_PORT=8002
-YOUTUBE_PORT=8003
-ENGINE_BRIDGE_PORT=8004
-WEB_PORT=8080
-POSTGRES_PORT=5433
+CONTROL_PORT=$((o + 8000))
+BRAIN_PORT=$((o + 8001))
+SCOUT_PORT=$((o + 8002))
+YOUTUBE_PORT=$((o + 8003))
+ENGINE_BRIDGE_PORT=$((o + 8004))
+WEB_PORT=$((o + 8080))
+POSTGRES_PORT=$((o + 5433))
 POSTGRES_PASSWORD=airtime
-DATABASE_URL=postgresql+psycopg://airtime:airtime@127.0.0.1:5433/airtime
-CONTROL_URL=http://127.0.0.1:8000
-BRAIN_URL=http://127.0.0.1:8001
-SCOUT_URL=http://127.0.0.1:8002
-YOUTUBE_URL=http://127.0.0.1:8003
-ENGINE_URL=http://127.0.0.1:8004
+DATABASE_URL=postgresql+psycopg://airtime:airtime@127.0.0.1:$((o + 5433))/airtime
+CONTROL_URL=http://127.0.0.1:$((o + 8000))
+BRAIN_URL=http://127.0.0.1:$((o + 8001))
+SCOUT_URL=http://127.0.0.1:$((o + 8002))
+YOUTUBE_URL=http://127.0.0.1:$((o + 8003))
+ENGINE_URL=http://127.0.0.1:$((o + 8004))
 CHROME_PROFILE_NAME=Lockstep-Studio
 AIRTIME_CHROME_USER_DATA_DIR=$HOME/.config/airtime-chrome
 CHROME_CDP_PORT=9222
@@ -188,12 +190,6 @@ cmd_init() {
 
 # ------------------------------------------------------------------------------- up and down
 
-other_mode_running() {
-  local unit
-  if ((FAKE)); then unit="airtime-brain"; else unit="airtime-fake-brain"; fi
-  systemctl --user is-active --quiet "$unit" 2>/dev/null
-}
-
 start_host_service() {
   local svc=$1 unit
   unit="$(unit_name "$svc")"
@@ -229,7 +225,6 @@ wait_healthy() {
 cmd_up() {
   load_env
   docker info >/dev/null 2>&1 || die "Docker Engine is not reachable (DOCKER_CONTEXT=$DOCKER_CONTEXT); is docker.service running?"
-  other_mode_running && die "the $( ((FAKE)) && echo real || echo fake ) stack is running; stop it first: airtime/scripts/airtime $( ((FAKE)) || echo '--fake ' )down"
   mkdir -p "$AIRTIME_DATA_DIR"
   info "containers: ${COMPOSE_SERVICES[*]}"
   compose up -d --build --remove-orphans
