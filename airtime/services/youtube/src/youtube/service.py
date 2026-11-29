@@ -145,12 +145,18 @@ class Service:
             await page.close()
 
     # -- session --------------------------------------------------------------------------------
+    def _session_ttl(self, result: dict) -> float:
+        """A connected session is trusted for session_ttl_s; an unreachable Chrome or a signed-out
+        YouTube only briefly, so starting Chrome or signing in shows up within seconds."""
+        ok = result["chrome"]["reachable"] and result["youtube"].get("logged_in")
+        return self.settings.session_ttl_s if ok else min(10.0, self.settings.session_ttl_s)
+
     async def session(self, fresh: bool = False) -> dict:
         if self.settings.fake:
             return fake.SESSION
         if self._session and (
             self.studio.locked()
-            or (not fresh and time.monotonic() - self._session[0] < self.settings.session_ttl_s)
+            or (not fresh and time.monotonic() - self._session[0] < self._session_ttl(self._session[1]))
         ):
             return self._session[1]  # while a flow runs, never open a second Studio tab
         try:
