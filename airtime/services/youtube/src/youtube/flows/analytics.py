@@ -14,6 +14,7 @@ from .. import parse
 from ..browser import Chrome
 from ..models import SyncRequest
 from ..recorder import NeedsAttention
+from ..selectors import NotFound
 from ..util import iso, now
 from .common import Flow, with_hl
 
@@ -98,8 +99,13 @@ async def run_analytics(f: Flow, chrome: Chrome, req: SyncRequest) -> dict[str, 
 
 
 async def _subscribers(f: Flow) -> float | None:
-    hit = await f.sel.probe(f.page, "session.subscriber_count")
-    return parse.number((await hit[1].inner_text()).split()[0]) if hit else None
+    """The dashboard's "Current subscribers" card, which loads after the page itself."""
+    try:
+        _, loc = await f.sel.find(f.page, "session.subscriber_count", timeout=10)
+    except NotFound:
+        return None
+    words = (await loc.inner_text()).split()
+    return parse.number(words[0]) if words else None
 
 
 async def _export(f: Flow, cfg: dict, period: str, entity_type: str, entity_id: str, channel_id: str, dim: str) -> dict:

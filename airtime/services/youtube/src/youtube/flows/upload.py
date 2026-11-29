@@ -122,6 +122,8 @@ async def fill_details(f: Flow, req: UploadRequest, edit: bool) -> None:
         await f.find("details.advanced")
     await f.checked("details.altered_yes" if req.altered_content else "details.altered_no")
     if edit:  # tags from an earlier attempt are removed first
+        if hit := await f.sel.probe(f.page, "details.tags_clear"):
+            await hit[1].click()
         for _ in range(100):
             if not (hit := await f.sel.probe(f.page, "details.tag_remove")):
                 break

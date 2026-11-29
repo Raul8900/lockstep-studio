@@ -67,9 +67,11 @@ class Selectors:
     ) -> tuple[str, Locator] | None:
         """The first selector that matches now (visible, or only attached), without waiting."""
         for sel in self.candidates(key, **subs):
-            loc = scope.locator(sel).first
+            # Studio keeps hidden copies of many elements: only a visible match counts.
+            base = scope.locator(sel)
+            loc = (base if attached else base.filter(visible=True)).first
             try:
-                if await loc.count() if attached else await loc.is_visible():
+                if await loc.count():
                     return sel, loc
             except PlaywrightError:  # an invalid selector or a page that navigated away
                 continue

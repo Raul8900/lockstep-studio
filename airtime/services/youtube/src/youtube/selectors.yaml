@@ -35,9 +35,12 @@ upload:
     - "ytcp-video-info a[href*='youtu']"
     - ".video-url-fadeable a"
     - "a[href^='https://youtu.be/'], a[href^='https://youtube.com/shorts/']"
-  next_button: ["ytcp-uploads-dialog #next-button", "#next-button"]                           # [seen]
+  next_button: ["ytcp-uploads-dialog #next-button", "#next-button", "xpath=//*[normalize-space(text())='Next']/parent::*[not(@disabled)]"]  # [seen]
   visibility_step: ["#privacy-radios", "ytcp-uploads-review"]                                 # [seen]
-  done_button: ["ytcp-uploads-dialog #done-button", "#done-button"]                           # [seen]
+  done_button:                                                                                 # [seen]
+    - "ytcp-uploads-dialog #done-button"
+    - "#done-button"
+    - "xpath=//*[normalize-space(text())='Publish' or normalize-space(text())='Save' or normalize-space(text())='Schedule']/parent::*[not(@disabled)]"
   # After Publish / Save / Schedule: the share dialog, the "still processing" dialog or the
   # prechecks warning. Its close button ends the upload.
   finished_close:
@@ -55,6 +58,7 @@ details:
   playlist_trigger:                                                                            # [seen]
     - "ytcp-video-metadata-playlists ytcp-dropdown-trigger"
     - "ytcp-video-metadata-playlists .dropdown-trigger-text"
+    - "xpath=//*[normalize-space(text())='Select']"
   playlist_search: ["ytcp-playlist-dialog #search-input", "#search-input"]                    # [seen]
   playlist_item:                                                                               # [seen]
     - "ytcp-playlist-dialog #items label:has-text({name})"
@@ -68,7 +72,8 @@ details:
   altered_yes: ["tp-yt-paper-radio-button[name=VIDEO_HAS_ALTERED_CONTENT_YES]"]               # [seen]
   altered_no: ["tp-yt-paper-radio-button[name=VIDEO_HAS_ALTERED_CONTENT_NO]"]                 # [seen]
   tags_input: ["#tags-container #text-input", "input[aria-label='Tags']", "[aria-label='Tags']"]  # [seen]
-  tag_remove: ["#tags-container ytcp-chip #delete-icon", "#chip-bar ytcp-chip [icon=close]"]  # [guess] edit page
+  tags_clear: ["#tags-container #clear-button"]                                               # [seen] edit page: removes all tags
+  tag_remove: ["#tags-container ytcp-chip #delete-icon", "#chip-bar ytcp-chip [icon=close]"]  # [guess] edit page, one tag
   language_trigger:                                                                            # [seen] by label text
     - "ytcp-form-language-input ytcp-dropdown-trigger"
     - "#language-input ytcp-dropdown-trigger"
