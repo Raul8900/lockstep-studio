@@ -1,0 +1,129 @@
+{
+ "palette": "cinematic",
+ "key": "E minor",
+ "bpm": 92,
+ "motif": {
+  "steps": [
+   2,
+   4,
+   5,
+   4
+  ],
+  "beats": [
+   0.0,
+   0.75,
+   1.5,
+   3.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 5.185,
+   "mood": "drone",
+   "bpm": 92.6,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "i"
+   ]
+  },
+  {
+   "id": "inside",
+   "t0": 5.185,
+   "t1": 10.449,
+   "mood": "mystery",
+   "bpm": 91.2,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "bVI"
+   ]
+  },
+  {
+   "id": "set",
+   "t0": 10.449,
+   "t1": 14.523,
+   "mood": "wonder",
+   "bpm": 88.4,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "bVI"
+   ]
+  },
+  {
+   "id": "low",
+   "t0": 14.523,
+   "t1": 22.443,
+   "mood": "mechanical",
+   "bpm": 90.9,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "i",
+    "bVI"
+   ]
+  },
+  {
+   "id": "direct",
+   "t0": 22.443,
+   "t1": 28.355,
+   "mood": "build",
+   "bpm": 91.3,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "iv",
+    "bVI"
+   ]
+  },
+  {
+   "id": "clutch",
+   "t0": 28.355,
+   "t1": 35.362,
+   "mood": "groove",
+   "bpm": 94.2,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "iv",
+    "bVII"
+   ]
+  },
+  {
+   "id": "converter",
+   "t0": 35.362,
+   "t1": 42.767,
+   "mood": "tense",
+   "bpm": 89.1,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "bII",
+    "i"
+   ]
+  },
+  {
+   "id": "payoff",
+   "t0": 42.767,
+   "t1": 50.025,
+   "mood": "finale",
+   "bpm": 90.9,
+   "key": "E minor",
+   "palette": "cinematic",
+   "chords": [
+    "bVI",
+    "bVII",
+    "I"
+   ]
+  }
+ ]
+}

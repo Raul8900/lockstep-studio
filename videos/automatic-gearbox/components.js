@@ -108,7 +108,7 @@ function gbMotion() {
   /* the oil being sent: feed-line flow 0..1 for C1 and C2 */
   S.feed1 = (t) => Math.max(win(t, c.lock - 0.35, c.lock + 0.5, 0.15, 0.3), win(t, c.oil - 0.3, c.squeeze + 0.9, 0.2, 0.4));
   S.feed2 = (t) => win(t, c.another - 0.4, c.grabs + 0.5, 0.2, 0.4);
-  S.wheelX = (t) => (t < c.pay - 0.2 ? lerp(-16, -2.55, tw(t, c.conv + 0.6, c.idle - 0.4, E.out3)) : -2.55 - 9 * tw(t, c.pay - 0.2, c.ford + 0.6, E.io2));
+  S.wheelX = (t) => (t < c.pay - 0.2 ? lerp(-16, -2.55, tw(t, c.conv + 0.6, c.idle - 0.4, E.out3)) : -2.55 - 40 * tw(t, c.pay - 0.2, c.ford + 0.9, E.in2));
   S.cloneIn = (j, t) => pop3(t, c.ford + 0.5 + 0.22 * (j - 1), 0.5);
   return (_GBM = S);
 }

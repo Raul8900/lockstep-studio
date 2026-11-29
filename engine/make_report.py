@@ -86,8 +86,16 @@ if MUS.get("track"):
     _tc = (json.load(open(ROOT / "media/credits.json", encoding="utf-8")) if (ROOT / "media/credits.json").exists() else {}).get(MUS["track"], {})
     w(f"| Music | Licensed track: “{_tc.get('title', MUS['track'])}” by {_tc.get('author', 'unknown')} ({_tc.get('licence', 'licence not recorded')}), "
       f"from {_tc.get('source', 'its source').capitalize()}, from {MUS.get('start', 0):g} s; levelled against the voice, ducked under speech, faded in. Chosen from its description, not by ear. |")
+elif MUS.get("engine", "score") != "synth" and (ROOT / "data/music_plan.json").exists():
+    # the composed score (engine/audio/score.py): what it chose is in data/music_plan.json
+    _mp = json.load(open(ROOT / "data/music_plan.json", encoding="utf-8"))
+    _moods = " → ".join(dict.fromkeys(s.get("mood", "?") for s in _mp.get("scenes", [])))
+    w(f"| Music | Composed for this video by the score engine: palette `{_mp.get('palette', '?')}`, {_mp.get('key', '?')}, about {_mp.get('bpm', '?')} BPM, "
+      f"a chord plan per chapter from its mood ({_moods}), played through the GeneralUser GS sample bank; ducked under speech. Checked by its plan and by measurement, not by ear. |")
 else:
-    w(f"| Music | Original, synthesised at {MUS.get('bpm', 100):g} BPM ({MUS.get('kit', 'synth')} kit" + (f", transposed {MUS['transpose']:+g} semitones" if MUS.get("transpose") else "")
+    _bpm = MUS.get("bpm", 100)
+    _bpm = f"{_bpm:g}" if isinstance(_bpm, (int, float)) else str(_bpm)
+    w(f"| Music | Original, synthesised at {_bpm} BPM ({MUS.get('kit', 'synth')} kit" + (f", transposed {MUS['transpose']:+g} semitones" if MUS.get("transpose") else "")
       + "), arranged per chapter from the moods in video.json, ending on a held major chord. |")
 w(f"| Sound design | {A['sfx_cues']} synthesised cues, emitted by the animation code at the same cue times as the visuals. |")
 MEDIA_CR = json.load(open(ROOT / "media/credits.json", encoding="utf-8")) if (ROOT / "media/credits.json").exists() else {}

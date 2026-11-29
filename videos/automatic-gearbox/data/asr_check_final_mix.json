@@ -1,0 +1,12 @@
+{
+ "wer_percent": 1.45,
+ "ref_words": 138,
+ "errors": 2,
+ "spacing_variants": [
+  "turn out -> turnout"
+ ],
+ "timing_matched_words": 122,
+ "timing_median_ms": -102.55006318092263,
+ "timing_mean_abs_ms": 74.28533741196647,
+ "timing_p95_abs_ms": 197.4999368190762
+}

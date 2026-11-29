@@ -175,3 +175,23 @@ the clutch grabs, ticks on the turn counters, a riser into the payoff, `impact` 
   beat is set "at a red light" today, and the cutaway is labelled as what it is (a 1947 Hydra-Matic).
 - **Frames that look busy or empty on a phone** — the gearset fills the frame in every mechanism shot;
   labels stay above the captions and left of the button column; checked with `still --safe`.
+
+## Retrospective
+
+What worked: building the hero as a real mechanism. The planets' and the ring's angles are derived
+from the sun's and the carrier's (one formula), so the teeth mesh in every frame and the IN / OUT
+gauges count the parts' actual turns — "three turns in, one turn out" is measured on screen, not
+drawn. One bench along one shaft (converter → clutches → gearset → wheel) let the camera travel
+between ideas instead of cutting between worlds, and the colour code (amber in, violet out, red
+held, green locked, teal oil) did the labelling work. The real Hydra-Matic cutaway, with its gears
+and fluid coupling visible, was the right single piece of evidence.
+
+What did not, at first: the first take was 55.7 s; the recogniser caught "can't" being heard as
+"can"; the wheel blocked every face-on shot; hand-placed labels ran off frame; bright role colours
+went pastel under the tone mapping; 36-tooth gears would have strobed at the speed needed for three
+turns. All fixed (docs/report_notes.md). The finished video is 50 s against a 45 s aim.
+
+Next time: decide the bench layout from the camera angles before modelling (where each part must be
+seen from); write labels through a placement helper from the start; choose tooth counts from the
+on-screen speed (under half a tooth a frame) before anything else; record a draft voice before the
+brief's pacing table is final, so the length is known early.
