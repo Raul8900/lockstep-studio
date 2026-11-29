@@ -14,8 +14,8 @@
   addScene('today', function (ctx, t) {
     shots(ctx, t, [
       { at: c.start, draw: (ctx, t, p, local) => {
-        film(ctx, clip, local, { dur: 5.5, push: 0.05, y: 790, width: 1010 });
-        sourceLine(ctx, 'The Chicago River today · Michael Pilat, CC BY 3.0', 1112, 1);
+        film(ctx, clip, local, { dur: 5.5, push: 0.04, y: 855, width: 1000 });
+        sourceLine(ctx, 'The Chicago River today · Michael Pilat, CC BY 3.0', 548, 1);
         years(ctx, t);
       } },
       { at: c.counting - 0.35, cut: 'dip', draw: (ctx, t) => {

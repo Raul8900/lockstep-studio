@@ -14,8 +14,8 @@
     const v = view3d(ctx, world, t, camPath(t, [
       [c.start, { from: [3.2, 3.0, 9.0], to: [-1.2, -0.5, 0], fov: 40 }],
       [c.below, { from: [2.4, 3.0, 9.6], to: [-2.0, -0.6, 0], fov: 40 }],
-      [c.high, { from: [1.6, 3.1, 9.8], to: [-2.6, -0.8, 0], fov: 40 }],
-      [c.end, { from: [-0.6, 3.4, 10.2], to: [-4.0, -1.2, 0], fov: 41 }],
+      [c.high, { from: [1.6, 3.1, 9.8], to: [-2.6, -1.3, 0], fov: 40 }],
+      [c.end, { from: [-0.6, 3.4, 10.2], to: [-4.0, -1.8, 0], fov: 41 }],
     ]));
     if (!v) return;
     withAlpha(ctx, 1 - tw(t, c.below - 0.4, c.below), () => bigNumber(ctx, 28, CX, 360, { p: tw(t, c.miles - 0.2, c.miles + 0.6, E.lin), suffix: ' MILES', count: false, color: 'accent', size: 150,
