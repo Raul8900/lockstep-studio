@@ -130,7 +130,8 @@ const capColor = (v, fallback) => (v ? (COL[v] || v) : fallback);
 function buildCaptions(words, phrases) {
   const caps = []; let wi = 0;
   mctx.font = fontCSS(CAP.weight, CAP.size, CAP.family);
-  const space = mctx.measureText(' ').width * 1.5;
+  /* captions.gap (em) widens the space between words, so the active word's pop never touches its neighbours */
+  const space = mctx.measureText(' ').width * 1.5 + (STYLE.captions.gap || 0) * CAP.size;
   for (const ph of phrases) {
     const parts = ph.trim().split(/\s+/);
     const ws = [];
@@ -198,7 +199,7 @@ function drawCaptions(ctx, t) {
       const C = STYLE.captions, base = capColor(C.fill, COL.white);
       const colr = w.cls ? CAP_COL[w.cls] : base;
       const a = alpha * (state === 0 ? C.future : 1);
-      const s = 1 + 0.075 * k;
+      const s = 1 + (C.pop == null ? 0.05 : C.pop) * k;
       ctx.save();
       ctx.translate(x + w.wdt / 2, y - 5 * k);
       ctx.scale(s, s);

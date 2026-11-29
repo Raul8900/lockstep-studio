@@ -54,7 +54,7 @@ const STYLE = {
   grade: { contrast: 1.06, saturate: 1.08, brightness: 1.0, sepia: 0, tint: null, tintAmount: 0 },
   captions: { font: 'disp', weight: 800, size: 70, lineH: 80, maxW: 820, y: 1265, case: 'none', highlight: 'color',
     future: 1, fill: '#FFFFFF', stroke: 'rgba(0,0,0,0.88)', strokeW: 9, shadow: 0.85, glow: false,
-    key: '#FFD23F', boxText: null, boxRadius: 14 },
+    key: '#FFD23F', boxText: null, boxRadius: 14, gap: 0.2, pop: 0.05 },
   shape: { radius: 18, stroke: 2.5, panelAlpha: 0.85, strokeAlpha: 0.5, shadow: null, line: 'clean' },
   transition: { duration: 0.35, default: 'cut' },
 };
