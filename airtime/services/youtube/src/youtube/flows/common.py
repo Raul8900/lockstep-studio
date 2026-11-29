@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from playwright.async_api import Locator, Page
+from playwright.async_api import TimeoutError as PlaywrightTimeout
 
 from ..config import Settings
 from ..recorder import NeedsAttention, Recorder
@@ -72,7 +73,14 @@ class Flow:
     async def click(self, key: str, **kwargs) -> Locator:
         loc = await self.find(key, **kwargs)
         await self.pause()
-        await loc.click()
+        try:
+            await loc.click()
+        except PlaywrightTimeout as e:
+            raise NeedsAttention(
+                "not_clickable",
+                f"{key} was found but could not be clicked on {self.page.url}",
+                {"key": key, "error": str(e).splitlines()[0]},
+            ) from e
         return loc
 
     async def fill_text(self, key: str, text: str, **kwargs) -> None:

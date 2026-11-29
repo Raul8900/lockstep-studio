@@ -101,6 +101,13 @@ function visibility(v) {
 }
 
 function collectDetails(root) {
+  // innerText of a hidden element has no line breaks: read the pane while it is shown
+  const wasHidden = root.hidden;
+  root.hidden = false;
+  try { return readDetails(root); } finally { root.hidden = wasHidden; }
+}
+
+function readDetails(root) {
   const checked = (group) => $(`${group} tp-yt-paper-radio-button[aria-checked="true"]`, root)?.getAttribute("name") || null;
   const triggerText = (sel) => $(`${sel} .dropdown-trigger-text`, root)?.textContent.trim() || null;
   const kids = checked("#audience");

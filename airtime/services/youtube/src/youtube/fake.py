@@ -140,8 +140,8 @@ def _video(vid: str, period: str, title: str | None) -> dict:
 async def analytics(rec: Recorder, req: SyncRequest, known: dict[str, str | None], delay: float) -> dict:
     ids = req.video_ids if req.video_ids is not None else list(known)
     await asyncio.sleep(delay)
-    await rec.step("open_studio", f"channel {CHANNEL_ID} (fake)")
-    await rec.step("export_video", "Table data.csv (fake)")
+    await rec.step("open_studio", True, f"channel {CHANNEL_ID} (fake)")
+    await rec.step("export_video", True, "Table data.csv (fake)")
     videos = [_video(v, req.period, known.get(v)) for v in ids]
     end = now().date()
     return {
@@ -191,7 +191,7 @@ async def search(rec: Recorder, req: SearchRequest) -> dict:
                 "is_short": short,
             }
         )
-    await rec.step("search", f"{len(results)} results for {q!r} in {req.market} (fake)")
+    await rec.step("search", True, f"{len(results)} results for {q!r} in {req.market} (fake)")
     return {
         "query": req.query,
         "market": req.market,

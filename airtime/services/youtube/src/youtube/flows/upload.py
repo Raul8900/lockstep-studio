@@ -5,7 +5,6 @@ import asyncio
 import re
 import time
 from datetime import timedelta
-from zoneinfo import ZoneInfo
 
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 
@@ -16,6 +15,14 @@ from .common import Flow, with_hl
 
 VIDEO_ID_RE = re.compile(r"(?:youtu\.be/|/shorts/|[?&]v=|/video/)([A-Za-z0-9_-]{11})")
 MIN_SCHEDULE_LEAD = timedelta(minutes=15)  # Studio refuses times too close to now
+# Studio shows the schedule in the browser's own time zone: let the browser convert it, as
+# "Nov 30, 2026" and "9:30 PM" (no time zone database needed here).
+LOCAL_TIME_JS = """(iso) => {
+  const d = new Date(iso), months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const h = d.getHours() % 12 || 12, m = String(d.getMinutes()).padStart(2, "0");
+  return [`${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`, `${h}:${m} ${d.getHours() < 12 ? "AM" : "PM"}`,
+          Intl.DateTimeFormat().resolvedOptions().timeZone];
+}"""
 
 
 async def run_upload(f: Flow, req: UploadRequest) -> dict:
@@ -182,10 +189,7 @@ async def set_visibility(f: Flow, visibility: str, schedule, edit: bool) -> None
         await f.click("edit.visibility_trigger")
     if schedule:
         await f.click("visibility.schedule_expand")
-        tz = await f.page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone")
-        local = schedule.astimezone(ZoneInfo(tz))
-        date_text = f"{local:%b} {local.day}, {local.year}"
-        time_text = local.strftime("%I:%M %p").lstrip("0")
+        date_text, time_text, tz = await f.page.evaluate(LOCAL_TIME_JS, schedule.isoformat())
         trigger = await f.click("visibility.date_trigger")
         date_input = await f.find("visibility.date_input")
         await date_input.fill(date_text)
