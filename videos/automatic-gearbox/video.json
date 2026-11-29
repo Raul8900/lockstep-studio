@@ -1,0 +1,21 @@
+{
+  "title": "Gears Inside Gears",
+  "output": "automatic_gearbox_vertical",
+  "max_seconds": 60,
+  "music": { "palette": "cinematic", "key": "auto", "bpm": "auto", "seed": 0 },
+  "chapters": [
+    { "id": "hook",      "name": "THE FIRST ONE",  "mood": "drone" },
+    { "id": "inside",    "name": "CUT OPEN",       "mood": "mystery" },
+    { "id": "set",       "name": "SUN, PLANETS, RING", "mood": "wonder" },
+    { "id": "low",       "name": "HOLD THE RING",  "mood": "mechanical" },
+    { "id": "direct",    "name": "LOCK TWO PARTS", "mood": "build" },
+    { "id": "clutch",    "name": "OIL DOES IT",    "mood": "groove" },
+    { "id": "converter", "name": "STILL IN DRIVE", "mood": "tense" },
+    { "id": "payoff",    "name": "TEN FROM FOUR",  "mood": "finale" }
+  ],
+  "lint": {
+    "ignore": [
+      { "rule": "hex-colour", "file": "components.js", "why": "real material colours of steel, friction lining, tyre and the oil; overlays use roles" }
+    ]
+  }
+}

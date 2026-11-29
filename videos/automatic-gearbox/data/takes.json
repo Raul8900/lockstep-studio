@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "voice": "af_heart",
+  "speed": 1.15,
+  "sample_rate": 24000,
+  "duration": 50.025,
+  "speech_end": 48.3348,
+  "word_count": 132
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "The first one",
+   "t0": 0.2971,
+   "t1": 5.2221,
+   "speed": 1.2
+  },
+  {
+   "id": "inside",
+   "title": "Cut open",
+   "t0": 5.6847,
+   "t1": 9.777,
+   "speed": 1.15
+  },
+  {
+   "id": "set",
+   "title": "Sun, planets, ring",
+   "t0": 10.9492,
+   "t1": 14.5492,
+   "speed": 1.1
+  },
+  {
+   "id": "low",
+   "title": "Hold the ring",
+   "t0": 15.023,
+   "t1": 21.5577,
+   "speed": 1.0
+  },
+  {
+   "id": "direct",
+   "title": "Lock two parts",
+   "t0": 22.9434,
+   "t1": 28.1076,
+   "speed": 1.0
+  },
+  {
+   "id": "clutch",
+   "title": "Oil does the holding",
+   "t0": 28.8553,
+   "t1": 35.277,
+   "speed": 1.15
+  },
+  {
+   "id": "converter",
+   "title": "Sitting still in Drive",
+   "t0": 35.862,
+   "t1": 42.0052,
+   "speed": 1.15
+  },
+  {
+   "id": "payoff",
+   "title": "Ten from four",
+   "t0": 43.2673,
+   "t1": 48.3348,
+   "speed": 1.15
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "The 1940 Oldsmobile was the first mass-produced car that could change gear by itself.",
+   "t0": 0.2971,
+   "t1": 5.2221,
+   "pause_after": 0.3
+  },
+  {
+   "take": 1,
+   "beat": "inside",
+   "text": "Cut it open: no sliding gears.",
+   "t0": 5.6847,
+   "t1": 7.5847,
+   "pause_after": 0.15
+  },
+  {
+   "take": 2,
+   "beat": "inside",
+   "text": "Just gears, hidden inside gears.",
+   "t0": 7.902,
+   "t1": 9.777,
+   "pause_after": 1.0
+  },
+  {
+   "take": 3,
+   "beat": "set",
+   "text": "A sun gear in the middle. Planets around it. And a ring around them.",
+   "t0": 10.9492,
+   "t1": 14.5492,
+   "pause_after": 0.3
+  },
+  {
+   "take": 4,
+   "beat": "low",
+   "text": "Hold the ring still, and the planets crawl around inside it.",
+   "t0": 15.023,
+   "t1": 18.398,
+   "pause_after": 0.3
+  },
+  {
+   "take": 5,
+   "beat": "low",
+   "text": "Three turns in, one turn out. First gear.",
+   "t0": 18.8828,
+   "t1": 21.5577,
+   "pause_after": 1.2
+  },
+  {
+   "take": 6,
+   "beat": "direct",
+   "text": "Lock any two parts together, and it all spins as one.",
+   "t0": 22.9434,
+   "t1": 26.1934,
+   "pause_after": 0.25
+  },
+  {
+   "take": 7,
+   "beat": "direct",
+   "text": "One turn in, one out.",
+   "t0": 26.6326,
+   "t1": 28.1076,
+   "pause_after": 0.6
+  },
+  {
+   "take": 8,
+   "beat": "clutch",
+   "text": "Valves sense speed and throttle, and send oil to squeeze clutch plates.",
+   "t0": 28.8553,
+   "t1": 32.4552,
+   "pause_after": 0.25
+  },
+  {
+   "take": 9,
+   "beat": "clutch",
+   "text": "One lets go, another grabs. That's a shift.",
+   "t0": 32.852,
+   "t1": 35.277,
+   "pause_after": 0.45
+  },
+  {
+   "take": 10,
+   "beat": "converter",
+   "text": "At a red light, the engine just flings oil at a second fan.",
+   "t0": 35.862,
+   "t1": 39.087,
+   "pause_after": 0.2
+  },
+  {
+   "take": 11,
+   "beat": "converter",
+   "text": "At idle, that push is too weak to beat your brake.",
+   "t0": 39.4302,
+   "t1": 42.0052,
+   "pause_after": 1.1
+  },
+  {
+   "take": 12,
+   "beat": "payoff",
+   "text": "Ford and GM's ten-speed uses just four of these sets.",
+   "t0": 43.2673,
+   "t1": 46.3923,
+   "pause_after": 0.35
+  },
+  {
+   "take": 13,
+   "beat": "payoff",
+   "text": "Ten gears, from four.",
+   "t0": 46.9098,
+   "t1": 48.3348,
+   "pause_after": 0.0
+  }
+ ]
+}

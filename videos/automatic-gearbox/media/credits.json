@@ -1,0 +1,38 @@
+{
+  "hydramatic-cutaway": {
+    "file": "hydramatic-cutaway.jpg",
+    "kind": "photo",
+    "source": "wikimedia",
+    "id": "35136492",
+    "title": "GM Hydra-Matic Transmission, 1947, General Motors - Museum of Science and Industry (Chicago) - DSC06796.JPG",
+    "author": "Daderot",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:GM_Hydra-Matic_Transmission,_1947,_General_Motors_-_Museum_of_Science_and_Industry_(Chicago)_-_DSC06796.JPG",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/GM_Hydra-Matic_Transmission%2C_1947%2C_General_Motors_-_Museum_of_Science_and_Industry_%28Chicago%29_-_DSC06796.JPG/3840px-GM_Hydra-Matic_Transmission%2C_1947%2C_General_Motors_-_Museum_of_Science_and_Industry_%28Chicago%29_-_DSC06796.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit_required": false,
+    "taken": "2026-11-29",
+    "size": [
+      2600,
+      1733
+    ]
+  },
+  "olds-1940-tan": {
+    "file": "olds-1940-tan.jpg",
+    "kind": "photo",
+    "source": "wikimedia",
+    "id": "40646075",
+    "title": "1940 Oldsmobile Dynamic Series 70 Sedan (12492572503).jpg",
+    "author": "Sicnag",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1940_Oldsmobile_Dynamic_Series_70_Sedan_(12492572503).jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/1940_Oldsmobile_Dynamic_Series_70_Sedan_%2812492572503%29.jpg/3840px-1940_Oldsmobile_Dynamic_Series_70_Sedan_%2812492572503%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit_required": true,
+    "taken": "2026-11-29",
+    "size": [
+      2600,
+      1733
+    ]
+  }
+}

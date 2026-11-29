@@ -1,0 +1,10 @@
+{
+  "name": "graphite-bench",
+  "about": "A clean engineering bench: matt painted gears on a dark blue-graphite stage, a colour code for the parts (amber sun, blue planets, violet carrier, red = held, green = locked), one restrained cool grade so a car-show photo and a museum cutaway sit with the renders; white captions with the key word in amber.",
+  "palette": { "bg": "#161B24", "accent": "#FFB940", "subject": "#5BBEF5", "data": "#B99BFF", "alert": "#FF5A4F", "good": "#5FE3A1", "ink": "#F4F1EA" },
+  "grade": { "contrast": 1.06, "saturate": 0.92, "tint": "#3A5A7A", "tintAmount": 0.05 },
+  "captions": { "key": "#FFB940", "size": 72 },
+  "fonts": { "display": "Inter Display" },
+  "post": { "bloom": 0.18, "vignette": 0.55 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

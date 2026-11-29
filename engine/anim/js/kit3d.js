@@ -132,7 +132,10 @@ function kit3d(T, w) {
         if (Array.isArray(sc)) s.set(sc[0], sc[1], sc[2]); else s.setScalar(Math.max(0.0001, sc));
         mesh.setMatrixAt(i, m.compose(p, q, s));
       };
-      mesh.commit = () => { mesh.instanceMatrix.needsUpdate = true; };
+      /* three.js measures an InstancedMesh's bounds once, the first time it is drawn, and culls with
+         them from then on: instances that start parked out of view and move in later vanished. Every
+         commit forgets the bounds, so the renderer measures the instances where they are now. */
+      mesh.commit = () => { mesh.instanceMatrix.needsUpdate = true; mesh.boundingSphere = null; mesh.boundingBox = null; };
       for (let i = 0; i < n; i++) mesh.set(i, [0, -1000, 0], 0.0001);
       mesh.commit();
       scene.add(mesh);
