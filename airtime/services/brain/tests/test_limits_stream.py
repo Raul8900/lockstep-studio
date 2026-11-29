@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from brain import limits
@@ -27,6 +27,13 @@ def test_weekly_limit_with_a_date_and_24h_clock():
     assert limits.parse_reset("limit · resets 15:40 (UTC)", NOW) == datetime(
         2026, 11, 30, 15, 40, tzinfo=UTC
     )
+
+
+def test_zone_names_are_not_weekdays_but_weekdays_count():
+    when = limits.parse_reset("resets 3:40am (America/Montevideo)", NOW)
+    assert when - NOW < timedelta(days=1)
+    when = limits.parse_reset("resets Mon 9am (UTC)", NOW)  # NOW is a Sunday
+    assert when == datetime(2026, 11, 30, 9, 0, tzinfo=UTC)
 
 
 def test_epoch_form_and_plain_429():

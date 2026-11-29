@@ -142,7 +142,7 @@ class Runner:
                     state="succeeded",
                     output=hit["output"],
                     cached=True,
-                    cached_from=hit["run_id"],
+                    cached_from=hit.get("cached_from") or hit["run_id"],
                     session_id=hit.get("session_id"),
                 )
                 return
@@ -153,6 +153,9 @@ class Runner:
                     await self._fake(run, role, inp, paths)
                 else:
                     await self._claude(run, role, inp, paths, timeout_s)
+        except asyncio.CancelledError:
+            self._fail(run, "interrupted", "brain stopped during the run")
+            raise
         except Exception as exc:
             log.exception("run %s failed", run["run_id"])
             self._fail(run, "internal", f"{type(exc).__name__}: {exc}")
@@ -182,8 +185,9 @@ class Runner:
             return
         await asyncio.sleep(self.settings.brain_fake_delay_s)
         output = fake.output(role.name, inp, paths)
-        output, errors = check(role.name, inp, output, {p: p for p in paths})
-        errors = validate(role.schema, output) + errors
+        errors = validate(role.schema, output)
+        if not errors:
+            output, errors = check(role.name, inp, output, {p: p for p in paths})
         usage = {
             "input_tokens": 1800,
             "output_tokens": 600,
@@ -250,10 +254,11 @@ class Runner:
                         return
                     p = att.parser
                     output = p.output()
-                    if output is None and p.subtype not in (
+                    api_failed = (p.result or {}).get("is_error") or p.subtype not in (
                         "success",
                         "error_max_structured_output_retries",
-                    ):
+                    )
+                    if output is None and api_failed:  # an API error, not a bad answer
                         self._fail(
                             run,
                             "claude_error",
@@ -413,6 +418,9 @@ class Runner:
             except TimeoutError:
                 att.timed_out = True
                 await _kill(proc)
+            except BaseException:  # cancelled (brain stopping) or an unreadable stream
+                await _kill(proc)
+                raise
         att.exit_code = proc.returncode
         att.usage = att.parser.usage()
         if att.stderr.strip():

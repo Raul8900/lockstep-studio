@@ -4,7 +4,7 @@ accounts' cooldowns. Never an e-mail address."""
 import json
 import sqlite3
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from .util import iso, parse_iso, utcnow
@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS usage (
   input_tokens INTEGER DEFAULT 0, output_tokens INTEGER DEFAULT 0,
   cache_read_input_tokens INTEGER DEFAULT 0, cache_creation_input_tokens INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS usage_at ON usage(at);
+CREATE TABLE IF NOT EXISTS leases (
+  lease_id TEXT PRIMARY KEY, account_id TEXT NOT NULL, purpose TEXT, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS account_state (
   account_id TEXT PRIMARY KEY, cooling_down_until TEXT, last_error TEXT, last_used_at TEXT);
 """
@@ -82,8 +84,10 @@ class Store:
         return [json.loads(r["data"]) for r in rows]
 
     def cached_run(self, input_hash: str, not_before: datetime) -> dict | None:
+        """The latest real (not itself cached) successful run with this input hash."""
         rows = self._q(
             "SELECT data FROM runs WHERE input_hash=? AND state='succeeded' AND finished_at>=?"
+            " AND COALESCE(json_extract(data, '$.cached'), 0) = 0"
             " ORDER BY finished_at DESC LIMIT 1",
             (input_hash, iso(not_before)),
         )
@@ -136,6 +140,21 @@ class Store:
                 item = dict(row)
                 out[key][item.pop("k") or "-"] = item
         return out
+
+    # --- leases (kept across restarts; forgotten after two days) ----------------------------
+
+    def add_lease(self, lease_id: str, account_id: str, purpose: str) -> None:
+        self._q("DELETE FROM leases WHERE at<?", (iso(utcnow() - timedelta(days=2)),))
+        self._q(
+            "INSERT INTO leases VALUES(?,?,?,?)", (lease_id, account_id, purpose, iso(utcnow()))
+        )
+
+    def get_lease(self, lease_id: str) -> dict | None:
+        rows = self._q("SELECT * FROM leases WHERE lease_id=?", (lease_id,))
+        return dict(rows[0]) if rows else None
+
+    def delete_lease(self, lease_id: str) -> None:
+        self._q("DELETE FROM leases WHERE lease_id=?", (lease_id,))
 
     # --- account state ------------------------------------------------------------------------
 

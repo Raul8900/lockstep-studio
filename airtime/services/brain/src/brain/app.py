@@ -1,5 +1,6 @@
 """brain's HTTP API (contracts E and the account pool of addendum B)."""
 
+import asyncio
 import json
 import logging
 import shutil
@@ -57,11 +58,18 @@ class LeaseRequest(BaseModel):
     exclude: list[str] = []
 
 
+class Usage(BaseModel):
+    input_tokens: int = Field(0, ge=0)
+    output_tokens: int = Field(0, ge=0)
+    cache_read_input_tokens: int = Field(0, ge=0)
+    cache_creation_input_tokens: int = Field(0, ge=0)
+
+
 class ReleaseRequest(BaseModel):
     outcome: Literal["ok", "rate_limited", "auth_failed", "error"]
     resets_at: str | None = None
     message: str | None = None
-    usage: dict | None = None
+    usage: Usage | None = None
 
 
 def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
@@ -76,8 +84,11 @@ def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
             log.warning("%d runs were interrupted by a restart", interrupted)
         pool = Pool(settings, store, status_fn=status_fn)
         app.state.store, app.state.pool = store, pool
-        app.state.runner = Runner(settings, store, pool, load_roles(settings))
+        app.state.runner = runner = Runner(settings, store, pool, load_roles(settings))
         yield
+        for task in list(runner.tasks):  # stop the claude processes with the service
+            task.cancel()
+        await asyncio.gather(*runner.tasks, return_exceptions=True)
 
     app = FastAPI(title="airtime-brain", version=__version__, lifespan=lifespan)
 
@@ -221,7 +232,8 @@ def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
     async def release(lease_id: str, body: ReleaseRequest, request: Request):
         pool: Pool = request.app.state.pool
         try:
-            return pool.release(lease_id, body.outcome, body.resets_at, body.message, body.usage)
+            usage = body.usage.model_dump() if body.usage else None
+            return pool.release(lease_id, body.outcome, body.resets_at, body.message, usage)
         except KeyError as exc:
             raise ApiError(404, "lease_not_found", f"no open lease {lease_id}") from exc
 

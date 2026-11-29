@@ -36,7 +36,9 @@ _MONTH_DAY = re.compile(
     re.I,
 )
 _WEEKDAYS = "mon tue wed thu fri sat sun".split()
-_WEEKDAY = re.compile(r"\b(?P<wd>mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", re.I)
+_WEEKDAY = re.compile(
+    r"\b(?P<wd>mon|tue|wed|thu|fri|sat|sun)(?:day|s|sday|nesday|r|rs|rsday|urday)?\b", re.I
+)
 
 
 @dataclass
@@ -99,6 +101,7 @@ def parse_reset(text: str, now: datetime | None = None, local_tz=None) -> dateti
         except (ZoneInfoNotFoundError, ValueError):
             pass
     local_now = now.astimezone(tz)
+    rest = _TZ.sub(" ", rest)  # "(America/Montevideo)" is not a Monday
     md = _MONTH_DAY.search(rest)
     wd = _WEEKDAY.search(rest)
     if md:

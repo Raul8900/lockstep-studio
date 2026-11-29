@@ -73,6 +73,17 @@ def main() -> int:
     if kind == "sleep":
         time.sleep(step.get("seconds", 5))
         return 0
+    if kind == "apierror":  # the API failed (overloaded): no answer, not a limit
+        emit(
+            {
+                "type": "result",
+                "subtype": "success",
+                "is_error": True,
+                "result": "API Error: 529 Overloaded",
+                "session_id": "sess-1",
+            }
+        )
+        return 1
     if kind == "crash":
         print(step.get("message", "Error: something broke"), file=sys.stderr)
         return 1

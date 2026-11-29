@@ -122,7 +122,9 @@ def test_same_input_is_served_from_the_cache(client, fake):
     second = run(client)
     assert second["cached"] is True and second["output"] == first["output"]
     assert len(fake.calls()) == 1
-    transcript = client.get(f"/v1/runs/{second['run_id']}/transcript").json()
+    third = run(client)
+    assert third["cached_from"] == first["run_id"]  # never a copy of a copy
+    transcript = client.get(f"/v1/runs/{third['run_id']}/transcript").json()
     assert transcript["source_run_id"] == first["run_id"] and transcript["events"]
 
 
@@ -171,6 +173,13 @@ def test_timeout_and_crash_are_reported(client, fake):
     assert "unexpected" in body["error"]["message"]
 
 
+def test_api_error_is_not_sent_to_repair(client, fake):
+    fake.plan({"kind": "apierror"}, {"kind": "ok", "output": GOOD})
+    body = run(client, inp={**TRANSLATE, "context": {"topic": "overloaded"}})
+    assert body["state"] == "failed" and body["error"]["code"] == "claude_error"
+    assert "529" in body["error"]["message"] and len(fake.calls()) == 1
+
+
 def test_bad_requests(client, settings):
     r = client.post("/v1/runs", json={"role": "translator", "input": {"lines": []}})
     assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_input"
@@ -211,8 +220,27 @@ def test_lease_and_release(client, fake):
         ).status_code
         == 404
     )
+    lease = client.post("/v1/accounts/lease", json={"purpose": "engine job_3"}).json()
+    bad = client.post(
+        f"/v1/accounts/leases/{lease['lease_id']}/release",
+        json={"outcome": "ok", "usage": {"input_tokens": "n/a"}},
+    )
+    assert bad.status_code == 422
     refreshed = client.post("/v1/accounts/second/refresh").json()
     assert refreshed["logged_in"] is True and "discovered" in refreshed
+
+
+def test_a_lease_survives_a_restart(settings, fake):
+    with TestClient(create_app(settings)) as client:
+        lease = client.post("/v1/accounts/lease", json={"purpose": "engine"}).json()
+    with TestClient(create_app(settings)) as client:
+        r = client.post(
+            f"/v1/accounts/leases/{lease['lease_id']}/release",
+            json={"outcome": "auth_failed", "message": "Please run /login"},
+        )
+        assert r.status_code == 200
+        main = client.get("/v1/accounts").json()["accounts"][0]
+        assert main["last_error"].startswith("sign-in failed")
 
 
 def test_fake_mode_answers_every_role_with_contract_valid_output(settings, fake):

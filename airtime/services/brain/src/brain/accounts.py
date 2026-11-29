@@ -174,7 +174,6 @@ class Pool:
         self.cfg = load_claude(settings.airtime_config_dir)
         self.status_fn = status_fn or (lambda a: auth_status(settings.airtime_claude_bin, a))
         self.accounts: list[Account] = []
-        self.leases: dict[str, dict] = {}
         self._lock = asyncio.Lock()
         self._rescan()
 
@@ -307,7 +306,8 @@ class Pool:
         log.warning("account %s cooling down until %s", a.id, iso(resets_at))
 
     def mark_auth_failed(self, a: Account, message: str) -> None:
-        a.logged_in = False  # until its next status check
+        a.logged_in = False  # until its next status check, status_ttl_s from now
+        a.checked_at = time.monotonic()
         a.last_error = f"sign-in failed: {message}"[:300]
         self._save(a)
         log.warning("account %s failed to sign in", a.id)
@@ -326,7 +326,7 @@ class Pool:
     async def lease(self, purpose: str, exclude: list[str]) -> dict:
         a = await self.choose(set(exclude))
         lease_id = new_id("lease")
-        self.leases[lease_id] = {"account_id": a.id, "purpose": purpose, "at": iso(utcnow())}
+        self.store.add_lease(lease_id, a.id, purpose)
         set_env = {} if a.path == default_dir() else {"CLAUDE_CONFIG_DIR": str(a.path)}
         return {
             "lease_id": lease_id,
@@ -344,10 +344,11 @@ class Pool:
         message: str | None = None,
         usage: dict | None = None,
     ) -> dict:
-        lease = self.leases.pop(lease_id, None)
+        lease = self.store.get_lease(lease_id)
         if lease is None:
             raise KeyError(lease_id)
         self.store.add_usage(lease["account_id"], usage, purpose=lease["purpose"])
+        self.store.delete_lease(lease_id)
         a = self.get(lease["account_id"])
         if a is not None:
             msg = (message or "").strip()
