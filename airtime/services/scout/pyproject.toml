@@ -36,7 +36,7 @@ packages = ["src/scout"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning", "ignore:Using `httpx` with `starlette.testclient`"]
 
 [tool.ruff]
 line-length = 100

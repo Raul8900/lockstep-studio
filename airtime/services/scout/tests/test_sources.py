@@ -38,7 +38,14 @@ def test_trends_ranked_by_traffic_with_news_context():
 
 @pytest.mark.parametrize(
     ("text", "value"),
-    [("2000+", 2000), ("20K+", 20_000), ("1M+", 1_000_000), ("1,000+", 1000), ("", None), ("x", None)],
+    [
+        ("2000+", 2000),
+        ("20K+", 20_000),
+        ("1M+", 1_000_000),
+        ("1,000+", 1000),
+        ("", None),
+        ("x", None),
+    ],
 )
 def test_traffic(text, value):
     assert _traffic(text) == value
@@ -100,9 +107,9 @@ def test_autocomplete():
     recorded = json.loads(recording("autocomplete.json"))["US|en|how does"]
     suggestions = parse_autocomplete(recorded, "how does")
     assert len(suggestions) >= 5 and "how does" not in suggestions
-    assert parse_autocomplete('["Voyager 1",["voyager 1","voyager 1 sound","Voyager 1 SOUND"]]', "Voyager 1") == [
-        "voyager 1 sound"
-    ]
+    assert parse_autocomplete(
+        '["Voyager 1",["voyager 1","voyager 1 sound","Voyager 1 SOUND"]]', "Voyager 1"
+    ) == ["voyager 1 sound"]
     with pytest.raises(FetchError):
         parse_autocomplete("<html>blocked</html>", "x")
 
@@ -111,7 +118,9 @@ def test_hacker_news_by_points():
     items = parse_hacker_news(json.loads(recording("hacker_news.json")), NOW)
     points = [item.metric.value for item in items]
     assert items and points == sorted(points, reverse=True)
-    assert all(item.url and item.language == "en" and item.category == "technology" for item in items)
+    assert all(
+        item.url and item.language == "en" and item.category == "technology" for item in items
+    )
     ask = parse_hacker_news({"hits": [{"title": "Ask HN: x", "objectID": "7", "points": 3}]}, NOW)
     assert ask[0].url == "https://news.ycombinator.com/item?id=7" and ask[0].first_seen == NOW
     with pytest.raises(FetchError):
