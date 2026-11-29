@@ -44,8 +44,9 @@ function AutopilotForm({ initial, raw }: { initial: AutopilotSettings; raw: unkn
         .map((x) => Number(x.trim()))
         .filter((n) => Number.isFinite(n) && n > 0),
     }
-    // Keep a wrapper if control sent one ({autopilot: {...}}).
-    const wrapped = raw && typeof raw === 'object' && 'autopilot' in raw ? { ...(raw as object), autopilot: body } : body
+    // Send only what changed hands: control accepts {autopilot} (and {markets: [{code, weight, enabled}]}),
+    // not the read-only parts of the settings document (names, defaults, rubric, …).
+    const wrapped = raw && typeof raw === 'object' && 'autopilot' in raw ? { autopilot: body } : body
     try {
       await save.mutateAsync(wrapped)
       setMsg({ ok: true, text: 'Saved' })
