@@ -61,7 +61,9 @@ lockstep <command> [<video>] [options]
   filmstrip <video> A:B[:n]...  rows of consecutive frames from out/frames -> out/filmstrip.jpg (motion check)
 
  finishing
-  audio <video>                 synthesise score + sound effects and mix with the voice
+  audio <video>                 compose the score, synthesise sound effects, mix with the voice
+  score <video>                 print the composed score's plan: palette, key, tempo, chords per chapter
+  score demo <name> <out.wav>   audition a 20-30 s demo (wonder, tense, triumph, playful)
   render <video> [--from s] [--to s] [--workers N]   render frames -> out/frames/
   assemble <video> [--crf 16] [--preset slow] [--remux]   master audio + encode -> dist/<output>.mp4
   srt <video>                   dist/subtitles.srt
@@ -166,6 +168,9 @@ case "$cmd" in
     python3 "$E/sheet.py" "$V/out/sheet_stills/*.jpg" "$V/out/sheet.jpg" "$COLS" 360 ;;
   filmstrip)    V=$(resolve "${1:-}"); shift; python3 "$E/filmstrip.py" "$V" "$V/out/filmstrip.jpg" "$@" ;;
   audio)        V=$(resolve "${1:-}"); python3 "$E/audio/make_audio.py" "$V" ;;
+  score)
+    if [ "${1:-}" = "demo" ]; then shift; python3 "$E/audio/score.py" demo "$@"
+    else V=$(resolve "${1:-}"); python3 "$E/audio/score.py" plan "$V"; fi ;;
   render)       V=$(resolve "${1:-}"); shift; node "$E/render.js" "$V" video "$@" ;;
   assemble)     V=$(resolve "${1:-}"); shift; python3 "$E/assemble.py" "$V" "$@" ;;
   srt)          V=$(resolve "${1:-}"); python3 "$E/make_srt.py" "$V" ;;

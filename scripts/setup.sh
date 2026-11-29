@@ -58,6 +58,19 @@ for m in numpy scipy soundfile PIL onnx onnxruntime kokoro_onnx espeakng_loader 
   if have_py "$m"; then ok "$m"; else miss "python module $m"; fi
 done
 
+echo "== music: the composed score (engine/audio/score.py)"
+if [ "$CHECK" = 0 ]; then
+  have_py mido && have_py pedalboard \
+    || pip install --quiet mido pedalboard 2>&1 | grep -v "WARNING: Running pip as" || true
+  # GeneralUser GS v2.0.3 by S. Christian Collins: free for any music, commercial included, no credit needed
+  fetch "https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/main/GeneralUser-GS.sf2" "$MODELS/soundfonts/GeneralUser-GS.sf2"
+fi
+if command -v fluidsynth >/dev/null 2>&1; then ok "fluidsynth"; else miss "fluidsynth (apt install fluidsynth) — without it the older synthesised score is used"; fi
+for m in mido pedalboard; do if have_py "$m"; then ok "$m"; else miss "python module $m"; fi; done
+if [ -s "$MODELS/soundfonts/GeneralUser-GS.sf2" ]; then ok "GeneralUser GS SoundFont"; else miss "models/soundfonts/GeneralUser-GS.sf2"; fi
+if ls /usr/lib/vst3/DragonflyHallReverb.vst3 >/dev/null 2>&1; then ok "Dragonfly Hall reverb"
+else note "Dragonfly Hall reverb not found (apt install dragonfly-reverb-vst3); the score uses pedalboard's reverb"; fi
+
 echo "== voice model ($MODELS)"
 if [ "$CHECK" = 0 ] && [ ! -s "$MODELS/kokoro-v1.0-dur.onnx" ]; then
   fetch "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx" "$MODELS/kokoro-v1.0.onnx" \

@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: Produce a finished vertical explainer video (9:16, 1080x1920, 30 fps MP4 with voiceover, licensed music, sound design and word-synced burned-in captions) for Instagram Reels / YouTube Shorts on any topic, using this repository's lockstep engine. Each video tells a story in one world animated in code with three.js — objects, mechanisms and places built from shapes — with real photographs and film from free, licensed sources only where the real thing is the evidence, and a camera that never stops, paced per scene (time and held moments for the explanation and the real footage), planned in a creative brief before anything is recorded. Use when asked to make, create or produce an explainer video, short or reel about a topic ("make a video about X"), or to revise or re-render a video under videos/.
+description: Produce a finished vertical explainer video (9:16, 1080x1920, 30 fps MP4 with voiceover, a score composed for each video, sound design and word-synced burned-in captions) for Instagram Reels / YouTube Shorts on any topic, using this repository's lockstep engine. Each video tells a story in one world animated in code with three.js — objects, mechanisms and places built from shapes — with real photographs and film from free, licensed sources only where the real thing is the evidence, and a camera that never stops, paced per scene (time and held moments for the explanation and the real footage), planned in a creative brief before anything is recorded. Use when asked to make, create or produce an explainer video, short or reel about a topic ("make a video about X"), or to revise or re-render a video under videos/.
 ---
 
 # Explainer video
@@ -89,7 +89,7 @@ tell them how to add one (`PEXELS_API_KEY` / `PIXABAY_API_KEY` in the environmen
 | 4 | Look | `style.json` | `look`, `style-check`, `brief` → reference/shots.md "The look" |
 | 5 | Script | `script.py` | reference/story.md |
 | 6 | Voice and captions | narration, word timings, `caption_phrases.json` | `voice`, `check-voice`, `words`, `captions` |
-| 7 | Music | moods in `video.json` | reference/audio.md |
+| 7 | Music | moods (+ palette) in `video.json` | `score` → reference/audio.md |
 | 8 | Scenes | `scenes/sNN_<beat>.js` | `lint`, `still`, `sheet`, `preview` → reference/scene-api.md |
 | 9 | Build | MP4 + SRT + QA + docs + credits | `lockstep build <slug>` |
 | 10 | Review and fix | a video you would publish | reference/qa.md |
@@ -156,12 +156,18 @@ or the real footage came out short, or nothing is held, fix the script and recor
 before any scene is drawn to the timings.
 
 ### 7. Music
-A licensed track by default: `lockstep find <slug> music "suspenseful building"` searches Kevin
-MacLeod's 1,400 tracks on Incompetech (CC BY 4.0) by feel, instruments and description, with tempo
-and length on the sheet; take one and name it in `video.json`: `"music": { "track": "name", "start": 0 }`.
-Choose by the story's arc and the track's length (longer than the video; it loops otherwise). The
-mixer levels it against the voice and ducks it under speech. Without a track the engine synthesises
-a score from moods per beat (reference/audio.md).
+By default the engine composes a score for this video (reference/audio.md): give each chapter a
+`mood` in `video.json` and, if the story calls for it, a `palette`, `key` or `bpm` under `"music"`.
+From those it chooses the key, tempo, chords, instruments and energy, changes them on each cut, and
+plays them through real instrument samples; the motif plays in the narrator's pauses. Every video
+gets its own music: pick the moods and palette from this story's arc, not from the last video.
+`lockstep score <slug>` prints the plan (palette, key, tempo and chords per chapter) before you
+build; the build saves it to `data/music_plan.json`. You cannot listen: check the plan reads as an
+arc (quiet hook, energy through the middle, a dip for the problem, a full ending) and mention it in
+the report.
+A licensed track is the alternative when the person asks for one: `lockstep find <slug> music
+"suspenseful building"` searches Kevin MacLeod's Incompetech catalogue (CC BY 4.0, credited), then
+`"music": { "track": "name", "start": 0 }`.
 
 ### 8. Scenes
 One file per beat, drawing the shot plan (reference/scene-api.md has the whole API):

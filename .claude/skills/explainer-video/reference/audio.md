@@ -1,10 +1,105 @@
 # Music, sound design and mix
 
-`engine/audio/make_audio.py` mixes three things: the narration, the music, and the sound cues your
-scenes emit with `sfx()` (always synthesised). `bin/lockstep audio <slug>` builds it (the build does
+`engine/audio/make_audio.py` mixes three things: the narration, the music (composed for the video
+by default), and the sound cues your scenes emit with `sfx()` (always synthesised). `bin/lockstep audio <slug>` builds it (the build does
 this for you) and prints the voice-to-bed ratio.
 
-## A licensed track (the default)
+## The composed score (the default)
+
+Without a `track`, `engine/audio/score.py` writes music for this video and plays it through real
+instrument samples (FluidSynth with the GeneralUser GS bank: strings, piano, harp, brass, choir,
+mallets, synths, drum kits), mixed with EQ, compression and a hall reverb (Dragonfly). It decides:
+
+- **for the whole video:** the palette (which instruments), the key and mode, and the tempo, from
+  the chapters' moods, seeded by the video's name so two videos with the same moods still differ;
+- **for each chapter:** the chord progression, bass figure, arpeggio, drum pattern, register and
+  energy, from its `mood`;
+- **timing:** every scene gets a whole number of beats (the tempo flexes a few percent per scene),
+  so each change lands on its cut, on a downbeat; into a chapter with more energy, a roll on the
+  last beat and a cymbal on the cut; the last chapter settles on its home chord just after the last
+  word and rings out;
+- **around the voice:** a short motif (one per video) plays on the keys at phrase starts, only in
+  the narrator's pauses; the sparkle layer thins out under speech; the music leaves a 2.5 kHz
+  pocket for the voice, and the mix ducks it under speech as before.
+
+`lockstep score <slug>` prints the plan (after `meta`); the audio build saves it to
+`data/music_plan.json`. You cannot listen: read the plan as an arc.
+
+```json
+"music": { "palette": "wonder", "key": "auto", "bpm": "auto", "seed": 0, "rel_db": -10 }
+```
+
+| Setting | Values | Effect |
+|---|---|---|
+| `palette` | auto, `cinematic`, `wonder`, `tech`, `playful`, `dark`, `epic` | the instruments (below); auto picks from the moods |
+| `key` | auto, `"E minor"`, `"Bb major"`, `"D dorian"` … | the home key; auto picks major or minor from the moods |
+| `bpm` | auto, 60–160 | base tempo; auto comes from the palette and the average energy |
+| `seed` | integer (0) | another seed gives another key, motif and voicing details with the same plan |
+| `rel_db` | dB (−10) | the score's level against the voice before ducking |
+| `engine` | `score` (default), `synth` | `synth` is the older oscillator score below |
+
+| Palette | Instruments | Suits |
+|---|---|---|
+| `cinematic` | strings + choir, double bass, harp, piano, horns, celesta, orchestral kit, timpani | history, engineering, big machines |
+| `wonder` | slow strings + warm pad, harp, piano, flute, glockenspiel, brushes | space, nature, "how it works" with awe |
+| `tech` | polysynth + synth strings, synth bass, FM e-piano arps, saw lead, 808/909 kit | computers, electronics, networks |
+| `playful` | strings, pizzicato, marimba, clarinet, glockenspiel, light kit | everyday things, food, surprising facts |
+| `dark` | slow strings + choir, double bass, low piano, cello, bowed glass, taiko | disasters, dangers, mysteries |
+| `epic` | strings + brass, synth-string ostinato, horns, orchestral kit, taiko | records, races, triumphs |
+
+### A mood per chapter
+
+```json
+"chapters": [
+  { "id": "hook",   "name": "THE MYTH",   "mood": "drone" },
+  { "id": "idea",   "name": "THE IDEA",   "mood": "wonder" }
+]
+```
+
+| Mood | Energy | Character | Use for |
+|---|---|---|---|
+| `drone` | 0.15 | held chords, no pulse | the hook, a cold open |
+| `calm` | 0.25 | slow chords, soft arpeggio | a quiet explanation |
+| `mystery` | 0.3 | broken chords, sparse sparkle | a question, the unknown |
+| `wonder` | 0.35 | lifting (lydian in major), harp and bells | a beautiful idea, scale, nature |
+| `light` | 0.4 | gentle pulse, soft arpeggio | the first explanation |
+| `tense` | 0.4 | pedal ostinato with a half-step rub, no kit | limits, failure cases, danger |
+| `dark` | 0.45 | slow chords, half-time, low register, taiko | costs, bottlenecks, warnings |
+| `playful` | 0.5 | bouncing bass and pizzicato | a twist, a fun fact |
+| `groove` | 0.55 | syncopated bass, steady kit | a process, a hand-off |
+| `mechanical` | 0.55 | ticking kit, repeating arpeggio | the core mechanism; leaves room for effects |
+| `build` | 0.6 | rising chords, swell, snare builds into the cut | zooming in, the run-up to a reveal |
+| `bright` | 0.7 | major, busiest arpeggio | applications, pay-off moments |
+| `drive` | 0.75 | four on the floor, pulsing bass | putting the pieces together |
+| `finale` | 0.8 | full; settles on the home chord after the last word | the last chapter |
+| `triumph` | 0.85 | full, horns, timpani hits | a record, a win, the big number |
+
+Shape an arc: start quiet, add energy through the middle, drop for the problem or limit, finish
+full. Two neighbouring chapters should not share a mood. If `mood` is omitted the engine uses
+`drone` first, `finale` last and a default cycle between.
+
+A mood can be written out to give a chapter its own colour:
+
+```json
+{ "id": "reveal", "mood": { "like": "bright", "prog": ["bVI", "bVII", "I"], "energy": 0.8, "drums": "drive", "lead": 0.6 } }
+```
+
+- `prog`: roman numerals relative to the key (`i`, `bVI`, `IV`, `V7`, `ii°`, `Imaj7`, `IVadd9`,
+  `Vsus4`), or chord names (`Dm`, `Bb`, `F#m7`). One chord per bar (`bpc`: bars per chord).
+- Layer levels 0–1: `pad`, `bass`, `arp`, `keys` (the motif), `lead`, `high` (sparkle).
+- `drums`: `none`, `soft`, `brushy`, `groove`, `drive`, `half`, `tick`, `build`.
+  `bass_pat`: `hold`, `root5`, `pulse8`, `syncop`, `bounce`, `ostinato`.
+  `arp_pat`: `up`, `updown`, `broken`, `bounce`, `repeat`, `pedal`, `low`; `arp_rate` notes a beat.
+- `key` (`"A major"`) or `lift` (semitones, e.g. 2 for a key change into the last chapter), and
+  `palette` to change instruments for one chapter.
+
+Requires `fluidsynth`, `mido`, `pedalboard` and the SoundFont in `models/soundfonts/`
+(`lockstep setup` installs them; `lockstep doctor` checks). Without them the build says so and
+uses the synthesised score. Licences: GeneralUser GS allows any music made with it, commercial
+included, with no credit; FluidSynth (LGPL), pedalboard and Dragonfly (GPL) are tools and put no
+terms on the music. Nothing to add to `docs/credits.md`.
+
+## A licensed track (when asked for one)
 
 ```bash
 bin/lockstep find <slug> music "suspenseful building tension"   # Incompetech: feel, instruments, tempo, length
@@ -23,67 +118,22 @@ bin/lockstep take <slug> last 2 --as impending-boom
   ducking; `"mix": { "duck_music_db": -7.5 }` how far it dips under speech.
 - The credit line (Kevin MacLeod, CC BY 4.0) goes into `docs/credits.md` with the other media.
 
-## The synthesised score (without a track)
+## The synthesised score (`"engine": "synth"`, and the fallback)
 
-### Score settings
-
-`video.json`:
-
-```json
-"music": { "bpm": 112, "transpose": -2, "kit": "pluck" }
-```
-
-| Setting | Range | Effect |
-|---|---|---|
-| `bpm` | 70–150 (100) | tempo of the whole score; match the pacing (calm ≈ 84–96, brisk ≈ 100–116, rapid ≈ 120–140) |
-| `transpose` | semitones (0) | moves the key; −5…−2 darker and heavier, +2…+5 brighter |
-| `kit` | `synth` (default) | bright electronic pads, bass, arpeggio, kick and hats |
-| | `soft` | warm, rounded, no hats, gentle kick: wonder, nature, calm stories |
-| | `pluck` | light melodic plucks, thin pads: playful, everyday, food, kids |
-| | `deep` | cinematic, heavy low end, sparse top: space, mysteries, big scale |
-| | `pulse` | driving kick and hats: rapid formats, countdowns, sport, tech energy |
-
-Kits shift the balance between voice and music by about ±1.5 dB: check `speech_to_bed_ratio_db`
-after `lockstep audio` and adjust `"mix"` if it leaves 15–17 dB.
-
-## Music: one mood per chapter
-
-The score is in the D-minor family (moved by `transpose`) and changes arrangement at each scene
-boundary. Choose a mood for each chapter in `video.json`:
+The older score, built from oscillators: always in the D-minor family (moved by `transpose`), the
+same arrangement for every video. Use it only if the composed score cannot run.
 
 ```json
-"chapters": [
-  { "id": "hook",   "name": "THE MYTH",   "mood": "drone" },
-  { "id": "idea",   "name": "THE IDEA",   "mood": "light" }
-]
+"music": { "engine": "synth", "bpm": 112, "transpose": -2, "kit": "pluck" }
 ```
 
-| Mood | Character | Use for |
-|---|---|---|
-| `drone` | held pad, no pulse | the hook, a cold open |
-| `light` | gentle pulse, soft arpeggio | the first explanation |
-| `groove` | steady, a little more drive | a process, a hand-off |
-| `build` | rising progression | zooming in, a reveal |
-| `mechanical` | kick on every beat, sparse | the core mechanism; leaves room for many sound effects |
-| `drive` | fuller, forward | putting the pieces together |
-| `dark` | half-time, minor | costs, bottlenecks, warnings |
-| `bright` | major, busiest arpeggio | applications, the pay-off moments |
-| `tense` | filtered, no kick | limits, failure cases |
-| `finale` | full; resolves to D major | the last chapter (ends on a held chord after the last word) |
-
-Shape an arc: start quiet, add energy through the middle, drop for the problem or limit, finish
-full. Two neighbouring chapters should not share a mood. If `mood` is omitted the engine uses
-`drone` first, `finale` last and a default cycle between.
-
-A mood can also be written out, starting from a named one and changing its chord cycle or layer
-levels (0–1), to give a chapter its own colour:
-
-```json
-{ "id": "reveal", "name": "THE REVEAL", "mood": { "like": "bright", "ch": ["F", "C", "Gm", "Bb"], "arp": 0.9, "kick": 0.3 } }
-```
-
-Chords: `Dm`, `Dm9`, `Bb`, `F`, `C`, `Gm`, `A`, `Asus`, `D`. Layers: `pad`, `bass`, `arp`, `kick`,
-`hat`, `cut` (pad brightness in Hz), plus `half_time` and `kick_every`.
+`bpm` 70–150; `transpose` in semitones; `kit`: `synth`, `soft`, `pluck`, `deep`, `pulse`. It plays
+the moods `drone`, `light`, `groove`, `build`, `mechanical`, `drive`, `dark`, `bright`, `tense`,
+`finale` (the newer moods map to their nearest: `wonder` and `playful` → `light`, `calm` →
+`drone`, `mystery` → `tense`, `triumph` → `finale`). Custom moods take `ch` (chords `Dm`, `Dm9`,
+`Bb`, `F`, `C`, `Gm`, `A`, `Asus`, `D`) and the layers `pad`, `bass`, `arp`, `kick`, `hat`, `cut`.
+The composed score reads the old `kit` as a palette (`soft` → wonder, `pluck` → playful, `deep` →
+dark, `synth` and `pulse` → tech).
 
 ## Sound cues
 
@@ -166,4 +216,5 @@ You cannot listen, so rely on the measurements:
   same recogniser on the finished mix). A word that is right in the clean voice but wrong in the
   mix is being masked: move or soften the cue on it, or choose a sparser mood for that chapter.
 - Loudness, true peak and sync are measured on the final file by `validate`.
+- `data/music_plan.json` records what the score chose; quote the palette, key and arc in the report.
 - Say in the report that the mix was verified by measurement and speech recognition, not by listening.

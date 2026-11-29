@@ -1,7 +1,7 @@
 # lockstep-studio
 
 A pipeline that turns a topic into a finished vertical short (1080 × 1920, 30 fps, voiceover,
-licensed music, synthesised sound design, word-synced captions): a story animated in code with
+a score composed for each video, synthesised sound design, word-synced captions): a story animated in code with
 three.js (objects, mechanisms and places built from shapes; no human figures made of shapes,
 nothing AI-generated), with real photographs and film from free, licensed sources only as evidence.
 The narration is recorded first and every cut, camera move, overlay, sound and caption is timed
@@ -25,8 +25,10 @@ it; `lint` warns when real footage is rushed.
 
 Media rules: only free, properly licensed media (public domain, CC0, CC BY, the Pexels and Pixabay
 licences; never NC or ND; share-alike only if the person accepts it), every file credited in
-`media/credits.json`; no paid services, nothing bought, nothing ripped from a platform. Music is a
-licensed track (Incompetech, Kevin MacLeod, CC BY 4.0, credited) or the engine's own score. When
+`media/credits.json`; no paid services, nothing bought, nothing ripped from a platform. Music is the
+engine's composed score by default (written per video from the chapters' moods and played through
+the GeneralUser GS sample bank; reference/audio.md), or a licensed track (Incompetech, Kevin
+MacLeod, CC BY 4.0, credited) when asked for. When
 two candidates are equally right or none is good enough, ask the person to choose from the contact
 sheet.
 

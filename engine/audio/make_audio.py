@@ -1,8 +1,14 @@
 """Score, sound design and final mix.
 
-The music is either a licensed track from the video's media/ (video.json "music": {"track":
-"<name>", "start": seconds into the track} — taken with `lockstep find <video> music "…"`), or,
-without one, an original score synthesised here. Sound effects are always synthesised.
+The music is one of three things (video.json "music"):
+  - a licensed track from the video's media/ ({"track": "<name>", "start": seconds}, taken with
+    `lockstep find <video> music "…"`);
+  - the composed score (the default, "engine": "score"): written for this video by score.py from
+    the chapters' moods (its own key, tempo, chords and instruments, changes on the cuts) and
+    played through real instrument samples. Its plan is saved to data/music_plan.json;
+  - the oscillator score ("engine": "synth"), also the fallback when FluidSynth or a SoundFont
+    is missing.
+Sound effects are always synthesised.
 
   python3 engine/audio/make_audio.py <video-dir>
 
@@ -131,8 +137,11 @@ def reverb(x, ir, wet):
     return x + out * wet
 
 
-MUSIC = CFG.get("music", {})                 # video.json: {"track": "name", "start": 0} or {"bpm": 100, "transpose": 0, "kit": "synth"}
+MUSIC = CFG.get("music", {})                 # video.json: {"track": "name", "start": 0} or {"engine": "score", ...} or {"engine": "synth", "bpm": 100, ...}
 TRACK = MUSIC.get("track")
+ENGINE = "track" if TRACK else MUSIC.get("engine", "score")
+if ENGINE not in ("track", "score", "synth"):
+    sys.exit(f"video.json music.engine = {ENGINE!r}: choose score or synth (or give a track)")
 TRANSPOSE = float(MUSIC.get("transpose", 0))  # semitones; moves the whole score (-5 .. +6 is a sensible range)
 
 
@@ -141,8 +150,9 @@ def midi(m):
 
 
 # -------------------------------------------------------------------- score
-BPM = float(MUSIC.get("bpm", 100.0))
-if not 70 <= BPM <= 150:
+_bpm = MUSIC.get("bpm", 100.0)
+BPM = float(_bpm) if isinstance(_bpm, (int, float)) else 100.0     # the composed score also accepts "auto"
+if ENGINE == "synth" and not 70 <= BPM <= 150:
     sys.exit(f"video.json music.bpm = {BPM:g}: choose 70-150")
 # Kits re-voice the same arrangement. Multipliers on each layer, the pad filter, and how much saw is in the arpeggio.
 KITS = {
@@ -153,9 +163,9 @@ KITS = {
     "pulse": dict(pad=0.6, bass=1.2, arp=1.0, kick=1.4, hat=1.5, cut=1.15, arp_saw=0.8),      # driving, punchy, fast formats
 }
 KIT_NAME = MUSIC.get("kit", "synth")
-if KIT_NAME not in KITS:
+if ENGINE == "synth" and KIT_NAME not in KITS:
     sys.exit(f"video.json music.kit = {KIT_NAME!r}: choose from " + ", ".join(KITS))
-KIT = KITS[KIT_NAME]
+KIT = KITS.get(KIT_NAME, KITS["synth"])
 BEAT = 60.0 / BPM
 NOTE = {"C": 0, "C#": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "Ab": 8, "A": 9, "Bb": 10, "B": 11}
 CH = {  # chord -> (root pitch class, intervals)
@@ -180,6 +190,8 @@ MOODS = {
     "finale":     dict(ch=["Bb", "C", "Dm", "F", "Bb", "C", "D"], pad=0.9, bass=0.8, arp=0.75, kick=0.55, hat=0.45, cut=2300),    # full, resolves to D major
 }
 _DEFAULT_CYCLE = ["light", "groove", "build", "drive", "dark", "bright", "tense"]
+# moods the composed score added, played by this score as their nearest neighbour
+_ALIAS = {"wonder": "light", "calm": "drone", "mystery": "tense", "playful": "light", "triumph": "finale"}
 
 
 def scene_moods():
@@ -191,12 +203,17 @@ def scene_moods():
         if not mood:
             mood = "drone" if i == 0 else "finale" if i == n - 1 else _DEFAULT_CYCLE[(i - 1) % len(_DEFAULT_CYCLE)]
         if isinstance(mood, dict):               # a custom arrangement: {"like": "light", "ch": ["Dm", "F"], "arp": 0.9, ...}
-            base = dict(MOODS[mood.get("like", "light")])
-            base.update({k: v for k, v in mood.items() if k != "like"})
+            like = _ALIAS.get(mood.get("like", "light"), mood.get("like", "light"))
+            base = dict(MOODS.get(like, MOODS["light"]))
+            base.update({k: v for k, v in mood.items() if k in base or k in ("half_time", "kick_every")})
             bad = [c for c in base["ch"] if c not in CH]
             if bad:
-                sys.exit(f"chapter {sc['id']!r}: unknown chord(s) {bad}; available: " + ", ".join(CH))
+                if ENGINE == "synth":
+                    sys.exit(f"chapter {sc['id']!r}: unknown chord(s) {bad}; available: " + ", ".join(CH))
+                base["ch"] = MOODS.get(like, MOODS["light"])["ch"]        # fallback: the score's roman numerals mean nothing here
             m = base
+        elif _ALIAS.get(mood, mood) in MOODS:
+            m = MOODS[_ALIAS.get(mood, mood)]
         elif mood not in MOODS:
             sys.exit(f"unknown mood {mood!r} for chapter {sc['id']!r}; choose from: " + ", ".join(MOODS))
         else:
@@ -208,7 +225,7 @@ def scene_moods():
     return out
 
 
-SCENES = scene_moods()
+SCENES = scene_moods() if ENGINE == "synth" else None
 
 
 def chord_notes(name, octave=3):
@@ -531,6 +548,24 @@ def load_track():
     return x[:N]
 
 
+def speech_spans(envl, thr=0.012, gap=0.25):
+    """[(start, end)] seconds where the narrator speaks, short gaps between words closed"""
+    on = envl > thr
+    spans, i, n = [], 0, len(on)
+    edges = np.flatnonzero(np.diff(on.astype(np.int8)))
+    starts = list(edges[~on[edges]] + 1) if len(edges) else []
+    if on[0]:
+        starts = [0] + starts
+    for s0 in starts:
+        rest = np.flatnonzero(~on[s0:])
+        s1 = s0 + (rest[0] if len(rest) else n - s0)
+        if spans and s0 / SR - spans[-1][1] < gap:
+            spans[-1][1] = s1 / SR
+        else:
+            spans.append([s0 / SR, s1 / SR])
+    return [(a, b) for a, b in spans if b - a > 0.05]
+
+
 def duck_curve(envl, depth_db, thr=0.012, attack=0.06, release=0.4):
     """gain curve that dips while the narrator speaks"""
     speak = (envl > thr).astype(float)
@@ -546,15 +581,36 @@ def duck_curve(envl, depth_db, thr=0.012, attack=0.06, release=0.4):
 def main():
     print("voice ...")
     voice, envl = build_voice()
-    print("music ..." + (f" (track: {TRACK})" if TRACK else " (synthesised score)"))
-    music = load_track() if TRACK else build_music()
+    global SCENES
+    engine = ENGINE
+    if engine == "score":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import score
+        ok, why = score.available()
+        if not ok:
+            print(f"music: composed score unavailable ({why}); using the synthesised score")
+            engine = "synth"
+    print("music ..." + {"track": f" (track: {TRACK})", "score": " (composed score)", "synth": " (synthesised score)"}[engine])
+    if engine == "track":
+        music = load_track()
+    elif engine == "score":
+        moods = {c["id"]: c.get("mood") for c in CFG.get("chapters", [])}
+        scenes = [dict(id=sc["id"], t0=scene_t[i], t1=scene_t[i + 1], mood=moods.get(sc["id"])) for i, sc in enumerate(TL["scenes"])]
+        music, plan = score.render(scenes, DUR, MUSIC, slug=ROOT.name, speech=speech_spans(envl),
+                                   resolve_at=TAKES["meta"]["speech_end"] + 0.25)
+        music = music[:N] if len(music) >= N else np.pad(music, ((0, N - len(music)), (0, 0)))
+        json.dump(score.plan_json(plan), open(ROOT / "data/music_plan.json", "w"), indent=1)
+    else:
+        SCENES = SCENES or scene_moods()
+        music = build_music()
     print("sfx ...")
     sfx = build_sfx()
 
     # fades: music eases in under the first word and rings out with the end card
     fade = np.ones(N)
-    fi = int((0.8 if TRACK else 0.35) * SR)
-    fade[:fi] = np.linspace(0.0 if TRACK else 0.25, 1, fi)
+    soft = engine != "synth"
+    fi = int((0.8 if soft else 0.35) * SR)
+    fade[:fi] = np.linspace(0.0 if soft else 0.25, 1, fi)
     fo = int(1.6 * SR)
     fade[-fo:] *= np.linspace(1, 0, fo) ** 1.5
     music *= fade[:, None]
@@ -563,11 +619,11 @@ def main():
     mixcfg = CFG.get("mix", {})                    # optional overrides in video.json
     music_lvl, sfx_lvl = db(mixcfg.get("music_db", -4.0)), db(mixcfg.get("sfx_db", -0.5))
     duck_db = mixcfg.get("duck_music_db", -8.5)
-    if TRACK:                                      # a mastered track: set its level against the voice, not by a fixed gain
-        def rms(y):
-            return np.sqrt((y ** 2).mean() + 1e-12)
+    if engine != "synth":                          # a mastered track or the composed score: set its level against the voice
+        def rms(y):                                # the score is measured above 150 Hz, so its low end does not hide the mids
+            return np.sqrt(((butter(y, 150, "high", 2) if engine == "score" else y) ** 2).mean() + 1e-12)
         loud = music[np.abs(music).max(axis=1) > 1e-3]
-        target = rms(voice[envl > 0.012]) * db(float(MUSIC.get("rel_db", -9.0)))
+        target = rms(voice[envl > 0.012]) * db(float(MUSIC.get("rel_db", -9.0 if engine == "track" else -10.0)))
         music_lvl = target / max(1e-9, rms(loud if len(loud) else music))
         duck_db = mixcfg.get("duck_music_db", -7.5)
     music_d = music * music_lvl * duck_curve(envl, duck_db)[:, None]
