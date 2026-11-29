@@ -13,6 +13,10 @@
 # Environment: CHROME_PROFILE_NAME (Lockstep-Studio), CHROME_SOURCE_DIR (~/.config/google-chrome),
 # AIRTIME_CHROME_USER_DATA_DIR (~/.config/airtime-chrome), CHROME_CDP_PORT (9222),
 # CHROME_BIN (google-chrome), CHROME_START_URL (https://studio.youtube.com).
+#
+# Chrome runs as its own systemd --user unit (airtime-chrome-<port>) when systemd is there, so it
+# outlives the terminal or agent that started it; stop it with
+# `systemctl --user stop airtime-chrome-9222` or by closing the window.
 set -euo pipefail
 
 PROFILE_NAME=${CHROME_PROFILE_NAME:-Lockstep-Studio}
@@ -121,8 +125,25 @@ fi
 command -v "$CHROME_BIN" >/dev/null || die "$CHROME_BIN not found (set CHROME_BIN)"
 log="$DEST_DIR/chrome-airtime.log"
 say "starting Chrome on $CDP (log: $log)"
-nohup "${chrome_cmd[@]}" >"$log" 2>&1 </dev/null &
-disown || true
+unit="airtime-chrome-$PORT"
+if command -v systemd-run >/dev/null && systemctl --user show-environment >/dev/null 2>&1; then
+  # A unit of its own: a Chrome started from a terminal or an agent's shell would otherwise die with
+  # that shell's process group (or its cgroup, when the agent restarts).
+  envs=()
+  for v in DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS XDG_SESSION_TYPE \
+    XDG_CURRENT_DESKTOP XDG_DATA_DIRS LANG; do
+    if [[ -n ${!v:-} ]]; then envs+=("--setenv=$v=${!v}"); fi
+  done
+  systemctl --user stop "$unit" >/dev/null 2>&1 || true
+  systemctl --user reset-failed "$unit" >/dev/null 2>&1 || true
+  chrome_cmd[0]=$(command -v "${chrome_cmd[0]}")
+  systemd-run --user --quiet --collect --unit="$unit" --description="Airtime Chrome (CDP $CDP)" \
+    "${envs[@]}" --property=StandardOutput="append:$log" --property=StandardError="append:$log" \
+    -- "${chrome_cmd[@]}"
+else
+  nohup "${chrome_cmd[@]}" >"$log" 2>&1 </dev/null &
+  disown || true
+fi
 for _ in $(seq 60); do
   if answering; then
     say "ready: $(curl -fsS -m 2 "$CDP/json/version" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("Browser",""))')"
