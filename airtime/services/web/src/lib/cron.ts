@@ -1,15 +1,19 @@
-/** Five-field cron expressions (minute hour day-of-month month day-of-week), as APScheduler reads them. */
+/**
+ * Five-field cron expressions (minute hour day-of-month month day-of-week), as control's
+ * APScheduler 3.x `CronTrigger.from_crontab` reads them: a numeric weekday is 0 = Monday … 6 = Sunday
+ * (not crontab's 0 = Sunday), so names such as `mon` or `sun` are the unambiguous choice.
+ */
 
 const FIELDS: { name: string; min: number; max: number }[] = [
   { name: 'minute', min: 0, max: 59 },
   { name: 'hour', min: 0, max: 23 },
   { name: 'day of month', min: 1, max: 31 },
   { name: 'month', min: 1, max: 12 },
-  { name: 'day of week', min: 0, max: 7 },
+  { name: 'day of week', min: 0, max: 6 },
 ]
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-const DOW_ALIASES: Record<string, number> = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const DOW_ALIASES: Record<string, number> = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6 }
 
 function validPart(part: string, min: number, max: number, dow: boolean): boolean {
   const [range, step, ...rest] = part.split('/')

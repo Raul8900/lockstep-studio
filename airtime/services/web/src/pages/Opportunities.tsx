@@ -95,7 +95,9 @@ function OpportunityCard({ o }: { o: Opportunity }) {
 }
 
 function Signals({ markets }: { markets: string[] }) {
-  const [market, setMarket] = useState(markets[0] ?? 'US')
+  // Follows the channel's markets once the overview loads, unless the owner picked one of them.
+  const [picked, setMarket] = useState<string | null>(null)
+  const market = picked && markets.includes(picked) ? picked : (markets[0] ?? 'US')
   const q = useSignals(market)
   return (
     <Card

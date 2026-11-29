@@ -39,6 +39,7 @@ function Editor({ p, kit }: { p: ProductionDetail; kit: FinalKit }) {
   const editable = allowedActions(p).editKit
   const [k, setK] = useState<FinalKit>(kit)
   const [tags, setTags] = useState(kit.tags.join(', '))
+  const [hashtags, setHashtags] = useState((kit.hashtags ?? []).join(' '))
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const set = <K extends keyof FinalKit>(key: K, value: FinalKit[K]) => setK((x) => ({ ...x, [key]: value }))
   const tagList = splitTags(tags)
@@ -56,7 +57,7 @@ function Editor({ p, kit }: { p: ProductionDetail; kit: FinalKit }) {
   const submit = async () => {
     setMsg(null)
     try {
-      await save.mutateAsync({ ...k, tags: tagList })
+      await save.mutateAsync({ ...k, tags: tagList, hashtags: hashtags.split(/\s+/).filter(Boolean) })
       setMsg({ ok: true, text: 'Saved' })
     } catch (err) {
       setMsg({ ok: false, text: errorMessage(err) })
@@ -88,7 +89,7 @@ function Editor({ p, kit }: { p: ProductionDetail; kit: FinalKit }) {
               <textarea value={tags} onChange={(e) => setTags(e.target.value)} rows={2} className={inputCls} />
             </Field>
             <Field label="Hashtags">
-              <input value={(k.hashtags ?? []).join(' ')} onChange={(e) => set('hashtags', e.target.value.split(/\s+/).filter(Boolean))} className={inputCls} />
+              <input value={hashtags} onChange={(e) => setHashtags(e.target.value)} className={inputCls} />
             </Field>
             <Field label="Pinned comment">
               <textarea value={k.pinned_comment ?? ''} onChange={(e) => set('pinned_comment', e.target.value)} rows={2} className={inputCls} />
@@ -145,7 +146,11 @@ function Editor({ p, kit }: { p: ProductionDetail; kit: FinalKit }) {
               label="Publish at (your time; empty publishes at once)"
               hint={k.schedule?.market ? `Suggested: ${k.schedule.market} prime time${k.schedule.why ? `, ${k.schedule.why}` : ''}` : undefined}
             >
-              <input type="datetime-local" value={toLocalInput(scheduleAt)} onChange={(e) => set('schedule_at', fromLocalInput(e.target.value))} className={inputCls} />
+              <input type="datetime-local" value={toLocalInput(scheduleAt)} onChange={(e) => {
+                  const at = fromLocalInput(e.target.value)
+                  // Clearing also clears the suggestion, which kitScheduleAt would otherwise fall back to.
+                  setK((x) => ({ ...x, schedule_at: at, schedule: x.schedule && !at ? { ...x.schedule, at: null } : x.schedule }))
+                }} className={inputCls} />
             </Field>
             {scheduleAt && <p className="text-xs text-fg-3">{fmtDateTime(scheduleAt, { timeZone: 'UTC' })} UTC</p>}
             <div className="grid grid-cols-2 gap-3">

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { SseParser } from '../api/sse'
+import { parseMarkets } from '../pages/Productions'
 import { cronError, describeCron } from './cron'
+import { fmtTimecode } from './format'
 import { allowedActions, stepPosition } from './lifecycle'
 import { parseVideoId, tagsLength } from './youtube'
 
@@ -30,6 +32,13 @@ describe('SseParser', () => {
   })
 })
 
+describe('fmtTimecode', () => {
+  it('rounds before splitting minutes', () => {
+    expect(fmtTimecode(59.96)).toBe('1:00.0')
+    expect(fmtTimecode(3.44)).toBe('0:03.4')
+  })
+})
+
 describe('cron', () => {
   it('validates five-field expressions', () => {
     expect(cronError('0 */6 * * *')).toBeNull()
@@ -54,5 +63,25 @@ describe('lifecycle', () => {
     expect(stepPosition({ state: 'done', attention_reason: null })).toEqual({ index: 6, status: 'complete' })
     expect(stepPosition({ state: 'awaiting_approval', attention_reason: null }).status).toBe('waiting')
     expect(stepPosition({ state: 'needs_attention', attention_reason: 'upload_failed' }).status).toBe('stopped')
+  })
+})
+
+describe('cron weekdays follow APScheduler 3.x', () => {
+  it('reads 0 as Monday and rejects 7', () => {
+    expect(describeCron('0 9 * * 0')).toBe('Every Monday at 09:00')
+    expect(describeCron('0 9 * * sun')).toBe('Every Sunday at 09:00')
+    expect(cronError('0 9 * * 7')).toMatch(/day of week/)
+  })
+})
+
+describe('parseMarkets', () => {
+  it('gives the leftover weight to markets without one and normalises', () => {
+    expect(parseMarkets('US:0.7, GB').markets).toEqual([{ code: 'US', weight: 0.7 }, { code: 'GB', weight: 0.3 }])
+    expect(parseMarkets('US:5, GB:5').markets).toEqual([{ code: 'US', weight: 0.5 }, { code: 'GB', weight: 0.5 }])
+    expect(parseMarkets('us, in').markets).toEqual([{ code: 'US', weight: 0.5 }, { code: 'IN', weight: 0.5 }])
+    expect(parseMarkets('').markets).toEqual([])
+  })
+  it('rejects codes that are not two letters', () => {
+    expect(parseMarkets('USA, UK').error).toMatch(/Not a market: "USA"/)
   })
 })

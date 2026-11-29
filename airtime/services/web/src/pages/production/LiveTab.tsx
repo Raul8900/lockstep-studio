@@ -29,11 +29,14 @@ export default function LiveTab({ p }: { p: ProductionDetail }) {
   const shown = events.filter((e) => filter === 'all' || eventGroup(e.type) === filter).slice(-800)
   const stage = [...events].reverse().find((e) => e.stage)?.stage ?? p.engine?.stage ?? null
   const stageIndex = stage ? JOB_STAGES.indexOf(stage as (typeof JOB_STAGES)[number]) : -1
-  const finished = p.engine?.state === 'completed' || events.some((e) => e.type === 'job.completed')
+  // The stream covers every revision: finished only when nothing has started since the last completion.
+  const marker = [...events].reverse().find((e) => e.type === 'job.completed' || e.type === 'stage.changed')
+  const finished = marker ? marker.type === 'job.completed' : p.engine?.state === 'completed'
+  const lastSeq = shown[shown.length - 1]?.seq
 
   useEffect(() => {
     if (follow && box.current) box.current.scrollTop = box.current.scrollHeight
-  }, [shown.length, follow])
+  }, [lastSeq, follow])
 
   return (
     <Card

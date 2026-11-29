@@ -25,8 +25,7 @@ const NAV = [
 
 const STREAM_LABEL = { open: 'Live', connecting: 'Connecting', retrying: 'Reconnecting', closed: 'Offline' } as const
 
-function ThemeButton() {
-  const { pref, next } = useTheme()
+function ThemeButton({ pref, next }: ReturnType<typeof useTheme>) {
   const Icon = pref === 'dark' ? Moon : pref === 'light' ? Sun : Monitor
   return (
     <button
@@ -41,9 +40,7 @@ function ThemeButton() {
   )
 }
 
-function Status() {
-  const stream = useControlEvents()
-  const mode = useSettings().data?.settings?.mode
+function Status({ stream, mode }: { stream: keyof typeof STREAM_LABEL; mode: string | undefined }) {
   return (
     <div className="flex items-center gap-3 text-xs text-fg-2">
       {mode && (
@@ -60,6 +57,10 @@ function Status() {
 }
 
 export default function App() {
+  // One event stream and one theme state for the page; the header and sidebar copies share them.
+  const stream = useControlEvents()
+  const mode = useSettings().data?.settings?.mode
+  const theme = useTheme()
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[13.5rem_1fr]">
       <aside className="sticky top-0 z-20 border-b border-line bg-surface lg:h-dvh lg:border-r lg:border-b-0">
@@ -69,7 +70,7 @@ export default function App() {
             Airtime
           </Link>
           <div className="lg:hidden">
-            <Status />
+            <Status stream={stream} mode={mode} />
           </div>
         </div>
         <nav aria-label="Main" className="scrollbar-none flex gap-1 overflow-x-auto px-2 pb-2 lg:flex-col lg:px-2">
@@ -92,8 +93,8 @@ export default function App() {
           ))}
         </nav>
         <div className="hidden px-4 py-3 lg:absolute lg:inset-x-0 lg:bottom-0 lg:block lg:space-y-2 lg:border-t lg:border-line">
-          <Status />
-          <ThemeButton />
+          <Status stream={stream} mode={mode} />
+          <ThemeButton {...theme} />
         </div>
       </aside>
       <main className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-5 lg:px-6">
@@ -111,7 +112,7 @@ export default function App() {
           </Routes>
         </Suspense>
         <footer className="mt-8 flex justify-end lg:hidden">
-          <ThemeButton />
+          <ThemeButton {...theme} />
         </footer>
       </main>
     </div>

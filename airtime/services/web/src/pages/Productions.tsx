@@ -16,19 +16,28 @@ const GROUPS: { id: string; label: string; test: (p: ProductionSummary) => boole
   { id: 'closed', label: 'Failed or cancelled', test: (p) => isClosed(p.state) && p.state !== 'done' },
 ]
 
-/** "US:0.5, IN 0.3, GB" → [{code, weight}], weights shared equally when none are given. */
-export function parseMarkets(text: string): MarketWeight[] {
-  const parts = text
+/**
+ * "US:0.5, IN 0.3, GB" → [{code, weight}]: markets without a weight share what is left, and the
+ * weights are scaled to add up to 1. An entry that is not a two-letter code is an error.
+ */
+export function parseMarkets(text: string): { markets: MarketWeight[]; error: string | null } {
+  const parsed = text
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
-  const parsed = parts.map((p) => {
-    const [code, w] = p.split(/[\s:=]+/)
-    return { code: code.toUpperCase(), weight: w ? Number(w) : NaN }
-  })
-  const valid = parsed.filter((m) => /^[A-Z]{2}$/.test(m.code))
-  if (valid.some((m) => Number.isNaN(m.weight))) return valid.map((m) => ({ code: m.code, weight: Math.round((1 / valid.length) * 100) / 100 }))
-  return valid
+    .map((p) => {
+      const [code, w, ...rest] = p.split(/[\s:=]+/)
+      return { raw: p, code: code.toUpperCase(), weight: w === undefined ? null : Number(w), extra: rest.length > 0 }
+    })
+  const bad = parsed.filter((m) => !/^[A-Z]{2}$/.test(m.code) || m.extra || (m.weight !== null && !(m.weight >= 0)))
+  if (bad.length) return { markets: [], error: `Not a market: ${bad.map((m) => `"${m.raw}"`).join(', ')}. Use two-letter codes with optional weights, e.g. US:0.6, GB.` }
+  const given = parsed.reduce((sum, m) => sum + (m.weight ?? 0), 0)
+  const unweighted = parsed.filter((m) => m.weight === null).length
+  const share = unweighted ? Math.max(0, 1 - given) / unweighted : 0
+  const raw = parsed.map((m) => ({ code: m.code, weight: m.weight ?? share }))
+  const total = raw.reduce((sum, m) => sum + m.weight, 0)
+  if (parsed.length && !(total > 0)) return { markets: [], error: 'The market weights add up to 0.' }
+  return { markets: raw.map((m) => ({ code: m.code, weight: Math.round((m.weight / total) * 1000) / 1000 })), error: null }
 }
 
 function NewProduction({ onClose }: { onClose: () => void }) {
@@ -40,7 +49,8 @@ function NewProduction({ onClose }: { onClose: () => void }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    const markets = parseMarkets(form.markets)
+    const { markets, error: marketError } = parseMarkets(form.markets)
+    if (marketError) return setError(marketError)
     try {
       const res = (await create.mutateAsync({
         topic: form.topic.trim(),

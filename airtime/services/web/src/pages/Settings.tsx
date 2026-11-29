@@ -32,7 +32,7 @@ function AutopilotForm({ initial, raw }: { initial: AutopilotSettings; raw: unkn
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const set = (patch: Partial<AutopilotSettings>) => setS((x) => ({ ...x, ...patch }))
   const cronErrors = CRONS.map(([k]) => cronError(s.schedules[k]))
-  const numbers = [s.upload_max_attempts, s.limits.max_productions_per_day, s.limits.max_concurrent, s.timing.half_life_days, s.timing.max_age_days]
+  const numbers = [s.upload_max_attempts, s.limits.max_productions_per_day, s.limits.max_concurrent, s.timing.half_life_days, s.timing.max_age_days, s.timing.topic_cooldown_days]
   const invalid = cronErrors.some(Boolean) || numbers.some((n) => !Number.isFinite(n)) || !s.timezone.trim()
 
   const submit = async () => {

@@ -61,8 +61,9 @@ export function fmtClock(s: Num): string {
 /** Seconds with one decimal under a minute, for script timings: 3.4 s → "0:03.4". */
 export function fmtTimecode(s: Num): string {
   if (!isNum(s)) return DASH
-  const m = Math.floor(s / 60)
-  const sec = s - m * 60
+  const t = Math.round(s * 10) / 10
+  const m = Math.floor(t / 60)
+  const sec = t - m * 60
   return `${m}:${sec.toFixed(1).padStart(4, '0')}`
 }
 
