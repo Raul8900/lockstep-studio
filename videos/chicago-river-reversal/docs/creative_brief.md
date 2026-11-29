@@ -62,15 +62,72 @@ first line, "January 2nd, 1900. That's the day Chicago made its river flow backw
 
 ## World and hero
 
-To be decided at step 2 with the references (clean stylised 3D, not photoreal). Working idea:
-one tilted tabletop landscape of 1890s Chicago built in code: the lake, the city grid, the river,
-the low ridge, the Des Plaines beyond; the hero is the river's water (a ribbon with flow arrows
-that can reverse). Real archive photographs of the canal under construction and the river as
-evidence.
+**One world: a stylised relief model of Chicago in 1900, built in code**, like a clean museum
+table model seen from a moving camera. Lake Michigan on the east (flat matte teal), the low
+lakeside plain with the city as simple off-white blocks on a grid, the Chicago River (main stem,
+North and South Branches) cut into it, the low ridge to the west (vertical scale exaggerated so
+fifteen feet can be seen; the brief admits it), and beyond it the Des Plaines valley running
+south-west to Lockport and on to the Illinois and the Mississippi. Matte, soft light, no
+reflections or photoreal water.
+
+**The hero is the river's water**: a ribbon of flow chevrons along the river that can slow, stop
+and reverse; it carries a brown sewage tint into the lake at the start and runs clear water out
+of the lake at the end. Abstract ideas become things: typhoid deaths are about 2,000 small
+markers rising across the city blocks; "below the level of the lake" is a dashed lake-surface
+line carried inland over a cutaway of the canal; Missouri's 1,500 tons a day are brown blocks
+riding the current south.
+
+**Real pictures as evidence only**: the canal being dug (1900 photogravures), the dam being cut on
+2 January 1900 (the plate's own caption), and the river today. Each sits in the frame as a
+framed print over the world (the halftone scans are too small to fill 1080 × 1920 sharply), with
+a slow push or pan. No people built from shapes; the real people are in the 1900 photograph.
+
+Modelling references (looked at before modelling; checked against at step 3; not in the video):
+1. "Diversion of Chicago Waterways" — flow before and after, USGS (PD), Wikimedia.
+2. "ChicagoRiver.svg" — the river system, the canal, the Des Plaines (USGS, PD), Wikimedia.
+3. "Illinois-michigan-canal.png" — route Chicago → Lockport → Illinois River (PD), Wikimedia.
+4. "Chicago Sanitary and Ship Canal at Willow Springs, Illinois (1904)" — the canal's real shape:
+   straight, wide, stone-faced walls, spoil heaps on the banks (PD), Wikimedia.
+5. "Digging the Chicago drainage canal" (28 Jun 1899) — the cut, bridge pier, dredge (PD).
+6. "South Branch of the Chicago River at 14th Street, 1900" — elevators, schooners, steamer (PD).
+7. "Crib, Chicago" — Copelin & Son stereograph of the two-mile crib, 1870s (NYPL, PD): a tower on
+   a polygonal timber-and-stone base; its card reads "two miles from shore".
 
 ## Shot plan
 
-To be written at step 2 (references and real media), each shot naming its media.
+| Beat | What fills the frame | Camera | Overlay | Media |
+|---|---|---|---|---|
+| hook | 3D: the 1900 city at the lake shore from a low oblique aerial, the river's chevrons running east *into* the lake; on "backwards" they stop and run west. Moving from frame one, no title. | slow dolly along the river toward the lake | date stamp **2 JAN 1900**, top third, clear of the river and the captions | built in code |
+| sewer | 3D: follow the flow out of the river mouth; a brown plume spreads into the lake; pull out to the crib (modelled from ref 7) with its intake tunnel back to shore; the plume drifts toward it | follow, then pull out and rise | dashed line shore → crib, **2 MILES** | built in code |
+| typhoid | 3D: back over the city; about 2,000 small markers rise across the blocks | slow push in, tilting down | **≈2,000** "typhoid deaths, 1891" | built in code |
+| ridge | 3D: swing west to the low ridge; rain falls on it; drops on the east side run to the lake, on the west side to the Des Plaines and the Mississippi | crane up and over the ridge | height bracket **≈15 FT**; two arrows "→ LAKE", "→ MISSISSIPPI" | built in code |
+| cut | 3D cutaway: a slice through the ridge; the dashed lake-surface line carried inland; the canal is cut down through it, its bed under the line; lake water pours in and runs west (held 1.6 s on "water runs downhill") | side tracking shot along the cut, slight orbit | **28 MILES** along the canal; the dashed line labelled "lake level" | built in code |
+| dig | REAL: "Lidgerwood steam dredge and hoist at work", then "1000 lb. dynamite blast" (held 1.8 s on the blast) | slow pan across the dredge panorama; push into the blast | **8 YEARS** (1892–1900), small stamp | `steam-dredge`, `dynamite-blast` (1900 book, PD) |
+| dam | REAL: "Turning in of the water, Jan. 2nd, 1900": the crowd at the cut and the water pouring in; then on "The river turned around" back to the hook's 3D shot, chevrons reversing (held 1.4 s) | push in toward the water; then the hook's dolly | the plate's caption as a small source line | `turning-in-1900` (1900 book, PD) + built in code |
+| missouri | 3D: pull back to the whole route; brown blocks ride the current down the canal, the Illinois and the Mississippi to a pin at St. Louis; on "threw the case out" a stamp | fast pull-out and pan south | **1,500 TONS / DAY** next to the blocks; stamp "DISMISSED · 1906" | built in code |
+| today | REAL: the river downtown today (2–3 s), then the 3D river running west, camera settling on the hook's exact framing for the loop | locked-off time-lapse, then the hook's dolly | **126 YEARS** counting up | `today-timelapse` (Michael Pilat, CC BY 3.0) + built in code |
+
+Real shots: 4 of about 15 (dig ×2, dam, today), about one in four.
+
+Media taken (media/credits.json):
+- `turning-in-1900`, `steam-dredge`, `dynamite-blast`, `bear-trap-dam` — cropped from the plates of
+  I. W. Powell, *Souvenir of the Chicago Drainage Canal* (1900), Library of Congress copy on the
+  Internet Archive, public domain; crops are reproducible with `media_plates.py`.
+- `south-branch-1900` — Detroit Publishing Co., 1900, PD (Wikimedia) — optional, see below.
+- `crib-stereo` — reference only (500 px).
+- `today-timelapse` — "Chicago River time lapse", Wikimedia, CC BY 3.0, 1920 × 1080, 22 s.
+
+Choices put to the person (step 2 review):
+- **today**: the real time-lapse (proves it is still there; phone quality, shot through glass)
+  or 3D only. A sharper 4K balloon flight over the South Branch (Wikimedia, CC BY 3.0) exists, but
+  Wikimedia rate-limited this session's downloads; it can be retried.
+- **missouri**: optionally open on the real Bear Trap Dam at Lockport (water roaring out toward
+  the Mississippi) for 1.5 s before the 3D map.
+- **sewer**: optionally the real South Branch in 1900 (schooners, elevators) for 2 s instead of
+  the first 3D shot; recommended against (it shows a river, not the sewage or the lake).
+
+Gaps: no free photograph of the river itself flowing backwards exists (it can't be seen in a
+photo); the reversal is shown in 3D, which is the honest way to show it.
 
 ## Pacing
 

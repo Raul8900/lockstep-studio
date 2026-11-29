@@ -90,5 +90,132 @@
   ],
   "duration": 4.0,
   "note": "a 4-second excerpt (1:38–1:42) of the NASA montage, cut for the template"
+ },
+ "turning-in-1900": {
+  "file": "turning-in-1900.jpg",
+  "kind": "photo",
+  "source": "added",
+  "id": "/tmp/tmp8qulfjri/turning-in-1900.jpg",
+  "title": "“Turning in of the water, Jan. 2nd, 1900”, Souvenir of the Chicago Drainage Canal (1900), plate n30",
+  "author": "I. W. Powell (photographer), The Albertype Co.",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://archive.org/details/souvenirofchicag00powe/page/n30/mode/1up",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-11-29",
+  "size": [
+   1470,
+   1332
+  ]
+ },
+ "steam-dredge": {
+  "file": "steam-dredge.jpg",
+  "kind": "photo",
+  "source": "added",
+  "id": "/tmp/tmpo2ksriqr/steam-dredge.jpg",
+  "title": "“Sec. 5. Lidgerwood steam dredge and hoist at work”, Souvenir of the Chicago Drainage Canal (1900), plate n42",
+  "author": "I. W. Powell (photographer), The Albertype Co.",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://archive.org/details/souvenirofchicag00powe/page/n42/mode/1up",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-11-29",
+  "size": [
+   2180,
+   702
+  ]
+ },
+ "dynamite-blast": {
+  "file": "dynamite-blast.jpg",
+  "kind": "photo",
+  "source": "added",
+  "id": "/tmp/tmp8qulfjri/dynamite-blast.jpg",
+  "title": "“1000 lb. dynamite blast”, Souvenir of the Chicago Drainage Canal (1900), plate n18",
+  "author": "I. W. Powell (photographer), The Albertype Co.",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://archive.org/details/souvenirofchicag00powe/page/n18/mode/1up",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-11-29",
+  "size": [
+   1452,
+   898
+  ]
+ },
+ "bear-trap-dam": {
+  "file": "bear-trap-dam.jpg",
+  "kind": "photo",
+  "source": "added",
+  "id": "/tmp/tmp8qulfjri/bear-trap-dam.jpg",
+  "title": "“Bear Trap Dam, showing flow of 300,000 cubic feet a minute (Lockport)”, Souvenir of the Chicago Drainage Canal (1900), plate n26",
+  "author": "I. W. Powell (photographer), The Albertype Co.",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://archive.org/details/souvenirofchicag00powe/page/n26/mode/1up",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-11-29",
+  "size": [
+   1243,
+   1353
+  ]
+ },
+ "south-branch-1900": {
+  "file": "south-branch-1900.jpg",
+  "kind": "photo",
+  "source": "wikimedia",
+  "id": "17575130",
+  "title": "South Branch of the Chicago River at 14th Street 1900.jpg",
+  "author": "Detroit Publishing Co",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:South_Branch_of_the_Chicago_River_at_14th_Street_1900.jpg",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/South_Branch_of_the_Chicago_River_at_14th_Street_1900.jpg/3840px-South_Branch_of_the_Chicago_River_at_14th_Street_1900.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit_required": false,
+  "taken": "2026-11-29",
+  "size": [
+   2600,
+   2061
+  ]
+ },
+ "crib-stereo": {
+  "file": "crib-stereo.jpg",
+  "kind": "photo",
+  "source": "wikimedia",
+  "id": "49309261",
+  "title": "Crib, Chicago (NYPL b11707455-nypl pho 198).tiff",
+  "author": "Scan by NYPL",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Crib,_Chicago_(NYPL_b11707455-nypl_pho_198).tiff",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Crib%2C_Chicago_%28NYPL_b11707455-nypl_pho_198%29.tiff/lossy-page1-500px-Crib%2C_Chicago_%28NYPL_b11707455-nypl_pho_198%29.tiff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit_required": false,
+  "taken": "2026-11-29",
+  "size": [
+   500,
+   376
+  ]
+ },
+ "today-timelapse": {
+  "file": "today-timelapse.webm",
+  "kind": "video",
+  "source": "wikimedia",
+  "id": "70970863",
+  "title": "Chicago River time lapse.webm",
+  "author": "Michael Pilat",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicago_River_time_lapse.webm",
+  "download": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Chicago_River_time_lapse.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "credit_required": true,
+  "taken": "2026-11-29",
+  "size": [
+   1920,
+   1080
+  ],
+  "duration": 22.09
  }
 }
