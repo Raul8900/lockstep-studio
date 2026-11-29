@@ -16,7 +16,7 @@ from scout.sources import (
     parse_wikimedia,
 )
 
-NOW = datetime(2026, 11, 28, 18, 0, tzinfo=UTC)
+NOW = datetime(2026, 11, 29, 12, 0, tzinfo=UTC)
 
 
 def recording(name: str) -> str:
@@ -96,12 +96,11 @@ def test_wikimedia_without_articles_is_bad_response():
     assert caught.value.code == "bad_response"
 
 
-def test_autocomplete_json_and_jsonp():
+def test_autocomplete():
     recorded = json.loads(recording("autocomplete.json"))["US|en|how does"]
     suggestions = parse_autocomplete(recorded, "how does")
     assert len(suggestions) >= 5 and "how does" not in suggestions
-    jsonp = 'window.google.ac.h([["voyager 1",0,[512]],["voyager 1 sound",0],["Voyager 1 SOUND",0]],{"k":1})'
-    assert parse_autocomplete(jsonp.replace("ac.h([", "ac.h([\"voyager 1\",["), "Voyager 1") == [
+    assert parse_autocomplete('["Voyager 1",["voyager 1","voyager 1 sound","Voyager 1 SOUND"]]', "Voyager 1") == [
         "voyager 1 sound"
     ]
     with pytest.raises(FetchError):

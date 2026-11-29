@@ -37,6 +37,7 @@ class Http:
             timeout=settings.http_timeout_s,
             headers={"User-Agent": settings.user_agent},
             follow_redirects=True,
+            http2=True,  # Wikimedia refuses HTTP/1.1 python clients without contact details
             transport=transport,
         )
         self._host_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)

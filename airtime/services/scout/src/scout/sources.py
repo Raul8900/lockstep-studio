@@ -96,7 +96,7 @@ def parse_trends(xml_text: str, geo: str, now: datetime) -> list[SignalItem]:
             outlet = (news.findtext(f"{HT}news_item_source") or "").strip()
             detail = f"{headline} ({outlet})" if headline and outlet else headline or None
         explore = f"https://trends.google.com/trends/explore?geo={geo}&q={quote_plus(title)}"
-        started = _rfc822(item.findtext("pubDate")) or now
+        started = min(_rfc822(item.findtext("pubDate")) or now, now)
         rows.append(
             (_traffic(item.findtext(f"{HT}approx_traffic")), title, url or explore, started, detail)
         )
@@ -245,11 +245,7 @@ async def suggest(http: Http, query: str, market: str, language: str) -> list[st
 
 
 def parse_autocomplete(text: str, query: str) -> list[str]:
-    """Accepts the JSON form (["q", ["s1", ...], ...]) and the JSONP form (["s1", 0, [..]])."""
-    text = text.strip()
-    if not text.startswith("["):  # window.google.ac.h([...])
-        start, end = text.find("("), text.rfind(")")
-        text = text[start + 1 : end] if 0 <= start < end else text
+    """The `client=firefox` answer: ["q", ["s1", "s2", ...], ...]."""
     try:
         data = json.loads(text)
     except ValueError as exc:
@@ -258,8 +254,7 @@ def parse_autocomplete(text: str, query: str) -> list[str]:
         raise FetchError("bad_response", "autocomplete answer has no suggestions list")
     seen, suggestions = {query.strip().casefold()}, []
     for entry in data[1]:
-        value = entry[0] if isinstance(entry, list) and entry else entry
-        value = value.strip() if isinstance(value, str) else ""
+        value = entry.strip() if isinstance(entry, str) else ""
         if value and value.casefold() not in seen:
             seen.add(value.casefold())
             suggestions.append(value)

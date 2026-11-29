@@ -14,7 +14,7 @@ from scout.settings import Settings
 FIXTURES = Path(__file__).parent / "fixtures"
 # airtime/contracts in the repository (not in the image: schema checks are skipped there).
 CONTRACTS = Path(__file__).resolve().parents[3] / "contracts"
-START = datetime(2026, 11, 28, 18, 0, tzinfo=UTC)
+START = datetime(2026, 11, 29, 12, 0, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)
