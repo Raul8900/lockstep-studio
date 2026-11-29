@@ -1,8 +1,6 @@
 """Analytics: Studio's Advanced mode, exported as CSV, plus best-effort JSON for retention."""
 
-import asyncio
 import json
-import time
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -42,7 +40,6 @@ async def run_analytics(f: Flow, chrome: Chrome, req: SyncRequest) -> dict[str, 
             (f.rec.downloads / "json" / f"{len(captured):03d}.json").write_text(json.dumps(data))
 
     f.page.on("response", keep_json)
-    await chrome.downloads_to(f.rec.downloads)
     try:
         table = await _export(f, cfg, req.period, "CHANNEL", channel_id, channel_id, "video")
         rows = [
@@ -97,7 +94,6 @@ async def run_analytics(f: Flow, chrome: Chrome, req: SyncRequest) -> dict[str, 
             missing.append("per-video countries, traffic sources and retention: only for requested video_ids")
     finally:
         f.page.remove_listener("response", keep_json)
-        await chrome.downloads_to(None)
 
     channel = {"subscribers": subscribers, "views": None, "watch_hours": None, "estimated_revenue_usd": None}
     totals = parse.metrics(total_row, cfg["columns"]) if total_row else None
@@ -144,29 +140,29 @@ async def _export(
         metrics="".join(f"&t_metrics={m}" for m in cfg["metrics"]),
         dimension=cfg["dimensions"][dim],
     )
-    before = set(f.rec.downloads.iterdir())
     await f.page.goto(with_hl(url), wait_until="domcontentloaded")
     await f.find("analytics.table_ready", timeout=60)
     await f.pause(1, 2.5)
     await f.click("analytics.export_button")
-    await f.click("analytics.export_csv")
-    path = await _new_file(f.rec.downloads, before, timeout=90)
+    path = await download(f, "analytics.export_csv")
     await f.step(f"export_{dim}" + ("" if entity_type == "CHANNEL" else f"_{entity_id}"), path.name)
     return parse.read_export(path)
 
 
-async def _new_file(folder: Path, before: set[Path], timeout: float) -> Path:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        done = [
-            p
-            for p in folder.iterdir()
-            if p not in before and p.is_file() and not p.name.endswith((".crdownload", ".tmp"))
-        ]
-        if done:
-            return done[0]
-        await asyncio.sleep(0.5)
-    raise NeedsAttention("no_download", "the CSV export did not arrive in the downloads folder")
+async def download(f: Flow, key: str, timeout: float = 90) -> Path:
+    """Click key and keep the file it downloads in the task's downloads folder."""
+    try:
+        async with f.page.expect_download(timeout=timeout * 1000) as info:
+            await f.click(key)
+        file = await info.value
+        f.rec.downloads.mkdir(parents=True, exist_ok=True)
+        path = f.rec.downloads / file.suggested_filename
+        await file.save_as(path)
+    except PlaywrightTimeout as e:
+        raise NeedsAttention("no_download", f"{key} started no download within {timeout:.0f} s") from e
+    if failure := await file.failure():
+        raise NeedsAttention("no_download", f"the export download failed: {failure}")
+    return path
 
 
 async def _breakdowns(

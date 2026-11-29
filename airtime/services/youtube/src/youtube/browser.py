@@ -2,6 +2,7 @@
 
 import asyncio
 import ipaddress
+import os
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -43,8 +44,9 @@ async def chrome_version(cdp_url: str, timeout: float = 3.0) -> dict[str, Any]:
 class Chrome:
     """One Playwright connection, made on first use and again after Chrome restarts."""
 
-    def __init__(self, cdp_url: str):
+    def __init__(self, cdp_url: str, tmp_dir: Path | None = None):
         self.cdp_url = cdp_url
+        self.tmp_dir = tmp_dir
         self._pw: Playwright | None = None
         self._browser: Browser | None = None
         self._lock = asyncio.Lock()
@@ -58,6 +60,12 @@ class Chrome:
             except Exception as e:
                 raise ChromeUnreachable(f"Chrome is not reachable at {self.cdp_url}: {e}") from e
             if self._pw is None:
+                if self.tmp_dir:
+                    # Playwright's driver keeps downloads in $TMPDIR/playwright-artifacts-*, and the
+                    # host Chrome writes them there: a folder under AIRTIME_DATA_DIR has the same
+                    # absolute path on the host and in the container.
+                    self.tmp_dir.mkdir(parents=True, exist_ok=True)
+                    os.environ["TMPDIR"] = str(self.tmp_dir)
                 self._pw = await async_playwright().start()
             self._browser = await self._pw.chromium.connect_over_cdp(
                 info["webSocketDebuggerUrl"], headers=_host_header(self.cdp_url) or None, timeout=20_000
@@ -80,23 +88,6 @@ class Chrome:
         page.set_default_timeout(timeout_s * 1000)
         await page.set_extra_http_headers(ENGLISH)
         return page
-
-    async def downloads_to(self, folder: Path | None) -> None:
-        """Send the default context's downloads straight into a shared folder (the same absolute
-        path on the host and in the container), or back to Chrome's default with None."""
-        browser = await self.browser()
-        cdp = await browser.new_browser_cdp_session()
-        try:
-            if folder is None:
-                await cdp.send("Browser.setDownloadBehavior", {"behavior": "default"})
-            else:
-                folder.mkdir(parents=True, exist_ok=True)
-                await cdp.send(
-                    "Browser.setDownloadBehavior",
-                    {"behavior": "allow", "downloadPath": str(folder), "eventsEnabled": True},
-                )
-        finally:
-            await cdp.detach()
 
     async def close(self) -> None:
         if self._browser and self._browser.is_connected():

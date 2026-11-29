@@ -47,7 +47,7 @@ class Service:
     def __init__(self, settings: Settings):
         self.settings = settings
         self.sel = Selectors.load(settings.selectors_file or settings.root / "selectors.yaml")
-        self.chrome = Chrome(settings.cdp_url)
+        self.chrome = Chrome(settings.cdp_url, settings.root / "tmp")
         self.studio = asyncio.Lock()  # one Studio flow at a time, like one person
         self.searching = asyncio.Lock()
         self.uploads: dict[str, UploadStatus] = {}

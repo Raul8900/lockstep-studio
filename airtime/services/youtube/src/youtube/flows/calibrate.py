@@ -8,7 +8,7 @@ from ..browser import Chrome
 from ..models import CalibrationStep, SearchRequest
 from ..recorder import NeedsAttention
 from ..selectors import NotFound
-from .analytics import _new_file
+from .analytics import download
 from .common import Flow, with_hl
 from .search import run_search
 from .upload import VIDEO_ID_RE
@@ -21,7 +21,7 @@ class Calibration:
 
     async def check(
         self,
-        name: str,
+        step_name: str,
         key: str,
         *,
         click: bool = False,
@@ -40,10 +40,10 @@ class Calibration:
             selector, loc = None, None
         except Exception as e:  # found but not clickable
             selector, loc, detail = None, None, f"{detail + '; ' if detail else ''}{e}"
-        step = await f.rec.step(name, loc is not None, detail or key, page=f.page)
+        step = await f.rec.step(step_name, loc is not None, detail or key, page=f.page)
         self.steps.append(
             CalibrationStep(
-                name=name,
+                name=step_name,
                 selector=selector or f.sel.candidates(key, **subs)[0],
                 ok=loc is not None,
                 screenshot=step.screenshot,
@@ -189,22 +189,16 @@ async def _analytics(c: Calibration, chrome: Chrome, channel_id: str) -> None:
         return
     if not await c.check("export_button", "analytics.export_button", click=True):
         return
-    f.rec.downloads.mkdir(parents=True, exist_ok=True)
-    before = set(f.rec.downloads.iterdir())
-    await chrome.downloads_to(f.rec.downloads)
     try:
-        if await c.check("export_csv", "analytics.export_csv", click=True):
-            path = await _new_file(f.rec.downloads, before, timeout=60)
-            rows = parse.read_export(path)["table"]
-            known = [
-                k for k, cols in cfg["columns"].items() if rows and parse.column(rows[0], cols) is not None
-            ]
-            await c.note(
-                "export_columns",
-                bool(known),
-                f"{path.name}: {len(rows)} rows; columns found: {', '.join(known) or 'none'}",
-            )
+        path = await download(f, "analytics.export_csv", timeout=60)
     except NeedsAttention as e:
-        await c.note("export_download", False, e.message)
-    finally:
-        await chrome.downloads_to(None)
+        await c.note("export_csv", False, e.message, f.sel.candidates("analytics.export_csv")[0])
+        return
+    rows = parse.read_export(path)["table"]
+    known = [k for k, cols in cfg["columns"].items() if rows and parse.column(rows[0], cols) is not None]
+    await c.note(
+        "export_csv",
+        bool(known),
+        f"{path.name}: {len(rows)} rows; columns found: {', '.join(known) or 'none'}",
+        f.sel.candidates("analytics.export_csv")[0],
+    )
