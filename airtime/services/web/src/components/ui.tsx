@@ -268,7 +268,7 @@ export function Meter({ value, max = 100, tone = 'progress' }: { value: number |
 }
 
 export function Mono({ children, className }: { children: ReactNode; className?: string }) {
-  return <code className={cx('break-all font-mono text-xs text-fg-2', className)}>{children}</code>
+  return <code className={cx('font-mono [overflow-wrap:anywhere] text-xs text-fg-2', className)}>{children}</code>
 }
 
 export function Pre({ children, className }: { children: ReactNode; className?: string }) {

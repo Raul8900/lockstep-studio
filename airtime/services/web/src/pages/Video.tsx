@@ -46,7 +46,7 @@ function Retention({ v }: { v: VideoDetail }) {
                     {r.line.text}
                   </td>
                   <td className="py-1.5 pr-2 text-right tabular">{fmtPct(r.end, 0)}</td>
-                  <td className={cx('py-1.5 text-right tabular', (r.delta ?? 0) < 0 ? 'text-bad-ink' : 'text-fg-2')}>{fmtSigned(r.delta, 1, ' pts')}</td>
+                  <td className={cx('whitespace-nowrap py-1.5 pl-2 text-right tabular', (r.delta ?? 0) < 0 ? 'text-bad-ink' : 'text-fg-2')}>{fmtSigned(r.delta, 1, ' pts')}</td>
                 </tr>
               ))}
             </tbody>

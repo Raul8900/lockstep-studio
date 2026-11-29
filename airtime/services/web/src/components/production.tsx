@@ -44,13 +44,13 @@ export function ProductionRow({ p }: { p: ProductionSummary }) {
   return (
     <Link
       to={`/productions/${p.production_id}`}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-4 py-3 hover:bg-surface-2 md:grid-cols-[minmax(0,1fr)_12rem_9rem_5rem_6rem]"
+      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-4 py-3 hover:bg-surface-2 md:grid-cols-[minmax(0,1fr)_16rem_8rem_5rem_6rem]"
     >
       <span className="min-w-0">
         <span className="block truncate font-medium">{p.topic}</span>
         {p.angle && <span className="block truncate text-xs text-fg-2">{p.angle}</span>}
       </span>
-      <span className="justify-self-end md:justify-self-start">
+      <span className="min-w-0 justify-self-end overflow-hidden md:justify-self-start">
         <StatePill state={p.state} reason={p.attention_reason} />
       </span>
       <span className="col-span-2 md:col-span-1">

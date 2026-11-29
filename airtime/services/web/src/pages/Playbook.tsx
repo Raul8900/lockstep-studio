@@ -11,7 +11,7 @@ function LearningRow({ l }: { l: Learning }) {
   const active = l.status === 'active'
   const expiring = active && l.expires_in_days != null && l.expires_in_days <= 7
   return (
-    <li className={cx('grid gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[1fr_9rem_7rem_auto]', !active && 'opacity-70')}>
+    <li className={cx('grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[1fr_9rem_7rem_auto]', !active && 'opacity-70')}>
       <div className="min-w-0">
         <p className="font-medium">{l.statement}</p>
         <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
@@ -187,7 +187,7 @@ export default function Playbook() {
         sub="What Airtime has learned from real results. A learning's weight is confidence × 0.5^(age / 21 d); it retires after 60 days without being confirmed."
         actions={<ActionButton variant="primary" icon={<BookOpen aria-hidden className="size-4" />} label="Run learning" run={() => run.mutateAsync()} />}
       />
-      <div className="grid gap-4 2xl:grid-cols-[1fr_40rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 2xl:grid-cols-[minmax(0,1fr)_40rem]">
         <QueryView q={learnings}>
           {(list) => {
             const shown = list.filter((l) => (show === 'active' ? l.status === 'active' : l.status !== 'active')).sort((a, b) => b.current_weight - a.current_weight)
