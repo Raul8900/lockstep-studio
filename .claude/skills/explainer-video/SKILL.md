@@ -25,6 +25,11 @@ frame by frame (reference/story.md, reference/shots.md):
   physical things (a dose is a stack of glowing blocks; a delay is a ring that counts).
 - **Real pictures only as evidence.** A photograph or clip of the real person, place, event or
   document comes in when the real thing is the point — at most about one shot in three.
+  For each beat, ask: would the real thing show the viewer something the animation can't? A real
+  photo or clip proves it happened or shows how it really looks (the actual aircraft hooked up, the
+  1940 bridge film); animation shows what a camera can't (inside a mechanism, slow motion, a number).
+  When the answer is yes, plan that shot in the brief; when it's no, leave it out. This is judgement,
+  not a quota.
 - **A camera that never stops.** Every shot fills the frame and moves: dollies, orbits and
   push-ins in 3D, pans across photographs, film that plays. There are no title cards, chapter
   bars, panels or diagrams on flat colour.
