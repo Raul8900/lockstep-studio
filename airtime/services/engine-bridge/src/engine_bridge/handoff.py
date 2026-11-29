@@ -271,7 +271,10 @@ def build_handoff(*, job_id: str, revision: int, slug: str, worktree: Path, brie
     if not phone_path:
         notes.append("No phone copy (bin/lockstep share did not run).")
     facts = probe(Path(video_path))
-    validation_raw = read_json(vdir / "data/validation.json")
+    vpath = vdir / "data/validation.json"
+    # QA counts only when it ran on this cut: `bin/lockstep build` validates after assembling the MP4
+    validated = vpath.exists() and vpath.stat().st_mtime >= max(started_at, mp4.stat().st_mtime)
+    validation_raw = read_json(vpath)
     validation_path = keep(vdir / "data/validation.json", "validation.json")
     words_path = keep(vdir / "data/words.json", "words.json")
     srt_path = keep(vdir / "dist/subtitles.srt", "subtitles.srt")
@@ -299,6 +302,9 @@ def build_handoff(*, job_id: str, revision: int, slug: str, worktree: Path, brie
     qa["issues"] = qa["issues"] + [str(i) for i in agent_qa.get("issues") or [] if i]
     if not fresh:
         qa["issues"].append(f"The video was not rebuilt in revision {revision}.")
+    elif vpath.exists() and not validated:
+        qa["passed"] = False
+        qa["issues"].append("data/validation.json is older than this cut: QA did not run on it.")
 
     # frames: keyframes at the beats (or evenly), thumbnail candidates where the agent pointed
     dur = facts["duration_s"]

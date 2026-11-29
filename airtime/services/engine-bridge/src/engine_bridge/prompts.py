@@ -2,6 +2,7 @@
 task (the GrowthBrief or the ReviewNotes) on stdin."""
 
 import json
+import shlex
 
 BRIDGE_RULES = """\
 # Running unattended for Airtime
@@ -59,7 +60,7 @@ def production_prompt(job_id: str, slug: str, brief: dict) -> str:
     return f"""\
 Job {job_id}, revision 0: a new video.
 
-Use the slug `{slug}`: start with `bin/lockstep new {slug} "{title}"`; the project is videos/{slug}/.
+Use the slug `{slug}`: start with `bin/lockstep new {slug} {shlex.quote(title)}`; the project is videos/{slug}/.
 Write videos/{slug}/handoff.json with "revision": 0 at the end.
 
 ## The request

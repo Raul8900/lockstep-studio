@@ -68,6 +68,8 @@ def engine_repo(tmp_path) -> Path:
     (repo / "engine/render.js").write_text("// v2, uncommitted\n")
     (repo / "engine/new.js").write_text("// untracked\n")
     (repo / "engine/gone.py").unlink()
+    (repo / "engine/staged.py").write_text("# new and staged\n")
+    git(repo, "add", "engine/staged.py")
     (repo / "videos/wip-video").mkdir()
     (repo / "videos/wip-video/script.py").write_text("# another production\n")
     return repo

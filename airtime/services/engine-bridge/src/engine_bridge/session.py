@@ -169,18 +169,23 @@ class StreamReader:
 
 # --- the process -----------------------------------------------------------------------------------
 async def terminate(proc: asyncio.subprocess.Process, grace: float = 10) -> None:
-    """SIGTERM the session's process group (claude and every command it started), then SIGKILL."""
-    for sig, wait in ((signal.SIGTERM, grace), (signal.SIGKILL, 5)):
-        if proc.returncode is not None:
-            return
-        try:
-            os.killpg(proc.pid, sig)
-        except ProcessLookupError:
-            return
-        try:
-            await asyncio.wait_for(proc.wait(), wait)
-        except TimeoutError:
-            continue
+    """SIGTERM the session's process group (claude and every command it started, even when claude itself
+    has already exited), then SIGKILL whatever is left of it."""
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return  # nothing is left in the group
+    try:
+        await asyncio.wait_for(proc.wait(), grace)
+    except TimeoutError:
+        pass
+    await asyncio.sleep(1)  # the rest of the group gets a moment to exit on SIGTERM
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    if proc.returncode is None:
+        await proc.wait()
 
 
 def kill_strays(root: Path) -> int:

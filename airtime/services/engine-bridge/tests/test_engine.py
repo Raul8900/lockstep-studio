@@ -22,6 +22,7 @@ def test_prepare_ref(real_settings, engine_repo):
     assert wt == real_settings.data_dir / "engine/worktrees/job_a"
     assert (wt / "engine/render.js").read_text() == "// v1\n"  # the commit, not the uncommitted work
     assert (wt / "engine/gone.py").exists() and not (wt / "engine/new.js").exists()
+    assert not (wt / "engine/staged.py").exists()
     assert git(wt, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD"  # detached
     for name in (".venv", "node_modules", "models"):
         assert (wt / name).is_symlink() and (wt / name).resolve() == (engine_repo / name).resolve()
@@ -33,8 +34,9 @@ def test_prepare_working_tree(real_settings, engine_repo):
     before = _status(engine_repo)
     eng = Engine(real_settings)
     wt, info = asyncio.run(eng.prepare("job_b", source="working_tree"))
-    assert info["source"] == "working_tree" and info["ref"] == "engine" and info["overlay_files"] == 3
+    assert info["source"] == "working_tree" and info["ref"] == "engine" and info["overlay_files"] == 4
     assert (wt / "engine/render.js").read_text() == "// v2, uncommitted\n"
+    assert (wt / "engine/staged.py").exists()  # staged changes count too
     assert (wt / "engine/new.js").exists() and not (wt / "engine/gone.py").exists()
     assert not (wt / "videos/wip-video").exists()  # other productions are skipped
     assert _status(engine_repo) == before

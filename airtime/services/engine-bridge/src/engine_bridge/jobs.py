@@ -85,10 +85,19 @@ class JobManager:
         are snapshotted under artifacts/)."""
         while True:
             cutoff = now() - timedelta(days=self.s.worktree_ttl_days)
-            for job in self.store.list_jobs(state="completed,failed,cancelled", limit=100000):
+            for old in self.store.list_jobs(state="completed,failed,cancelled", limit=100000):
+                job = self.store.get_job(old["job_id"])  # fresh: an earlier removal may have taken a while
                 wt = job.get("worktree")
-                if wt and not job.get("worktree_removed") and (parse_iso(job["updated_at"]) or now()) < cutoff:
+                if (job["state"] in ACTIVE or job["job_id"] in self._tasks or not wt or job.get("worktree_removed")
+                        or (parse_iso(job["updated_at"]) or now()) >= cutoff):
+                    continue
+                try:
                     await self.engine.remove(Path(wt))
+                except (EngineError, OSError, TimeoutError) as e:
+                    log.warning("could not remove the worktree of %s: %s", job["job_id"], e)
+                    continue
+                job = self.store.get_job(job["job_id"])
+                if job["state"] not in ACTIVE:
                     job["worktree_removed"] = True
                     self.store.save_job(job)
             await asyncio.sleep(6 * 3600)
@@ -142,10 +151,10 @@ class JobManager:
         task = self._tasks.get(job_id)
         if task:
             task.cancel()
-            await asyncio.wait({task}, timeout=60)
+            await asyncio.wait({task})  # its own cleanup is bounded (terminate, release); it must not save later
             job = self.get(job_id)
-        if job["state"] == "cancelled":
-            return job
+        if job["state"] not in ACTIVE:
+            return job  # already finished: nothing to cancel
         job["pending"], job["retry_at"] = None, None
         rec = job["revisions"][-1]
         if rec["state"] not in ("completed", "failed"):
@@ -315,12 +324,15 @@ class JobManager:
                 continue
             if result.outcome == "timeout":
                 raise JobError("timeout", result.message or "the session ran out of time")
-            if self._has_output(wt / "videos" / slug, rec["_t0"]):
+            vdir = wt / "videos" / slug
+            if self._videos(vdir, rec["_t0"]):
                 return
-            if result.outcome == "ok" and not rec.get("_continued"):
+            if not rec.get("_continued"):
                 rec["_continued"] = True
                 resume = "it ended without a finished video"
                 continue
+            if self._videos(vdir, 0):
+                return  # an earlier cut is still there: packaged as unfinished ("not rebuilt")
             raise JobError("engine_failed", result.message or "the session ended without a video",
                            details={"outcome": result.outcome, "exit_code": result.exit_code})
 
@@ -374,10 +386,10 @@ class JobManager:
         return result
 
     @staticmethod
-    def _has_output(vdir: Path, t0: float) -> bool:
-        fresh = [p for p in [vdir / "handoff.json", *(vdir / "dist").glob("*.mp4")] if p.exists()
-                 and p.stat().st_mtime >= t0]
-        return bool(fresh) and any((vdir / "dist").glob("*.mp4"))
+    def _videos(vdir: Path, since: float) -> list[Path]:
+        """The cuts in dist/ (not the phone copies) written at or after `since`."""
+        return [p for p in (vdir / "dist").glob("*.mp4") if not p.stem.endswith("_phone")
+                and p.stat().st_mtime >= since]
 
     async def _package(self, job: dict, n: int) -> None:
         self._set_state(job, "packaging")

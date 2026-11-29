@@ -34,7 +34,9 @@ def test_parse_reset():
 
 
 def test_classify_failure():
-    assert classify_failure(["You've hit your limit · resets 3am (UTC)"], errored=False)[0] == "rate_limited"
+    assert classify_failure(["You've hit your limit · resets 3am (UTC)"], errored=True)[0] == "rate_limited"
+    # a finished session may quote a limit message (a video about rate limits): not a limit
+    assert classify_failure(["You've hit your limit · resets 3am (UTC)"], errored=False)[0] == "error"
     assert classify_failure(["HTTP 429 Too Many Requests"], errored=True)[0] == "rate_limited"
     assert classify_failure(["the rate_limit section of the docs"], errored=False)[0] == "error"
     assert classify_failure(["Invalid API key · Please run /login"], errored=True)[0] == "auth_failed"
@@ -160,5 +162,28 @@ def test_handoff_helpers():
                                     {"claim": "Drag rises with solar activity", "url": "https://swpc.noaa.gov/drag"}]
 
 
-def test_contracts_dir_exists():
-    assert (Path(__file__).resolve().parents[3] / "contracts/handoff.schema.json").exists()
+def test_stale_validation_is_not_a_pass(tmp_path):
+    import os
+    import time
+
+    from engine_bridge.fake_claude import Project
+    from engine_bridge.handoff import build_handoff
+
+    p = Project(tmp_path, "v", {"topic": "t", "language": "en"})
+    for step in (p.new, p.docs, p.style, p.script, p.voice, lambda: p.build(0)):
+        step()
+    t0 = time.time() - 60
+
+    def handoff(n):
+        return build_handoff(job_id="job_x", revision=n, slug="v", worktree=tmp_path, brief={"topic": "t"},
+                             engine={"ref": "engine", "commit": "c"}, started_at=t0, out_dir=tmp_path / f"rev-{n}",
+                             build_seconds=None)
+
+    h = handoff(0)
+    assert h["qa"]["passed"] and h["status"] == "completed"
+    mp4 = Path(h["video"]["path"]).name and next((tmp_path / "videos/v/dist").glob("*_vertical.mp4"))
+    later = time.time() + 5
+    os.utime(mp4, (later, later))  # re-assembled after the last validation
+    h = handoff(1)
+    assert not h["qa"]["passed"] and h["status"] == "unfinished"
+    assert any("older than this cut" in i for i in h["qa"]["issues"])

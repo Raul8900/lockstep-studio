@@ -65,6 +65,7 @@ class Engine:
         self._lock = asyncio.Lock()  # one git operation on the clone at a time
         self.doctor_result: dict | None = None
         self._doctor_task: asyncio.Task | None = None
+        self._doctor_lock = asyncio.Lock()  # two runs would remove each other's _probe worktree
 
     # --- preparation ----------------------------------------------------------------------------
     async def prepare(self, name: str, ref: str | None = None, source: str | None = None) -> tuple[Path, dict]:
@@ -122,14 +123,16 @@ class Engine:
     def _overlay(self, src: Path, wt: Path) -> int:
         """Copy ENGINE_REPO's uncommitted changes over the worktree (read-only on ENGINE_REPO);
         other productions under videos/ are skipped."""
-        def ls(*flags: str) -> list[str]:
-            out = subprocess.run(["git", "--no-optional-locks", "-C", str(src), "ls-files", "-z", *flags],
+        def ls(*args: str) -> set[str]:
+            out = subprocess.run(["git", "--no-optional-locks", "-C", str(src), *args],
                                  capture_output=True, check=True, env=GIT_ENV).stdout.decode()
-            return [p for p in out.split("\0") if p and not p.startswith("videos/")]
+            return {p for p in out.split("\0") if p and not p.startswith("videos/")}
 
-        deleted = set(ls("-d"))
+        diff = ("diff", "--name-only", "--no-renames", "-z")
+        deleted = ls(*diff, "--diff-filter=D", "HEAD")
+        changed = ls(*diff, "--diff-filter=d", "HEAD") | ls("ls-files", "-z", "-o", "--exclude-standard")
         n = 0
-        for rel in sorted(set(ls("-m", "-o", "--exclude-standard")) - deleted):
+        for rel in sorted(changed - deleted):
             s, d = src / rel, wt / rel
             if not (s.is_file() or s.is_symlink()):
                 continue
@@ -189,6 +192,10 @@ class Engine:
     # --- doctor ---------------------------------------------------------------------------------
     async def doctor(self) -> dict:
         """`bin/lockstep doctor` in a freshly prepared worktree (worktrees/_probe)."""
+        async with self._doctor_lock:
+            return await self._doctor()
+
+    async def _doctor(self) -> dict:
         if self.s.fake:
             self.doctor_result = {"status": "ok", "summary": "skipped (AIRTIME_FAKE=1)", "commit": "fake",
                                   "checked_at": iso()}

@@ -31,7 +31,7 @@ def test_real_mode_job(client_for, real_settings, engine_repo):
     assert wt.parent == real_settings.data_dir / "engine/worktrees" and (wt / "models").is_symlink()
     assert (wt / ".airtime/brief.json").exists()
     h = c.get(f"/v1/jobs/{job_id}/revisions/0/handoff").json()
-    assert h["engine"]["source"] == "working_tree" and h["engine"]["overlay_files"] == 3
+    assert h["engine"]["source"] == "working_tree" and h["engine"]["overlay_files"] == 4
     assert job["claude"]["account_id"] == "alpha"
     started = _logs(events(c, job_id), "session starting")
     assert [s["account_id"] for s in started] == ["alpha"]

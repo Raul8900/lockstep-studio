@@ -54,10 +54,9 @@ class NoAccount(Exception):
 
 
 # --- usage limits and sign-in failures ----------------------------------------------------------
-# Claude's own limit messages: safe to match anywhere in a session's final result.
-LIMIT_SPECIFIC = re.compile(r"usage limit reached|hit your [\w -]{0,20}limit|limit\s*·\s*resets", re.I)
-# Broader signals: only trusted when the session ended in an error.
-LIMIT_GENERIC = re.compile(r"usage limit|rate[_ ]limit|\b429\b|too many requests", re.I)
+# Only trusted when the session ended in an error: a finished session's text may quote anything.
+LIMIT = re.compile(r"usage limit|hit your [\w -]{0,20}limit|limit\s*·\s*resets|rate[_ ]limit|\b429\b|"
+                   r"too many requests", re.I)
 AUTH_FAILED = re.compile(
     r"please run /login|invalid api key|oauth token (?:has )?expired|\b401\b|authentication_error|"
     r"not logged in|authentication failed", re.I)
@@ -110,7 +109,7 @@ def parse_reset(text: str, ref: datetime | None = None, default_tz: str | None =
 def classify_failure(texts: list[str], errored: bool, api_error: str | None = None) -> tuple[str, datetime | None]:
     """→ (outcome, resets_at): outcome is rate_limited | auth_failed | error."""
     blob = "\n".join(t for t in texts if t)
-    if api_error == "rate_limit" or LIMIT_SPECIFIC.search(blob) or (errored and LIMIT_GENERIC.search(blob)):
+    if api_error == "rate_limit" or (errored and LIMIT.search(blob)):
         return "rate_limited", parse_reset(blob)
     if api_error == "authentication_failed" or (errored and AUTH_FAILED.search(blob)):
         return "auth_failed", None
