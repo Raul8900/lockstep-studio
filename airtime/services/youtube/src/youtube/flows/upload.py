@@ -7,6 +7,8 @@ import time
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
+from playwright.async_api import TimeoutError as PlaywrightTimeout
+
 from ..models import UploadRequest
 from ..recorder import NeedsAttention
 from ..util import now
@@ -27,10 +29,14 @@ async def run_upload(f: Flow, req: UploadRequest) -> dict:
     if req.resume_video_id:
         video_id = req.resume_video_id
         f.rec.set_video(video_id)
-        await f.page.goto(with_hl(f"{f.settings.studio_url}/video/{video_id}/edit"), wait_until="domcontentloaded")
+        await f.page.goto(
+            with_hl(f"{f.settings.studio_url}/video/{video_id}/edit"), wait_until="domcontentloaded"
+        )
         await f.find("edit.page_ready")
         if await f.sel.probe(f.page, "edit.processing_error"):
-            raise NeedsAttention("video_broken", f"video {video_id} shows a processing error; upload it again")
+            raise NeedsAttention(
+                "video_broken", f"video {video_id} shows a processing error; upload it again"
+            )
         await f.step("open_edit_page", f"resuming video {video_id}")
         await fill_details(f, req, edit=True)
         await set_visibility(f, visibility, schedule, edit=True)
@@ -135,7 +141,9 @@ async def fill_details(f: Flow, req: UploadRequest, edit: bool) -> None:
     if req.language:
         name = f.sel.language_name(req.language)
         if not name:
-            raise NeedsAttention("unknown_language", f"no Studio name for language {req.language!r} in selectors.yaml")
+            raise NeedsAttention(
+                "unknown_language", f"no Studio name for language {req.language!r} in selectors.yaml"
+            )
         await f.choose("details.language_trigger", name)
     if req.captions:
         await f.choose("details.caption_cert_trigger", f.sel.raw("texts.caption_certification"))
@@ -187,7 +195,8 @@ async def set_visibility(f: Flow, visibility: str, schedule, edit: bool) -> None
         await time_input.fill(time_text)
         await time_input.press("Enter")
         await f.wait_for(
-            lambda: _schedule_shows(trigger, time_input, date_text, time_text), f"the schedule {date_text} {time_text}"
+            lambda: _schedule_shows(trigger, time_input, date_text, time_text),
+            f"the schedule {date_text} {time_text}",
         )
         detail = f"scheduled for {date_text} {time_text} ({tz})"
     else:
@@ -230,8 +239,10 @@ async def _row(f: Flow, language: str):
     """The language's row on the video's Subtitles page, added if it is not there yet."""
     name = f.sel.language_name(language)
     if not name:
-        raise NeedsAttention("unknown_language", f"no Studio name for language {language!r} in selectors.yaml")
-    if not (hit := await f.sel.probe(f.page, "translations.row", name=name)):
+        raise NeedsAttention(
+            "unknown_language", f"no Studio name for language {language!r} in selectors.yaml"
+        )
+    if not await f.sel.probe(f.page, "translations.row", name=name):
         await f.click("translations.add_language")
         await f.click("details.option", name=name)
     return name, await f.find("translations.row", name=name)
@@ -252,7 +263,9 @@ async def add_localization(f: Flow, video_id: str, language: str, title: str, de
     if description:
         await f.fill_text("translations.description_input", description)
     await f.click("translations.publish")
-    await f.wait_for(lambda: _hidden(f, "translations.title_input"), "the translation was published", timeout=30)
+    await f.wait_for(
+        lambda: _hidden(f, "translations.title_input"), "the translation was published", timeout=30
+    )
     await f.step(f"localization_{language}", f"{name}: title and description")
 
 
@@ -262,9 +275,13 @@ async def add_captions(f: Flow, video_id: str, language: str, path: str) -> None
     await f.click("translations.captions_add", scope=row)
     await f.click("translations.upload_file")
     await f.checked("translations.with_timing")
-    await f.click("translations.continue")
-    file_input = await f.find("translations.file_input", attached=True)
-    await file_input.set_input_files(path)
+    try:  # Continue opens the file chooser: answer it, so no native dialog is left open
+        async with f.page.expect_file_chooser(timeout=10_000) as chooser:
+            await f.click("translations.continue")
+        await (await chooser.value).set_files(path)
+    except PlaywrightTimeout:  # no chooser: set the file on the input itself
+        file_input = await f.find("translations.file_input", attached=True)
+        await file_input.set_input_files(path)
     await f.click("translations.publish")
     await f.wait_for(lambda: _hidden(f, "translations.publish"), "the subtitles were published", timeout=60)
     await f.step(f"captions_{language}", f"{name}: {path.rsplit('/', 1)[-1]}")

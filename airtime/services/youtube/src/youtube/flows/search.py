@@ -18,8 +18,11 @@ INITIAL_DATA = re.compile(r"var ytInitialData\s*=\s*(\{.*?\});\s*</script>", re.
 
 def search_url(settings: Settings, sel: Selectors, req: SearchRequest) -> str:
     maps = sel.raw("search")
-    for name, value, table in (("sort", req.filters.sort, "sort"), ("upload_date", req.filters.upload_date, "upload_date"),
-                               ("type", req.filters.type, "type")):
+    for name, value, table in (
+        ("sort", req.filters.sort, "sort"),
+        ("upload_date", req.filters.upload_date, "upload_date"),
+        ("type", req.filters.type, "type"),
+    ):
         if value and value not in maps[table]:
             raise ValueError(f"unknown {name} filter {value!r}; one of {sorted(maps[table])}")
     params = {"search_query": req.query, "hl": "en", "gl": req.market}
@@ -28,7 +31,9 @@ def search_url(settings: Settings, sel: Selectors, req: SearchRequest) -> str:
     return f"{settings.web_url}/results?{urlencode(params)}"
 
 
-async def run_search(chrome: Chrome, settings: Settings, sel: Selectors, rec: Recorder, req: SearchRequest) -> dict:
+async def run_search(
+    chrome: Chrome, settings: Settings, sel: Selectors, rec: Recorder, req: SearchRequest
+) -> dict:
     url = search_url(settings, sel, req)
     context = await chrome.isolated_context(locale=f"{req.language}-{req.market}")
     try:

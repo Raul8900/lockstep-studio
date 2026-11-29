@@ -79,8 +79,9 @@ details:
     - "#language-input ytcp-dropdown-trigger"
     - "xpath=//*[normalize-space(text())='Video language']"
   category_trigger:                                                                            # [seen]
-    - "#category ytcp-dropdown-trigger"
     - "#category > ytcp-select > ytcp-text-dropdown-trigger"
+    - "#category ytcp-dropdown-trigger"
+    - "#category ytcp-text-dropdown-trigger"
   caption_cert_trigger:                                                                        # [guess]
     - "#caption-certification ytcp-dropdown-trigger"
     - "ytcp-form-select#caption-certification ytcp-text-dropdown-trigger"

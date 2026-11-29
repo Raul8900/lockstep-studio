@@ -45,12 +45,21 @@ class Flow:
 
     # -- finding and acting -------------------------------------------------------------------
     async def find(
-        self, key: str, *, scope: Locator | None = None, attached: bool = False, timeout: float | None = None,
+        self,
+        key: str,
+        *,
+        scope: Locator | None = None,
+        attached: bool = False,
+        timeout: float | None = None,
         **subs: str,
     ) -> Locator:
         try:
             _, loc = await self.sel.find(
-                scope or self.page, key, timeout=timeout or self.settings.step_timeout_s, attached=attached, **subs
+                scope or self.page,
+                key,
+                timeout=timeout or self.settings.step_timeout_s,
+                attached=attached,
+                **subs,
             )
             return loc
         except NotFound as e:
@@ -100,7 +109,9 @@ class Flow:
     async def checked(self, key: str, **subs: str) -> None:
         loc = await self.click(key, **subs)
         await self.wait_for(
-            lambda: loc.evaluate("e => e.getAttribute('aria-checked') === 'true' || e.hasAttribute('checked')"),
+            lambda: loc.evaluate(
+                "e => e.getAttribute('aria-checked') === 'true' || e.hasAttribute('checked')"
+            ),
             f"{key} is selected",
         )
 
@@ -108,7 +119,9 @@ class Flow:
         deadline = time.monotonic() + timeout
         while not await check():
             if time.monotonic() > deadline:
-                raise NeedsAttention("not_confirmed", f"Studio did not confirm: {what}", {"url": self.page.url})
+                raise NeedsAttention(
+                    "not_confirmed", f"Studio did not confirm: {what}", {"url": self.page.url}
+                )
             await asyncio.sleep(0.25)
 
     async def step(self, name: str, detail: str | None = None, ok: bool = True) -> None:
@@ -142,10 +155,14 @@ class Flow:
     async def require_studio(self) -> str:
         channel_id, name = await self.open_studio()
         if not channel_id:
-            raise NeedsAttention("not_signed_in", "YouTube is signed out in the Airtime Chrome: sign in by hand")
+            raise NeedsAttention(
+                "not_signed_in", "YouTube is signed out in the Airtime Chrome: sign in by hand"
+            )
         lang = (await self.page.evaluate("document.documentElement.lang") or "").lower()
         if lang and not lang.startswith("en"):
-            raise NeedsAttention("not_english", f"Studio is in {lang!r}: set the YouTube account language to English")
+            raise NeedsAttention(
+                "not_english", f"Studio is in {lang!r}: set the YouTube account language to English"
+            )
         await self.step("open_studio", f"channel {channel_id} ({name or 'name not found'})")
         return channel_id
 

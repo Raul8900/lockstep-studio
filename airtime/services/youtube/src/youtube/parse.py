@@ -85,7 +85,9 @@ def _renderers(node: Any) -> Iterator[tuple[str, dict]]:
     """Every search-result renderer in document order (YouTube's ranking order)."""
     if isinstance(node, dict):
         for key, value in node.items():
-            if key in ("videoRenderer", "reelItemRenderer", "shortsLockupViewModel") and isinstance(value, dict):
+            if key in ("videoRenderer", "reelItemRenderer", "shortsLockupViewModel") and isinstance(
+                value, dict
+            ):
                 yield key, value
             else:
                 yield from _renderers(value)
@@ -99,7 +101,12 @@ def search_results(data: dict, limit: int) -> list[dict]:
     seen: set[str] = set()
     for kind, r in _renderers(data):
         if kind == "videoRenderer":
-            url = r.get("navigationEndpoint", {}).get("commandMetadata", {}).get("webCommandMetadata", {}).get("url", "")
+            url = (
+                r.get("navigationEndpoint", {})
+                .get("commandMetadata", {})
+                .get("webCommandMetadata", {})
+                .get("url", "")
+            )
             item = {
                 "video_id": r.get("videoId"),
                 "title": _text(r.get("title")),
@@ -110,15 +117,27 @@ def search_results(data: dict, limit: int) -> list[dict]:
                 "is_short": url.startswith("/shorts/"),
             }
         elif kind == "reelItemRenderer":
-            item = {"video_id": r.get("videoId"), "title": _text(r.get("headline")), "channel": None,
-                    "views": views(_text(r.get("viewCountText"))), "age_days": None, "duration_s": None,
-                    "is_short": True}
+            item = {
+                "video_id": r.get("videoId"),
+                "title": _text(r.get("headline")),
+                "channel": None,
+                "views": views(_text(r.get("viewCountText"))),
+                "age_days": None,
+                "duration_s": None,
+                "is_short": True,
+            }
         else:  # shortsLockupViewModel
             meta = r.get("overlayMetadata", {})
             endpoint = r.get("onTap", {}).get("innertubeCommand", {}).get("reelWatchEndpoint", {})
-            item = {"video_id": endpoint.get("videoId"), "title": _text(meta.get("primaryText")), "channel": None,
-                    "views": views(_text(meta.get("secondaryText"))), "age_days": None, "duration_s": None,
-                    "is_short": True}
+            item = {
+                "video_id": endpoint.get("videoId"),
+                "title": _text(meta.get("primaryText")),
+                "channel": None,
+                "views": views(_text(meta.get("secondaryText"))),
+                "age_days": None,
+                "duration_s": None,
+                "is_short": True,
+            }
         if item["video_id"] and item["title"] and item["video_id"] not in seen:
             seen.add(item["video_id"])
             if isinstance(item["duration_s"], float) and item["duration_s"].is_integer():
@@ -137,15 +156,20 @@ def probe_stats(results: list[dict]) -> dict:
     breakouts = None
     if median is not None:
         breakouts = sum(
-            1 for r in results
-            if r["age_days"] is not None and r["age_days"] <= 30 and r["views"] is not None
+            1
+            for r in results
+            if r["age_days"] is not None
+            and r["age_days"] <= 30
+            and r["views"] is not None
             and r["views"] >= max(3 * median, 10_000)
         )
     return {
         "result_count": len(results),
         "median_views": median,
         "recent_breakouts": breakouts,
-        "shorts_share": round(sum(1 for r in results if r["is_short"]) / len(results), 3) if results else None,
+        "shorts_share": round(sum(1 for r in results if r["is_short"]) / len(results), 3)
+        if results
+        else None,
     }
 
 
@@ -175,6 +199,7 @@ def search_sp(sort: str | None, upload_date: str | None, kind: str | None, maps:
 
 # -- Studio exports -----------------------------------------------------------------------------
 
+
 def read_export(path: Path) -> dict[str, list[dict[str, str]]]:
     """Studio's 'Export current view' → {table, chart, totals} rows (a .zip of CSVs, or one CSV)."""
     files: dict[str, str] = {}
@@ -189,7 +214,10 @@ def read_export(path: Path) -> dict[str, list[dict[str, str]]]:
     for name, text in files.items():
         low = name.lower()
         key = "totals" if "total" in low else "chart" if "chart" in low else "table"
-        out[key] = [{k.strip(): (v or "").strip() for k, v in row.items() if k} for row in csv.DictReader(io.StringIO(text))]
+        out[key] = [
+            {k.strip(): (v or "").strip() for k, v in row.items() if k}
+            for row in csv.DictReader(io.StringIO(text))
+        ]
     return out
 
 

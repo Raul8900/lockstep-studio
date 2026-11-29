@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Channel dashboard - YouTube Studio (mock)</title>
+<style>
+  body { margin: 0; font: 14px/1.4 Roboto, Arial, sans-serif; background: #f9f9f9; color: #0d0d0d; }
+  ytcp-app, ytcp-header, ytcp-navigation-drawer, main, ytcp-uploads-dialog, tp-yt-paper-dialog, ytcp-stepper,
+  ytcp-video-metadata-editor, ytcp-video-metadata-editor-basics, ytcp-video-metadata-editor-advanced,
+  ytcp-social-suggestions-textbox, ytcp-form-input-container, ytcp-video-info, ytcp-uploads-review,
+  ytcp-uploads-file-picker, ytcp-video-metadata-playlists, ytcp-form-language-input, ytcp-form-select, ytcp-select,
+  ytcp-thumbnails-compact-editor-uploader, ytcp-video-metadata-visibility, ytcp-video-visibility-select,
+  ytcp-datetime-picker, ytcp-date-picker, ytcp-playlist-dialog, ytcp-video-share-dialog, yta-explore-page,
+  yta-explore-table, ytgn-video-translation-row, ytgn-metadata-editor-dialog, ytgn-captions-upload-dialog,
+  ytgn-captions-file-upload, ytgn-captions-method-menu, ytcp-uploads-still-processing-dialog,
+  ytcd-channel-dashboard, ytcd-card, tp-yt-paper-radio-group, tp-yt-paper-input, ytcp-video-upload-progress,
+  ytgn-video-translations-section, ytcp-video-details-section, ytcp-form-textarea { display: block; }
+  [hidden] { display: none !important; }
+  ytcp-header { display: flex; justify-content: flex-end; padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; }
+  ytcp-navigation-drawer { position: fixed; top: 48px; left: 0; width: 200px; padding: 16px; }
+  main { margin-left: 232px; padding: 16px; }
+  ytcp-button, ytcp-icon-button, ytcp-dropdown-trigger, ytcp-text-dropdown-trigger, ytcp-ve {
+    display: inline-block; padding: 6px 12px; margin: 4px; border: 1px solid #aaa; border-radius: 4px;
+    cursor: pointer; background: #fff; user-select: none; }
+  ytcp-button[disabled] { opacity: .5; }
+  tp-yt-paper-radio-button { display: block; padding: 4px 0 4px 24px; cursor: pointer; position: relative; }
+  tp-yt-paper-radio-button::before { content: "○"; position: absolute; left: 4px; }
+  tp-yt-paper-radio-button[aria-checked="true"]::before { content: "●"; }
+  ytcp-checkbox-lit::before { content: "☐ "; }
+  ytcp-checkbox-lit[aria-checked="true"]::before { content: "☑ "; }
+  .dialog { position: fixed; top: 40px; left: 50%; transform: translateX(-50%); width: 820px; max-height: 88vh;
+    overflow: auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,.3); padding: 16px; z-index: 10; }
+  .popup { position: fixed; top: 120px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #999;
+    box-shadow: 0 2px 12px rgba(0,0,0,.3); padding: 8px; z-index: 20; min-width: 280px; }
+  tp-yt-paper-listbox { display: block; }
+  tp-yt-paper-listbox.popup tp-yt-paper-item, #create-menu tp-yt-paper-item { display: block; padding: 6px 12px; cursor: pointer; }
+  #create-menu { position: fixed; top: 44px; right: 16px; background: #fff; border: 1px solid #999; z-index: 15; }
+  #textbox { min-height: 24px; border: 1px solid #ccc; padding: 6px; white-space: pre-wrap; }
+  .label { margin-top: 12px; color: #606060; font-size: 12px; }
+  ytcp-chip { display: inline-block; background: #eee; border-radius: 12px; padding: 2px 8px; margin: 2px; }
+  ytcp-video-upload-progress { display: inline-block; margin-right: 24px; }
+  #dialog-buttons { display: flex; align-items: center; justify-content: flex-end; border-top: 1px solid #ddd; margin-top: 12px; }
+  ytgn-video-translation-row { display: flex; gap: 24px; padding: 8px; border-bottom: 1px solid #ddd; }
+  ytgn-video-translation-row > div { min-width: 180px; }
+  .metric-value { font-size: 32px; }
+  textarea { width: 100%; min-height: 40px; }
+  table { border-collapse: collapse; } td, th { border: 1px solid #ccc; padding: 4px 8px; }
+</style>
+</head>
+<body data-channel="{{CHANNEL_ID}}">
+<ytcp-app>
+  <ytcp-header>
+    <ytcp-button id="create-icon" aria-label="Create" role="button">＋ Create</ytcp-button>
+  </ytcp-header>
+  <ytcp-navigation-drawer>
+    <div id="entity-name" class="entity-name">{{CHANNEL_NAME}}</div>
+    <div class="label">Your channel</div>
+  </ytcp-navigation-drawer>
+  <main id="main"></main>
+</ytcp-app>
+<tp-yt-paper-listbox id="create-menu" role="menu" hidden>
+  <tp-yt-paper-item id="text-item-0" role="menuitem"><ytcp-ve>Upload videos</ytcp-ve></tp-yt-paper-item>
+  <tp-yt-paper-item id="text-item-1" role="menuitem"><ytcp-ve>Go live</ytcp-ve></tp-yt-paper-item>
+</tp-yt-paper-listbox>
+<tp-yt-paper-listbox id="dropdown" class="popup" role="listbox" hidden></tp-yt-paper-listbox>
+<div id="dialogs"></div>
+<div id="subscribers-template" hidden>{{SUBSCRIBERS}}</div>
+<script src="/static/studio.js"></script>
+</body>
+</html>

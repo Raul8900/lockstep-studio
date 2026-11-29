@@ -39,7 +39,9 @@ class Recorder:
         self.video_id = video_id
         self.on_change()
 
-    async def step(self, name: str, ok: bool = True, detail: str | None = None, page: Page | None = None) -> Step:
+    async def step(
+        self, name: str, ok: bool = True, detail: str | None = None, page: Page | None = None
+    ) -> Step:
         stem = f"{len(self.steps) + 1:02d}-{re.sub(r'[^a-z0-9_-]+', '-', name.lower())}"
         shot = self.screens / f"{stem}.png"
         self.screens.mkdir(parents=True, exist_ok=True)

@@ -17,10 +17,26 @@ SESSION = {
     "chrome": {"reachable": True, "version": "FakeChrome/158.0"},
     "youtube": {"logged_in": True, "channel_id": CHANNEL_ID, "channel_name": "Lockstep Studio (fake)"},
 }
-COUNTRIES = [("US", 0.34), ("IN", 0.22), ("GB", 0.09), ("CA", 0.07), ("DE", 0.06), ("AU", 0.05), ("BR", 0.04),
-             ("MX", 0.04), ("ID", 0.03), ("FR", 0.03), ("ES", 0.03)]
-SOURCES = [("Shorts feed", 0.86), ("YouTube search", 0.06), ("Browse features", 0.04), ("Channel pages", 0.03),
-           ("Other YouTube features", 0.01)]
+COUNTRIES = [
+    ("US", 0.34),
+    ("IN", 0.22),
+    ("GB", 0.09),
+    ("CA", 0.07),
+    ("DE", 0.06),
+    ("AU", 0.05),
+    ("BR", 0.04),
+    ("MX", 0.04),
+    ("ID", 0.03),
+    ("FR", 0.03),
+    ("ES", 0.03),
+]
+SOURCES = [
+    ("Shorts feed", 0.86),
+    ("YouTube search", 0.06),
+    ("Browse features", 0.04),
+    ("Channel pages", 0.03),
+    ("Other YouTube features", 0.01),
+]
 PERIOD_DAYS = {"last_7_days": 7, "last_28_days": 28, "last_90_days": 90, "lifetime": 365}
 
 
@@ -70,8 +86,11 @@ async def upload(rec: Recorder, req: UploadRequest, delay: float) -> dict:
         await step(f"localization_{loc.language}", loc.title)
     for cap in req.captions:
         await step(f"captions_{cap.language}", Path(cap.path).name)
-    return {"state": "scheduled" if schedule else "published", "video_id": vid,
-            "url": f"https://youtube.com/shorts/{vid}"}
+    return {
+        "state": "scheduled" if schedule else "published",
+        "video_id": vid,
+        "url": f"https://youtube.com/shorts/{vid}",
+    }
 
 
 def _video(vid: str, period: str, title: str | None) -> dict:
@@ -86,17 +105,35 @@ def _video(vid: str, period: str, title: str | None) -> dict:
         "published_at": iso(now().replace(hour=0, minute=0, second=0)),
         "is_short": True,
         "metrics": {
-            "views": views, "engaged_views": round(views * 0.82), "watch_hours": round(views * duration / 3600, 1),
-            "avg_view_duration_s": round(duration, 1), "avg_view_pct": round(min(duration / 50 * 100, 140), 1),
-            "impressions": None, "ctr_pct": None, "viewed_vs_swiped_pct": round(r.uniform(55, 80), 1),
-            "likes": round(views * 0.04), "comments": round(views * 0.002), "shares": round(views * 0.004),
-            "subscribers_gained": round(views * 0.003), "estimated_revenue_usd": revenue, "rpm_usd": rpm,
+            "views": views,
+            "engaged_views": round(views * 0.82),
+            "watch_hours": round(views * duration / 3600, 1),
+            "avg_view_duration_s": round(duration, 1),
+            "avg_view_pct": round(min(duration / 50 * 100, 140), 1),
+            "impressions": None,
+            "ctr_pct": None,
+            "viewed_vs_swiped_pct": round(r.uniform(55, 80), 1),
+            "likes": round(views * 0.04),
+            "comments": round(views * 0.002),
+            "shares": round(views * 0.004),
+            "subscribers_gained": round(views * 0.003),
+            "estimated_revenue_usd": revenue,
+            "rpm_usd": rpm,
         },
-        "by_country": [{"country": c, "views": round(views * w), "watch_hours": round(views * w * duration / 3600, 1),
-                        "estimated_revenue_usd": round(revenue * w, 2)} for c, w in COUNTRIES],
+        "by_country": [
+            {
+                "country": c,
+                "views": round(views * w),
+                "watch_hours": round(views * w * duration / 3600, 1),
+                "estimated_revenue_usd": round(revenue * w, 2),
+            }
+            for c, w in COUNTRIES
+        ],
         "traffic_sources": [{"source": s, "views": round(views * w)} for s, w in SOURCES],
-        "retention": [{"t_ratio": i / 20, "audience_watch_ratio": round(1.0 - 0.6 * (i / 20) ** 0.7, 3)}
-                      for i in range(21)],
+        "retention": [
+            {"t_ratio": i / 20, "audience_watch_ratio": round(1.0 - 0.6 * (i / 20) ** 0.7, 3)}
+            for i in range(21)
+        ],
     }
 
 
@@ -109,8 +146,10 @@ async def analytics(rec: Recorder, req: SyncRequest, known: dict[str, str | None
     end = now().date()
     return {
         "taken_at": iso(),
-        "period": {"start": end.fromordinal(end.toordinal() - PERIOD_DAYS[req.period]).isoformat(),
-                   "end": end.isoformat()},
+        "period": {
+            "start": end.fromordinal(end.toordinal() - PERIOD_DAYS[req.period]).isoformat(),
+            "end": end.isoformat(),
+        },
         "channel": {
             "subscribers": 1500 + sum(v["metrics"]["subscribers_gained"] for v in videos),
             "views": sum(v["metrics"]["views"] for v in videos),
@@ -125,35 +164,78 @@ async def analytics(rec: Recorder, req: SyncRequest, known: dict[str, str | None
 async def search(rec: Recorder, req: SearchRequest) -> dict:
     r = _rng(req.query, req.market)
     q = req.query.strip()
-    patterns = ["{q} explained", "{Q} in 60 seconds", "Why {q} matters", "The truth about {q}", "{Q}: what happened",
-                "{q} #shorts", "How {q} works", "{Q} in 3 minutes", "Nobody talks about {q}", "{Q}, visualised"]
+    patterns = [
+        "{q} explained",
+        "{Q} in 60 seconds",
+        "Why {q} matters",
+        "The truth about {q}",
+        "{Q}: what happened",
+        "{q} #shorts",
+        "How {q} works",
+        "{Q} in 3 minutes",
+        "Nobody talks about {q}",
+        "{Q}, visualised",
+    ]
     channels = ["Space Daily", "Curious Minds", "Science Bite", "The Explainer", "Quick Facts", "Orbit Lab"]
     results = []
     for i in range(req.max_results):
         short = r.random() < 0.6
-        results.append({
-            "video_id": video_id(f"{q}|{req.market}|{i}"),
-            "title": patterns[i % len(patterns)].format(q=q, Q=q[:1].upper() + q[1:]),
-            "channel": r.choice(channels),
-            "views": round(10 ** r.uniform(3, 6.5)),
-            "age_days": round(r.uniform(0.5, 400), 1),
-            "duration_s": r.randint(15, 175) if short else r.randint(240, 1500),
-            "is_short": short,
-        })
+        results.append(
+            {
+                "video_id": video_id(f"{q}|{req.market}|{i}"),
+                "title": patterns[i % len(patterns)].format(q=q, Q=q[:1].upper() + q[1:]),
+                "channel": r.choice(channels),
+                "views": round(10 ** r.uniform(3, 6.5)),
+                "age_days": round(r.uniform(0.5, 400), 1),
+                "duration_s": r.randint(15, 175) if short else r.randint(240, 1500),
+                "is_short": short,
+            }
+        )
     await rec.step("search", f"{len(results)} results for {q!r} in {req.market} (fake)")
-    return {"query": req.query, "market": req.market, "language": req.language, "probed_at": iso(),
-            "results": results, "stats": probe_stats(results), "suggestions": [], "missing": []}
+    return {
+        "query": req.query,
+        "market": req.market,
+        "language": req.language,
+        "probed_at": iso(),
+        "results": results,
+        "stats": probe_stats(results),
+        "suggestions": [],
+        "missing": [],
+    }
 
 
 async def calibrate(rec: Recorder, sel) -> list[CalibrationStep]:
-    keys = ["upload.create_button", "upload.upload_menu_item", "upload.file_input", "details.title",
-            "details.description", "details.made_for_kids_no", "details.show_more", "details.altered_no",
-            "details.tags_input", "details.language_trigger", "details.category_trigger", "upload.next_button",
-            "visibility.radio", "visibility.schedule_expand", "upload.done_button", "edit.save",
-            "translations.add_language", "analytics.export_button", "analytics.export_csv"]
+    keys = [
+        "upload.create_button",
+        "upload.upload_menu_item",
+        "upload.file_input",
+        "details.title",
+        "details.description",
+        "details.made_for_kids_no",
+        "details.show_more",
+        "details.altered_no",
+        "details.tags_input",
+        "details.language_trigger",
+        "details.category_trigger",
+        "upload.next_button",
+        "visibility.radio",
+        "visibility.schedule_expand",
+        "upload.done_button",
+        "edit.save",
+        "translations.add_language",
+        "analytics.export_button",
+        "analytics.export_csv",
+    ]
     steps = []
     for key in keys:
         step = await rec.step(key.split(".")[-1], True, f"{key} (fake)")
-        steps.append(CalibrationStep(name=step.name, selector=sel.candidates(key, visibility="PRIVATE")[0], ok=True,
-                                     screenshot=step.screenshot, detail=step.detail))
+        steps.append(
+            CalibrationStep(
+                name=step.name,
+                selector=sel.candidates(key, visibility="PRIVATE")[0],
+                ok=True,
+                screenshot=step.screenshot,
+                detail=step.detail,
+            )
+        )
     return steps

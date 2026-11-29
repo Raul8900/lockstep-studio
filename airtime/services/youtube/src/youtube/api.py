@@ -2,7 +2,7 @@
 
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import Body, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -24,7 +24,9 @@ class ApiError(Exception):
 
 
 def _error(status: int, code: str, message: str, details: Any = None) -> JSONResponse:
-    return JSONResponse({"error": {"code": code, "message": message, "details": details or {}}}, status_code=status)
+    return JSONResponse(
+        {"error": {"code": code, "message": message, "details": details or {}}}, status_code=status
+    )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -73,8 +75,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         session = await service.session(fresh=True)
         writable = _writable(settings.root)
         ok = session["chrome"]["reachable"] and writable
-        body = {"status": "ok" if ok else "unavailable", "fake": settings.fake, "data_dir_writable": writable,
-                "cdp_url": settings.cdp_url, **session}
+        body = {
+            "status": "ok" if ok else "unavailable",
+            "fake": settings.fake,
+            "data_dir_writable": writable,
+            "cdp_url": settings.cdp_url,
+            **session,
+        }
         return JSONResponse(body, status_code=200 if ok else 503)
 
     @app.get("/v1/session")
@@ -84,12 +91,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # -- uploads --------------------------------------------------------------------------------
     @app.post("/v1/uploads", status_code=202)
     async def create_upload(req: UploadRequest) -> JSONResponse:
-        missing = [p for p in [req.video_path, req.thumbnail_path, *[c.path for c in req.captions]]
-                   if p and not Path(p).is_file()]
+        missing = [
+            p
+            for p in [req.video_path, req.thumbnail_path, *[c.path for c in req.captions]]
+            if p and not Path(p).is_file()
+        ]
         if missing and req.upload_id not in service.uploads:
-            raise ApiError(422, "file_not_found", "files to upload are missing (paths must be under "
-                           "AIRTIME_DATA_DIR, the same path on the host and in the container)",
-                           {"missing": missing})
+            raise ApiError(
+                422,
+                "file_not_found",
+                "files to upload are missing (paths must be under "
+                "AIRTIME_DATA_DIR, the same path on the host and in the container)",
+                {"missing": missing},
+            )
         status, created = service.submit_upload(req)
         return JSONResponse(status.model_dump(), status_code=202 if created else 200)
 
@@ -123,13 +137,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise ApiError(422, "invalid_filter", str(e)) from e
 
     @app.post("/v1/calibrate")
-    async def calibrate(req: CalibrateRequest | None = Body(None)) -> dict:
+    async def calibrate(req: Annotated[CalibrateRequest | None, Body()] = None) -> dict:
         video = req.video_path if req else None
         if video and not Path(video).is_file():
             raise ApiError(422, "file_not_found", f"no such file: {video}")
         calibration_id, steps = await service.calibrate(video)
-        return {"calibration_id": calibration_id, "ok": all(s.ok for s in steps),
-                "steps": [s.model_dump() for s in steps]}
+        return {
+            "calibration_id": calibration_id,
+            "ok": all(s.ok for s in steps),
+            "steps": [s.model_dump() for s in steps],
+        }
 
     return app
 

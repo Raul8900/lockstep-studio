@@ -83,7 +83,10 @@ class Service:
                 sync = SyncStatus(**record["sync"])
                 self.syncs[sync.sync_id] = sync
                 if sync.state in ("queued", "running"):
-                    sync.state, sync.error = "failed", {"code": "interrupted", "message": "the service restarted"}
+                    sync.state, sync.error = (
+                        "failed",
+                        {"code": "interrupted", "message": "the service restarted"},
+                    )
                     self._save_sync(sync)
         self._spawn(self._upload_worker())
 
@@ -114,8 +117,13 @@ class Service:
         self._save_upload(status)
 
     def _save_upload(self, status: UploadStatus) -> None:
-        write_json(self.tasks_dir / f"{status.upload_id}.json",
-                   {"upload": status.model_dump(), "request": self.requests[status.upload_id].model_dump(mode="json")})
+        write_json(
+            self.tasks_dir / f"{status.upload_id}.json",
+            {
+                "upload": status.model_dump(),
+                "request": self.requests[status.upload_id].model_dump(mode="json"),
+            },
+        )
 
     def _save_sync(self, sync: SyncStatus) -> None:
         write_json(self.tasks_dir / f"{sync.sync_id}.json", {"sync": sync.model_dump()})
@@ -150,7 +158,9 @@ class Service:
             page = None
             try:
                 page = await self.chrome.studio_page(self.settings.step_timeout_s)
-                channel_id, name = await Flow(self.settings, self.sel, self.recorder("session"), page).open_studio()
+                channel_id, name = await Flow(
+                    self.settings, self.sel, self.recorder("session"), page
+                ).open_studio()
                 youtube = {"logged_in": bool(channel_id), "channel_id": channel_id, "channel_name": name}
             except Exception as e:
                 log.warning("session check: %s", e)
@@ -226,8 +236,11 @@ class Service:
                 sync.state = "running"
                 self._save_sync(sync)
                 if self.settings.fake:
-                    known = {s.video_id: self.requests[s.upload_id].title for s in self.uploads.values()
-                             if s.video_id and s.state in ("published", "scheduled")}
+                    known = {
+                        s.video_id: self.requests[s.upload_id].title
+                        for s in self.uploads.values()
+                        if s.video_id and s.state in ("published", "scheduled")
+                    }
                     sync.snapshot = await fake.analytics(rec, req, known, delay=0.2 * self.settings.pace)
                 else:
                     sync.snapshot = await self.in_studio(rec, lambda f: run_analytics(f, self.chrome, req))
@@ -250,8 +263,25 @@ class Service:
             return given
         default = self.settings.root / "calibration.mp4"
         if not default.is_file() and shutil.which("ffmpeg"):
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1080x1920:d=3",
-                            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(default)], check=False, timeout=60)
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-loglevel",
+                    "error",
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=black:s=1080x1920:d=3",
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    str(default),
+                ],
+                check=False,
+                timeout=60,
+            )
         return str(default) if default.is_file() else None
 
     async def calibrate(self, video_path: str | None) -> tuple[str, list[CalibrationStep]]:
@@ -273,6 +303,12 @@ class Service:
             except Exception as e:
                 steps = holder[0].steps if holder else []
                 last = rec.steps[-1] if rec.steps else None
-                steps.append(CalibrationStep(name="stopped", ok=False, detail=error_of(e)[1]["message"],
-                                             screenshot=last.screenshot if last else None))
+                steps.append(
+                    CalibrationStep(
+                        name="stopped",
+                        ok=False,
+                        detail=error_of(e)[1]["message"],
+                        screenshot=last.screenshot if last else None,
+                    )
+                )
                 return calibration_id, steps
