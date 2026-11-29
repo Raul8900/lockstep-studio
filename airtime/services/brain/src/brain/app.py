@@ -33,7 +33,9 @@ class ApiError(Exception):
 
 
 def _error(status: int, code: str, message: str, details=None) -> JSONResponse:
-    return JSONResponse({"error": {"code": code, "message": message, "details": details or {}}}, status)
+    return JSONResponse(
+        {"error": {"code": code, "message": message, "details": details or {}}}, status
+    )
 
 
 class RunOptions(BaseModel):
@@ -85,11 +87,20 @@ def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def _invalid(_: Request, exc: RequestValidationError):
-        return _error(422, "invalid_request", "the request does not match the API", {"errors": _errs(exc.errors())})
+        return _error(
+            422,
+            "invalid_request",
+            "the request does not match the API",
+            {"errors": _errs(exc.errors())},
+        )
 
     @app.exception_handler(HTTPException)
     async def _http(_: Request, exc: HTTPException):
-        return _error(exc.status_code, "not_found" if exc.status_code == 404 else "http_error", str(exc.detail))
+        return _error(
+            exc.status_code,
+            "not_found" if exc.status_code == 404 else "http_error",
+            str(exc.detail),
+        )
 
     @app.get("/healthz")
     async def healthz():
@@ -102,8 +113,10 @@ def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
         claude = shutil.which(settings.airtime_claude_bin)
         checks["claude_bin"] = claude
         if not settings.airtime_fake and not claude:
-            return JSONResponse({"status": "error", "service": "brain", "version": __version__,
-                                 "checks": checks}, 503)
+            return JSONResponse(
+                {"status": "error", "service": "brain", "version": __version__, "checks": checks},
+                503,
+            )
         await pool.refresh()
         signed_in = [a.id for a in pool.accounts if a.enabled and a.logged_in]
         checks["accounts_signed_in"] = signed_in
@@ -115,13 +128,22 @@ def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
     @app.get("/v1/roles")
     async def roles(request: Request):
         runner: Runner = request.app.state.runner
-        return {"roles": [
-            {"role": r.name, "tools": list(r.config.tools), "model": r.config.model,
-             "effort": r.config.effort, "max_turns": r.config.max_turns,
-             "timeout_s": r.config.timeout_s, "version": r.version,
-             "input_keys": list(INPUT_MODELS[r.name].model_fields), "output_schema": r.schema}
-            for r in runner.roles.values()
-        ]}
+        return {
+            "roles": [
+                {
+                    "role": r.name,
+                    "tools": list(r.config.tools),
+                    "model": r.config.model,
+                    "effort": r.config.effort,
+                    "max_turns": r.config.max_turns,
+                    "timeout_s": r.config.timeout_s,
+                    "version": r.version,
+                    "input_keys": list(INPUT_MODELS[r.name].model_fields),
+                    "output_schema": r.schema,
+                }
+                for r in runner.roles.values()
+            ]
+        }
 
     @app.post("/v1/runs")
     async def create_run(body: RunRequest, request: Request):
@@ -129,11 +151,21 @@ def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
         try:
             inp = prepare_input(body.role, body.input, settings.airtime_config_dir)
         except ValidationError as exc:
-            raise ApiError(422, "invalid_input", f"input does not fit the {body.role} role",
-                           {"errors": _errs(exc.errors())}) from exc
+            raise ApiError(
+                422,
+                "invalid_input",
+                f"input does not fit the {body.role} role",
+                {"errors": _errs(exc.errors())},
+            ) from exc
         paths = [_check_file(settings, f) for f in body.files]
-        run = await runner.submit(body.role, inp, paths, body.wait, body.timeout_s,
-                                  body.options.model_dump(exclude_none=True))
+        run = await runner.submit(
+            body.role,
+            inp,
+            paths,
+            body.wait,
+            body.timeout_s,
+            body.options.model_dump(exclude_none=True),
+        )
         return JSONResponse(run, 200 if body.wait else 202)
 
     @app.get("/v1/runs")
@@ -149,8 +181,10 @@ def create_app(settings: Settings | None = None, status_fn=None) -> FastAPI:
         run = _run_or_404(request, run_id)
         source = run.get("cached_from") or run_id
         events = []
-        for path in sorted((settings.brain_dir / "runs" / source).glob("attempt-*.jsonl"),
-                           key=lambda p: int(p.stem.split("-")[1])):
+        for path in sorted(
+            (settings.brain_dir / "runs" / source).glob("attempt-*.jsonl"),
+            key=lambda p: int(p.stem.split("-")[1]),
+        ):
             n = int(path.stem.split("-")[1])
             for line in path.read_text().splitlines():
                 try:
@@ -230,6 +264,9 @@ def _check_file(settings: Settings, value: str) -> str:
 
 def main() -> None:
     settings = Settings()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    uvicorn.run(create_app(settings), host=settings.airtime_host, port=settings.brain_port,
-                log_level="info")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
+    uvicorn.run(
+        create_app(settings), host=settings.airtime_host, port=settings.brain_port, log_level="info"
+    )

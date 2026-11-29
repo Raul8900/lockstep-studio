@@ -83,8 +83,15 @@ class Runner:
             h.update(Path(p).name.encode() + b"\0" + hashlib.sha256(Path(p).read_bytes()).digest())
         return h.hexdigest()
 
-    async def submit(self, role_name: str, inp: dict, paths: list[str], wait: bool,
-                     timeout_s: int | None, options: dict) -> dict:
+    async def submit(
+        self,
+        role_name: str,
+        inp: dict,
+        paths: list[str],
+        wait: bool,
+        timeout_s: int | None,
+        options: dict,
+    ) -> dict:
         role = self.roles[role_name]
         model = options.get("model") or role.config.model
         effort = options.get("effort") or role.config.effort
@@ -109,7 +116,9 @@ class Runner:
         self.store.save_run(run, ihash)
         rundir = self.runs_dir / run["run_id"]
         rundir.mkdir(parents=True, exist_ok=True)
-        (rundir / "input.json").write_text(json.dumps({"input": inp, "files": paths}, ensure_ascii=False, indent=1))
+        (rundir / "input.json").write_text(
+            json.dumps({"input": inp, "files": paths}, ensure_ascii=False, indent=1)
+        )
         task = asyncio.create_task(
             self._execute(run, role, inp, paths, ihash, timeout_s or role.config.timeout_s)
         )
@@ -128,8 +137,13 @@ class Runner:
             not_before = utcnow() - timedelta(hours=self.settings.brain_cache_ttl_h)
             hit = self.store.cached_run(ihash, not_before)
             if hit:
-                run.update(state="succeeded", output=hit["output"], cached=True,
-                           cached_from=hit["run_id"], session_id=hit.get("session_id"))
+                run.update(
+                    state="succeeded",
+                    output=hit["output"],
+                    cached=True,
+                    cached_from=hit["run_id"],
+                    session_id=hit.get("session_id"),
+                )
                 return
             async with self.sem:
                 run["state"] = "running"
@@ -150,7 +164,9 @@ class Runner:
 
     @staticmethod
     def _fail(run, code: str, message: str, details=None) -> None:
-        run.update(state="failed", error={"code": code, "message": message, "details": details or {}})
+        run.update(
+            state="failed", error={"code": code, "message": message, "details": details or {}}
+        )
 
     def _add_usage(self, run, account_id, usage) -> None:
         for k in USAGE_KEYS:
@@ -167,18 +183,35 @@ class Runner:
         output = fake.output(role.name, inp, paths)
         output, errors = check(role.name, inp, output, {p: p for p in paths})
         errors = validate(role.schema, output) + errors
-        usage = {"input_tokens": 1800, "output_tokens": 600, "cache_read_input_tokens": 12000,
-                 "cache_creation_input_tokens": 0}
+        usage = {
+            "input_tokens": 1800,
+            "output_tokens": 600,
+            "cache_read_input_tokens": 12000,
+            "cache_creation_input_tokens": 0,
+        }
         self._add_usage(run, account.id, usage)
-        events = [{"type": "system", "subtype": "init", "fake": True, "model": run["model"]},
-                  {"type": "result", "subtype": "success", "is_error": False, "structured_output": output}]
+        events = [
+            {"type": "system", "subtype": "init", "fake": True, "model": run["model"]},
+            {
+                "type": "result",
+                "subtype": "success",
+                "is_error": False,
+                "structured_output": output,
+            },
+        ]
         (self.runs_dir / run["run_id"] / "attempt-1.jsonl").write_text(
-            "".join(compact(e) + "\n" for e in events))
+            "".join(compact(e) + "\n" for e in events)
+        )
         if errors:
             self._fail(run, "invalid_output", "the canned output is invalid", {"errors": errors})
             return
-        run.update(state="succeeded", output=output, account_id=account.id, num_turns=1,
-                   session_id="fake-" + run["run_id"])
+        run.update(
+            state="succeeded",
+            output=output,
+            account_id=account.id,
+            num_turns=1,
+            session_id="fake-" + run["run_id"],
+        )
 
     async def _claude(self, run, role: Role, inp, paths, timeout_s) -> None:
         workdir = Path(tempfile.mkdtemp(prefix=f"airtime-{run['run_id']}-"))
@@ -188,6 +221,7 @@ class Runner:
             names = prepared.names()
             tried: set[str] = set()
             n = 0
+            deadline = time.monotonic() + timeout_s  # for the whole run, failovers included
             while True:
                 try:
                     account = await self.pool.choose(tried)
@@ -200,8 +234,12 @@ class Runner:
                 for repair in (False, True):
                     if repair:
                         message = content + [{"type": "text", "text": _repair_text(output, errors)}]
+                    left = deadline - time.monotonic()
+                    if left < 1:
+                        self._fail(run, "timeout", f"no result within {timeout_s} s")
+                        return
                     n += 1
-                    att = await self._attempt(run, role, account, message, workdir, timeout_s, n)
+                    att = await self._attempt(run, role, account, message, workdir, left, n)
                     self._add_usage(run, account.id, att.usage)
                     fail = att.failure()
                     if fail:
@@ -211,22 +249,38 @@ class Runner:
                         return
                     p = att.parser
                     output = p.output()
-                    if output is None and p.subtype not in ("success", "error_max_structured_output_retries"):
-                        self._fail(run, "claude_error", _excerpt(p, att), {
-                            "subtype": p.subtype, "exit_code": att.exit_code, "attempt": n})
+                    if output is None and p.subtype not in (
+                        "success",
+                        "error_max_structured_output_retries",
+                    ):
+                        self._fail(
+                            run,
+                            "claude_error",
+                            _excerpt(p, att),
+                            {"subtype": p.subtype, "exit_code": att.exit_code, "attempt": n},
+                        )
                         return
                     errors = validate(role.schema, output)
                     if not errors:
                         output, errors = check(role.name, inp, output, names)
                     if not errors:
-                        run.update(state="succeeded", output=output, session_id=p.session_id,
-                                   num_turns=(p.result or {}).get("num_turns"),
-                                   model=p.model or run["model"])
+                        self.pool.mark_ok(account)
+                        run.update(
+                            state="succeeded",
+                            output=output,
+                            session_id=p.session_id,
+                            num_turns=(p.result or {}).get("num_turns"),
+                            model=p.model or run["model"],
+                        )
                         return
                     log.info("run %s attempt %d: invalid output: %s", run["run_id"], n, errors[:3])
                 else:
-                    self._fail(run, "invalid_output", "the output failed validation after one repair",
-                               {"errors": errors})
+                    self._fail(
+                        run,
+                        "invalid_output",
+                        "the output failed validation after one repair",
+                        {"errors": errors},
+                    )
                     return
                 if fail.kind == "rate_limited":
                     self.pool.mark_limited(account, fail.resets_at, fail.message)
@@ -241,21 +295,31 @@ class Runner:
         tools = ",".join(role.config.tools)
         args = [
             "-p",
-            "--output-format", "stream-json",
-            "--input-format", "stream-json",
+            "--output-format",
+            "stream-json",
+            "--input-format",
+            "stream-json",
             "--verbose",
-            "--model", model,
-            "--effort", effort,
-            "--max-turns", str(role.config.max_turns),
-            "--json-schema", compact(role.schema),
-            "--tools", tools,
-            "--setting-sources", "",
+            "--model",
+            model,
+            "--effort",
+            effort,
+            "--max-turns",
+            str(role.config.max_turns),
+            "--json-schema",
+            compact(role.schema),
+            "--tools",
+            tools,
+            "--setting-sources",
+            "",
             "--strict-mcp-config",
             "--disable-slash-commands",
             "--exclude-dynamic-system-prompt-sections",
             "--no-session-persistence",
-            "--permission-mode", "dontAsk",
-            "--append-system-prompt-file", str(role.prompt_file),
+            "--permission-mode",
+            "dontAsk",
+            "--append-system-prompt-file",
+            str(role.prompt_file),
         ]
         if tools:
             args += ["--allowedTools", tools]
@@ -271,35 +335,66 @@ class Runner:
         for name, orig, text in prepared.texts:
             parts += ["", f'<file name="{name}" path="{orig}">', text, "</file>"]
         if prepared.others:
-            parts += ["", "Other files in your working directory: "
-                      + ", ".join(f"{n} ({o})" for n, o in prepared.others)]
-        parts += ["", "Work as your role describes, then return the result as the structured output."]
+            parts += [
+                "",
+                "Other files in your working directory: "
+                + ", ".join(f"{n} ({o})" for n, o in prepared.others),
+            ]
+        parts += [
+            "",
+            "Work as your role describes, then return the result as the structured output.",
+        ]
         content = [{"type": "text", "text": "\n".join(parts)}]
         content += [files.image_block(workdir / name) for name, _ in prepared.images]
         return content
 
-    async def _attempt(self, run, role: Role, account: Account, content: list, workdir: Path,
-                       timeout_s: int, n: int) -> Attempt:
+    async def _attempt(
+        self,
+        run,
+        role: Role,
+        account: Account,
+        content: list,
+        workdir: Path,
+        timeout_s: float,
+        n: int,
+    ) -> Attempt:
         args = self._args(role, run["model"], run["effort"])
         rundir = self.runs_dir / run["run_id"]
-        header = {"type": "airtime_attempt", "attempt": n, "account_id": account.id,
-                  "at": iso(utcnow()), "args": [a if len(a) < 200 else "<…>" for a in args]}
-        message = {"type": "user", "message": {"role": "user", "content": content},
-                   "parent_tool_use_id": None, "session_id": ""}
+        header = {
+            "type": "airtime_attempt",
+            "attempt": n,
+            "account_id": account.id,
+            "at": iso(utcnow()),
+            "args": [a if len(a) < 200 else "<…>" for a in args],
+        }
+        message = {
+            "type": "user",
+            "message": {"role": "user", "content": content},
+            "parent_tool_use_id": None,
+            "session_id": "",
+        }
         proc = await asyncio.create_subprocess_exec(
-            self.settings.airtime_claude_bin, *args,
-            cwd=workdir, env=child_env(account.path),
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE, limit=STREAM_LIMIT, start_new_session=True,
+            self.settings.airtime_claude_bin,
+            *args,
+            cwd=workdir,
+            env=child_env(account.path),
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            limit=STREAM_LIMIT,
+            start_new_session=True,
         )
         att = Attempt(StreamParser())
         with (rundir / f"attempt-{n}.jsonl").open("w") as transcript:
             transcript.write(compact(header) + "\n")
 
             async def feed():
-                proc.stdin.write((compact(message) + "\n").encode())
-                await proc.stdin.drain()
-                proc.stdin.close()
+                try:
+                    proc.stdin.write((compact(message) + "\n").encode())
+                    await proc.stdin.drain()
+                    proc.stdin.close()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # claude exited early; its output says why
 
             async def read_out():
                 async for raw in proc.stdout:
@@ -311,9 +406,11 @@ class Runner:
                 att.stderr = (await proc.stderr.read()).decode("utf-8", "replace")
 
             try:
-                await asyncio.wait_for(asyncio.gather(feed(), read_out(), read_err(), proc.wait()), timeout_s)
-            except (TimeoutError, BrokenPipeError, ConnectionResetError) as exc:
-                att.timed_out = isinstance(exc, TimeoutError)
+                await asyncio.wait_for(
+                    asyncio.gather(feed(), read_out(), read_err(), proc.wait()), timeout_s
+                )
+            except TimeoutError:
+                att.timed_out = True
                 await _kill(proc)
         att.exit_code = proc.returncode
         att.usage = att.parser.usage()

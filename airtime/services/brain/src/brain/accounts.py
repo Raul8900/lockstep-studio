@@ -25,7 +25,8 @@ from .util import iso, new_id, parse_iso, utcnow
 log = logging.getLogger("brain.accounts")
 
 STRIP_PREFIXES = ("ANTHROPIC_", "CLAUDE_CODE_", "CLAUDE_AGENT_")
-STRIP_NAMES = ("CLAUDECODE", "CLAUDE_CONFIG_DIR")
+# CLAUDE_PID and CLAUDE_EFFORT are also set by a parent Claude Code session.
+STRIP_NAMES = ("CLAUDECODE", "CLAUDE_CONFIG_DIR", "CLAUDE_PID", "CLAUDE_EFFORT")
 # What a lease tells engine-bridge to remove; a trailing * means every variable with that prefix.
 UNSET_ENV = [
     "ANTHROPIC_API_KEY",
@@ -33,6 +34,8 @@ UNSET_ENV = [
     "ANTHROPIC_BASE_URL",
     "CLAUDECODE",
     "CLAUDE_CONFIG_DIR",
+    "CLAUDE_PID",
+    "CLAUDE_EFFORT",
     "ANTHROPIC_*",
     "CLAUDE_CODE_*",
     "CLAUDE_AGENT_*",
@@ -124,7 +127,9 @@ def discover_accounts(cfg: ClaudeConfig) -> list[Account]:
                 continue
             seen.add(path.resolve())
             name = path.name
-            base = "main" if name == ".claude" else name.removeprefix(".claude-").lstrip(".") or name
+            base = (
+                "main" if name == ".claude" else name.removeprefix(".claude-").lstrip(".") or name
+            )
             acc_id, n = base, 2
             while acc_id in ids:
                 acc_id, n = f"{base}-{n}", n + 1
@@ -170,7 +175,6 @@ class Pool:
         self.status_fn = status_fn or (lambda a: auth_status(settings.airtime_claude_bin, a))
         self.accounts: list[Account] = []
         self.leases: dict[str, dict] = {}
-        self._saved = store.load_account_states()
         self._lock = asyncio.Lock()
         self._rescan()
 
@@ -186,14 +190,23 @@ class Pool:
                 log.warning("claude.yaml not reloaded: %s", exc)
             found = discover_accounts(self.cfg)
         old = {a.id: a for a in self.accounts}
+        saved = None
         for a in found:
             prev = old.get(a.id)
             if prev is not None and prev.path == a.path:
-                for f in ("logged_in", "subscription_type", "org_name", "checked_at",
-                          "cooling_down_until", "last_error", "last_used_at"):
+                for f in (
+                    "logged_in",
+                    "subscription_type",
+                    "org_name",
+                    "checked_at",
+                    "cooling_down_until",
+                    "last_error",
+                    "last_used_at",
+                ):
                     setattr(a, f, getattr(prev, f))
-            elif a.id in self._saved:
-                for f, v in self._saved[a.id].items():
+            else:  # new to this process: its cooldown may be in the store
+                saved = self.store.load_account_states() if saved is None else saved
+                for f, v in saved.get(a.id, {}).items():
                     setattr(a, f, v)
         self.accounts = found
 
@@ -267,8 +280,10 @@ class Pool:
         cooling = [
             a.cooling_down_until
             for a in self.accounts
-            if a.enabled and a.logged_in is not False
-            and a.cooling_down_until and a.cooling_down_until > now
+            if a.enabled
+            and a.logged_in is not False
+            and a.cooling_down_until
+            and a.cooling_down_until > now
         ]
         if cooling:
             return Unavailable(min(cooling), "every signed-in account is cooling down")
@@ -297,6 +312,11 @@ class Pool:
         self._save(a)
         log.warning("account %s failed to sign in", a.id)
 
+    def mark_ok(self, a: Account) -> None:
+        if a.last_error:
+            a.last_error = None
+            self._save(a)
+
     def mark_error(self, a: Account, message: str) -> None:
         a.last_error = message[:300]
         self._save(a)
@@ -316,8 +336,14 @@ class Pool:
             "unset_env": list(UNSET_ENV),
         }
 
-    def release(self, lease_id: str, outcome: str, resets_at: str | None = None,
-                message: str | None = None, usage: dict | None = None) -> dict:
+    def release(
+        self,
+        lease_id: str,
+        outcome: str,
+        resets_at: str | None = None,
+        message: str | None = None,
+        usage: dict | None = None,
+    ) -> dict:
         lease = self.leases.pop(lease_id, None)
         if lease is None:
             raise KeyError(lease_id)
@@ -332,16 +358,23 @@ class Pool:
                 self.mark_auth_failed(a, msg or "reported by " + lease["purpose"])
             elif outcome == "error" and msg:
                 self.mark_error(a, msg)
+            elif outcome == "ok":
+                self.mark_ok(a)
         return {"released": True, "lease_id": lease_id, "account_id": lease["account_id"]}
 
     # --- GET /v1/accounts ---------------------------------------------------------------------
 
     def describe(self) -> dict:
         now = utcnow()
-        return {"strategy": self.cfg.strategy, "accounts": [self._describe(a, now) for a in self.accounts]}
+        return {
+            "strategy": self.cfg.strategy,
+            "accounts": [self._describe(a, now) for a in self.accounts],
+        }
 
     def _describe(self, a: Account, now: datetime) -> dict:
-        cooling = a.cooling_down_until if a.cooling_down_until and a.cooling_down_until > now else None
+        cooling = (
+            a.cooling_down_until if a.cooling_down_until and a.cooling_down_until > now else None
+        )
         return {
             "id": a.id,
             "config_dir": a.config_dir,

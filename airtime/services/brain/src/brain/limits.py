@@ -25,10 +25,16 @@ _AUTH = re.compile(
     re.I,
 )
 _RESET = re.compile(r"\breset(?:s)?\b(?:\s+at)?\s+(?P<rest>[^\n|]{0,80})", re.I)
-_TIME = re.compile(r"\b(?P<h>\d{1,2})(?::(?P<m>\d{2}))?\s*(?P<ap>[ap])\.?\s?m\b\.?|\b(?P<H>\d{1,2}):(?P<M>\d{2})\b", re.I)
+_TIME = re.compile(
+    r"\b(?P<h>\d{1,2})(?::(?P<m>\d{2}))?\s*(?P<ap>[ap])\.?\s?m\b\.?|\b(?P<H>\d{1,2}):(?P<M>\d{2})\b",
+    re.I,
+)
 _TZ = re.compile(r"\((?P<tz>UTC|GMT|[A-Za-z_]+(?:/[A-Za-z0-9_+\-]+)+)\)")
 _MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
-_MONTH_DAY = re.compile(r"\b(?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(?P<day>\d{1,2})\b", re.I)
+_MONTH_DAY = re.compile(
+    r"\b(?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(?P<day>\d{1,2})\b",
+    re.I,
+)
 _WEEKDAYS = "mon tue wed thu fri sat sun".split()
 _WEEKDAY = re.compile(r"\b(?P<wd>mon|tue|wed|thu|fri|sat|sun)[a-z]*\b", re.I)
 
@@ -99,7 +105,9 @@ def parse_reset(text: str, now: datetime | None = None, local_tz=None) -> dateti
         month = _MONTHS.index(md.group("mon").lower()[:3]) + 1
         day = int(md.group("day"))
         try:
-            when = local_now.replace(month=month, day=day, hour=hour, minute=minute, second=0, microsecond=0)
+            when = local_now.replace(
+                month=month, day=day, hour=hour, minute=minute, second=0, microsecond=0
+            )
             if when <= local_now - timedelta(days=1):
                 when = when.replace(year=when.year + 1)
         except ValueError:

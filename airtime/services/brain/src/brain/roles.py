@@ -13,7 +13,16 @@ from .schemas import OUTPUT_SCHEMAS
 from .util import canonical, iso, utcnow
 
 PROMPTS = Path(__file__).parent / "prompts"
-CRITIC_DIMENSIONS = ["hook", "retention", "visuals", "demand", "packaging", "seo", "accuracy", "policy"]
+CRITIC_DIMENSIONS = [
+    "hook",
+    "retention",
+    "visuals",
+    "demand",
+    "packaging",
+    "seo",
+    "accuracy",
+    "policy",
+]
 
 
 class _In(BaseModel):
@@ -128,7 +137,9 @@ class Role:
 def load_roles(settings) -> dict[str, Role]:
     """Writes each role's system prompt (the shared channel brief + the role's own) to
     $AIRTIME_DATA_DIR/brain/prompts/<role>.md: a stable file, so the prompt cache is reused."""
-    cfgs = config.load_roles(settings.airtime_config_dir, settings.airtime_model, settings.airtime_effort)
+    cfgs = config.load_roles(
+        settings.airtime_config_dir, settings.airtime_model, settings.airtime_effort
+    )
     out_dir = settings.brain_dir / "prompts"
     out_dir.mkdir(parents=True, exist_ok=True)
     shared = (PROMPTS / "_channel.md").read_text()
@@ -180,7 +191,9 @@ def check(role: str, inp: dict, out: dict, names: dict[str, str]) -> tuple[dict,
                 m["weight"] = round(m["weight"] / total, 4)
     elif role == "critic":
         dims = (inp.get("rubric") or {}).get("dimensions") or []
-        expected = [d["id"] for d in dims if not d.get("deterministic") and d.get("id") != "technical"]
+        expected = [
+            d["id"] for d in dims if not d.get("deterministic") and d.get("id") != "technical"
+        ]
         expected = expected or CRITIC_DIMENSIONS
         seen, kept = set(), []
         for d in out["dimensions"]:
@@ -204,7 +217,9 @@ def check(role: str, inp: dict, out: dict, names: dict[str, str]) -> tuple[dict,
             if path:
                 thumb["path"] = path
             elif names:
-                errors.append(f"thumbnail.path: use one of the attached files {sorted(set(names.values()))}")
+                errors.append(
+                    f"thumbnail.path: use one of the attached files {sorted(set(names.values()))}"
+                )
     elif role == "translator":
         wanted = [line["i"] for line in inp["lines"]]
         by_lang = {t["language"]: t for t in out["translations"]}
@@ -213,7 +228,9 @@ def check(role: str, inp: dict, out: dict, names: dict[str, str]) -> tuple[dict,
             if lang not in by_lang:
                 errors.append(f"translations: missing language {lang}")
             elif sorted(got) != sorted(wanted):
-                errors.append(f"translations[{lang}]: exactly one line per i in {wanted}; got {got}")
+                errors.append(
+                    f"translations[{lang}]: exactly one line per i in {wanted}; got {got}"
+                )
         out["translations"] = [by_lang[lang] for lang in inp["languages"] if lang in by_lang]
     elif role == "analyst":
         video_id = (inp.get("video") or {}).get("video_id")
