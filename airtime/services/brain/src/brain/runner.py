@@ -43,11 +43,12 @@ class Attempt:
         p = self.parser
         if p.succeeded and p.output() is not None:
             return None
-        if p.api_error in ("rate_limit", "billing_error") or p.rejected_until:
+        status = (p.result or {}).get("api_error_status")  # the HTTP status of a failed API call
+        if p.api_error in ("rate_limit", "billing_error") or p.rejected_until or status == 429:
             text = p.failure_text(self.stderr)
             when = p.rejected_until or limits.parse_reset(text)
-            return limits.Failure("rate_limited", text.strip()[:300] or p.api_error, when)
-        if p.api_error == "authentication_failed":
+            return limits.Failure("rate_limited", text.strip()[:300] or "rate limited", when)
+        if p.api_error == "authentication_failed" or status == 401:
             return limits.Failure("auth_failed", p.failure_text(self.stderr).strip()[:300])
         return limits.classify(p.failure_text(self.stderr))
 
