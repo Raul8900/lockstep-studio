@@ -13,8 +13,9 @@ plan, not a script on its own.
 What makes a short worth watching was learned from five successful science and history shorts,
 frame by frame (reference/story.md, reference/shots.md):
 
-- **A story, not a lecture.** A protagonist (a person, an object, or "you"), a mystery in the
-  first line, an escalation, a twist or payoff that calls back to the first line.
+- **A story, not a lecture.** A protagonist (a person, an object, or "you"), a specific fact or
+  dated event in the first line, an escalation, a payoff, and a last line that loops back into
+  the first ("Made for Shorts", below).
 - **Paced per beat, never rushed.** Brisk through the setup; time and held moments for what
   matters: the mechanism gets 10–15 s, real footage 4–8 s with the voice silent for part of it.
   The time comes out of the setup, not out of a longer video (reference/story.md, "Pacing").
@@ -35,6 +36,34 @@ frame by frame (reference/story.md, reference/shots.md):
   bars, panels or diagrams on flat colour.
 - **The narration is the clock.** The voice is recorded first; every cut, move, overlay, sound
   and caption is looked up from the moment a word is spoken. Nothing is timed by hand.
+
+## Made for Shorts
+
+What separates the explainer Shorts that break out from the rest, from a study of 731 Shorts on
+20 channels (reference/shorts.md has the data and the how-to). Every video follows these unless
+the person or the brief says otherwise.
+
+- **A famous, concrete subject.** Something the viewer already knows (Big Ben, a B2, the Space
+  Shuttle). When choosing the angle, take the famous concrete one; abstract or obscure angles sat
+  at the bottom of the same channels.
+- **The first sentence is a specific fact or a dated event.** "In 1900, Chicago made its river flow
+  backwards." Never a question, never "have you ever wondered", never mid-thought ("But…",
+  "Despite…"): it must make sense to someone who saw nothing before it.
+- **One number per beat.** Stacked figures in the middle are where viewers drop off. Let the payoff
+  number carry the weight; cut the others or give each its own beat.
+- **Loop ending by default.** Since March 2025 every replay counts as a view. The last line is the
+  first half of a sentence that the opening line completes, the last shot moves back toward the
+  first frame, and nothing holds after the last word (short `TAIL`). Write the pair before the rest
+  of the script and put it in the brief's Story section. Only when no loop reads naturally, end
+  hard on the payoff number instead and say why in the brief.
+- **Length 45–60 s** unless the story truly needs more. The data sets no ideal length; this is the
+  channel's current target.
+- **Plain titles.** Title wording barely moved views. Propose a plain, specific title (a true number
+  is fine), not a question or a How/Why opener.
+- **Name what to read after posting.** In the report, say which number this video should move and
+  when to read it: Stayed to watch (YouTube Studio) for the hook, Average % viewed (average view
+  duration ÷ length) for structure and the loop, at 48 hours and 7 days. Never advise deleting and
+  reposting a Short that underperforms; posting time doesn't matter.
 
 ## Rules that do not bend
 
@@ -84,7 +113,7 @@ tell them how to add one (`PEXELS_API_KEY` / `PIXABAY_API_KEY` in the environmen
 |---|---|---|---|
 | 0 | Scaffold | `videos/<slug>/` | `lockstep new <slug> "Title"` |
 | 1 | Research | `docs/sources.md` | web search; primary sources first |
-| 2 | **Story and shots** | `docs/creative_brief.md` | reference/story.md, reference/shots.md |
+| 2 | **Story and shots** | `docs/creative_brief.md` | reference/shorts.md, reference/story.md, reference/shots.md |
 | 3 | **Media** | `media/` + `media/credits.json` | `find`, `take`, `cutout`, `look` → reference/media.md |
 | 4 | Look | `style.json` | `look`, `style-check`, `brief` → reference/shots.md "The look" |
 | 5 | Script | `script.py` | reference/story.md |
@@ -137,7 +166,8 @@ check it on the real media with `lockstep look <slug>`, then `lockstep brief <sl
 
 ### 5. Script
 Write `script.py` from the brief's story and pacing plan (reference/story.md): short sentences,
-one idea each, the hook in the first line, `SPEED` 1.1–1.2; short pauses between sentences and
+one idea each, the hook in the first line and the loop line last (reference/shorts.md, "The loop
+ending"), `SPEED` 1.1–1.2; short pauses between sentences and
 1–2.5 s pauses for the held moments (after the line that introduces the real footage, at the peak
 of the mechanism); `"speed": 1.0–1.05` on the explanation beat. Read it aloud in your head against
 the shot plan: every line must have a picture, and every important picture time to be seen.
@@ -218,7 +248,8 @@ MP4, `dist/subtitles.srt`, the contact sheet, the brief, `docs/sources.md` and *
 — the credit lines the licences require, to paste into the video's description.** In a cloud
 session the container is discarded: send the video itself (SendUserFile when available) —
 `bin/lockstep share <slug>` makes a phone-size copy (`dist/<output>_phone.mp4`, about a third of
-the size) that opens easily on a phone — with the contact sheet. State the measured facts and
+the size) that opens easily on a phone — with the contact sheet, a proposed plain title, and the
+number to read after posting ("Made for Shorts"). State the measured facts and
 anything you could not check (you cannot hear the mix). Append a `## Retrospective` to the brief,
 and record the person's feedback there when it comes.
 
@@ -227,7 +258,8 @@ restore` downloads everything again). Commit the project folder and hand the MP4
 
 ## When the person does not say
 
-- **Length:** the shortest that tells the story, usually 45–90 s. Hard maximum 180 s.
+- **Length:** the shortest that tells the story, usually 45–60 s. Hard maximum 180 s.
+- **Ending:** a loop back into the first line ("Made for Shorts").
 - **Topic angle, world, look, voice, music:** decided in the brief, from the topic.
 - **Language:** English narration.
 

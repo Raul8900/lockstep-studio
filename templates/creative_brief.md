@@ -25,7 +25,8 @@ TODO
 
 <!-- The narrative, not a list of facts. Who or what is the protagonist ("you", a person, an
 object)? What is the mystery or stake in the first line? Where does it escalate ("and it gets
-stranger…")? What is the twist or payoff, and how does the last line call back to the first?
+stranger…")? What is the twist or payoff? Write the loop pair: the last line, and how it runs
+straight into the first (or, if no loop reads naturally, the payoff number it ends on, and why).
 Then the beats: id and job (their seconds go in Pacing). -->
 TODO
 

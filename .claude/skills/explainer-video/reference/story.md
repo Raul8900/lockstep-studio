@@ -7,16 +7,17 @@ follow; reference/shots.md is how they look.
 
 ## What the references do
 
-- **They open on a mystery or a claim that sounds wrong**, in the first sentence, with the picture
-  already showing it: an object no one recognises, a number that seems impossible, a person in
-  trouble, "you" in a situation. No greeting, no title, no "did you know".
+- **They open on a specific fact, a dated event or a claim that sounds wrong**, in the first
+  sentence, with the picture already showing it: a number that seems impossible, a famous thing in
+  a year, a person in trouble. No greeting, no title, no "did you know", no question.
 - **They have a protagonist.** A named person, an object, an animal, or the viewer ("you are
   standing in…"). The facts happen *to* someone.
 - **They escalate.** Every 8–15 seconds the stakes rise or the story turns: "but there was a
   problem", "and it gets stranger", "that's when…". A video that only adds facts flattens out.
 - **They end on a payoff that calls back to the first line** — the mystery answered, the number
-  explained, the twist that reframes the start, or the present-day consequence ("…and we still do
-  it today"). No summary, no "so in conclusion", no call to like and subscribe.
+  explained, the twist that reframes the start. Then the last line loops straight back into the
+  first (reference/shorts.md, "The loop ending"); a hard stop on the payoff number is the fallback.
+  No summary, no "so in conclusion", no call to like and subscribe.
 - **They move fast through what is easy and slow down for what matters.** Setup lines (who,
   when, where, a number) run at 200–220 spoken words a minute with pauses of 0.1–0.3 s. The
   explanation goes a step at a time, each step seen before the next is said. When the real thing
@@ -44,7 +45,10 @@ bacteria try to build their walls; the walls fail; they burst"), never as a list
 ## Hooks
 
 Write three; keep the one whose picture and line both land inside two seconds and open a question
-the video answers.
+the video answers. The breakout Shorts all opened on a concrete fact or a dated event about a
+famous thing (reference/shorts.md): prefer those two.
+
+- **The dated event:** "In 1900, Chicago made its river flow backwards."
 
 - **The claim that sounds wrong:** "The Moon is slowly running away from us."
 - **The impossible number:** "Your body makes about two million red blood cells every second."
@@ -52,8 +56,9 @@ the video answers.
 - **The object:** "This rusty box on the Moon is still in use." (the picture: the box)
 - **The person in trouble:** "In 1970, three astronauts heard a bang, two hundred thousand miles from home."
 
-Avoid: a question the viewer can answer with "no" ("Have you ever wondered…?"), a definition, the
-topic's name alone, a slow establishing shot, a promise ("In this video…").
+Avoid: any question ("Have you ever wondered…?"), a definition, the topic's name alone, a line that
+opens mid-thought ("But…", "Despite…"), an abstract analogy, a slow establishing shot, a promise
+("In this video…").
 
 ## Pacing: the time goes where the attention is
 
@@ -68,7 +73,7 @@ making the video longer**.
 | The mechanism or explanation | 10–15 s | one step per sentence, each step seen happening before the next is said; a slightly slower voice (`"speed": 1.0–1.05` on the beat); a held moment at its peak |
 | Real footage or a real photograph used as proof | footage 4–8 s, a photograph 2.5 s or more | one line introduces it, then the voice stops for 1–2 s while it plays; the clip runs its whole action (the deck falls, the rocket clears the tower), never cut off mid-movement |
 | The twist or reveal | 4–8 s | a 0.5–1 s pause before the line; the picture changes on the word, then holds a moment |
-| The payoff and last image | 5–8 s | the last line, then 1.5–2.5 s of the final picture still moving |
+| The payoff and the loop line | 5–8 s | the payoff, then the loop line running straight into the cut back to the first frame, no hold (`TAIL` ≈ 0.15). Only with a number ending: the last line, then 1.5–2.5 s of the final picture still moving |
 
 - **Held moments.** Two to four times in a minute, the narration pauses (1–2.5 s) while the picture
   carries the story: the real footage playing, the wall cracking at the peak of the mechanism, the
@@ -97,13 +102,14 @@ out of the "ribbon" setup — the same total length.
   cut or rewritten until it has one.
 - Lead with the concrete: "Fleming came back from holiday to a sink of dirty dishes" beats
   "Penicillin was discovered by accident".
+- One number per beat. Four figures in a row is where viewers swipe away.
 - Say numbers once, rounded, with a comparison when it helps ("as long as your fingernail grows in
   a month").
 - Turns are signposted in a few words: "But.", "Then.", "And it gets worse.", "Here's the thing."
   — once per turn, never as filler.
 - Every claim traces to `docs/sources.md`. Simplify, never falsify: if a metaphor breaks, the
   script says so in five words.
-- The last line pays off the first. Read the two side by side.
+- The last line runs into the first. Read them aloud as one sentence.
 
 ### Length and pace
 

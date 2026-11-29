@@ -140,7 +140,8 @@ it is acceptable.
 - [ ] The finished video matches its brief: the chosen story shape, pacing, visual world and look —
       not a drift back to a default arc or a default style.
 - [ ] You opened the contact sheet and both mobile previews after the final build.
-- [ ] First frame: lit, composed, hook visible. Last 2.5 s: takeaway on screen, still moving.
+- [ ] First frame: lit, composed, hook visible. Ending: the last line and frame run back into the
+      first (loop), or, where the brief chose a number ending, the last 2.5 s hold it on screen, still moving.
 - [ ] Every number on screen and in the narration is in `docs/sources.md`; product-specific
       numbers carry the product's name.
 - [ ] Every picture, clip and model is in `media/credits.json` with a licence a video can use;
