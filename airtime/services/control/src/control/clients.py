@@ -59,9 +59,9 @@ def _error_of(response: httpx.Response) -> dict:
 
 
 class Service:
-    def __init__(self, name: str, url: str, timeout: float = 30.0):
+    def __init__(self, name: str, url: str, timeout: float = 30.0, transport: httpx.AsyncBaseTransport | None = None):
         self.name, self.url = name, url.rstrip("/")
-        self.http = httpx.AsyncClient(base_url=self.url, timeout=timeout)
+        self.http = httpx.AsyncClient(base_url=self.url, timeout=timeout, transport=transport)
 
     async def call(self, method: str, path: str, *, json: Any = None, params: dict | None = None,
                    timeout: float | None = None) -> Any:
@@ -94,11 +94,12 @@ class Service:
 
 
 class Clients:
-    def __init__(self, env: Env):
-        self.brain = Service("brain", env.brain_url)
-        self.scout = Service("scout", env.scout_url, timeout=120)
-        self.youtube = Service("youtube", env.youtube_url, timeout=120)
-        self.engine = Service("engine", env.engine_url)
+    def __init__(self, env: Env, transport: httpx.AsyncBaseTransport | None = None):
+        """`transport` is for tests, which answer from a stub server in the same process."""
+        self.brain = Service("brain", env.brain_url, transport=transport)
+        self.scout = Service("scout", env.scout_url, timeout=120, transport=transport)
+        self.youtube = Service("youtube", env.youtube_url, timeout=120, transport=transport)
+        self.engine = Service("engine", env.engine_url, transport=transport)
 
     def all(self) -> dict[str, Service]:
         return {"brain": self.brain, "scout": self.scout, "youtube": self.youtube, "engine": self.engine}
