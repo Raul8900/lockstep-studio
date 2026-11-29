@@ -23,8 +23,13 @@ STRIP_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
 STRIP_PREFIXES = ("CLAUDE_CODE_", "CLAUDE_AGENT_")
 
 
+# A build of a minute of 3D takes 15-20 minutes: let the session's Bash tool wait for it.
+SESSION_ENV = {"BASH_DEFAULT_TIMEOUT_MS": str(30 * 60_000), "BASH_MAX_TIMEOUT_MS": str(60 * 60_000)}
+
+
 def child_env(base: Mapping[str, str], lease: "Lease | None") -> dict[str, str]:
     env = {k: v for k, v in base.items() if k not in STRIP_VARS and not k.startswith(STRIP_PREFIXES)}
+    env.update(SESSION_ENV)
     if lease:
         for k in lease.unset_env:
             env.pop(k, None)

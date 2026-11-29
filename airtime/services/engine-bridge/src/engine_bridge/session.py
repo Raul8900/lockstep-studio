@@ -44,9 +44,9 @@ _LOCKSTEP = re.compile(r"\blockstep\s+([a-z][a-z-]*)")
 COMMAND_STAGES = {
     **dict.fromkeys(("new", "brief"), "briefing"),
     **dict.fromkeys(("find", "take", "cutout", "look", "media", "sources", "style-check", "tile", "palettes",
-                     "styles", "save-style"), "media"),
+                     "styles", "save-style", "fonts", "icons"), "media"),
     **dict.fromkeys(("voice", "check-voice", "words", "captions", "pacing"), "voicing"),
-    **dict.fromkeys(("lint", "still", "sheet", "preview", "filmstrip"), "scenes"),
+    **dict.fromkeys(("lint", "still", "sheet", "preview", "filmstrip", "transitions"), "scenes"),
     **dict.fromkeys(("build", "render", "assemble", "audio", "meta", "direction", "scan", "srt"), "rendering"),
     **dict.fromkeys(("validate", "report", "share", "docs"), "qa"),
 }
@@ -311,8 +311,7 @@ class Watcher:
             self.emit("script.updated", {"path": rel, "content": _head(self.dir / rel)}, stage="scripting")
         elif rel == "components.js" or (rel.startswith("scenes/") and rel.endswith(".js")):
             text = _head(self.dir / rel) or ""
-            names = re.findall(r"^\s*(?:export\s+)?(?:async\s+)?(?:function\s*\*?\s*|class\s+|const\s+)([A-Za-z_$][\w$]*)",
-                               text, re.M)
+            names = re.findall(_JS_NAME, text, re.M)
             self.emit("components.updated", {"path": rel, "names": names[:50], "content": text})
         elif rel == "data/validation.json":
             try:
@@ -321,6 +320,9 @@ class Watcher:
                 pass
         elif rel.startswith("dist/") and rel.endswith((".mp4", ".srt", "contact_sheet.jpg")):
             self.emit("artifact.created", {"path": rel, "where": "worktree"})
+
+
+_JS_NAME = r"^\s*(?:export\s+)?(?:async\s+)?(?:function\s*\*?\s*|class\s+|const\s+)([A-Za-z_$][\w$]*)"
 
 
 def _head(path: Path, n: int = 20000) -> str | None:

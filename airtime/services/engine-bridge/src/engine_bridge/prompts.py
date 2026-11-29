@@ -12,7 +12,9 @@ nobody will answer a question, approve a checkpoint or look at a contact sheet b
 - Decide everything yourself. Where this repository's skill or PROMPTING.md says to ask the person
   (two equally good pictures, an ambiguous angle, a checkpoint), choose, carry on, and record the
   question, your choice and the alternatives in handoff.json `decisions`. Never end your turn with a
-  question; skip every checkpoint.
+  question; skip every checkpoint. Nobody can accept share-alike media for the owner: use only
+  public-domain, CC0, CC BY, Pexels- or Pixabay-licensed media and the engine's own score or an
+  Incompetech track.
 - Follow this repository's CLAUDE.md and the `explainer-video` skill fully, in order: research and
   docs/sources.md, the creative brief (`bin/lockstep brief` must pass), media with licences and
   credits, the look, the script, voice and captions, music, scenes, `bin/lockstep build`, the QA

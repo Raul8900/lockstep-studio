@@ -124,7 +124,7 @@ class Project:
     def voice(self) -> None:
         words, beats, t = [], [], 0.25
         per = (LENGTH - 0.6) / sum(len(b[2].split()) for b in self.beats)
-        for take, (bid, title, text) in enumerate(self.beats):
+        for bid, title, text in self.beats:
             t0 = t
             for w in text.split():
                 words.append({"w": w, "t0": round(t, 3), "t1": round(t + per * 0.8, 3), "beat": bid, "take": 0,
@@ -176,7 +176,8 @@ class Project:
             "final_mix_asr": {"wer_percent": 0.0, "errors": 0, "words": len(words), "diffs": []},
             "captions": {"phrases": i, "two_line": 0, "max_width_px": 780, "x_extent": [150, 930],
                          "y_extent": [1185, 1345], "min_on_screen_s": 0.5, "max_words": 3}})
-        write(self.v / "docs/credits.md", "# Media credits\n\n- **pale-blue-dot**: “Pale Blue Dot” by NASA/JPL-Caltech, "
+        write(self.v / "docs/credits.md", "# Media credits\n\nPaste the lines marked *credit required* into the "
+              "video's description.\n\n- **pale-blue-dot**: “Pale Blue Dot” by NASA/JPL-Caltech, "
               "Public domain, https://photojournal.jpl.nasa.gov/catalog/PIA00452\n- **lightless-dawn**: “Lightless "
               "Dawn” by Kevin MacLeod, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), "
               "https://incompetech.com/music/royalty-free/ — *credit required*\n")
@@ -219,7 +220,18 @@ def main(argv: list[str]) -> int:
     if "--version" in argv or "-v" in argv:
         print("2.1.332 (Claude Code, fake)")
         return 0
-    sid = argv[argv.index("--session-id") + 1] if "--session-id" in argv else str(uuid.uuid4())
+    # The bridge must run Claude Code headless with the subscription: print mode, stream-json, never --bare.
+    for flag in ("-p", "--verbose", "--session-id", "--append-system-prompt"):
+        if flag not in argv:
+            print(f"fake claude: missing {flag}", file=sys.stderr)
+            return 2
+    if "--bare" in argv or argv[argv.index("--output-format") + 1] != "stream-json":
+        print("fake claude: --bare or a non stream-json output was requested", file=sys.stderr)
+        return 2
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDECODE"):
+        print("fake claude: the parent's API key or Claude session leaked into the child", file=sys.stderr)
+        return 2
+    sid = argv[argv.index("--session-id") + 1]
     prompt = sys.stdin.read()
     started = time.time()
     root = Path.cwd()

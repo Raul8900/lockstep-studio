@@ -163,9 +163,9 @@ def credits_text(md: str | None) -> str | None:
     """The credit lines the licences require (docs/credits.md, lines marked *credit required*)."""
     lines = []
     for ln in (md or "").splitlines():
-        if "credit required" in ln:
-            ln = re.sub(r"\s*—\s*\*credit required\*\s*$", "", ln.strip().lstrip("-* ").strip())
-            lines.append(re.sub(r"^\*\*[^*]+\*\*:\s*", "", ln))
+        m = re.match(r"\s*[-*]\s+(?:\*\*[^*]+\*\*:\s*)?(.+?)\s*—\s*\*credit required\*\s*$", ln)
+        if m:
+            lines.append(m.group(1))
     return "\n".join(lines) or None
 
 

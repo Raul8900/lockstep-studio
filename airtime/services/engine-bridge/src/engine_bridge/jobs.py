@@ -328,7 +328,8 @@ class JobManager:
         retry_at = e.retry_at or now() + timedelta(minutes=self.s.cooldown_default_min)
         job["retry_at"] = iso(retry_at)
         self.store.save_job(job)
-        self.emit(job, "log", {"message": "waiting for a Claude account", "reason": str(e), "retry_at": job["retry_at"]})
+        self.emit(job, "log", {"message": "waiting for a Claude account", "reason": str(e),
+                               "retry_at": job["retry_at"]})
         await asyncio.sleep(max(5.0, (retry_at - now()).total_seconds()))
         job["retry_at"] = None
         self.store.save_job(job)
