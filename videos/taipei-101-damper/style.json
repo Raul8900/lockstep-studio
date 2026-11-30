@@ -1,0 +1,10 @@
+{
+  "name": "typhoon-gold",
+  "about": "A cool blue-grey typhoon at dusk with one warm hero: the gold damper. The film world does its own light and grade, so the 2D finish is light: a small cool tint that also pulls the real photograph's warm indoor light toward the storm. White captions with the key word in gold.",
+  "palette": { "bg": "#121821", "accent": "#FFC23D", "subject": "#6FC3E8", "data": "#B99BFF", "alert": "#FF5A4F", "good": "#5FE3A1", "ink": "#F4F1EA" },
+  "grade": { "contrast": 1.03, "saturate": 0.96, "tint": "#3A5A7A", "tintAmount": 0.04 },
+  "captions": { "key": "#FFC23D", "size": 72 },
+  "fonts": { "display": "Inter Display" },
+  "post": { "bloom": 0, "vignette": 0.35 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

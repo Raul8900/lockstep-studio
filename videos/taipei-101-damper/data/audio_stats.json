@@ -1,0 +1,11 @@
+{
+ "duration_s": 46.817,
+ "voice_rms_while_speaking_db": -14.9,
+ "music_rms_while_speaking_db": -32.8,
+ "sfx_rms_while_speaking_db": -37.5,
+ "bed_rms_while_speaking_db": -31.6,
+ "music_rms_in_pauses_db": -26.3,
+ "premaster_peak_db": -1.5,
+ "sfx_cues": 30,
+ "speech_to_bed_ratio_db": 16.7
+}

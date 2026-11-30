@@ -1,0 +1,20 @@
+{
+  "title": "The Ball That Holds Up Taipei 101",
+  "output": "taipei_101_damper_vertical",
+  "max_seconds": 60,
+  "music": { "palette": "cinematic", "key": "auto", "bpm": "auto", "seed": 0 },
+  "chapters": [
+    { "id": "hook",      "name": "THE TYPHOON",   "mood": "tense" },
+    { "id": "ball",      "name": "THE BALL",      "mood": "light" },
+    { "id": "real",      "name": "THE REAL ONE",  "mood": "drone" },
+    { "id": "sway",      "name": "THE SWAY",      "mood": "dark" },
+    { "id": "mechanism", "name": "TUNED",         "mood": "mechanical" },
+    { "id": "oil",       "name": "INTO HEAT",     "mood": "build" },
+    { "id": "payoff",    "name": "40 PERCENT",    "mood": "finale" }
+  ],
+  "lint": {
+    "ignore": [
+      { "rule": "hex-colour", "file": "components.js", "why": "real material colours of glass, steel, gold paint, concrete and oil; overlays use roles" }
+    ]
+  }
+}

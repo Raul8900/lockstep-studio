@@ -1,0 +1,653 @@
+{
+ "total": 1405,
+ "dur": 46.817,
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "style": {
+  "name": "typhoon-gold",
+  "mode": "dark",
+  "fonts": {
+   "disp": "Inter Display",
+   "ui": "Inter",
+   "mono": "JetBrains Mono"
+  },
+  "grade": {
+   "contrast": 1.03,
+   "saturate": 0.96,
+   "brightness": 1,
+   "sepia": 0,
+   "tint": "#3A5A7A",
+   "tintAmount": 0.04
+  },
+  "post": {
+   "bloom": 0,
+   "vignette": 0.35,
+   "scrim": 0.3,
+   "scrimColor": "#000000",
+   "dither": 0.01
+  },
+  "palette": {
+   "bg": "#121821",
+   "ink": "#F4F1EA",
+   "subject": "#6FC3E8",
+   "accent": "#FFC23D",
+   "data": "#B99BFF",
+   "alert": "#FF5A4F",
+   "good": "#5FE3A1"
+  },
+  "captions": {
+   "size": 72,
+   "weight": 800,
+   "family": "Inter Display",
+   "y": 1265,
+   "lineH": 80,
+   "maxW": 820,
+   "highlight": "color",
+   "case": "none",
+   "key": "#FFC23D"
+  },
+  "transition": {
+   "duration": 0.3,
+   "default": "cut"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "name": "THE TYPHOON",
+   "t0": 0,
+   "t1": 7.351,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "ball",
+   "name": "THE BALL",
+   "t0": 7.351,
+   "t1": 13.39,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "real",
+   "name": "THE REAL ONE",
+   "t0": 13.39,
+   "t1": 17.796,
+   "trans": {
+    "type": "flash"
+   }
+  },
+  {
+   "id": "sway",
+   "name": "THE SWAY",
+   "t0": 17.796,
+   "t1": 24.127,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "mechanism",
+   "name": "TUNED",
+   "t0": 24.127,
+   "t1": 34.858,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "oil",
+   "name": "INTO HEAT",
+   "t0": 34.858,
+   "t1": 40.051,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "payoff",
+   "name": "40 PERCENT",
+   "t0": 40.051,
+   "t1": 46.817,
+   "trans": {
+    "type": "cut"
+   }
+  }
+ ],
+ "media": [
+  {
+   "name": "damper-real",
+   "kind": "image",
+   "cutout": false
+  }
+ ],
+ "worlds": 1,
+ "sfx": [
+  {
+   "t": 0,
+   "type": "boot",
+   "gain": 0.35
+  },
+  {
+   "t": 0.778,
+   "type": "impact",
+   "gain": 0.6,
+   "pitch": 0.55
+  },
+  {
+   "t": 3.103,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 6.578,
+   "type": "impact",
+   "gain": 0.45,
+   "pitch": 1.2
+  },
+  {
+   "t": 7.401,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 8.521,
+   "type": "impact",
+   "gain": 0.5
+  },
+  {
+   "t": 11.213,
+   "type": "slide",
+   "gain": 0.35
+  },
+  {
+   "t": 13.41,
+   "type": "flip",
+   "gain": 0.4
+  },
+  {
+   "t": 15.34,
+   "type": "chime",
+   "gain": 0.35
+  },
+  {
+   "t": 17.816,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 18.871,
+   "type": "swell",
+   "gain": 0.45,
+   "dur": 0.6
+  },
+  {
+   "t": 19.171,
+   "type": "impact",
+   "gain": 0.55,
+   "pitch": 0.5
+  },
+  {
+   "t": 21.315,
+   "type": "whoosh",
+   "gain": 0.3,
+   "pitch": 0.8
+  },
+  {
+   "t": 22.14,
+   "type": "whoosh",
+   "gain": 0.25,
+   "pitch": 0.7
+  },
+  {
+   "t": 24.147,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 25.902,
+   "type": "pop",
+   "gain": 0.4
+  },
+  {
+   "t": 29.442,
+   "type": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 31.367,
+   "type": "tick",
+   "gain": 0.5,
+   "pitch": 1.2
+  },
+  {
+   "t": 32.717,
+   "type": "lock",
+   "gain": 0.45
+  },
+  {
+   "t": 34.878,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 35.908,
+   "type": "pop",
+   "gain": 0.4
+  },
+  {
+   "t": 36.158,
+   "type": "slide",
+   "gain": 0.35
+  },
+  {
+   "t": 37.283,
+   "type": "tick",
+   "gain": 0.4
+  },
+  {
+   "t": 38.683,
+   "type": "riser",
+   "gain": 0.35,
+   "dur": 0.4
+  },
+  {
+   "t": 38.983,
+   "type": "impact",
+   "gain": 0.35,
+   "pitch": 1.3
+  },
+  {
+   "t": 40.071,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 41.776,
+   "type": "riser",
+   "gain": 0.4,
+   "dur": 0.5
+  },
+  {
+   "t": 42.256,
+   "type": "impact",
+   "gain": 0.65
+  },
+  {
+   "t": 44.802,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 45.002,
+   "type": "impact",
+   "gain": 0.45,
+   "pitch": 0.55
+  }
+ ],
+ "caps": [
+  {
+   "text": "Typhoon Soudelor",
+   "show0": 0.2677,
+   "show1": 1.2427,
+   "t0": 0.3277,
+   "t1": 1.2527,
+   "lines": 1,
+   "width": 643.292578125
+  },
+  {
+   "text": "hit Taiwan in 2015,",
+   "show0": 1.2427,
+   "show1": 3.1677,
+   "t0": 1.3027,
+   "t1": 3.1027,
+   "lines": 1,
+   "width": 668.225390625
+  },
+  {
+   "text": "and a steel ball",
+   "show0": 3.1677,
+   "show1": 3.9677000000000002,
+   "t0": 3.2277,
+   "t1": 3.9777,
+   "lines": 1,
+   "width": 568.487109375
+  },
+  {
+   "text": "inside Taipei 101",
+   "show0": 3.9677000000000002,
+   "show1": 5.9927,
+   "t0": 4.0277,
+   "t1": 5.9277,
+   "lines": 1,
+   "width": 585.00703125
+  },
+  {
+   "text": "swung a full metre.",
+   "show0": 5.9927,
+   "show1": 7.5427,
+   "t0": 6.0527,
+   "t1": 7.2027,
+   "lines": 1,
+   "width": 692.166796875
+  },
+  {
+   "text": "That ball weighs",
+   "show0": 7.7907,
+   "show1": 8.4907,
+   "t0": 7.8507,
+   "t1": 8.4757,
+   "lines": 1,
+   "width": 599.98359375
+  },
+  {
+   "text": "660 tonnes.",
+   "show0": 8.4907,
+   "show1": 10.2285,
+   "t0": 8.5507,
+   "t1": 9.9507,
+   "lines": 1,
+   "width": 411.718359375
+  },
+  {
+   "text": "It hangs on",
+   "show0": 10.2285,
+   "show1": 10.9285,
+   "t0": 10.2885,
+   "t1": 10.9135,
+   "lines": 1,
+   "width": 416.08125
+  },
+  {
+   "text": "steel cables",
+   "show0": 10.9285,
+   "show1": 11.8285,
+   "t0": 10.9885,
+   "t1": 11.8385,
+   "lines": 1,
+   "width": 429.612890625
+  },
+  {
+   "text": "near the top",
+   "show0": 11.8285,
+   "show1": 12.3035,
+   "t0": 11.8885,
+   "t1": 12.3385,
+   "lines": 1,
+   "width": 453.38203125
+  },
+  {
+   "text": "of the tower.",
+   "show0": 12.3035,
+   "show1": 13.4785,
+   "t0": 12.3635,
+   "t1": 13.1385,
+   "lines": 1,
+   "width": 455.13984375
+  },
+  {
+   "text": "This is the real one,",
+   "show0": 13.8296,
+   "show1": 14.9046,
+   "t0": 13.8896,
+   "t1": 14.8396,
+   "lines": 1,
+   "width": 718.3265625
+  },
+  {
+   "text": "painted gold.",
+   "show0": 14.9046,
+   "show1": 16.2546,
+   "t0": 14.9646,
+   "t1": 15.9146,
+   "lines": 1,
+   "width": 446.030859375
+  },
+  {
+   "text": "Strong wind",
+   "show0": 18.2363,
+   "show1": 19.061300000000003,
+   "t0": 18.2963,
+   "t1": 19.0463,
+   "lines": 1,
+   "width": 437.417578125
+  },
+  {
+   "text": "shoves a skyscraper",
+   "show0": 19.061300000000003,
+   "show1": 19.9863,
+   "t0": 19.1213,
+   "t1": 19.9963,
+   "lines": 1,
+   "width": 739.13203125
+  },
+  {
+   "text": "sideways.",
+   "show0": 19.9863,
+   "show1": 21.105400000000003,
+   "t0": 20.0463,
+   "t1": 20.8213,
+   "lines": 1,
+   "width": 320.51953125
+  },
+  {
+   "text": "It springs back,",
+   "show0": 21.105400000000003,
+   "show1": 22.0804,
+   "t0": 21.1654,
+   "t1": 22.0154,
+   "lines": 1,
+   "width": 543.6984375
+  },
+  {
+   "text": "overshoots,",
+   "show0": 22.0804,
+   "show1": 22.6304,
+   "t0": 22.1404,
+   "t1": 22.5904,
+   "lines": 1,
+   "width": 384.92578125
+  },
+  {
+   "text": "and keeps rocking.",
+   "show0": 22.6304,
+   "show1": 24.1054,
+   "t0": 22.6904,
+   "t1": 23.7654,
+   "lines": 1,
+   "width": 663.19453125
+  },
+  {
+   "text": "The ball hangs",
+   "show0": 24.567300000000003,
+   "show1": 25.267300000000002,
+   "t0": 24.6273,
+   "t1": 25.3023,
+   "lines": 1,
+   "width": 536.13984375
+  },
+  {
+   "text": "like a giant pendulum,",
+   "show0": 25.267300000000002,
+   "show1": 26.692300000000003,
+   "t0": 25.3273,
+   "t1": 26.6023,
+   "lines": 1,
+   "width": 784.803515625
+  },
+  {
+   "text": "tuned to",
+   "show0": 26.692300000000003,
+   "show1": 27.0923,
+   "t0": 26.7523,
+   "t1": 27.1273,
+   "lines": 1,
+   "width": 306.425390625
+  },
+  {
+   "text": "the tower's sway.",
+   "show0": 27.0923,
+   "show1": 28.5673,
+   "t0": 27.1523,
+   "t1": 28.2273,
+   "lines": 1,
+   "width": 620.30390625
+  },
+  {
+   "text": "When the tower",
+   "show0": 28.8074,
+   "show1": 29.4324,
+   "t0": 28.8674,
+   "t1": 29.4424,
+   "lines": 1,
+   "width": 584.72578125
+  },
+  {
+   "text": "leans one way,",
+   "show0": 29.4324,
+   "show1": 30.4324,
+   "t0": 29.4924,
+   "t1": 30.3674,
+   "lines": 1,
+   "width": 523.1671875
+  },
+  {
+   "text": "the ball swings",
+   "show0": 30.4324,
+   "show1": 31.2074,
+   "t0": 30.4924,
+   "t1": 31.2424,
+   "lines": 1,
+   "width": 552.31171875
+  },
+  {
+   "text": "the other,",
+   "show0": 31.2074,
+   "show1": 32.0824,
+   "t0": 31.2674,
+   "t1": 31.9424,
+   "lines": 1,
+   "width": 332.370703125
+  },
+  {
+   "text": "and its weight",
+   "show0": 32.0824,
+   "show1": 32.7074,
+   "t0": 32.1424,
+   "t1": 32.6924,
+   "lines": 1,
+   "width": 521.409375
+  },
+  {
+   "text": "pulls the tower back.",
+   "show0": 32.7074,
+   "show1": 34.357400000000005,
+   "t0": 32.7674,
+   "t1": 34.0174,
+   "lines": 1,
+   "width": 750.807421875
+  },
+  {
+   "text": "Below it,",
+   "show0": 35.2981,
+   "show1": 35.848099999999995,
+   "t0": 35.3581,
+   "t1": 35.8331,
+   "lines": 1,
+   "width": 292.819921875
+  },
+  {
+   "text": "pistons push oil",
+   "show0": 35.848099999999995,
+   "show1": 36.7481,
+   "t0": 35.9081,
+   "t1": 36.7581,
+   "lines": 1,
+   "width": 576.534375
+  },
+  {
+   "text": "through tiny holes,",
+   "show0": 36.7481,
+   "show1": 37.8981,
+   "t0": 36.8081,
+   "t1": 37.8331,
+   "lines": 1,
+   "width": 659.64375
+  },
+  {
+   "text": "turning that motion",
+   "show0": 37.8981,
+   "show1": 38.6481,
+   "t0": 37.9581,
+   "t1": 38.6831,
+   "lines": 1,
+   "width": 703.27265625
+  },
+  {
+   "text": "into heat.",
+   "show0": 38.6481,
+   "show1": 39.8481,
+   "t0": 38.7081,
+   "t1": 39.5081,
+   "lines": 1,
+   "width": 322.773046875
+  },
+  {
+   "text": "It cuts",
+   "show0": 40.491299999999995,
+   "show1": 40.8913,
+   "t0": 40.5513,
+   "t1": 40.9263,
+   "lines": 1,
+   "width": 234.706640625
+  },
+  {
+   "text": "the tower's sway",
+   "show0": 40.8913,
+   "show1": 41.8163,
+   "t0": 40.9513,
+   "t1": 41.8263,
+   "lines": 1,
+   "width": 620.30390625
+  },
+  {
+   "text": "by up to",
+   "show0": 41.8163,
+   "show1": 42.2163,
+   "t0": 41.8763,
+   "t1": 42.2263,
+   "lines": 1,
+   "width": 313.60078125
+  },
+  {
+   "text": "40 percent.",
+   "show0": 42.2163,
+   "show1": 43.591300000000004,
+   "t0": 42.2763,
+   "t1": 43.2513,
+   "lines": 1,
+   "width": 399.202734375
+  },
+  {
+   "text": "And its biggest test",
+   "show0": 44.9419,
+   "show1": 45.8169,
+   "t0": 45.0019,
+   "t1": 45.8269,
+   "lines": 1,
+   "width": 730.451953125
+  },
+  {
+   "text": "came when",
+   "show0": 45.8169,
+   "show1": 46.916900000000005,
+   "t0": 45.8769,
+   "t1": 46.5769,
+   "lines": 1,
+   "width": 413.089453125
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "meta": {
+  "voice": "af_heart",
+  "speed": 1.1,
+  "sample_rate": 24000,
+  "duration": 46.817,
+  "speech_end": 46.5769,
+  "word_count": 112
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "The typhoon",
+   "t0": 0.3277,
+   "t1": 7.2027,
+   "speed": 1.1
+  },
+  {
+   "id": "ball",
+   "title": "The ball",
+   "t0": 7.8507,
+   "t1": 13.1385,
+   "speed": 1.1
+  },
+  {
+   "id": "real",
+   "title": "The real one",
+   "t0": 13.8896,
+   "t1": 15.9146,
+   "speed": 1.1
+  },
+  {
+   "id": "sway",
+   "title": "The sway",
+   "t0": 18.2963,
+   "t1": 23.7654,
+   "speed": 1.1
+  },
+  {
+   "id": "mechanism",
+   "title": "Tuned",
+   "t0": 24.6273,
+   "t1": 34.0174,
+   "speed": 1.0
+  },
+  {
+   "id": "oil",
+   "title": "Into heat",
+   "t0": 35.3581,
+   "t1": 39.5081,
+   "speed": 1.1
+  },
+  {
+   "id": "payoff",
+   "title": "40 percent",
+   "t0": 40.5513,
+   "t1": 46.5769,
+   "speed": 1.1
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "Typhoon Soudelor hit Taiwan in 2015, and a steel ball inside Taipei 101 swung a full metre.",
+   "t0": 0.3277,
+   "t1": 7.2027,
+   "pause_after": 0.5
+  },
+  {
+   "take": 1,
+   "beat": "ball",
+   "text": "That ball weighs 660 tonnes.",
+   "t0": 7.8507,
+   "t1": 9.9507,
+   "pause_after": 0.2
+  },
+  {
+   "take": 2,
+   "beat": "ball",
+   "text": "It hangs on steel cables near the top of the tower.",
+   "t0": 10.2885,
+   "t1": 13.1385,
+   "pause_after": 0.6
+  },
+  {
+   "take": 3,
+   "beat": "real",
+   "text": "This is the real one, painted gold.",
+   "t0": 13.8896,
+   "t1": 15.9146,
+   "pause_after": 2.2
+  },
+  {
+   "take": 4,
+   "beat": "sway",
+   "text": "Strong wind shoves a skyscraper sideways.",
+   "t0": 18.2963,
+   "t1": 20.8213,
+   "pause_after": 0.2
+  },
+  {
+   "take": 5,
+   "beat": "sway",
+   "text": "It springs back, overshoots, and keeps rocking.",
+   "t0": 21.1654,
+   "t1": 23.7654,
+   "pause_after": 0.7
+  },
+  {
+   "take": 6,
+   "beat": "mechanism",
+   "text": "The ball hangs like a giant pendulum, tuned to the tower's sway.",
+   "t0": 24.6273,
+   "t1": 28.2273,
+   "pause_after": 0.5
+  },
+  {
+   "take": 7,
+   "beat": "mechanism",
+   "text": "When the tower leans one way, the ball swings the other, and its weight pulls the tower back.",
+   "t0": 28.8674,
+   "t1": 34.0174,
+   "pause_after": 1.2
+  },
+  {
+   "take": 8,
+   "beat": "oil",
+   "text": "Below it, pistons push oil through tiny holes, turning that motion into heat.",
+   "t0": 35.3581,
+   "t1": 39.5081,
+   "pause_after": 0.9
+  },
+  {
+   "take": 9,
+   "beat": "payoff",
+   "text": "It cuts the tower's sway by up to 40 percent.",
+   "t0": 40.5513,
+   "t1": 43.2513,
+   "pause_after": 1.6
+  },
+  {
+   "take": 10,
+   "beat": "payoff",
+   "text": "And its biggest test came when",
+   "t0": 45.0019,
+   "t1": 46.5769,
+   "pause_after": 0.0
+  }
+ ]
+}

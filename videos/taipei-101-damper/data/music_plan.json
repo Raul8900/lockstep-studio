@@ -1,0 +1,119 @@
+{
+ "palette": "cinematic",
+ "key": "F# minor",
+ "bpm": 93,
+ "motif": {
+  "steps": [
+   4,
+   5,
+   4,
+   2,
+   0
+  ],
+  "beats": [
+   0.0,
+   1.0,
+   1.5,
+   2.5,
+   3.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 7.351,
+   "mood": "tense",
+   "bpm": 89.8,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "bII",
+    "i"
+   ]
+  },
+  {
+   "id": "ball",
+   "t0": 7.351,
+   "t1": 13.39,
+   "mood": "light",
+   "bpm": 89.4,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "bVII"
+   ]
+  },
+  {
+   "id": "real",
+   "t0": 13.39,
+   "t1": 17.796,
+   "mood": "drone",
+   "bpm": 95.3,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "i"
+   ]
+  },
+  {
+   "id": "sway",
+   "t0": 17.796,
+   "t1": 24.127,
+   "mood": "dark",
+   "bpm": 94.8,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "i",
+    "iv"
+   ]
+  },
+  {
+   "id": "mechanism",
+   "t0": 24.127,
+   "t1": 34.858,
+   "mood": "mechanical",
+   "bpm": 95.1,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "i",
+    "bVI",
+    "bVII"
+   ]
+  },
+  {
+   "id": "oil",
+   "t0": 34.858,
+   "t1": 40.051,
+   "mood": "build",
+   "bpm": 92.4,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "iv",
+    "bVI"
+   ]
+  },
+  {
+   "id": "payoff",
+   "t0": 40.051,
+   "t1": 46.817,
+   "mood": "finale",
+   "bpm": 88.7,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "bVI",
+    "bVII",
+    "I"
+   ]
+  }
+ ]
+}
