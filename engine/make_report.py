@@ -79,7 +79,10 @@ w(f"| Narration | {len(words)} words, recorded with Kokoro-82M (Apache-2.0 neura
 w("| Word timing | Read from the voice model’s own phoneme durations: every word boundary is exact to one 25 ms model frame. |")
 w(f"| Pictures | {len(TL['scenes'])} scenes of real photographs, film and 3D, composed on an HTML Canvas (3D by three.js); every frame is a pure function of time and of the narration’s word timings. |")
 w(f"| Rendering | Headless Chromium, 1080 × 1920 native, {TL['total']} frames, each leaving the page as a JPEG (q 0.97). |")
-MUS = CFG.get("music", {})
+MUS = dict(CFG.get("music", {}))
+if not isinstance(MUS.get("bpm", 100), (int, float)):      # "auto": the tempo the score chose
+    _mp = ROOT / "data/music_plan.json"
+    MUS["bpm"] = json.load(open(_mp, encoding="utf-8")).get("bpm", 100) if _mp.exists() else 100
 ST = TL.get("style") or {}
 w(f"| Look | `{ST.get('name', 'engine default')}`: one colour grade for every picture; the reasoning behind it and the story is in docs/creative_brief.md. |")
 if MUS.get("track"):

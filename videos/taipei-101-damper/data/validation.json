@@ -1,0 +1,65 @@
+{
+ "file": {
+  "path": "dist/taipei_101_damper_vertical.mp4",
+  "size_mb": 84.9,
+  "container": "QuickTime / MOV",
+  "duration_s": 46.833,
+  "overall_bitrate_mbps": 14.5,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 1405,
+  "bitrate_mbps": 14.22,
+  "color": "bt709/bt709/bt709 tv"
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 268,
+  "duration_s": 46.762
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [],
+ "encode_fidelity": {
+  "ssim_all": 0.986114,
+  "psnr_avg_db": 46.792013
+ },
+ "loudness": {
+  "integrated_lufs": -14.0,
+  "range_lu": 3.5,
+  "true_peak_dbtp": -2.6
+ },
+ "sync": {
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "skipped": "speech-recognition models not installed (scripts/setup.sh --with-asr)"
+ },
+ "captions": {
+  "phrases": 40,
+  "two_line": 0,
+  "max_width_px": 785,
+  "x_extent": [
+   148,
+   932
+  ],
+  "y_extent": [
+   1185,
+   1345
+  ],
+  "min_on_screen_s": 0.4,
+  "max_words": 5
+ }
+}
