@@ -1,63 +1,87 @@
 1
-00:00:00,272 --> 00:00:04,562
-Elisha Otis stood on a platform
-high above a crowd in 1854,
+00:00:00,260 --> 00:00:04,825
+In 1854, Elisha Otis rode a platform
+above a crowd, and ordered
 
 2
-00:00:04,572 --> 00:00:06,848
-then had its rope cut with an axe.
+00:00:04,835 --> 00:00:06,485
+its only rope cut.
 
 3
-00:00:07,049 --> 00:00:09,824
-This was the hall: New
-York's Crystal Palace.
+00:00:06,703 --> 00:00:08,066
+He wasn't a showman.
 
 4
-00:00:11,622 --> 00:00:15,322
-Back then, when a hoist rope
-snapped, the platform simply fell.
+00:00:08,076 --> 00:00:11,870
+He was a bed-factory mechanic,
+with a hoist he said couldn't fall.
 
 5
-00:00:15,353 --> 00:00:17,128
-Workers didn't trust them.
+00:00:11,880 --> 00:00:13,730
+Almost nobody bought one.
 
 6
-00:00:17,513 --> 00:00:21,013
-But his platform dropped only
-a few inches, and stopped.
+00:00:13,928 --> 00:00:17,378
+Back then, if a hoist rope
+snapped, the platform just fell.
 
 7
-00:00:21,820 --> 00:00:24,695
-He bowed." All safe, gentlemen, all safe."
+00:00:17,918 --> 00:00:21,742
+So at New York's Crystal Palace,
+he went up, and gave the signal.
 
 8
-00:00:25,008 --> 00:00:28,083
-The trick was a wagon
-spring above the platform.
+00:00:22,638 --> 00:00:24,963
+It dropped a few inches, and stopped.
 
 9
-00:00:28,202 --> 00:00:30,152
-The rope's pull kept it bent.
+00:00:25,562 --> 00:00:26,327
+He bowed.
 
 10
-00:00:30,346 --> 00:00:33,936
-When the rope went slack, the spring
-snapped straight, and its ends
+00:00:26,337 --> 00:00:27,377
+All safe, gentlemen.
 
 11
-00:00:33,946 --> 00:00:36,371
-jammed into teeth on the guide rails.
+00:00:27,387 --> 00:00:28,487
+All safe.
 
 12
-00:00:37,356 --> 00:00:41,656
-In 1857, a store on Broadway
-put one in for its shoppers.
+00:00:28,894 --> 00:00:33,318
+The trick: a steel wagon spring
+on top, the rope tied to its middle.
 
 13
-00:00:42,879 --> 00:00:46,679
-Modern elevators still carry brakes
-that clamp their guide rails.
+00:00:33,479 --> 00:00:37,104
+The rope's pull bent it into an
+arch, keeping its ends clear.
 
 14
-00:00:46,765 --> 00:00:48,765
-And it all goes back to the day
+00:00:37,419 --> 00:00:39,744
+Each post had a row of iron teeth.
+
+15
+00:00:40,161 --> 00:00:42,598
+Cut the rope, and the spring snaps flat.
+
+16
+00:00:42,608 --> 00:00:45,158
+Its ends shoot out, and catch a tooth.
+
+17
+00:00:45,912 --> 00:00:47,987
+Losing the rope sets the brake.
+
+18
+00:00:48,374 --> 00:00:52,624
+In 1857, a Broadway store
+put one in for its shoppers.
+
+19
+00:00:53,039 --> 00:00:57,189
+Today's elevators still grab their
+rails if a car falls too fast.
+
+20
+00:00:57,277 --> 00:00:59,277
+It all started with one stunt.

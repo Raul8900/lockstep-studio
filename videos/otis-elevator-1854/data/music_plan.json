@@ -22,9 +22,9 @@
   {
    "id": "hook",
    "t0": 0.0,
-   "t1": 6.599,
+   "t1": 6.253,
    "mood": "tense",
-   "bpm": 90.9,
+   "bpm": 96.0,
    "key": "F# minor",
    "palette": "cinematic",
    "chords": [
@@ -34,74 +34,78 @@
    ]
   },
   {
-   "id": "place",
-   "t0": 6.599,
-   "t1": 11.172,
+   "id": "who",
+   "t0": 6.253,
+   "t1": 13.478,
    "mood": "drone",
-   "bpm": 91.8,
+   "bpm": 91.3,
    "key": "F# minor",
    "palette": "cinematic",
    "chords": [
     "i",
-    "i"
-   ]
-  },
-  {
-   "id": "stakes",
-   "t0": 11.172,
-   "t1": 17.063,
-   "mood": "dark",
-   "bpm": 91.7,
-   "key": "F# minor",
-   "palette": "cinematic",
-   "chords": [
     "i",
-    "i"
-   ]
-  },
-  {
-   "id": "drop",
-   "t0": 17.063,
-   "t1": 24.558,
-   "mood": "light",
-   "bpm": 88.1,
-   "key": "F# minor",
-   "palette": "cinematic",
-   "chords": [
-    "i",
-    "bVII",
     "bVI"
    ]
   },
   {
-   "id": "mechanism",
-   "t0": 24.558,
-   "t1": 36.906,
-   "mood": "mechanical",
-   "bpm": 92.3,
+   "id": "stakes",
+   "t0": 13.478,
+   "t1": 17.468,
+   "mood": "dark",
+   "bpm": 90.2,
    "key": "F# minor",
    "palette": "cinematic",
    "chords": [
     "i",
-    "i",
-    "bVI",
-    "bVII",
     "i"
    ]
   },
   {
+   "id": "demo",
+   "t0": 17.468,
+   "t1": 28.444,
+   "mood": "light",
+   "bpm": 92.9,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "bVII",
+    "bVI",
+    "bVII"
+   ]
+  },
+  {
+   "id": "trick",
+   "t0": 28.444,
+   "t1": 47.924,
+   "mood": "mechanical",
+   "bpm": 92.4,
+   "key": "F# minor",
+   "palette": "cinematic",
+   "chords": [
+    "i",
+    "i",
+    "bVI",
+    "bVII",
+    "i",
+    "i",
+    "bVI",
+    "bVII"
+   ]
+  },
+  {
    "id": "payoff",
-   "t0": 36.906,
-   "t1": 48.705,
+   "t0": 47.924,
+   "t1": 59.217,
    "mood": "finale",
-   "bpm": 91.5,
+   "bpm": 90.3,
    "key": "F# minor",
    "palette": "cinematic",
    "chords": [
     "bVI",
     "bVII",
     "i",
-    "bIII",
     "I"
    ]
   }

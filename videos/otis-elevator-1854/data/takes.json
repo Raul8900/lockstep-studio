@@ -3,51 +3,51 @@
   "voice": "af_heart",
   "speed": 1.1,
   "sample_rate": 24000,
-  "duration": 48.705,
-  "speech_end": 48.465,
-  "word_count": 124
+  "duration": 59.217,
+  "speech_end": 58.9774,
+  "word_count": 159
  },
  "beats": [
   {
    "id": "hook",
-   "title": "The axe",
-   "t0": 0.3225,
-   "t1": 6.5475,
+   "title": "The rope",
+   "t0": 0.3097,
+   "t1": 6.1847,
    "speed": 1.1
   },
   {
-   "id": "place",
-   "title": "The Crystal Palace",
-   "t0": 7.0993,
-   "t1": 9.5243,
-   "speed": 1.1
+   "id": "who",
+   "title": "The mechanic",
+   "t0": 6.7528,
+   "t1": 13.4301,
+   "speed": 1.15
   },
   {
    "id": "stakes",
    "title": "Ropes snapped",
-   "t0": 11.672,
-   "t1": 16.8284,
+   "t0": 13.978,
+   "t1": 17.078,
    "speed": 1.1
   },
   {
-   "id": "drop",
-   "title": "A few inches",
-   "t0": 17.5634,
-   "t1": 24.3947,
+   "id": "demo",
+   "title": "The Crystal Palace",
+   "t0": 17.9675,
+   "t1": 28.187,
    "speed": 1.1
   },
   {
-   "id": "mechanism",
-   "title": "The spring",
-   "t0": 25.0584,
-   "t1": 36.0712,
+   "id": "trick",
+   "title": "The trick",
+   "t0": 28.9435,
+   "t1": 47.687,
    "speed": 1.0
   },
   {
    "id": "payoff",
    "title": "Still on the rails",
-   "t0": 37.4062,
-   "t1": 48.465,
+   "t0": 48.4237,
+   "t1": 58.9774,
    "speed": 1.1
   }
  ],
@@ -55,97 +55,137 @@
   {
    "take": 0,
    "beat": "hook",
-   "text": "Elisha Otis stood on a platform high above a crowd in 1854, then had its rope cut with an axe.",
-   "t0": 0.3225,
-   "t1": 6.5475,
+   "text": "In 1854, Elisha Otis rode a platform above a crowd, and ordered its only rope cut.",
+   "t0": 0.3097,
+   "t1": 6.1847,
    "pause_after": 0.4
   },
   {
    "take": 1,
-   "beat": "place",
-   "text": "This was the hall: New York's Crystal Palace.",
-   "t0": 7.0993,
-   "t1": 9.5243,
-   "pause_after": 2.0
+   "beat": "who",
+   "text": "He wasn't a showman.",
+   "t0": 6.7528,
+   "t1": 7.8278,
+   "pause_after": 0.15
   },
   {
    "take": 2,
-   "beat": "stakes",
-   "text": "Back then, when a hoist rope snapped, the platform simply fell.",
-   "t0": 11.672,
-   "t1": 15.022,
+   "beat": "who",
+   "text": "He was a bed-factory mechanic, with a hoist he said couldn't fall.",
+   "t0": 8.1265,
+   "t1": 11.5765,
    "pause_after": 0.2
   },
   {
    "take": 3,
-   "beat": "stakes",
-   "text": "Workers didn't trust them.",
-   "t0": 15.4034,
-   "t1": 16.8284,
-   "pause_after": 0.6
-  },
-  {
-   "take": 4,
-   "beat": "drop",
-   "text": "But his platform dropped only a few inches, and stopped.",
-   "t0": 17.5634,
-   "t1": 20.7133,
-   "pause_after": 1.0
-  },
-  {
-   "take": 5,
-   "beat": "drop",
-   "text": "He bowed. \"All safe, gentlemen, all safe.\"",
-   "t0": 21.8697,
-   "t1": 24.3947,
-   "pause_after": 0.5
-  },
-  {
-   "take": 6,
-   "beat": "mechanism",
-   "text": "The trick was a wagon spring above the platform.",
-   "t0": 25.0584,
-   "t1": 27.7834,
-   "pause_after": 0.3
-  },
-  {
-   "take": 7,
-   "beat": "mechanism",
-   "text": "The rope's pull kept it bent.",
-   "t0": 28.2523,
-   "t1": 29.8523,
+   "beat": "who",
+   "text": "Almost nobody bought one.",
+   "t0": 11.9301,
+   "t1": 13.4301,
    "pause_after": 0.4
   },
   {
+   "take": 4,
+   "beat": "stakes",
+   "text": "Back then, if a hoist rope snapped, the platform just fell.",
+   "t0": 13.978,
+   "t1": 17.078,
+   "pause_after": 0.7
+  },
+  {
+   "take": 5,
+   "beat": "demo",
+   "text": "So at New York's Crystal Palace, he went up, and gave the signal.",
+   "t0": 17.9675,
+   "t1": 21.4425,
+   "pause_after": 1.1
+  },
+  {
+   "take": 6,
+   "beat": "demo",
+   "text": "It dropped a few inches, and stopped.",
+   "t0": 22.6884,
+   "t1": 24.6634,
+   "pause_after": 0.8
+  },
+  {
+   "take": 7,
+   "beat": "demo",
+   "text": "He bowed. \"All safe, gentlemen. All safe.\"",
+   "t0": 25.612,
+   "t1": 28.187,
+   "pause_after": 0.6
+  },
+  {
    "take": 8,
-   "beat": "mechanism",
-   "text": "When the rope went slack, the spring snapped straight, and its ends jammed into teeth on the guide rails.",
-   "t0": 30.3962,
-   "t1": 36.0712,
-   "pause_after": 1.2
+   "beat": "trick",
+   "text": "The trick: a steel wagon spring on top, the rope tied to its middle.",
+   "t0": 28.9435,
+   "t1": 33.0185,
+   "pause_after": 0.35
   },
   {
    "take": 9,
-   "beat": "payoff",
-   "text": "In 1857, a store on Broadway put one in for its shoppers.",
-   "t0": 37.4062,
-   "t1": 41.3562,
-   "pause_after": 1.4
+   "beat": "trick",
+   "text": "The rope's pull bent it into an arch, keeping its ends clear.",
+   "t0": 33.529,
+   "t1": 36.804,
+   "pause_after": 0.5
   },
   {
    "take": 10,
-   "beat": "payoff",
-   "text": "Modern elevators still carry brakes that clamp their guide rails.",
-   "t0": 42.9291,
-   "t1": 46.3791,
-   "pause_after": 0.3
+   "beat": "trick",
+   "text": "Each post had a row of iron teeth.",
+   "t0": 37.4686,
+   "t1": 39.4436,
+   "pause_after": 0.6
   },
   {
    "take": 11,
+   "beat": "trick",
+   "text": "Cut the rope, and the spring snaps flat.",
+   "t0": 40.2109,
+   "t1": 42.3609,
+   "pause_after": 0.15
+  },
+  {
+   "take": 12,
+   "beat": "trick",
+   "text": "Its ends shoot out, and catch a tooth.",
+   "t0": 42.6577,
+   "t1": 44.8577,
+   "pause_after": 0.9
+  },
+  {
+   "take": 13,
+   "beat": "trick",
+   "text": "Losing the rope sets the brake.",
+   "t0": 45.962,
+   "t1": 47.687,
+   "pause_after": 0.6
+  },
+  {
+   "take": 14,
    "beat": "payoff",
-   "text": "And it all goes back to the day",
-   "t0": 46.815,
-   "t1": 48.465,
+   "text": "In 1857, a Broadway store put one in for its shoppers.",
+   "t0": 48.4237,
+   "t1": 52.3237,
+   "pause_after": 0.6
+  },
+  {
+   "take": 15,
+   "beat": "payoff",
+   "text": "Today's elevators still grab their rails if a car falls too fast.",
+   "t0": 53.0894,
+   "t1": 56.8894,
+   "pause_after": 0.3
+  },
+  {
+   "take": 16,
+   "beat": "payoff",
+   "text": "It all started with one stunt.",
+   "t0": 57.3274,
+   "t1": 58.9774,
    "pause_after": 0.0
   }
  ]

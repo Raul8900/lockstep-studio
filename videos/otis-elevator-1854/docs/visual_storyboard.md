@@ -1,6 +1,6 @@
 # Visual Storyboard — “He Cut His Own Elevator Rope in 1854”
 
-10 sequences · 48.70 s · 1080 × 1920 · 30 fps. The look, story shape and pacing were decided in docs/creative_brief.md. Timestamps are taken from the recorded narration; the animation code reads the same word timings, so picture and voice cannot drift apart.
+8 sequences · 59.22 s · 1080 × 1920 · 30 fps. The look, story shape and pacing were decided in docs/creative_brief.md. Timestamps are taken from the recorded narration; the animation code reads the same word timings, so picture and voice cannot drift apart.
 
 ## Conventions that apply to every sequence
 
@@ -12,9 +12,9 @@
 
 **Type.** Inter Display for numbers, stamps and names; Inter for small print.
 
-**Captions.** Inter Display 800, 72 px, centred on y 1265, two to four words at a time (46 phrases); the spoken key word takes the key colour, scales up slightly and lifts.
+**Captions.** Inter Display 800, 72 px, centred on y 1265, two to four words at a time (63 phrases); the spoken key word takes the key colour, scales up slightly and lifts.
 
-**Media.** `crystal-palace` (image: “Interior view of the New York Crystal Palace, 1853 (Library of Congress)”, Public domain); `haughwout` (image: “Cast Iron Haughwout Building (2010)”, CC BY 2.0). Credits: docs/credits.md.
+**Media.** `otis-portrait` (image: “Elisha Graves Otis, portrait engraving”, Public domain); `crystal-palace` (image: “Interior view of the New York Crystal Palace, 1853 (Library of Congress)”, Public domain); `haughwout` (image: “Cast Iron Haughwout Building (2010)”, CC BY 2.0). Credits: docs/credits.md.
 
 **3D.** 1 world(s) rendered with three.js; models and skies listed under Media.
 
@@ -24,128 +24,94 @@
 
 ## 01 · The axe in the rope
 
-**Time:** 0:00.00 → 0:02.17  (2.17 s)  
-**Narration:** “Elisha Otis stood on a platform”  
-**Caption phrases:** Elisha Otis | stood on a platform
+**Time:** 0:00.00 → 0:06.25  (6.25 s)  
+**Narration:** “In 1854, Elisha Otis rode a platform above a crowd, and ordered its only rope cut.”  
+**Caption phrases:** In 1854, | Elisha Otis | rode a platform | above a crowd, | and ordered | its only rope cut.
 
 | | |
 |---|---|
-| **What fills the frame** | Close on the rope above Otis's platform: the axe already half through it, the bent wagon spring, both toothed bars, the crate, barrel and top hat. |
-| **Media** | None: built in 3D. |
-| **Camera** | Locked off; slow motion (0.35x) for the first 1.7 s. |
-| **Overlays** | Name tag: Elisha Otis, New York, 1854. |
-| **Timing** | The rope parts at 0.29 s; the spring snaps flat; the platform drops and catches about 0.4 s later. |
-| **Transition out** | Continuous. |
-| **Sound** | A slice, a rope rip, a hard clack on the catch. |
-| **Purpose** | Show the payoff moving on the first frame. |
-
-## 02 · High above the hall
-
-**Time:** 0:02.17 → 0:06.60  (4.43 s)  
-**Narration:** “high above a crowd in 1854, then had its rope cut with an axe.”  
-**Caption phrases:** high above a crowd | in 1854, | then had its rope | cut with an axe.
-
-| | |
-|---|---|
-| **What fills the frame** | The platform high on its timber tower in the octagonal iron hall, gallery and dome round it. |
-| **Media** | As above. |
-| **Camera** | Cranes up and back to a wide of the hall. |
-| **Overlays** | None. |
-| **Timing** | The crane ends as the line ends. |
+| **What fills the frame** | Looking down past the axeman's blade in the rope to Otis on the platform, the bent wagon spring and both toothed posts; then the crowd below and Otis giving the signal. |
+| **Media** | None: built in 3D (animated Otis, axeman, about 150 spectators). |
+| **Camera** | Slow motion on the first frames, a crane up from the crowd, a close shot of Otis's raised arm. |
+| **Overlays** | 1854 (brass); name tag: Elisha Otis, New York, 1854; pointer: THE ONLY ROPE. |
+| **Timing** | The rope parts in the first second; we cut away before the catch. |
 | **Transition out** | Flash. |
-| **Sound** | A whoosh into the crane. |
-| **Purpose** | Say how high and where. |
+| **Sound** | A slice, a rope rip, crowd murmur. |
+| **Purpose** | Show the payoff moving and leave the question open: does he fall? |
 
-## 03 · The real hall
+## 02 · The mechanic
 
-**Time:** 0:06.60 → 0:11.17  (4.57 s)  
-**Narration:** “This was the hall: New York's Crystal Palace.”  
-**Caption phrases:** This was the hall: | New York's | Crystal Palace.
+**Time:** 0:06.25 → 0:13.48  (7.22 s)  
+**Narration:** “He wasn't a showman. He was a bed-factory mechanic, with a hoist he said couldn't fall. Almost nobody bought one.”  
+**Caption phrases:** He wasn't | a showman. | He was a | bed-factory mechanic, | with a hoist | he said | couldn't fall. | Almost nobody | bought one.
 
 | | |
 |---|---|
-| **What fills the frame** | The 1853 lithograph of the New York Crystal Palace interior. |
-| **Media** | crystal-palace (Library of Congress, public domain). |
-| **Camera** | Pans from the dome's ring of windows down to the floor, held. |
-| **Overlays** | Name tag: New York Crystal Palace, Lithograph, 1853 · Library of Congress. |
-| **Timing** | Tag builds on “hall”. |
+| **What fills the frame** | His real engraved portrait, then Otis in his bed-factory workshop beside a small hoist nobody buys. |
+| **Media** | otis-portrait (public domain engraving); the rest built in 3D. |
+| **Camera** | Slow push on the portrait; a slow dolly round the workshop. |
+| **Overlays** | Name tag: Elisha Graves Otis, 1811-1861, engraving; stamp: MECHANIC. |
+| **Timing** | Portrait until “mechanic”; the workshop after. |
 | **Transition out** | Cut. |
-| **Sound** | A page flip; a chime on “Crystal”. |
-| **Purpose** | Prove the place was real. |
+| **Sound** | A page flip; a soft tick on “nobody”. |
+| **Purpose** | Put the man on screen and why nobody trusted hoists. |
 
-## 04 · No brake
+## 03 · No brake
 
-**Time:** 0:11.17 → 0:17.06  (5.89 s)  
-**Narration:** “Back then, when a hoist rope snapped, the platform simply fell. Workers didn't trust them.”  
-**Caption phrases:** Back then, | when a hoist rope | snapped, | the platform | simply fell. | Workers didn't | trust them.
+**Time:** 0:13.48 → 0:17.47  (3.99 s)  
+**Narration:** “Back then, if a hoist rope snapped, the platform just fell.”  
+**Caption phrases:** Back then, | if a hoist rope | snapped, | the platform | just fell.
 
 | | |
 |---|---|
-| **What fills the frame** | An old hoist with no spring: its rope snaps, the platform falls the whole way and smashes in dust and splinters. |
+| **What fills the frame** | An old hoist with no spring: its rope snaps and the platform falls the whole way, a worker below. |
 | **Media** | None: built in 3D. |
-| **Camera** | Wide and side on; a slow push in on the wreck on “Workers”. |
+| **Camera** | Wide and side on, tilting down with the fall. |
 | **Overlays** | Pointer: NO BRAKE (red). |
-| **Timing** | Rope snaps on “snapped”; the crash lands just after. |
+| **Timing** | Rope snaps on “snapped”; the crash on “fell”. |
 | **Transition out** | Cut. |
 | **Sound** | A rip and a heavy impact. |
-| **Purpose** | Show what a snapped rope meant before 1854. |
+| **Purpose** | Raise the stakes before the demo. |
 
-## 05 · A few inches
+## 04 · The demonstration
 
-**Time:** 0:17.06 → 0:22.02  (4.96 s)  
-**Narration:** “But his platform dropped only a few inches, and stopped. He”  
-**Caption phrases:** But his platform | dropped only | a few inches, | and stopped. | He bowed.
+**Time:** 0:17.47 → 0:28.44  (10.98 s)  
+**Narration:** “So at New York's Crystal Palace, he went up, and gave the signal. It dropped a few inches, and stopped. He bowed. All safe, gentlemen. All safe.”  
+**Caption phrases:** So at New York's | Crystal Palace, | he went up, | and gave the signal. | It dropped | a few inches, | and stopped. | He bowed. | All safe, | gentlemen. | All safe.
 
 | | |
 |---|---|
-| **What fills the frame** | Otis's platform from the floor: the rope parts above, the platform drops and stops dead; then a medium shot of the platform. |
-| **Media** | None: built in 3D. |
-| **Camera** | Low wide from the floor, then a cut to the platform. |
-| **Overlays** | A brass measure of the drop and the stamp A FEW INCHES. |
-| **Timing** | Caught on “dropped”; the stamp on “few”. |
+| **What fills the frame** | The 1853 Crystal Palace lithograph, then the platform rising above the crowd; the signal, the axe, the drop and the catch; Otis bows and doffs his hat. |
+| **Media** | crystal-palace (Library of Congress, public domain); the rest built in 3D. |
+| **Camera** | Pan on the print; a crane up from the crowd; a long-lens drop; a close shot of the end on its tooth; over his shoulder to the cheering crowd. |
+| **Overlays** | A brass measure and the stamp A FEW INCHES; the quote “All safe, gentlemen.” |
+| **Timing** | The axe hits just before “dropped”; the catch on “stopped”; the bow on “bowed”. |
 | **Transition out** | Cut. |
-| **Sound** | A clack on the catch; a tick on “few”. |
-| **Purpose** | Answer the hook: it only fell a few inches. |
+| **Sound** | A slice, a clack on the catch, cheering on “safe”. |
+| **Purpose** | Answer the hook. |
 
-## 06 · The bow
+## 05 · The trick
 
-**Time:** 0:22.02 → 0:24.56  (2.54 s)  
-**Narration:** “bowed." All safe, gentlemen, all safe."”  
-**Caption phrases:** "All safe, | gentlemen, | all safe."
-
-| | |
-|---|---|
-| **What fills the frame** | The top hat on the crate tips forward and back. |
-| **Media** | As above. |
-| **Camera** | Close on the hat. |
-| **Overlays** | None. |
-| **Timing** | The tip starts on “bowed”. |
-| **Transition out** | Cut. |
-| **Sound** | A soft chime on “safe”. |
-| **Purpose** | Show the bow without a figure. |
-
-## 07 · The spring
-
-**Time:** 0:24.56 → 0:36.91  (12.35 s)  
-**Narration:** “The trick was a wagon spring above the platform. The rope's pull kept it bent. When the rope went slack, the spring snapped straight, and its ends jammed into teeth on the guide rails.”  
-**Caption phrases:** The trick was | a wagon spring | above the platform. | The rope's pull | kept it bent. | When the rope | went slack, | the spring | snapped straight, | and its ends | jammed into teeth | on the guide rails.
+**Time:** 0:28.44 → 0:47.92  (19.48 s)  
+**Narration:** “The trick: a steel wagon spring on top, the rope tied to its middle. The rope's pull bent it into an arch, keeping its ends clear. Each post had a row of iron teeth. Cut the rope, and the spring snaps flat. Its ends shoot out, and catch a tooth. Losing the rope sets the brake.”  
+**Caption phrases:** The trick: | a steel | wagon spring | on top, | the rope tied | to its middle. | The rope's pull | bent it | into an arch, | keeping its ends | clear. | Each post had | a row of | iron teeth. | Cut the rope, | and the spring | snaps flat. | Its ends shoot out, | and catch a tooth. | Losing the rope | sets the brake.
 
 | | |
 |---|---|
-| **What fills the frame** | Square on to the crosshead: the bent wagon spring, the rope, both toothed bars. |
+| **What fills the frame** | The mechanism alone on a plain backdrop: the leaf spring, the knot, the arch, the gap, the teeth, the cut, the snap flat; a slowed front close-up of an end landing on a tooth; then the whole hoist again. |
 | **Media** | None: built in 3D. |
-| **Camera** | Slow push in, then a turn to three-quarters after the catch. |
-| **Overlays** | Pointers: WAGON SPRING, TEETH (brass); an arrow PULL up the rope (blue). |
-| **Timing** | Rope slack on “slack”; spring flat through “snapped straight”; ends land on the teeth on “jammed”; held. |
+| **Camera** | High three-quarter shots, a wide square-on view of both posts, a slow front close-up. |
+| **Overlays** | WAGON SPRING, ROPE TIED HERE, PULL (blue), CLEAR, IRON TEETH, a cut slash, SNAP, LOCKED, NO ROPE = BRAKE ON. |
+| **Timing** | Each step is on screen just before it is said. |
 | **Transition out** | Flash. |
-| **Sound** | A slide on “pull”, a flip on the snap, a clack on “jammed”. |
-| **Purpose** | Make the mechanism plain. |
+| **Sound** | A creak on the pull, a slice, a flip on the snap, a clack on “tooth”. |
+| **Purpose** | Make the mechanism plain, one step at a time. |
 
-## 08 · Broadway, 1857
+## 06 · Broadway, 1857
 
-**Time:** 0:36.91 → 0:42.93  (6.02 s)  
-**Narration:** “In 1857, a store on Broadway put one in for its shoppers.”  
-**Caption phrases:** In 1857, | a store on Broadway | put one in | for its shoppers.
+**Time:** 0:47.92 → 0:53.09  (5.17 s)  
+**Narration:** “In 1857, a Broadway store put one in for its shoppers.”  
+**Caption phrases:** In 1857, | a Broadway store | put one in | for its shoppers.
 
 | | |
 |---|---|
@@ -158,32 +124,32 @@
 | **Sound** | A page flip; a chime on 1857. |
 | **Purpose** | Show the first customer. |
 
-## 09 · Still clamping the rails
+## 07 · Still grabbing the rails
 
-**Time:** 0:42.93 → 0:46.81  (3.89 s)  
-**Narration:** “Modern elevators still carry brakes that clamp their guide rails.”  
-**Caption phrases:** Modern elevators | still carry brakes | that clamp | their guide rails.
+**Time:** 0:53.09 → 0:57.30  (4.21 s)  
+**Narration:** “Today's elevators still grab their rails if a car falls too fast.”  
+**Caption phrases:** Today's elevators | still grab | their rails | if a car | falls too fast.
 
 | | |
 |---|---|
-| **What fills the frame** | A modern elevator car in a grey shaft; its safety wedges clamp the guide rail. |
+| **What fills the frame** | A modern car in its shaft; the safety wedges grab the guide rail with sparks. |
 | **Media** | None: built in 3D. |
-| **Camera** | A three-quarter wide of the car, pushing in to the safety gear. |
-| **Overlays** | Pointer: CLAMPS THE RAIL (brass). |
-| **Timing** | The wedges close on “clamp”. |
+| **Camera** | Riding beside the car, then pushing in to the safety gear. |
+| **Overlays** | Pointer: GRABS THE RAIL (brass). |
+| **Timing** | The wedges close on “grab”. |
 | **Transition out** | Cut. |
-| **Sound** | A whoosh; a clack on “clamp”. |
-| **Purpose** | Tie the 1854 idea to today. |
+| **Sound** | A whoosh; a clack and sparks on “grab”. |
+| **Purpose** | Tie 1854 to today. |
 
-## 10 · Back to the day
+## 08 · Back to the stunt
 
-**Time:** 0:46.81 → 0:48.70  (1.89 s)  
-**Narration:** “And it all goes back to the day”  
-**Caption phrases:** And it all goes | back to the day
+**Time:** 0:57.30 → 0:59.22  (1.91 s)  
+**Narration:** “It all started with one stunt.”  
+**Caption phrases:** It all started | with one stunt.
 
 | | |
 |---|---|
-| **What fills the frame** | Back in the hall: the hoist, pushing in to the opening frame as the axe swings into the rope. |
+| **What fills the frame** | Back in the hall, rising to the opening frame as the axe swings into the rope. |
 | **Media** | None: built in 3D. |
 | **Camera** | Wide of the hall pushing in to the first frame's composition. |
 | **Overlays** | None. |

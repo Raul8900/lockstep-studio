@@ -30,3 +30,11 @@ Every spoken and on-screen claim, the wording it supports, and where it comes fr
 - The Crystal Palace lithograph (claim 3): the cast-iron arches, the dome ring of round windows, the warm paper tone.
 
 Media and their licences: media/credits.json (written by `lockstep media add`), and docs/credits.md (`lockstep media <video> credits`).
+
+## Added for v2 (checked 2 Dec 2026)
+
+| # | Claim | Where | Sources |
+|---|---|---|---|
+| 9 | He was a mechanic at a bed factory when he built the hoist | who | Britannica, "Elisha Otis": sent to Yonkers in 1852 to run a new factory and install its machinery; earlier a master mechanic in a bedstead factory. https://www.britannica.com/topic/Elisha-Otis · ASME: in 1852 in Yonkers, converting a sawmill into a bedstead factory. https://www.asme.org/topics-resources/content/elisha-graves-otis · Wikipedia: Maize & Burns bedstead factory, installing machinery. https://en.wikipedia.org/wiki/Elisha_Otis |
+| 10 | Almost nobody bought one before the demonstration | who | Britannica: "Orders were few until May 1854". ASME: "Business was slow" until the display. |
+| 11 | Elisha Graves Otis, 1811–1861 (name tag) | who | Britannica and ASME. Portrait: commons File:Otis.jpg, public domain engraving. |
