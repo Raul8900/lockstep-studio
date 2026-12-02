@@ -1,0 +1,152 @@
+{
+ "meta": {
+  "voice": "af_heart",
+  "speed": 1.1,
+  "sample_rate": 24000,
+  "duration": 48.705,
+  "speech_end": 48.465,
+  "word_count": 124
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "The axe",
+   "t0": 0.3225,
+   "t1": 6.5475,
+   "speed": 1.1
+  },
+  {
+   "id": "place",
+   "title": "The Crystal Palace",
+   "t0": 7.0993,
+   "t1": 9.5243,
+   "speed": 1.1
+  },
+  {
+   "id": "stakes",
+   "title": "Ropes snapped",
+   "t0": 11.672,
+   "t1": 16.8284,
+   "speed": 1.1
+  },
+  {
+   "id": "drop",
+   "title": "A few inches",
+   "t0": 17.5634,
+   "t1": 24.3947,
+   "speed": 1.1
+  },
+  {
+   "id": "mechanism",
+   "title": "The spring",
+   "t0": 25.0584,
+   "t1": 36.0712,
+   "speed": 1.0
+  },
+  {
+   "id": "payoff",
+   "title": "Still on the rails",
+   "t0": 37.4062,
+   "t1": 48.465,
+   "speed": 1.1
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "Elisha Otis stood on a platform high above a crowd in 1854, then had its rope cut with an axe.",
+   "t0": 0.3225,
+   "t1": 6.5475,
+   "pause_after": 0.4
+  },
+  {
+   "take": 1,
+   "beat": "place",
+   "text": "This was the hall: New York's Crystal Palace.",
+   "t0": 7.0993,
+   "t1": 9.5243,
+   "pause_after": 2.0
+  },
+  {
+   "take": 2,
+   "beat": "stakes",
+   "text": "Back then, when a hoist rope snapped, the platform simply fell.",
+   "t0": 11.672,
+   "t1": 15.022,
+   "pause_after": 0.2
+  },
+  {
+   "take": 3,
+   "beat": "stakes",
+   "text": "Workers didn't trust them.",
+   "t0": 15.4034,
+   "t1": 16.8284,
+   "pause_after": 0.6
+  },
+  {
+   "take": 4,
+   "beat": "drop",
+   "text": "But his platform dropped only a few inches, and stopped.",
+   "t0": 17.5634,
+   "t1": 20.7133,
+   "pause_after": 1.0
+  },
+  {
+   "take": 5,
+   "beat": "drop",
+   "text": "He bowed. \"All safe, gentlemen, all safe.\"",
+   "t0": 21.8697,
+   "t1": 24.3947,
+   "pause_after": 0.5
+  },
+  {
+   "take": 6,
+   "beat": "mechanism",
+   "text": "The trick was a wagon spring above the platform.",
+   "t0": 25.0584,
+   "t1": 27.7834,
+   "pause_after": 0.3
+  },
+  {
+   "take": 7,
+   "beat": "mechanism",
+   "text": "The rope's pull kept it bent.",
+   "t0": 28.2523,
+   "t1": 29.8523,
+   "pause_after": 0.4
+  },
+  {
+   "take": 8,
+   "beat": "mechanism",
+   "text": "When the rope went slack, the spring snapped straight, and its ends jammed into teeth on the guide rails.",
+   "t0": 30.3962,
+   "t1": 36.0712,
+   "pause_after": 1.2
+  },
+  {
+   "take": 9,
+   "beat": "payoff",
+   "text": "In 1857, a store on Broadway put one in for its shoppers.",
+   "t0": 37.4062,
+   "t1": 41.3562,
+   "pause_after": 1.4
+  },
+  {
+   "take": 10,
+   "beat": "payoff",
+   "text": "Modern elevators still carry brakes that clamp their guide rails.",
+   "t0": 42.9291,
+   "t1": 46.3791,
+   "pause_after": 0.3
+  },
+  {
+   "take": 11,
+   "beat": "payoff",
+   "text": "And it all goes back to the day",
+   "t0": 46.815,
+   "t1": 48.465,
+   "pause_after": 0.0
+  }
+ ]
+}

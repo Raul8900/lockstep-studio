@@ -1,0 +1,19 @@
+{
+  "title": "He Cut His Own Elevator Rope in 1854",
+  "output": "otis_elevator_1854_vertical",
+  "max_seconds": 60,
+  "music": { "palette": "cinematic", "key": "auto", "bpm": "auto", "seed": 0 },
+  "chapters": [
+    { "id": "hook",      "name": "THE AXE",            "mood": "tense" },
+    { "id": "place",     "name": "THE CRYSTAL PALACE", "mood": "drone" },
+    { "id": "stakes",    "name": "ROPES SNAPPED",      "mood": "dark" },
+    { "id": "drop",      "name": "A FEW INCHES",       "mood": "light" },
+    { "id": "mechanism", "name": "THE SPRING",         "mood": "mechanical" },
+    { "id": "payoff",    "name": "STILL ON THE RAILS", "mood": "finale" }
+  ],
+  "lint": {
+    "ignore": [
+      { "rule": "hex-colour", "file": "components.js", "why": "real material colours of timber, cast iron, rope, steel and paper; overlays use roles" }
+    ]
+  }
+}

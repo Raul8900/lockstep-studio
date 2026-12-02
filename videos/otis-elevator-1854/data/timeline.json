@@ -1,0 +1,704 @@
+{
+ "total": 1461,
+ "dur": 48.705,
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "style": {
+  "name": "crystal-palace-brass",
+  "mode": "dark",
+  "fonts": {
+   "disp": "Inter Display",
+   "ui": "Inter",
+   "mono": "JetBrains Mono"
+  },
+  "grade": {
+   "contrast": 1.04,
+   "saturate": 0.9,
+   "brightness": 1,
+   "sepia": 0,
+   "tint": "#8A6A3A",
+   "tintAmount": 0.05
+  },
+  "post": {
+   "bloom": 0,
+   "vignette": 0.35,
+   "scrim": 0.3,
+   "scrimColor": "#000000",
+   "dither": 0.01
+  },
+  "palette": {
+   "bg": "#1B1610",
+   "ink": "#F6EFE2",
+   "subject": "#7FC4E8",
+   "accent": "#F2B33D",
+   "data": "#C9A6FF",
+   "alert": "#FF5E4D",
+   "good": "#6FE0A3"
+  },
+  "captions": {
+   "size": 72,
+   "weight": 800,
+   "family": "Inter Display",
+   "y": 1265,
+   "lineH": 80,
+   "maxW": 820,
+   "highlight": "color",
+   "case": "none",
+   "key": "#F2B33D"
+  },
+  "transition": {
+   "duration": 0.3,
+   "default": "cut"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "name": "THE AXE",
+   "t0": 0,
+   "t1": 6.599,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "place",
+   "name": "THE CRYSTAL PALACE",
+   "t0": 6.599,
+   "t1": 11.172,
+   "trans": {
+    "type": "flash"
+   }
+  },
+  {
+   "id": "stakes",
+   "name": "ROPES SNAPPED",
+   "t0": 11.172,
+   "t1": 17.063,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "drop",
+   "name": "A FEW INCHES",
+   "t0": 17.063,
+   "t1": 24.558,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "mechanism",
+   "name": "THE SPRING",
+   "t0": 24.558,
+   "t1": 36.906,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "payoff",
+   "name": "STILL ON THE RAILS",
+   "t0": 36.906,
+   "t1": 48.705,
+   "trans": {
+    "type": "cut"
+   }
+  }
+ ],
+ "media": [
+  {
+   "name": "crystal-palace",
+   "kind": "image",
+   "cutout": false
+  },
+  {
+   "name": "haughwout",
+   "kind": "image",
+   "cutout": false
+  }
+ ],
+ "worlds": 1,
+ "sfx": [
+  {
+   "t": 0,
+   "type": "slice",
+   "gain": 0.55,
+   "pitch": 0.7
+  },
+  {
+   "t": 0.286,
+   "type": "rip",
+   "gain": 0.5,
+   "pitch": 0.8
+  },
+  {
+   "t": 0.694,
+   "type": "lock",
+   "gain": 0.7,
+   "pitch": 0.7
+  },
+  {
+   "t": 0.714,
+   "type": "impact",
+   "gain": 0.45,
+   "pitch": 0.6
+  },
+  {
+   "t": 1.7,
+   "type": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "t": 6.619,
+   "type": "flip",
+   "gain": 0.4
+  },
+  {
+   "t": 8.524,
+   "type": "chime",
+   "gain": 0.3
+  },
+  {
+   "t": 11.192,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 12.872,
+   "type": "rip",
+   "gain": 0.55,
+   "pitch": 1.1
+  },
+  {
+   "t": 14.062,
+   "type": "impact",
+   "gain": 0.8,
+   "pitch": 0.55
+  },
+  {
+   "t": 14.092,
+   "type": "thump",
+   "gain": 0.5
+  },
+  {
+   "t": 17.083,
+   "type": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "t": 18.188,
+   "type": "rip",
+   "gain": 0.4
+  },
+  {
+   "t": 18.331,
+   "type": "lock",
+   "gain": 0.7,
+   "pitch": 0.75
+  },
+  {
+   "t": 18.351,
+   "type": "impact",
+   "gain": 0.4,
+   "pitch": 0.7
+  },
+  {
+   "t": 19.038,
+   "type": "tick",
+   "gain": 0.35
+  },
+  {
+   "t": 22.87,
+   "type": "chime",
+   "gain": 0.25
+  },
+  {
+   "t": 24.578,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 26.308,
+   "type": "pop",
+   "gain": 0.3
+  },
+  {
+   "t": 28.652,
+   "type": "slide",
+   "gain": 0.3
+  },
+  {
+   "t": 30.996,
+   "type": "slide",
+   "gain": 0.25,
+   "pitch": 0.7
+  },
+  {
+   "t": 32.046,
+   "type": "flip",
+   "gain": 0.5
+  },
+  {
+   "t": 33.996,
+   "type": "lock",
+   "gain": 0.75,
+   "pitch": 0.8
+  },
+  {
+   "t": 34.596,
+   "type": "tick",
+   "gain": 0.35
+  },
+  {
+   "t": 36.926,
+   "type": "flip",
+   "gain": 0.4
+  },
+  {
+   "t": 37.581,
+   "type": "chime",
+   "gain": 0.3
+  },
+  {
+   "t": 42.579,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 45.109,
+   "type": "lock",
+   "gain": 0.7,
+   "pitch": 0.9
+  },
+  {
+   "t": 46.965,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 48.305,
+   "type": "riser",
+   "gain": 0.3,
+   "dur": 0.4
+  }
+ ],
+ "caps": [
+  {
+   "text": "Elisha Otis",
+   "show0": 0.2625,
+   "show1": 1.1624999999999999,
+   "t0": 0.3225,
+   "t1": 1.1725,
+   "lines": 1,
+   "width": 380.745703125
+  },
+  {
+   "text": "stood on a platform",
+   "show0": 1.1624999999999999,
+   "show1": 2.1125,
+   "t0": 1.2225,
+   "t1": 2.0975,
+   "lines": 1,
+   "width": 724.369921875
+  },
+  {
+   "text": "high above a crowd",
+   "show0": 2.1125,
+   "show1": 3.0875,
+   "t0": 2.1725,
+   "t1": 3.0975,
+   "lines": 1,
+   "width": 720.502734375
+  },
+  {
+   "text": "in 1854,",
+   "show0": 3.0875,
+   "show1": 4.5625,
+   "t0": 3.1475,
+   "t1": 4.4725,
+   "lines": 1,
+   "width": 264.343359375
+  },
+  {
+   "text": "then had its rope",
+   "show0": 4.5625,
+   "show1": 5.362500000000001,
+   "t0": 4.6225,
+   "t1": 5.3475,
+   "lines": 1,
+   "width": 633.807421875
+  },
+  {
+   "text": "cut with an axe.",
+   "show0": 5.362500000000001,
+   "show1": 7.039300000000001,
+   "t0": 5.4225,
+   "t1": 6.5475,
+   "lines": 1,
+   "width": 576.326953125
+  },
+  {
+   "text": "This was the hall:",
+   "show0": 7.039300000000001,
+   "show1": 8.039299999999999,
+   "t0": 7.0993,
+   "t1": 7.9743,
+   "lines": 1,
+   "width": 629.377734375
+  },
+  {
+   "text": "New York's",
+   "show0": 8.039299999999999,
+   "show1": 8.4643,
+   "t0": 8.0993,
+   "t1": 8.4743,
+   "lines": 1,
+   "width": 401.206640625
+  },
+  {
+   "text": "Crystal Palace.",
+   "show0": 8.4643,
+   "show1": 9.8643,
+   "t0": 8.5243,
+   "t1": 9.5243,
+   "lines": 1,
+   "width": 513.425390625
+  },
+  {
+   "text": "Back then,",
+   "show0": 11.612,
+   "show1": 12.161999999999999,
+   "t0": 11.672,
+   "t1": 12.172,
+   "lines": 1,
+   "width": 361.163671875
+  },
+  {
+   "text": "when a hoist rope",
+   "show0": 12.161999999999999,
+   "show1": 12.862,
+   "t0": 12.222,
+   "t1": 12.872,
+   "lines": 1,
+   "width": 665.940234375
+  },
+  {
+   "text": "snapped,",
+   "show0": 12.862,
+   "show1": 13.487,
+   "t0": 12.922,
+   "t1": 13.422,
+   "lines": 1,
+   "width": 296.015625
+  },
+  {
+   "text": "the platform",
+   "show0": 13.487,
+   "show1": 14.112,
+   "t0": 13.547,
+   "t1": 14.122,
+   "lines": 1,
+   "width": 441.566015625
+  },
+  {
+   "text": "simply fell.",
+   "show0": 14.112,
+   "show1": 15.343399999999999,
+   "t0": 14.172,
+   "t1": 15.022,
+   "lines": 1,
+   "width": 369.847265625
+  },
+  {
+   "text": "Workers didn't",
+   "show0": 15.343399999999999,
+   "show1": 16.043400000000002,
+   "t0": 15.4034,
+   "t1": 16.0534,
+   "lines": 1,
+   "width": 519.612890625
+  },
+  {
+   "text": "trust them.",
+   "show0": 16.043400000000002,
+   "show1": 17.1684,
+   "t0": 16.1034,
+   "t1": 16.8284,
+   "lines": 1,
+   "width": 381.132421875
+  },
+  {
+   "text": "But his platform",
+   "show0": 17.503400000000003,
+   "show1": 18.328400000000002,
+   "t0": 17.5634,
+   "t1": 18.3384,
+   "lines": 1,
+   "width": 583.846875
+  },
+  {
+   "text": "dropped only",
+   "show0": 18.328400000000002,
+   "show1": 18.953400000000002,
+   "t0": 18.3884,
+   "t1": 18.9884,
+   "lines": 1,
+   "width": 470.534765625
+  },
+  {
+   "text": "a few inches,",
+   "show0": 18.953400000000002,
+   "show1": 19.878300000000003,
+   "t0": 19.0134,
+   "t1": 19.7884,
+   "lines": 1,
+   "width": 468.14765625
+  },
+  {
+   "text": "and stopped.",
+   "show0": 19.878300000000003,
+   "show1": 21.0533,
+   "t0": 19.9383,
+   "t1": 20.7133,
+   "lines": 1,
+   "width": 447.191015625
+  },
+  {
+   "text": "He bowed.",
+   "show0": 21.809700000000003,
+   "show1": 22.5847,
+   "t0": 21.8697,
+   "t1": 22.4697,
+   "lines": 1,
+   "width": 406.901953125
+  },
+  {
+   "text": "\"All safe,",
+   "show0": 22.5847,
+   "show1": 23.134700000000002,
+   "t0": 22.6447,
+   "t1": 23.1197,
+   "lines": 1,
+   "width": 275.452734375
+  },
+  {
+   "text": "gentlemen,",
+   "show0": 23.134700000000002,
+   "show1": 23.5847,
+   "t0": 23.1947,
+   "t1": 23.5947,
+   "lines": 1,
+   "width": 366.046875
+  },
+  {
+   "text": "all safe.\"",
+   "show0": 23.5847,
+   "show1": 24.7347,
+   "t0": 23.6447,
+   "t1": 24.3947,
+   "lines": 1,
+   "width": 309.905859375
+  },
+  {
+   "text": "The trick was",
+   "show0": 24.9984,
+   "show1": 25.6734,
+   "t0": 25.0584,
+   "t1": 25.7084,
+   "lines": 1,
+   "width": 500.21015625
+  },
+  {
+   "text": "a wagon spring",
+   "show0": 25.6734,
+   "show1": 26.573400000000003,
+   "t0": 25.7334,
+   "t1": 26.6084,
+   "lines": 1,
+   "width": 561.346875
+  },
+  {
+   "text": "above the platform.",
+   "show0": 26.573400000000003,
+   "show1": 28.192300000000003,
+   "t0": 26.6334,
+   "t1": 27.7834,
+   "lines": 1,
+   "width": 684.92109375
+  },
+  {
+   "text": "The rope's pull",
+   "show0": 28.192300000000003,
+   "show1": 28.8673,
+   "t0": 28.2523,
+   "t1": 28.8773,
+   "lines": 1,
+   "width": 538.4953125
+  },
+  {
+   "text": "kept it bent.",
+   "show0": 28.8673,
+   "show1": 30.3362,
+   "t0": 28.9273,
+   "t1": 29.8523,
+   "lines": 1,
+   "width": 428.7375
+  },
+  {
+   "text": "When the rope",
+   "show0": 30.3362,
+   "show1": 30.761200000000002,
+   "t0": 30.3962,
+   "t1": 30.7962,
+   "lines": 1,
+   "width": 541.51875
+  },
+  {
+   "text": "went slack,",
+   "show0": 30.761200000000002,
+   "show1": 31.5862,
+   "t0": 30.8212,
+   "t1": 31.5212,
+   "lines": 1,
+   "width": 388.972265625
+  },
+  {
+   "text": "the spring",
+   "show0": 31.5862,
+   "show1": 32.0362,
+   "t0": 31.6462,
+   "t1": 32.0462,
+   "lines": 1,
+   "width": 366.366796875
+  },
+  {
+   "text": "snapped straight,",
+   "show0": 32.0362,
+   "show1": 33.2362,
+   "t0": 32.0962,
+   "t1": 33.1462,
+   "lines": 1,
+   "width": 602.933203125
+  },
+  {
+   "text": "and its ends",
+   "show0": 33.2362,
+   "show1": 33.9362,
+   "t0": 33.2962,
+   "t1": 33.9212,
+   "lines": 1,
+   "width": 453.065625
+  },
+  {
+   "text": "jammed into teeth",
+   "show0": 33.9362,
+   "show1": 34.8362,
+   "t0": 33.9962,
+   "t1": 34.8712,
+   "lines": 1,
+   "width": 661.01484375
+  },
+  {
+   "text": "on the guide rails.",
+   "show0": 34.8362,
+   "show1": 36.4112,
+   "t0": 34.8962,
+   "t1": 36.0712,
+   "lines": 1,
+   "width": 643.194140625
+  },
+  {
+   "text": "In 1857,",
+   "show0": 37.346199999999996,
+   "show1": 38.871199999999995,
+   "t0": 37.4062,
+   "t1": 38.8062,
+   "lines": 1,
+   "width": 257.066015625
+  },
+  {
+   "text": "a store on Broadway",
+   "show0": 38.871199999999995,
+   "show1": 39.8962,
+   "t0": 38.9312,
+   "t1": 39.9062,
+   "lines": 1,
+   "width": 757.522265625
+  },
+  {
+   "text": "put one in",
+   "show0": 39.8962,
+   "show1": 40.371199999999995,
+   "t0": 39.9562,
+   "t1": 40.3812,
+   "lines": 1,
+   "width": 376.70625
+  },
+  {
+   "text": "for its shoppers.",
+   "show0": 40.371199999999995,
+   "show1": 41.696200000000005,
+   "t0": 40.4312,
+   "t1": 41.3562,
+   "lines": 1,
+   "width": 577.69453125
+  },
+  {
+   "text": "Modern elevators",
+   "show0": 42.869099999999996,
+   "show1": 43.994099999999996,
+   "t0": 42.9291,
+   "t1": 43.9791,
+   "lines": 1,
+   "width": 619.913671875
+  },
+  {
+   "text": "still carry brakes",
+   "show0": 43.994099999999996,
+   "show1": 44.9191,
+   "t0": 44.0541,
+   "t1": 44.9291,
+   "lines": 1,
+   "width": 610.4953125
+  },
+  {
+   "text": "that clamp",
+   "show0": 44.9191,
+   "show1": 45.2941,
+   "t0": 44.9791,
+   "t1": 45.3291,
+   "lines": 1,
+   "width": 386.089453125
+  },
+  {
+   "text": "their guide rails.",
+   "show0": 45.2941,
+   "show1": 46.754999999999995,
+   "t0": 45.3541,
+   "t1": 46.3791,
+   "lines": 1,
+   "width": 568.41328125
+  },
+  {
+   "text": "And it all goes",
+   "show0": 46.754999999999995,
+   "show1": 47.48,
+   "t0": 46.815,
+   "t1": 47.49,
+   "lines": 1,
+   "width": 540.959765625
+  },
+  {
+   "text": "back to the day",
+   "show0": 47.48,
+   "show1": 48.80500000000001,
+   "t0": 47.54,
+   "t1": 48.465,
+   "lines": 1,
+   "width": 582.866015625
+  }
+ ]
+}

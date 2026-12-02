@@ -1,0 +1,10 @@
+{
+  "name": "crystal-palace-brass",
+  "about": "An 1850s exhibition hall in warm paper and cast-iron tones, like the lithograph it is built from: soft daylight through the dome, matt timber and iron, one bright brass hero (the spring and its teeth). The film world does its own light, so the 2D finish is light: a small warm tint that also pulls the 2010 photograph of the Broadway store toward the period. White captions with the key word in brass.",
+  "palette": { "bg": "#1B1610", "accent": "#F2B33D", "subject": "#7FC4E8", "data": "#C9A6FF", "alert": "#FF5E4D", "good": "#6FE0A3", "ink": "#F6EFE2" },
+  "grade": { "contrast": 1.04, "saturate": 0.9, "tint": "#8A6A3A", "tintAmount": 0.05 },
+  "captions": { "key": "#F2B33D", "size": 72 },
+  "fonts": { "display": "Inter Display" },
+  "post": { "bloom": 0, "vignette": 0.35 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

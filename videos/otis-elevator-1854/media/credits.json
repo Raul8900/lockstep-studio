@@ -1,0 +1,38 @@
+{
+ "crystal-palace": {
+  "file": "crystal-palace.jpg",
+  "kind": "photo",
+  "source": "added",
+  "id": "File:Interior_view_of_the_New_York_Crystal_Palace_for_the_exhibition_of_the_industry_of_all_nations_LCCN2003656950.jpg",
+  "title": "Interior view of the New York Crystal Palace, 1853 (Library of Congress)",
+  "author": "Nagel & Weingaertner (lithographers), after Carstensen & Gildemeister",
+  "licence": "Public domain",
+  "licence_url": "https://www.loc.gov/pictures/item/2003656950/",
+  "page": "https://commons.wikimedia.org/wiki/File:Interior_view_of_the_New_York_Crystal_Palace_for_the_exhibition_of_the_industry_of_all_nations_LCCN2003656950.jpg",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-12-02",
+  "size": [
+   1808,
+   2498
+  ]
+ },
+ "haughwout": {
+  "file": "haughwout.jpg",
+  "kind": "photo",
+  "source": "added",
+  "id": "File:Cast_Iron_Haughwout_Building_(4683172769).jpg",
+  "title": "Cast Iron Haughwout Building (2010)",
+  "author": "Tony Hisgett",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Cast_Iron_Haughwout_Building_(4683172769).jpg",
+  "download": null,
+  "credit_required": true,
+  "taken": "2026-12-02",
+  "size": [
+   1772,
+   2600
+  ]
+ }
+}
