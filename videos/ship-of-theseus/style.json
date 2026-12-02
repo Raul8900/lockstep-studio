@@ -1,0 +1,10 @@
+{
+  "name": "aegean-gold",
+  "about": "A Greek harbour at golden hour, matt and warm: teal water against honey and umber wood, so old planks (dark umber) and new planks (pale honey) read at a glance; a warm gold accent marks what matters. The film world does its own light, so the 2D finish is light: a small warm tint pulls Wright's dark oil portrait into the same film. White captions with the key word in gold.",
+  "palette": { "bg": "#14110D", "accent": "#F4B740", "subject": "#7CC6D8", "data": "#E8D3A8", "alert": "#FF6A4D", "good": "#7FE0A8", "ink": "#F7F0E3" },
+  "grade": { "contrast": 1.04, "saturate": 0.95, "tint": "#8A6A3A", "tintAmount": 0.04 },
+  "captions": { "key": "#F4B740", "size": 72 },
+  "fonts": { "display": "Inter Display" },
+  "post": { "bloom": 0, "vignette": 0.3 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

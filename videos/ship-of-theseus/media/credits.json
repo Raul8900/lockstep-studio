@@ -1,0 +1,20 @@
+{
+ "hobbes-portrait": {
+  "file": "hobbes-portrait.jpg",
+  "kind": "photo",
+  "source": "added",
+  "id": "/mnt/project-files/ship-of-theseus/media-src/hobbes_portrait.jpg",
+  "title": "Thomas Hobbes, by John Michael Wright, oil on canvas, c. 1669-1670 (National Portrait Gallery, London, NPG 225)",
+  "author": "John Michael Wright",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://www.npg.org.uk/collections/search/portrait/mw03164/Thomas-Hobbes",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-12-02",
+  "size": [
+   1280,
+   1575
+  ]
+ }
+}

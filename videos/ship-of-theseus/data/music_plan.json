@@ -1,0 +1,122 @@
+{
+ "palette": "cinematic",
+ "key": "A major",
+ "bpm": 92,
+ "motif": {
+  "steps": [
+   4,
+   2,
+   1,
+   0
+  ],
+  "beats": [
+   0.0,
+   0.75,
+   1.5,
+   3.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 6.398,
+   "mood": "mystery",
+   "bpm": 93.8,
+   "key": "A major",
+   "palette": "cinematic",
+   "chords": [
+    "vi",
+    "bVI",
+    "vi"
+   ]
+  },
+  {
+   "id": "story",
+   "t0": 6.398,
+   "t1": 13.315,
+   "mood": "light",
+   "bpm": 95.4,
+   "key": "A major",
+   "palette": "cinematic",
+   "chords": [
+    "I",
+    "IV",
+    "vi"
+   ]
+  },
+  {
+   "id": "gut",
+   "t0": 13.315,
+   "t1": 18.666,
+   "mood": "calm",
+   "bpm": 89.7,
+   "key": "A major",
+   "palette": "cinematic",
+   "chords": [
+    "I",
+    "V"
+   ]
+  },
+  {
+   "id": "twist",
+   "t0": 18.666,
+   "t1": 33.711,
+   "mood": "mechanical",
+   "bpm": 91.7,
+   "key": "A major",
+   "palette": "cinematic",
+   "chords": [
+    "I",
+    "I",
+    "IV",
+    "V",
+    "I",
+    "I"
+   ]
+  },
+  {
+   "id": "ise",
+   "t0": 33.711,
+   "t1": 39.643,
+   "mood": "wonder",
+   "bpm": 91.0,
+   "key": "A major",
+   "palette": "cinematic",
+   "chords": [
+    "Imaj7",
+    "II"
+   ]
+  },
+  {
+   "id": "answer",
+   "t0": 39.643,
+   "t1": 49.919,
+   "mood": "build",
+   "bpm": 93.4,
+   "key": "A major",
+   "palette": "cinematic",
+   "chords": [
+    "IV",
+    "V",
+    "vi",
+    "V"
+   ]
+  },
+  {
+   "id": "you",
+   "t0": 49.919,
+   "t1": 61.225,
+   "mood": "finale",
+   "bpm": 90.2,
+   "key": "A major",
+   "palette": "cinematic",
+   "chords": [
+    "vi",
+    "IV",
+    "I",
+    "Iadd9"
+   ]
+  }
+ ]
+}

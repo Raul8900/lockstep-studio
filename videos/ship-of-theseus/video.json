@@ -1,0 +1,20 @@
+{
+  "title": "Two Ships Claim to Be the Ship of Theseus",
+  "output": "ship_of_theseus_vertical",
+  "max_seconds": 63,
+  "music": { "palette": "cinematic", "key": "auto", "bpm": "auto", "seed": 0 },
+  "chapters": [
+    { "id": "hook",   "name": "THE QUESTION", "mood": "mystery" },
+    { "id": "story",  "name": "PLANK BY PLANK", "mood": "light" },
+    { "id": "gut",    "name": "THE SAME SHIP", "mood": "calm" },
+    { "id": "twist",  "name": "TWO SHIPS", "mood": "mechanical" },
+    { "id": "ise",    "name": "ISE", "mood": "wonder" },
+    { "id": "answer", "name": "THE WOOD", "mood": "build" },
+    { "id": "you",    "name": "THE RIVER", "mood": "finale" }
+  ],
+  "lint": {
+    "ignore": [
+      { "rule": "hex-colour", "file": "components.js", "why": "real material colours of wood, stone, water, bronze, thatch and cloth; overlays use roles" }
+    ]
+  }
+}
