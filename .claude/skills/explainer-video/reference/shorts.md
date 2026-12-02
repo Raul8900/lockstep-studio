@@ -44,7 +44,7 @@ The ten highest-scoring animated Shorts against five of the weakest from the sam
 ## Topic: what makes a strong one
 
 When there is a choice of angle, score it: a famous, concrete subject (up to 3); a mechanism you
-can show in 3D without people (up to 3); a built-in number or twist for the payoff (up to 2); it
+can show clearly in 3D (up to 3); a built-in number or twist for the payoff (up to 2); it
 shows up in YouTube's search suggestions (up to 2). An abstract idea scores low however well it is
 told: bring it to a famous concrete thing ("why galaxies recede" → "Voyager 2 is still leaving").
 

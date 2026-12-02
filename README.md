@@ -10,8 +10,8 @@ captions — on one machine, with no paid services.
   Institute of Chicago, the Cleveland Museum of Art, Openverse, the Internet Archive, Poly Haven,
   Khronos and ambientCG at once (Pexels and Pixabay too, with free keys) and tiles the candidates
   into one numbered sheet; music comes from Kevin MacLeod's Incompetech catalogue (CC BY 4.0). Every file taken is credited with its source and licence; non-commercial
-  and no-derivatives licences are refused. When two pictures are equally right, the agent asks you
-  to choose.
+  and no-derivatives licences are refused. When two pictures are equally right, the agent chooses by
+  fixed tests and notes the choice.
 - **Animation built in code:** worlds, objects and mechanisms are made with three.js — shapes,
   materials, light, text and particles posed from the narration's clock — nothing downloaded or
   AI-generated for the animation. Real photographs and film come in only as evidence (the real
@@ -45,8 +45,8 @@ Open the repository in Claude Code (terminal, desktop, or claude.ai/code) and as
 > Make a short about how the Titanic's sister ship survived a torpedo.
 
 The `explainer-video` skill takes it from there: research, the story and a shot plan in a creative
-brief, the media for every shot (asking you when the choice is close), the look, script, voice,
-scenes, sound, render and QA. Useful things to add: length, audience, tone, the moments that need
+brief, the media for every shot, the look, script, voice, scenes and characters, a self-review of
+key stills, sound, render and QA, without stopping to ask. Useful things to add: length, audience, tone, the moments that need
 time, pictures you want used. To revise: "make the hook punchier", "hold the real footage longer",
 "use a different photo for the lab".
 
@@ -136,7 +136,8 @@ and media give the same frames.
 - English narration only, with Kokoro's two best voices (`af_heart`, `af_bella`).
 - Pictures are only as good as the free archives. Old history is rich (public-domain photographs,
   paintings, film); modern subjects need Pexels and Pixabay keys; some exact pictures (a famous
-  photograph still in copyright) do not exist under a usable licence — the agent says so and asks.
+  photograph still in copyright) do not exist under a usable licence — the agent tells that line
+  another way and says so in the report.
 - 3D is rendered in software: about 0.2–0.4 s a frame; a full build of a minute takes 15–20 minutes.
 - Music is chosen from each track's description, tempo and length: the agent cannot listen to it.
   Listen to the mix yourself; ask for another track by mood if it is wrong.

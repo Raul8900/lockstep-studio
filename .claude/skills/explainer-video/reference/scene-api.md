@@ -132,8 +132,9 @@ addScene('lab', (ctx, t) => {
 
 ### Built in code (`kit3d.js`)
 
-There are deliberately no human figures: people made of shapes look cheap. The hero is a thing;
-real people appear in real photographs.
+People are built per video as rigged characters (a hierarchy of joint groups posed from `t`) in
+the video's `components.js`, from the shapes below and `T` directly: reference/characters.md has
+the build, the poses, crowds and the checks.
 
 
 | `w.` | |

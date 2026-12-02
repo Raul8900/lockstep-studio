@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: Produce a finished vertical explainer video (9:16, 1080x1920, 30 fps MP4 with voiceover, a score composed for each video, sound design and word-synced burned-in captions) for Instagram Reels / YouTube Shorts on any topic, using this repository's lockstep engine. Each video tells a story in one world animated in code with three.js — objects, mechanisms and places built from shapes — with real photographs and film from free, licensed sources only where the real thing is the evidence, and a camera that never stops, paced per scene (time and held moments for the explanation and the real footage), planned in a creative brief before anything is recorded. Use when asked to make, create or produce an explainer video, short or reel about a topic ("make a video about X"), or to revise or re-render a video under videos/.
+description: Produce a finished vertical explainer video (9:16, 1080x1920, 30 fps MP4 with voiceover, a score composed for each video, sound design and word-synced burned-in captions) for Instagram Reels / YouTube Shorts on any topic, using this repository's lockstep engine. Each video tells a story in one world animated in code with three.js — objects, mechanisms, places and the people in the story, built from shapes — with real photographs and film from free, licensed sources where the real thing is the evidence (a real person's portrait included), and a camera that never stops, paced per scene (time and held moments for the explanation and the real footage), planned in a creative brief before anything is recorded and checked on key stills before the full render. Runs from topic to finished, validated render on its own, without stopping for approval. Use when asked to make, create or produce an explainer video, short or reel about a topic ("make a video about X"), or to revise or re-render a video under videos/.
 ---
 
 # Explainer video
@@ -10,20 +10,38 @@ motion designer, sound designer and QA. The deliverable is a finished, playable 
 `videos/<slug>/dist/` with its brief, script, sources, media credits and production report — not a
 plan, not a script on its own.
 
+**It runs start to finish on its own.** There are no approval stops: not for the angle, the
+script, the pictures, the stills, an install or the render. Where a choice comes up, make the
+reasonable one by the tests in this skill, write it down in the brief (or the report), and carry
+on. The quality gates are yours: the brief check, the key-stills self-review before the full
+render (step 9), and the build's verdict. Publishing the video is outside this skill.
+
 What makes a short worth watching was learned from five successful science and history shorts,
 frame by frame (reference/story.md, reference/shots.md):
 
 - **A story, not a lecture.** A protagonist (a person, an object, or "you"), a specific fact or
-  dated event in the first line, an escalation, a payoff, and a last line that loops back into
-  the first ("Made for Shorts", below).
+  dated event in the first line, an escalation, a payoff held back until it is shown, and a last
+  line that loops back into the first ("Made for Shorts", below).
+- **Tension before explanation.** The script sets up what is at stake and withholds the outcome
+  until the demonstration plays it out; it never explains the answer before the viewer has a
+  reason to want it (reference/story.md, "Holding the payoff back").
 - **Paced per beat, never rushed.** Brisk through the setup; time and held moments for what
-  matters: the mechanism gets 10–15 s, real footage 4–8 s with the voice silent for part of it.
-  The time comes out of the setup, not out of a longer video (reference/story.md, "Pacing").
+  matters: the mechanism gets the time it takes to be understood (15–20 s for a mechanism of
+  several steps, never under 10 s), real footage 4–8 s with the voice silent for part of it. The time comes
+  out of the setup; the explanation is never squeezed to hit a length (reference/story.md, "Pacing").
+- **A mechanism you can follow.** Slowed down, on a plain backdrop, its states side by side
+  (before and after, loaded and released), a close-up on the part that does the work, each step
+  seen before the next is said (reference/shots.md, "Showing a mechanism").
 - **One world built in code, one hero.** The animation is three.js, all code: a stage, a lab, a
-  city, a cell, space — built from shapes — around one hero *thing* (the cell, the dish, the Moon,
-  the coin) that acts out each line. No human figures made of shapes (they look cheap); real
-  people appear in their real photographs. Nothing is downloaded or AI-generated for the animation. Abstract ideas become
-  physical things (a dose is a stack of glowing blocks; a delay is a ring that counts).
+  city, a cell, space — built from shapes — around one hero (a person, or a thing: the cell, the
+  dish, the Moon, the coin) that acts out each line. Nothing is downloaded or AI-generated for the
+  animation. Abstract ideas become physical things (a dose is a stack of glowing blocks; a delay is
+  a ring that counts).
+- **People when the story has them.** Whoever the story is about, and whoever a scene would really
+  hold, is on screen as a stylised, rigged character built in code at the best quality you can
+  reach: period and identity detail, a face that stays readable, the poses and actions the story
+  needs, supporting figures and crowds where the scene had them. A real person the story centres
+  on is also shown in their real portrait (reference/characters.md).
 - **Real pictures only as evidence.** A photograph or clip of the real person, place, event or
   document comes in when the real thing is the point — at most about one shot in three.
   For each beat, ask: would the real thing show the viewer something the animation can't? A real
@@ -57,7 +75,8 @@ the person or the brief says otherwise.
   of the script and put it in the brief's Story section. Only when no loop reads naturally, end
   hard on the payoff number instead and say why in the brief.
 - **Length 45–60 s** unless the story truly needs more. The data sets no ideal length; this is the
-  channel's current target.
+  channel's current target. Reach it by cutting setup facts, never by rushing the explanation: if
+  the mechanism needs its time and the setup is already lean, the video runs a little longer.
 - **Plain titles.** Title wording barely moved views. Propose a plain, specific title (a true number
   is fine), not a question or a How/Why opener.
 - **Name what to read after posting.** In the report, say which number this video should move and
@@ -71,17 +90,19 @@ the person or the brief says otherwise.
    passes: the story, the hook, the world and hero, and a shot plan that names the media for
    every shot.
 2. **Animation is code; media only free, properly licensed, always credited.** Worlds, objects and
-   places are built with three.js (`kit3d`), never downloaded or AI-generated; no human figures made of shapes. Pictures and film come from
+   places and the people in them are built with three.js (`kit3d`, reference/characters.md),
+   never downloaded or AI-generated. Pictures and film come from
    the free sources `lockstep find` searches (public domain, CC0, CC BY, the Pexels and Pixabay
    licences) or from files the person gives you with their licence (`lockstep media <v> add`).
-   Never non-commercial or no-derivatives; share-alike only if the person accepts it for the whole
-   video. Never paid services, never anything bought, never footage ripped from a platform, never
+   Never non-commercial or no-derivatives; share-alike only if the request already accepts it for
+   the whole video (otherwise take a candidate under another licence). Never paid services, never anything bought, never footage ripped from a platform, never
    AI-generated imagery passed off as real. Every file is in `media/credits.json`.
-3. **When you cannot tell which picture is right, ask.** If two or three candidates are equally
-   good, or none is clearly good enough, show the person the contact sheet
-   (`out/find/<search>.jpg`, numbered) and ask them to choose — with the AskUserQuestion tool,
-   naming the numbers and what each shows. Never fill a shot with a picture that does not show
-   what the line says; say what is missing instead.
+3. **When candidates are close, decide by the tests.** If two or three pictures are equally good,
+   take the one that best shows what the line says, then the larger, then the one that fits the
+   film's grade and era, then the simpler licence; note the choice and the runner-up in the brief's
+   shot plan. Never fill a shot with a picture that does not show what the line says: if none is
+   good enough, tell that line another way (animate it, use a different real picture) and record
+   the gap in the brief and the report.
 4. **Finished or honestly unfinished.** `bin/lockstep build` ends with a verdict table. Any
    `FAIL` means there is no finished video; say so and fix it. Never describe a video you have
    not rendered and looked at.
@@ -92,7 +113,9 @@ the person or the brief says otherwise.
 7. **Frames are pure functions of time.** No `Math.random()`, no `Date`, no state kept between
    frames: frames render out of order on several workers. Use `hash(n)` and `rng(seed)`.
 8. **Look at your own frames.** Render stills and open them. Judge them as a viewer on a phone
-   would: is the subject of the line on screen, big, and moving?
+   would: is the subject of the line on screen, big, and moving? Before the full render, review key
+   stills of every beat at full size and fix what they show (step 9); a long render is never the
+   first time a shot is seen.
 
 ## Setup (once per machine or cloud session)
 
@@ -102,10 +125,14 @@ bin/lockstep setup --with-asr    # install whatever is MISSING (3–5 min; needs
 bin/lockstep sources             # the media sources; Pexels and Pixabay need a free key each
 ```
 
+Install whatever `doctor` reports missing and carry on; setup is part of the job, not a question.
+Where Playwright cannot download its own Chromium (some cloud machines), point `LOCKSTEP_CHROMIUM`
+at another Chromium build (with `LOCKSTEP_CHROMIUM_ARGS` for its switches).
+
 Pexels and Pixabay hold most modern stock photos and footage. Their keys are free (pexels.com/api,
 pixabay.com/api/docs) but belong to the person: if a topic needs modern footage and no key is set,
-tell them how to add one (`PEXELS_API_KEY` / `PIXABAY_API_KEY` in the environment, or
-`~/.config/lockstep/keys.json`) and carry on with the keyless sources.
+carry on with the keyless sources and say in the report how to add one (`PEXELS_API_KEY` /
+`PIXABAY_API_KEY` in the environment, or `~/.config/lockstep/keys.json`).
 
 ## Workflow
 
@@ -119,10 +146,11 @@ tell them how to add one (`PEXELS_API_KEY` / `PIXABAY_API_KEY` in the environmen
 | 5 | Script | `script.py` | reference/story.md |
 | 6 | Voice and captions | narration, word timings, `caption_phrases.json` | `voice`, `check-voice`, `words`, `captions` |
 | 7 | Music | moods (+ palette) in `video.json` | `score` → reference/audio.md |
-| 8 | Scenes | `scenes/sNN_<beat>.js` | `lint`, `still`, `sheet`, `preview` → reference/scene-api.md |
-| 9 | Build | MP4 + SRT + QA + docs + credits | `lockstep build <slug>` |
-| 10 | Review and fix | a video you would publish | reference/qa.md |
-| 11 | Deliver | report, credits, retrospective | `lockstep report`, `lockstep media <slug> credits` |
+| 8 | Scenes | `scenes/sNN_<beat>.js`, characters in `components.js` | `lint`, `still`, `sheet` → reference/scene-api.md, reference/characters.md |
+| 9 | **Self-review** | key stills of every beat, checked and fixed | `sheet`, `still` → reference/qa.md "Pass 1b" |
+| 10 | Build | MP4 + SRT + QA + docs + credits | `lockstep build <slug>` |
+| 11 | Review and fix | a video you would publish | reference/qa.md |
+| 12 | Deliver | report, credits, retrospective | `lockstep report`, `lockstep media <slug> credits` |
 
 ### 0. Scaffold
 `bin/lockstep new <slug> "Title"` copies the starter project: a runnable 17-second example (a NASA
@@ -133,13 +161,17 @@ replaced. Its brief is blank and it has no `style.json`.
 Search before deciding anything. Prefer the organisation that owns the fact. Record each source
 and the exact claim it supports in `docs/sources.md`. While researching, collect the **story**:
 the people, the dates, the place, the accident, the number that sounds wrong — and note what
-pictures of them exist (an archive photograph of the lab, film of the launch). The best angle is
+pictures of them exist (an archive photograph of the lab, film of the launch, a portrait of the
+person). For each person in the story, note what they looked like and wore, and the clothing of
+the time and place, so the characters can be built from it. For the mechanism, find how it really
+works step by step (a period diagram or patent drawing is the best source). The best angle is
 often the one with the best pictures.
 
 ### 2. Story and shots — the brief
 Write `docs/creative_brief.md` (reference/story.md, then reference/shots.md): audience and promise,
-five candidate angles and the one kept, the story with its beats, three hooks, the world and the
-hero, the shot plan (one line per beat: what fills the frame, the camera move, the overlay, and
+five candidate angles and the one kept, the story with its beats (where the outcome is held back
+and where it is shown), three hooks, the world and the hero (and every person on screen, with what
+they do on which line), the shot plan (one line per beat: what fills the frame, the camera move, the overlay, and
 the media search that will fill it), the pacing (each beat's seconds and pace, the two to four
 held moments, which setup beats pay for them), the look, the sound, and what would make it fail.
 
@@ -155,8 +187,10 @@ bin/lockstep look <slug>                                           # everything 
 ```
 Open every contact sheet. Read the titles and licences on it. Take the picture that shows what
 the line says, at the size the shot needs (a full-frame push-in wants at least 1500 px on the
-short side). When candidates are close or all weak, **ask the person** (rule 3). Record in the
-brief which shots you asked about and any gap no free source could fill.
+short side). When candidates are close or all weak, decide by rule 3's tests. Record in the
+brief which shots were close calls (the choice and the runner-up) and any gap no free source could
+fill. Crop a scan's printed caption, border or margin off before it is used full frame. For a real
+person the story centres on, take their portrait (reference/characters.md).
 
 ### 4. Look
 `style.json` decides what is not the picture: the colour grade every photograph, clip and render
@@ -167,7 +201,7 @@ check it on the real media with `lockstep look <slug>`, then `lockstep brief <sl
 ### 5. Script
 Write `script.py` from the brief's story and pacing plan (reference/story.md): short sentences,
 one idea each, the hook in the first line and the loop line last (reference/shorts.md, "The loop
-ending"), `SPEED` 1.1–1.2; short pauses between sentences and
+ending"), the outcome held back until the demonstration shows it, `SPEED` 1.1–1.2; short pauses between sentences and
 1–2.5 s pauses for the held moments (after the line that introduces the real footage, at the peak
 of the mechanism); `"speed": 1.0–1.05` on the explanation beat. Read it aloud in your head against
 the shot plan: every line must have a picture, and every important picture time to be seen.
@@ -180,7 +214,9 @@ bin/lockstep words <slug>             # every word with its start time — your 
 bin/lockstep captions <slug> --draft  # then edit: 2–4 words a phrase, a number with its unit
 ```
 Only the best voices are offered (`lockstep voice <slug> list`); the others sound synthetic.
-Fix mispronunciations with a phoneme override and re-record. `voice` ends with the pacing table
+Fix mispronunciations with a phoneme override and re-record. Read `lockstep words` for stray
+punctuation the recogniser attached to words (quote marks, dashes) and strip it from
+`data/words.json` before drafting captions; do it again after every re-record. `voice` ends with the pacing table
 (also `lockstep pacing <slug>`): each beat's length, words a minute and held time. If the mechanism
 or the real footage came out short, or nothing is held, fix the script and record again now —
 before any scene is drawn to the timings.
@@ -208,8 +244,9 @@ addScene('discovery', (ctx, t) => {
   circleIt(ctx, ...pic.at(0.62, 0.58), 120, 90, { p: tw(t, c.mould, c.mould + 0.6) });       // pinned to the picture
 });
 ```
-3D worlds built in code — a stage, shapes, labels, lines, arrows, crowds of
-instances (`world3d` + the kit: `w.studio`, `w.box`, `w.instances` …, `view3d`, `camPath`); real
+3D worlds built in code — a stage, shapes, labels, lines, arrows, people as rigged characters
+(reference/characters.md: build each one once, check it alone at full size beside its portrait,
+then pose it from the cues), crowds of instances (`world3d` + the kit: `w.studio`, `w.box`, `w.instances` …, `view3d`, `camPath`); real
 pictures as evidence (`photo`, `photoPath`, `film`, `cutout`, or `w.picture` on a board inside the
 world); several shots inside one beat
 (`shots`), and overlays that read on any picture (`bigNumber`, `ringGauge`, `pointer`, `circleIt`,
@@ -219,18 +256,30 @@ bin/lockstep lint <slug>                          # cues, sounds, media names an
 bin/lockstep sheet <slug> 1s 2.5s 4s 6s 8s        # stills tiled into out/sheet.jpg — open it
 bin/lockstep still <slug> --safe 6s               # one full frame with the platform's keep-out zones shaded
 ```
-Let the person watch it take shape: start `bin/lockstep preview <slug>` in the background and
-tell them the address it prints (and report the port with `report_preview_port` in a cloud
-session). It plays with the narration, scrubs, and reloads when a file is saved.
+`bin/lockstep preview <slug>` serves a live preview (narration, scrubbing, reload on save) if
+someone wants to watch it take shape; nothing waits on it.
 
-### 9. Build
+### 9. Self-review before the full render
+A full render takes an hour or more; it is never the first time a shot is seen. Work through
+reference/qa.md "Pass 1b" yourself: render key stills of every beat — the first frame, each
+character's main pose, every step of the mechanism, every real picture, the reveal, the last
+frame — and open each at full size. Check them against the references (portrait, period drawings,
+real photographs) and against the rules here: faces visible and readable, the mechanism's step
+legible, framing inside the safe zone, no leftover margins on archive scans, captions clean. Read
+the script once more for tension (is the outcome held back until it is shown?). Fix what you find,
+re-render those stills, and only then build.
+
+### 10. Build
 ```bash
 bin/lockstep build <slug>
 ```
 direction → captions → lint → meta → scan → audio → render → assemble → srt → validate → docs →
-credits → report, then the verdict. Run it in the background and keep working.
+credits → report, then the verdict. Run it in the background and keep working. Where a single
+process may be cut off (a time limit on the session), render in chunks so an interruption loses
+only one chunk: `lockstep render <slug> --to 30` then `--from 30`, with `LOCKSTEP_CHUNK=30` for
+many workers on short spans, then the rest of the build steps.
 
-### 10. Review and fix
+### 11. Review and fix
 Open `dist/contact_sheet.jpg` and both `dist/mobile_preview_*.jpg` and work through
 reference/qa.md. After a fix, re-run only what changed:
 
@@ -242,7 +291,7 @@ reference/qa.md. After a fix, re-run only what changed:
 | Caption chunking | `meta` → `render` → `assemble` → `validate` |
 | The script | `voice` → `captions` → `meta` (every cue must still exist) → full `build` |
 
-### 11. Deliver
+### 12. Deliver
 Fill `docs/report_notes.md` truthfully, run `bin/lockstep report <slug>`, and give the person the
 MP4, `dist/subtitles.srt`, the contact sheet, the brief, `docs/sources.md` and **`docs/credits.md`
 — the credit lines the licences require, to paste into the video's description.** In a cloud
@@ -261,10 +310,13 @@ restore` downloads everything again). Commit the project folder and hand the MP4
 - **Length:** the shortest that tells the story, usually 45–60 s. Hard maximum 180 s.
 - **Ending:** a loop back into the first line ("Made for Shorts").
 - **Topic angle, world, look, voice, music:** decided in the brief, from the topic.
+- **People:** whoever the story is about is on screen as a character; a real person also in their
+  real portrait.
 - **Language:** English narration.
 
-What the person does say overrides all of this. Ask a question only when the topic is ambiguous
-or when choosing between pictures (rule 3); otherwise decide, proceed and note the decision.
+What the person does say overrides all of this. Never stop to ask: when the topic is ambiguous,
+take the most famous, concrete reading; when pictures tie, rule 3 decides. Note each such decision
+in the brief and list it in the report.
 
 ## Files in a video project
 

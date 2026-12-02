@@ -11,7 +11,8 @@ follow; reference/shots.md is how they look.
   sentence, with the picture already showing it: a number that seems impossible, a famous thing in
   a year, a person in trouble. No greeting, no title, no "did you know", no question.
 - **They have a protagonist.** A named person, an object, an animal, or the viewer ("you are
-  standing in…"). The facts happen *to* someone.
+  standing in…"). The facts happen *to* someone. When it is a person, they are on screen, animated,
+  doing what the line says (reference/characters.md).
 - **They escalate.** Every 8–15 seconds the stakes rise or the story turns: "but there was a
   problem", "and it gets stranger", "that's when…". A video that only adds facts flattens out.
 - **They end on a payoff that calls back to the first line** — the mystery answered, the number
@@ -42,6 +43,25 @@ Explanations of mechanisms still fit: the mechanism is the middle of the story, 
 sequence of physical events that happen to the protagonist ("the mould leaks a chemical; the
 bacteria try to build their walls; the walls fail; they burst"), never as a list of properties.
 
+## Holding the payoff back
+
+A viewer stays to find out what happens. A script that explains the answer before the moment it
+pays off has nothing left to watch for.
+
+- **Set up the stake before the solution.** Show what could go wrong, and what people believed or
+  feared, before the thing that fixes it appears. The problem gets its own beat, with a picture of
+  it going wrong.
+- **Withhold the outcome until the demonstration shows it.** "They drove forty loaded trucks onto
+  the bridge." and the picture answers, not "They proved the bridge could hold forty trucks." Tell
+  the viewer what is about to be tested, never how it ends.
+- **The explanation comes after the payoff, as the answer to "how?"**: once the viewer has seen
+  the surprising result, the mechanism beat explains it, slowed down. Promise it in a few words
+  ("Here's the trick.") so they wait for it.
+- **Each beat leaves a question open** that the next answers; the last open question is answered
+  by the payoff, and the loop line opens the first again.
+- **Check it:** read the script and mark where the viewer first learns the outcome. If it is
+  before the beat that shows it, move it.
+
 ## Hooks
 
 Write three; keep the one whose picture and line both land inside two seconds and open a question
@@ -70,7 +90,7 @@ making the video longer**.
 | Beat | Time on screen | How it is paced |
 |---|---|---|
 | Setup: who, when, where, a number | 3–6 s | brisk: one line, one picture; cut the words that only repeat the picture |
-| The mechanism or explanation | 10–15 s | one step per sentence, each step seen happening before the next is said; a slightly slower voice (`"speed": 1.0–1.05` on the beat); a held moment at its peak |
+| The mechanism or explanation | the time it takes to understand: 15–20 s for a mechanism of several steps, never under 10 s | one step per sentence, each step seen happening before the next is said; a slightly slower voice (`"speed": 1.0–1.05` on the beat); the decisive moment replayed slowed in close-up; a held moment at its peak (reference/shots.md, "Showing a mechanism") |
 | Real footage or a real photograph used as proof | footage 4–8 s, a photograph 2.5 s or more | one line introduces it, then the voice stops for 1–2 s while it plays; the clip runs its whole action (the deck falls, the rocket clears the tower), never cut off mid-movement |
 | The twist or reveal | 4–8 s | a 0.5–1 s pause before the line; the picture changes on the word, then holds a moment |
 | The payoff and the loop line | 5–8 s | the payoff, then the loop line running straight into the cut back to the first frame, no hold (`TAIL` ≈ 0.15). Only with a number ending: the last line, then 1.5–2.5 s of the final picture still moving |
@@ -82,7 +102,11 @@ making the video longer**.
 - **Pay for it in the setup.** Every held second comes out of a beat that does not need it: a date
   said with its picture, a transition sentence ("and that's when things got strange") cut.
 - **Explanations are not compressed.** If the mechanism does not fit in its time, cut a fact from
-  elsewhere; never cram the explanation into fewer seconds or a faster voice.
+  elsewhere; never cram the explanation into fewer seconds or a faster voice. If the setup is
+  already lean and it still does not fit, the video runs longer: a clear 65 s beats a rushed 55 s.
+- **Count the steps.** List the mechanism's steps in the brief (what moves, what it does to the
+  next part). Each step needs about 3–4 s on screen with its sentence, plus the slowed replay of
+  the decisive one and a held moment: that sum is the beat's length.
 - **How:** a longer pause after a take in `script.py` — `("This is the real film from that
   morning.", 1.8)` — holds the picture after the line; `{p:1.2}` holds inside a take; `"speed":
   1.0` on a beat slows that beat's voice only.
@@ -109,6 +133,7 @@ out of the "ribbon" setup — the same total length.
   — once per turn, never as filler.
 - Every claim traces to `docs/sources.md`. Simplify, never falsify: if a metaphor breaks, the
   script says so in five words.
+- The outcome is held back until it is shown ("Holding the payoff back").
 - The last line runs into the first. Read them aloud as one sentence.
 
 ### Length and pace
@@ -163,4 +188,6 @@ name stays whole. `lockstep captions <slug> --draft` drafts them; edit by hand.
 angles and the one kept; the story with its beats; three hooks and the one kept; the world and the
 hero (reference/shots.md); the shot plan with the media search for every shot; the pacing (each
 beat's seconds and pace, the held moments, and which setup beats pay for them); the look; sound and
-voice; what would make it fail. `lockstep brief <slug>` checks that every section is written.
+voice; what would make it fail. Under "World and hero", name every person on screen and what they
+do on which line; under "Story", where the outcome is held back and the beat that shows it; under
+"Pacing", the mechanism's steps and the seconds each gets. `lockstep brief <slug>` checks that every section is written.

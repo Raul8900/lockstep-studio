@@ -1,8 +1,8 @@
 # Review, QA and known pitfalls
 
-A build that passes its technical checks is not yet a good video. Review in four passes: the
-look before any scene exists, while drawing each scene, after the first full build, and before
-delivery.
+A build that passes its technical checks is not yet a good video. Review in five passes, all
+done by you: the look before any scene exists, while drawing each scene, on key stills before the
+full render, after the first full build, and before delivery.
 
 ## Pass 0 — the media and the look, before drawing
 
@@ -44,6 +44,11 @@ Open the image and check, for every still:
 - Is every picture sharp at the size it is shown? A 640 px photo pushed in to fill 1920 px is mush:
   find a larger one.
 - At the first and last still of the scene: is the frame already (still) full and moving?
+- For a person on screen: is the face visible, lit and turned toward the camera, not covered by
+  hair, a beard, a hat, a prop, another figure or the caption band? Does the pose read at phone
+  size? Does a real person's character look like their portrait (reference/characters.md)?
+- For a real picture: no printed caption, border, margin or colour chart from the scan anywhere in
+  the move.
 - For a real object built in 3D (an aircraft, a car, a bridge): does its silhouette match the
   reference drawings from the side, top and front (scene-api.md, Film worlds)? Hold the full-size
   still next to a reference photo: nose, tail, wing and engine positions, proportions. Anything
@@ -51,6 +56,36 @@ Open the image and check, for every still:
 
 Sample densely around cues — the frame 0.1 s before, on, and 0.3 s after each reveal — and at
 least every 1–2 seconds elsewhere. View small text at full size, not only on the sheet.
+
+## Pass 1b — self-review on key stills, before the full render
+
+The full render is never the first time a shot is seen. When every scene draws, render key stills
+yourself and fix what they show; nothing waits on anyone else.
+
+```bash
+bin/lockstep sheet <slug> 0s <each beat's start + 0.5 s> <each mechanism step> <the reveal> <last frame>
+bin/lockstep still <slug> --safe <time>           # any still the sheet shows a problem in, at full size
+```
+
+Take at least: the first frame (the hook picture, already moving), every character's first
+appearance and main action, each step of the mechanism and its slowed close-up, every real
+photograph and clip at the start and end of its move, the payoff, and the last frame beside the
+first (the loop). Open every still at full size, then check:
+
+- [ ] Each still shows what its caption says (Pass 1's questions).
+- [ ] Characters: faces readable, period and identity right, poses that read; nobody's face hidden.
+- [ ] The mechanism: one moving part at a time, on a plain backdrop, the states side by side, the
+      decisive part filling the frame in the close-up; a viewer could say what happens from the
+      stills alone (reference/shots.md, "Showing a mechanism").
+- [ ] Real pictures: the right subject, sharp at its size, no scan margins or printed captions.
+- [ ] Captions: `lockstep words <slug>` and `caption_phrases.json` carry no stray quote marks or
+      symbols the recording added.
+- [ ] The script: the outcome is held back until the beat that shows it (reference/story.md,
+      "Holding the payoff back"); the mechanism beat has the seconds its steps need (`lockstep
+      pacing <slug>`).
+- [ ] Every 3D object of a real thing matches its references (Pass 1's last question).
+
+Fix, re-render the stills that changed, look again. When every box holds, build.
 
 ### Reading lint
 
@@ -100,7 +135,7 @@ it in `video.json` with the reason, narrowed to a text or a file when you can:
    read as one world, one film? Is any beat visibly thinner than the others (a held photo where
    the rest moves)?
 2. **Pacing** — `bin/lockstep pacing <slug>` against the brief's Pacing plan. Does the mechanism
-   get its 10–15 s? Is the real footage on long enough to take in, with a held moment? Are there
+   get the seconds its steps need (15–20 s for several steps, never under 10)? Is the real footage on long enough to take in, with a held moment? Are there
    two to four held moments in a minute? Is any setup beat longer than the explanation it leads
    to? A viewer seeing it once must be able to follow each step.
 3. **`dist/mobile_preview_reels_style.jpg`, `…_shorts_style.jpg`** — phone-size frames under
@@ -140,6 +175,8 @@ it is acceptable.
 - [ ] The finished video matches its brief: the chosen story shape, pacing, visual world and look —
       not a drift back to a default arc or a default style.
 - [ ] You opened the contact sheet and both mobile previews after the final build.
+- [ ] Every person the story centres on is on screen as a character, and a real one also in their
+      credited portrait.
 - [ ] First frame: lit, composed, hook visible. Ending: the last line and frame run back into the
       first (loop), or, where the brief chose a number ending, the last 2.5 s hold it on screen, still moving.
 - [ ] Every number on screen and in the narration is in `docs/sources.md`; product-specific
@@ -160,7 +197,7 @@ it is acceptable.
 | Empty or near-empty frame at a scene change | Incoming scene fades its content in after the cut | Content present and moving from 0.4 s before the scene's start; no fade-in of the base layout |
 | "Static holds" in a pause between sentences | Only small elements moving | Slow `withCam` push-in, pulsing glow, a second pass of the animation — something large |
 | Two captions flash by | One- or two-word phrases under 0.35 s | Merge with a neighbour |
-| The real footage is gone before it registers; the explanation feels rushed | One pace for the whole video: every beat talked through at the same speed | Pace per beat (story.md, "Pacing"): footage 4–8 s with a held moment, the mechanism 10–15 s; take the time from the setup |
+| The real footage is gone before it registers; the explanation feels rushed | One pace for the whole video: every beat talked through at the same speed | Pace per beat (story.md, "Pacing"): footage 4–8 s with a held moment, the mechanism the seconds its steps need; take the time from the setup |
 | A name is spelled out letter by letter | TTS default reading | `[Name](/IPA/)` override in `script.py` |
 | A short word misheard only in the final mix | Percussive cue or dense music on it | Cue 50–80 ms earlier at gain ≤ 0.6; sparser mood; or join the short sentence to its neighbour |
 | Text collisions | Labels positioned independently | Lay out from measured widths (`measure`), or give labels opaque plates (`pill`) |
@@ -187,6 +224,14 @@ it is acceptable.
 | 3D frames render slowly | Shadows and anti-aliasing in software rendering (~0.2 s a frame) | Fine for a minute of 3D; for more, `w.sun({ shadow: false })` |
 | Voice sounds buried or the music vanishes | Voice-to-bed ratio outside 15–17 dB | `"mix"` in `video.json` (audio.md) |
 | The same sentence twice on screen | The scene's own type (`sayText`) and the captions say the same words | `hideCaptions(t0, t1)` for that stretch (scene-api.md) |
+| A face is hidden in a shot where the person matters | A beard, hat or hair built over the face; another figure, the set or the camera angle in the way | Facial hair below the nose, hats above the brows; check every character shot at phone size and move the camera or the crowd |
+| The back or side of a character's head looks bald | The hair is a cap on the crown only | Build hair that covers the crown, sides and back of the skull; check from behind and the side |
+| An action does not read | It moves along the lens axis (a swing toward the camera), or has no wind-up | Stage it across the frame, in profile or three-quarter; add anticipation and follow-through |
+| The explanation is hard to follow | The mechanism shown in the busy world, at full speed, with several parts moving at once | A plain backdrop, the states side by side, slowed down, a close-up on the part that does the work (shots.md, "Showing a mechanism") |
+| The video feels flat though it is accurate | The outcome was told before it was shown | Rewrite so the beat that shows it is where the viewer learns it (story.md, "Holding the payoff back") |
+| An archive picture shows a printed caption or a border mid-move | The scan was used as downloaded | Crop it to the picture (media.md, "Cleaning archive scans"); check the first and last frame of the move |
+| A quote mark or symbol shows in a caption | The recogniser attached punctuation to a word in `data/words.json` | Strip it from `data/words.json` and rebuild the captions; again after every re-record |
+| A long render is cut off part-way | The session has a time limit | Render in chunks (`render --to`, `--from`, `LOCKSTEP_CHUNK=30`), then assemble |
 | Rendering slows down around scene changes | A heavy shader transition (blurs, glows) costs up to ~0.5 s a frame in software | Accept it, or pick a lighter one from `lockstep transitions` |
 
 ## Honest reporting

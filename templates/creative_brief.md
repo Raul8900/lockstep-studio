@@ -25,7 +25,8 @@ TODO
 
 <!-- The narrative, not a list of facts. Who or what is the protagonist ("you", a person, an
 object)? What is the mystery or stake in the first line? Where does it escalate ("and it gets
-stranger…")? What is the twist or payoff? Write the loop pair: the last line, and how it runs
+stranger…")? What is the twist or payoff, and where is the outcome held back until a beat shows
+it? Write the loop pair: the last line, and how it runs
 straight into the first (or, if no loop reads naturally, the payoff number it ends on, and why).
 Then the beats: id and job (their seconds go in Pacing). -->
 TODO
@@ -40,8 +41,9 @@ TODO
 
 <!-- The ONE world the video lives in, start to finish: archive photographs and film of the real
 place and people; a 3D world; a map; space imagery; or a deliberate mix with a reason. The
-recurring hero who acts out each line — a thing built in code (the cell, the dish, the bridge),
-never a human figure made of shapes; real people appear in their real photographs. Every abstract
+recurring hero who acts out each line — a person or a thing built in code (the cell, the dish,
+the bridge). Every person on screen as a character (reference/characters.md): who, their period
+and identity detail, and what they do on which line; a real person's portrait too. Every abstract
 idea turned into something physical (memory → a warehouse, a dose → a stack of glowing blocks,
 delay → a ring that counts). What is deliberately left out. -->
 TODO
@@ -51,8 +53,8 @@ TODO
 <!-- One line per beat: what fills the frame (photo / film / 3D / type), the camera move (push in,
 pan, orbit, dolly, whip), the overlay if any (number, pointer, circle, stamp), and the media it needs
 as a search: `find photo "Alexander Fleming laboratory"` -> taken as fleming-lab (wikimedia, public
-domain). The camera never stops; a hard cut is a choice, not a default. Mark the shots where you
-asked the person to choose between candidates, and any gap no free source could fill. -->
+domain). The camera never stops; a hard cut is a choice, not a default. Mark the close calls
+between candidates (the choice and the runner-up), and any gap no free source could fill. -->
 TODO
 
 ## Pacing
@@ -61,7 +63,8 @@ TODO
 explanation, one step per sentence, "speed": 1.0–1.05) or held. The two to four held moments
 where the narration stops for 1–2.5 s and the picture carries the story (the real footage playing,
 the peak of the mechanism, the reveal), and which setup beats are kept short to pay for them — the
-video does not get longer. Real footage 4–8 s on screen; the mechanism 10–15 s.
+video does not get longer. Real footage 4–8 s on screen; the mechanism the seconds
+its steps need (list the steps; 15–20 s for several, never under 10).
 reference/story.md, "Pacing". -->
 TODO
 

@@ -2,12 +2,13 @@
 
 A one-line request works: "Make a short about how vaccines train the immune system." The
 `explainer-video` skill researches the topic, picks an angle, writes the story, plans every shot,
-builds the animation in code and checks the result.
+builds the animation in code, reviews its own stills and renders the finished video, without
+stopping to ask.
 
 A fuller request gets a better video. In order of how much it helps:
 
 1. **The angle or the question.** "Why the Titanic's sister ship survived a torpedo" beats "the Titanic".
-2. **The visual mix.** For example "animation built in code; real photos only of the real people".
+2. **The visual mix.** For example "animation built in code, the people as characters; real photos only of the real people".
 3. **Audience, length and platform.**
 4. **Tone.** Dramatic, curious, funny, calm.
 5. **Must include / must avoid.** Facts, names, sources, claims to stay away from.
@@ -15,7 +16,6 @@ A fuller request gets a better video. In order of how much it helps:
 7. **What needs time.** The pace is decided per scene: the explanation and the real footage get
    time and a held moment, paid for by a brisker setup, not a longer video. Name the moments you
    want held if you have them in mind.
-8. **Checkpoints.** Where Claude should stop and show you something before carrying on.
 
 ## Template
 
@@ -37,10 +37,6 @@ Music: [mood, e.g. "tense, building" — the score is composed to match]
 
 Must include: [facts, names, numbers, sources]
 Avoid: [claims, topics, styles]
-
-Check with me:
-- after the story and shot plan, before recording
-- when two photos or clips are equally good
 ```
 
 ## Examples
@@ -57,7 +53,7 @@ Typical:
 Make a 60-second short about the Tacoma Narrows Bridge collapse.
 Angle: a bridge that danced itself to death in a steady wind.
 Visuals: the bridge and the wind built in 3D in code; the real 1940 film of the collapse as the payoff.
-Tone: dramatic. Check with me after the story and shot plan.
+Tone: dramatic.
 ```
 
 Detailed:
@@ -71,7 +67,6 @@ jams the builders; the wall cracks and it bursts. Give the burst at least 12 sec
 One real photo of Fleming at the start, nothing else archival.
 Must include: Fleming 1928; it only works on bacteria that are growing.
 Avoid: the "200 million lives saved" figure (no solid source).
-Check with me after the story and shot plan.
 ```
 
 ## Giving feedback

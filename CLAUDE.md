@@ -2,8 +2,9 @@
 
 A pipeline that turns a topic into a finished vertical short (1080 × 1920, 30 fps, voiceover,
 a score composed for each video, synthesised sound design, word-synced captions): a story animated in code with
-three.js (objects, mechanisms and places built from shapes; no human figures made of shapes,
-nothing AI-generated), with real photographs and film from free, licensed sources only as evidence.
+three.js (objects, mechanisms, places and the people in the story built from shapes, people as
+stylised rigged characters; nothing AI-generated), with real photographs and film from free,
+licensed sources only as evidence (a real person's portrait included).
 The narration is recorded first and every cut, camera move, overlay, sound and caption is timed
 from its measured word timings.
 
@@ -29,8 +30,11 @@ licences; never NC or ND; share-alike only if the person accepts it), every file
 engine's composed score by default (written per video from the chapters' moods and played through
 the GeneralUser GS sample bank; reference/audio.md), or a licensed track (Incompetech, Kevin
 MacLeod, CC BY 4.0, credited) when asked for. When
-two candidates are equally right or none is good enough, ask the person to choose from the contact
-sheet.
+two candidates are equally right or none is good enough, decide by the skill's tests (rule 3) and
+note the choice in the brief.
+
+The skill runs from topic to a finished, validated render without stopping for approval: it makes
+each choice itself, reviews its own key stills before the full render, and reports its decisions.
 
 ## Layout
 
@@ -51,7 +55,8 @@ sheet.
 
 ## Requests
 
-`PROMPTING.md` is the template for asking for a video; follow its checkpoints when a request uses them.
+`PROMPTING.md` is the template for asking for a video. A request runs to the finished render;
+feedback comes after it, as a revision.
 
 ## Branches
 

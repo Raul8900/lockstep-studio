@@ -19,8 +19,8 @@
        path.draw(tw(t, c.a, c.b));
      };
 
-   There are no human figures in the kit on purpose: people built from shapes look cheap. The hero
-   of a video is a thing (the cell, the dish, the Moon); real people appear in real photographs.
+   People are built per video as rigged characters (joint groups posed from t) in the video's
+   components.js; .claude/skills/explainer-video/reference/characters.md has the method.
    ===================================================================== */
 
 /* a scale that pops from 0 to 1 at t0 (overshooting a little), for things that appear */

@@ -24,11 +24,12 @@ Nothing is bought, nothing is ripped from a platform, nothing is generated and p
 | `pixabay` | stock photos, illustrations, vectors, footage | Pixabay licence | `PIXABAY_API_KEY` (free) |
 
 Keys: in the environment or in `~/.config/lockstep/keys.json` (`{"PEXELS_API_KEY": "…"}`). They
-are the person's own accounts: if the video needs modern footage and no key is set, tell them where
-to get one (pexels.com/api, pixabay.com/api/docs) and carry on with the rest.
+are the person's own accounts: if the video needs modern footage and no key is set, carry on with
+the rest and say in the report where to get one (pexels.com/api, pixabay.com/api/docs).
 
 Media are for evidence — the real person, place, event or document. Animation is built in code
-(reference/shots.md), so most videos need only a handful of pictures and clips.
+(reference/shots.md), people included (reference/characters.md), so most videos need only a
+handful of pictures and clips.
 
 ## The loop: find, look, take
 
@@ -53,20 +54,41 @@ bin/lockstep take <slug> last 3 --as fleming-lab                   # or the sear
   (`style.json`) does the rest.
 - `lockstep look <slug>` shows everything taken, through the grade, with a line of captions.
 
-## When to ask the person
+## When the choice is close
 
-Ask with the AskUserQuestion tool — numbered options naming what each candidate shows and its
-source and licence — when:
+Decide; nothing waits on the person. Look at the sheet at full size and go down these tests in
+order until one separates the candidates:
 
-- two or three candidates are equally right and the choice changes the video's feel (which
-  portrait of the person, which photograph of the place, which clip to open on);
-- none is clearly right: say what you found and what is missing, and offer the closest ones, a
-  different shot that would tell the line another way, or adding their own file;
-- a picture needs a licence decision (share-alike) or shows identifiable private people.
+1. It shows what the line says: the right person, place, object and year, as its title and
+   description confirm.
+2. It is big enough for the shot (1500 px or more on the short side for a full-frame push-in).
+3. It fits the film: the era, light and texture of the other pictures, under the grade.
+4. Its subject survives the 9:16 crop and the safe zone.
+5. The simpler licence (public domain or CC0 over CC BY).
 
-Point them to the sheet (`out/find/<search>.jpg`; send it with SendUserFile when that tool is
-available) so they choose by looking. Ask for several shots in one question rather than one at a
-time. Record their choices in the brief's shot plan.
+Record the choice and the runner-up in the brief's shot plan. When none is right, tell the line
+another way (animate it, use a different real picture that proves the same thing) and record the
+gap. Share-alike is used only when the request already accepted it for the whole video; otherwise
+take another candidate. Pictures of identifiable private people (not the story's subjects) are
+left out.
+
+## A real person's portrait
+
+When the story centres on a real person, find their portrait (`find <slug> photo "<name>
+portrait"`, then the museum's terms: "daguerreotype", "engraving", "carte de visite"). Prefer a
+photograph or a contemporary engraving of them, public domain or CC BY; a later painting or an
+illustration whose licence is unclear is a modelling reference only, never shown. Check the
+description says it is that person. It is the reference the character is modelled from
+(reference/characters.md) and is shown in the video with a `nameTag`. A small portrait (under 800
+px) works on a board in the world or framed over a blurred copy of itself, not as a full-frame
+push-in.
+
+## Cleaning archive scans
+
+Scans of prints, engravings and pages often carry the archive's border, a printed caption, a
+margin or a colour chart. Crop the file to the picture itself before using it (keep the original in
+`media/` under another name if you want it), or frame the shot so the margin never enters it, and
+check the first and last frame of every move over it.
 
 ## Cut-outs
 
