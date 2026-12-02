@@ -1,0 +1,75 @@
+{
+ "file": {
+  "path": "dist/otis_elevator_1854_vertical.mp4",
+  "size_mb": 70.6,
+  "container": "QuickTime / MOV",
+  "duration_s": 48.7,
+  "overall_bitrate_mbps": 11.59,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 1461,
+  "bitrate_mbps": 11.31,
+  "color": "bt709/bt709/bt709 tv"
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 266,
+  "duration_s": 48.64
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [],
+ "encode_fidelity": {
+  "ssim_all": 0.987025,
+  "psnr_avg_db": 46.653879
+ },
+ "loudness": {
+  "integrated_lufs": -14.0,
+  "range_lu": 3.3,
+  "true_peak_dbtp": -2.8
+ },
+ "sync": {
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "wer_percent": 0.0,
+  "errors": 0,
+  "words": 134,
+  "diffs": []
+ },
+ "caption_timing_crosscheck": {
+  "matched_words": 120,
+  "median_offset_ms": -115,
+  "mean_abs_dev_ms": 81,
+  "p95_abs_dev_ms": 185,
+  "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"
+ },
+ "captions": {
+  "phrases": 46,
+  "two_line": 0,
+  "max_width_px": 758,
+  "x_extent": [
+   161,
+   919
+  ],
+  "y_extent": [
+   1185,
+   1345
+  ],
+  "min_on_screen_s": 0.38,
+  "max_words": 4
+ }
+}

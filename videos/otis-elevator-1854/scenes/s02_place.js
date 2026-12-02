@@ -10,9 +10,9 @@
   sfx(c.crystal, 'chime', 0.3);
   addScene('place', function (ctx, t) {
     photoPath(ctx, pic, t, [
-      [k.start, { z: 1.7, x: 0.5, y: 0.26 }],
-      [c.crystal, { z: 1.35, x: 0.5, y: 0.5 }],
-      [k.end + 0.3, { z: 1.2, x: 0.5, y: 0.66 }],
+      [k.start, { z: 1.7, x: 0.5, y: 0.24 }],
+      [c.crystal, { z: 1.35, x: 0.5, y: 0.55 }],
+      [k.end + 0.3, { z: 1.32, x: 0.5, y: 0.62 }],
     ]);
     nameTag(ctx, 'New York Crystal Palace', 'Lithograph, 1853 · Library of Congress', 80, 360, { p: tw(t, c.hall - 0.2, c.hall + 0.4, E.lin) });
   }, { type: 'flash' });

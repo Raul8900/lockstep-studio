@@ -13,9 +13,10 @@
   "credit_required": false,
   "taken": "2026-12-02",
   "size": [
-   1808,
-   2498
-  ]
+   1710,
+   1905
+  ],
+  "prep": "Cropped to the picture (box 50,190,1760,2095 of the 1808x2498 scan) so the printed caption margin never shows"
  },
  "haughwout": {
   "file": "haughwout.jpg",

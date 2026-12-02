@@ -87,7 +87,7 @@ if MUS.get("track"):
     w(f"| Music | Licensed track: “{_tc.get('title', MUS['track'])}” by {_tc.get('author', 'unknown')} ({_tc.get('licence', 'licence not recorded')}), "
       f"from {_tc.get('source', 'its source').capitalize()}, from {MUS.get('start', 0):g} s; levelled against the voice, ducked under speech, faded in. Chosen from its description, not by ear. |")
 else:
-    w(f"| Music | Original, synthesised at {MUS.get('bpm', 100):g} BPM ({MUS.get('kit', 'synth')} kit" + (f", transposed {MUS['transpose']:+g} semitones" if MUS.get("transpose") else "")
+    w(f"| Music | Original, synthesised at {(format(MUS.get('bpm', 100), 'g') if isinstance(MUS.get('bpm', 100), (int, float)) else 'per-chapter (' + str(MUS.get('bpm')) + ')')} BPM ({MUS.get('kit', 'synth')} kit" + (f", transposed {MUS['transpose']:+g} semitones" if MUS.get("transpose") else "")
       + "), arranged per chapter from the moods in video.json, ending on a held major chord. |")
 w(f"| Sound design | {A['sfx_cues']} synthesised cues, emitted by the animation code at the same cue times as the visuals. |")
 MEDIA_CR = json.load(open(ROOT / "media/credits.json", encoding="utf-8")) if (ROOT / "media/credits.json").exists() else {}
