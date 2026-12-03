@@ -1,0 +1,40 @@
+{
+    "sex": 1.0,
+    "age": 35,
+    "muscle": 0.55,
+    "weight": 0.5,
+    "height": 0.55,
+    "race": {
+        "asian": 0.8,
+        "caucasian": 0.2
+    },
+    "skin": "#ad7754",
+    "lips": "#8f5249",
+    "brows": "#1b1512",
+    "hair": {
+        "style": "short01",
+        "color": "#1e1813"
+    },
+    "beard": {
+        "style": "stubble",
+        "color": "#1b1512"
+    },
+    "outfit": [
+        {
+            "type": "sweater",
+            "color": "#3f5a45",
+            "sleeve_ease": 0.02
+        },
+        {
+            "type": "chinos",
+            "color": "#c4ad86"
+        },
+        {
+            "type": "shoes",
+            "color": "#4a3122",
+            "kind": "leather"
+        }
+    ],
+    "eyes": "dark",
+    "brow_style": "eyebrow001"
+}

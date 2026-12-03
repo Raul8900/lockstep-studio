@@ -221,7 +221,7 @@ function refLimb(T, len, rTab, zs = 1, capTop = true, capEnd = 0.8) {
 }
 function refCharacter(T, w, o = {}) {
   const sc = (o.height || 1.78) / 1.78;
-  const matt = (c, r, glsl, extra = {}) => w.surface(Object.assign({ color: c, roughness: r, glsl }, extra));
+  const matt = (c, r, glsl, extra = {}) => w.surface(Object.assign({ color: c, roughness: r, glsl: glsl ? { albedo: glsl } : undefined }, extra));
   const clothGlsl = /* glsl */`float n = fbm4(L.xy * 140.0 + L.z * 90.0); base *= 0.9 + 0.2 * n; rough = 0.8;`;
   const mSkin = matt(o.skin || '#D7A487', 0.55, /* glsl */`
     float n = fbm4(L.xy * 60.0 + L.z * 40.0); base *= 0.95 + 0.1 * n;

@@ -1,0 +1,97 @@
+'use strict';
+/* PEOPLE — reference still 6: everyday present-day people in ordinary clothes, built by engine/human (a real
+   MakeHuman body, CC0, dressed and rigged in code: python3 engine/human/build_human.py
+   videos/look-reference/people/person-x.json videos/look-reference/media/person-x.glb) and posed in code with w.person. Three people in conversation: each full length and
+   close, then the three together (the hero still, 18.25 s). Poses carry weight: one leg takes it, the hip
+   rides up over it, the shoulders tilt back the other way, the head turns to whoever is speaking. */
+(window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
+  const T0 = 15;
+  /* where they stand: a loose half circle opening to the camera (x, z, turn in radians) */
+  const AT = [[-0.5, 0.25, 0.5], [0.05, -0.45, 0.0], [0.55, 0.15, -0.55]];
+  const EYE = [1.53, 1.66, 1.62];
+  const toward = (i, d, h, side = 0) => {                                         // a camera d metres in front of person i
+    const [x, z, a] = AT[i], b = a + side;
+    return [x + Math.sin(b) * d, h, z + Math.cos(b) * d];
+  };
+  const full = (i) => ({ from: toward(i, 3.4, 1.0, 0.25), to: [AT[i][0], 0.88, AT[i][1]], fov: 34 });
+  const face = (i) => ({ from: toward(i, 0.85, EYE[i] + 0.04, 0.35), to: [AT[i][0], EYE[i] - 0.03, AT[i][1]], fov: 30 });
+  const SHOTS = [full(0), full(1), full(2), face(0), face(1), face(2),
+    { from: [0.3, 1.3, 5.8], to: [0.06, 1.02, -0.1], fov: 29 }, null, null];
+  /* the poses (+x is each figure's own left): A holds a coffee and listens with her weight on her left leg,
+     B is mid-sentence with one hand open, C laughs along with his weight on his right leg */
+  const POSE = [
+    { hips: { shift: 0.025, tilt: 0.05, turn: 0.05 }, side: -0.04, lean: 0.02, head: { yaw: 0.35, pitch: 0.04, roll: 0.06 },
+      arm: { l: { elbow: 0.12, curl: 0.45, out: 0.13, fwd: -0.06 }, r: { down: 0.92, fwd: 0.2, out: 0.06, elbow: 1.0, curl: 1.05, thumb: 0.5 } },
+      leg: { l: { out: 0.01 }, r: { fwd: 0.06, out: 0.06, knee: 0.16, splay: 0.22 } } },
+    { hips: { shift: -0.02, tilt: -0.04 }, side: 0.03, lean: 0.05, twist: -0.08, head: { yaw: -0.2, pitch: 0.02, roll: -0.03 },
+      arm: { l: { elbow: 0.1, curl: 0.5, out: 0.09 }, r: { down: 1, fwd: 0.22, out: 0.2, elbow: 0.75, palm: [0.35, 1, 0.1], curl: 0.38, thumb: 0.2 } },
+      leg: { l: { fwd: 0.04, out: 0.07, knee: 0.12, splay: 0.25 }, r: { out: 0.02 } } },
+    { hips: { shift: -0.02, tilt: -0.05 }, side: 0.05, lean: 0.06, head: { yaw: -0.42, pitch: -0.03, roll: 0.05 },
+      arm: { l: { down: 0.95, fwd: 0.1, out: 0.12, elbow: 0.7, curl: 0.55, palm: [-1, 0, -0.6] }, r: { elbow: 0.12, curl: 0.5, out: 0.08 } },
+      leg: { l: { fwd: 0.05, out: 0.06, knee: 0.14, splay: 0.2 }, r: { out: 0.03 } } },
+  ];
+  const P = [];
+  let cup = null;
+  const world = world3d(async (T, w) => {
+    const rig = await w.lightRig('studio-dark', {
+      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 2.6, rim: 10, env: 0.7, floor: '#16191e', floorRoughness: 0.95,
+      pool: { radius: 3.2, height: 5, intensity: 25 }, keyDir: [-4, 5, 4.5], rimDir: [4.5, 4, -4], area: 3, fogNear: 4.5, fogFar: 13,
+    });
+    rig.key.color.set('#fff0e2'); rig.rim.color.set('#c4d4ff');
+    /* portrait light: a soft fill from the camera's side lifts the shadow side of the faces to about a third
+       of the key, so a jaw or a nose never throws a black shadow */
+    const fill = new T.DirectionalLight('#f3efe8', 0.65); fill.position.set(3.5, 2.0, 6); w.scene.add(fill);
+    const sweep = new T.Color('#161b23'); rig.backdrop.material.uniforms.uBot.value.copy(sweep); w.scene.fog.color.copy(sweep);
+    const names = ['person-a', 'person-b', 'person-c'];
+    for (let i = 0; i < 3; i++) {
+      P[i] = await w.person(names[i], { at: [AT[i][0], 0, AT[i][1]], turn: AT[i][2] });
+      P[i].set(POSE[i]);
+      w.contact([P[i].object], { size: [1.3, 1.3], height: 0.5, darkness: 1.3, blur: 2.5, opacity: 0.75, static: false });
+    }
+    /* A's coffee: a paper cup with a card sleeve and a lid, upright in the curl of her right hand */
+    const paper = w.surface({ color: '#e9e2d6', roughness: 0.7 });
+    const sleeveM = w.surface({ color: '#8a5a3a', roughness: 0.85 });
+    const lidM = w.surface({ color: '#f2efe9', roughness: 0.45 });
+    cup = new T.Group();
+    cup.add(new T.Mesh(new T.CylinderGeometry(0.043, 0.032, 0.13, 40, 1, true), paper));
+    const band = new T.Mesh(new T.CylinderGeometry(0.0425, 0.0375, 0.05, 40, 1, true), sleeveM); band.position.y = -0.005; cup.add(band);
+    const base = new T.Mesh(new T.CircleGeometry(0.032, 32).rotateX(Math.PI / 2), paper); base.position.y = -0.065; cup.add(base);
+    const lid = new T.Mesh(new T.CylinderGeometry(0.041, 0.046, 0.014, 40), lidM); lid.position.y = 0.071; cup.add(lid);
+    const dome = new T.Mesh(new T.CylinderGeometry(0.036, 0.041, 0.008, 40), lidM); dome.position.y = 0.081; cup.add(dome);
+    cup.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.side = T.DoubleSide; } });
+    w.scene.add(cup);
+    return (t) => {
+      /* a portrait shot shows its one person; the group shot and the close-ups show all three */
+      const k = Math.floor((t - T0) / 0.5);
+      for (let i = 0; i < 3; i++) { P[i].set(POSE[i]); P[i].object.visible = !(k >= 0 && k <= 5) || k % 3 === i; }
+      cup.visible = P[0].object.visible;
+      /* the cup sits in the palm of A's right hand */
+      const m = P[0].model; m.root.updateMatrixWorld(true);
+      const pos = (n) => new T.Vector3().setFromMatrixPosition(m.bone(n).matrixWorld);
+      const wr = pos('wristR'), f3 = pos('finger3-1R'), f1 = pos('finger1-1R'), f5 = pos('finger5-1R');
+      const fd = f3.clone().sub(wr).normalize(), palm = new T.Vector3().crossVectors(f1.clone().sub(f5), fd).normalize();
+      cup.position.copy(f3).addScaledVector(palm, 0.045).addScaledVector(fd, -0.012);
+      /* close-ups: B talking with his hand open, then A's cup */
+      const hb = P[1].model; hb.root.updateMatrixWorld(true);
+      const h = new T.Vector3().setFromMatrixPosition(hb.bone('finger3-1R').matrixWorld);
+      const hh = new T.Vector3().setFromMatrixPosition(hb.bone('head').matrixWorld);
+      const mid = hh.clone().lerp(h, 0.55);                                 // B mid-sentence: his face and his open hand
+      SHOTS[7] = { from: [mid.x + 0.35, mid.y + 0.05, mid.z + 1.6], to: [mid.x - 0.005, mid.y + 0.03, mid.z], fov: 32 };
+      const c = cup.position;
+      SHOTS[8] = { from: [c.x + 0.15, c.y + 0.15, c.z + 0.6], to: [c.x, c.y, c.z], fov: 26 };
+      /* each close portrait: a three-quarter view from the side the face is turned to, framed on the head */
+      for (let i = 0; i < 3; i++) {
+        const md = P[i].model; md.root.updateMatrixWorld(true);
+        const hd = new T.Vector3().setFromMatrixPosition(md.bone('head').matrixWorld);
+        const f = AT[i][2] + POSE[i].head.yaw, a = f + 0.3, e = hd.y + 0.05;
+        const cx = hd.x + Math.sin(f) * 0.06, cz = hd.z + Math.cos(f) * 0.06;     // the face is in front of the neck's pivot
+        SHOTS[3 + i] = { from: [cx + Math.sin(a) * 0.85, e + 0.03, cz + Math.cos(a) * 0.85], to: [cx, e - 0.03, cz], fov: 30 };
+      }
+    };
+  }, { film: { samples: 16, aperture: 0.0, exposure: 1.0, near: 0.05, far: 60 } });
+
+  addScene('people', function (ctx, t) {
+    const k = Math.min(SHOTS.length - 1, Math.max(0, Math.floor((t - T0) / 0.5)));
+    view3d(ctx, world, t, () => SHOTS[k], { motion: 'still' });
+  });
+});

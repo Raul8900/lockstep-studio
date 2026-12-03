@@ -1,0 +1,47 @@
+{
+    "sex": 1.0,
+    "age": 50,
+    "muscle": 0.5,
+    "weight": 0.6,
+    "height": 0.55,
+    "race": {
+        "caucasian": 1.0
+    },
+    "skin": "#c8937a",
+    "lips": "#9c5d54",
+    "eyes": "brown",
+    "brows": "#2f251f",
+    "brow_style": "eyebrow008",
+    "hair": {
+        "style": "short02",
+        "color": "#4a3a2e"
+    },
+    "beard": {
+        "style": "full",
+        "color": "#4a3a2e",
+        "length": 1.4,
+        "volume": 1.15
+    },
+    "outfit": [
+        {
+            "type": "shirt",
+            "color": "#e9e5dc",
+            "collar_stand": 0.34
+        },
+        {
+            "type": "frockcoat",
+            "color": "#1c1d21",
+            "neck": "v",
+            "v_depth": 1.1,
+            "lapel_color": "#2c2d33"
+        },
+        {
+            "type": "trousers",
+            "color": "#46433e"
+        },
+        {
+            "type": "boots",
+            "color": "#141414"
+        }
+    ]
+}

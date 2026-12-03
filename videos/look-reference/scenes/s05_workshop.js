@@ -7,7 +7,7 @@
    bench with a vice and hand tools. Every material is matt or satin (brick, timber, painted cast iron,
    leather); only machined steel catches a highlight, because it would. */
 (window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
-  const CAM = { from: [-0.6, 1.05, 6.0], to: [-4.1, 1.62, -2.4], fov: 58 };
+  const CAM = { from: [0.6, 1.45, 1.6], to: [-2.7, 1.25, -1.95], fov: 50 };
   const ROOM = { x0: -6, x1: 6, z0: -5, z1: 6, h: 5 };
   const WINS = [-3.3, -0.5, 2.3].map((z) => ({ z, w: 1.3, y0: 0.98, y1: 3.75 }));
   const SUN = new Float32Array([0.74, -0.55, -0.42]);               // the way the light travels: into the room, down, and away from us, so it lights the faces we see
@@ -238,26 +238,30 @@
       mk(new T.TorusGeometry(0.22, 0.015, 8, 36), iron, [0.1, 1.62, 0.12], dr, [0, Math.PI / 2, 0]);
       for (let k = 0; k < 4; k++) mk(new T.BoxGeometry(0.012, 0.44, 0.012), iron, [0.1, 1.62, 0.12], dr, [k * Math.PI / 4, 0, 0]);
       mk(new T.CylinderGeometry(0.015, 0.015, 0.12, 8), timber, [0.16, 1.84, 0.12], dr, [0, 0, Math.PI / 2]); }
-    /* a stool by the lathe */
-    const stoolG = new T.Group(); { const st = stoolG; st.position.set(-1.55, 0, -0.95); w.add(st);
+    /* a stool at the edge of the frame, out of the line to the lathe's bed */
+    const stoolG = new T.Group(); { const st = stoolG; st.position.set(-0.59, 0, -0.56); w.add(st);
       mk(new T.CylinderGeometry(0.19, 0.19, 0.05, 24), timber, [0, 0.66, 0], st);
       for (let i = 0; i < 3; i++) { const a = i * 2.094; mk(new T.CylinderGeometry(0.02, 0.025, 0.68, 8), timber, [Math.cos(a) * 0.12, 0.33, Math.sin(a) * 0.12], st, [Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12]); } }
     w.contact([lathe], { size: [3.0, 1.6], darkness: 1.3, opacity: 0.6, static: true });
     /* in front: a packing crate with a spare gear wheel leaning on it, so the near floor has something to hold the eye */
-    const crate = new T.Group(); crate.position.set(-3.0, 0, 2.45); crate.rotation.y = 0.35; crate.scale.setScalar(0.85); w.add(crate);
+    const crate = new T.Group(); crate.position.set(-2.55, 0, 0.05); crate.rotation.y = 0.55; crate.scale.setScalar(0.85); w.add(crate);
     mk(new T.BoxGeometry(0.7, 0.55, 0.55), timber, [0, 0.275, 0], crate);
     for (const y of [0.06, 0.49]) mk(new T.BoxGeometry(0.72, 0.07, 0.57), timber, [0, y, 0], crate);
     for (const x of [-0.31, 0.31]) mk(new T.BoxGeometry(0.07, 0.55, 0.57), timber, [x, 0.275, 0], crate);
     mk(new T.BoxGeometry(0.42, 0.32, 0.38), timber, [0.04, 0.71, 0.0], crate, [0, -0.45, 0]);
     { const gear = new T.Group(); gear.position.set(0.12, 0.4, 0.38); gear.rotation.set(-0.22, 0, 0); crate.add(gear);
-      mk(new T.CylinderGeometry(0.33, 0.33, 0.06, 56), iron, null, gear, [Math.PI / 2, 0, 0]);
+      /* the rim is a ring, not a disc: the light and the floor show between its spokes */
+      const rimS = new T.Shape(); rimS.absarc(0, 0, 0.33, 0, TAU, false);
+      const hole = new T.Path(); hole.absarc(0, 0, 0.27, 0, TAU, true); rimS.holes.push(hole);
+      const rg = new T.ExtrudeGeometry(rimS, { depth: 0.06, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 56 }); rg.translate(0, 0, -0.03);
+      mk(rg, iron, null, gear);
       for (let k = 0; k < 16; k++) { const a = k * TAU / 16; mk(new T.BoxGeometry(0.08, 0.07, 0.06), iron, [Math.cos(a) * 0.35, Math.sin(a) * 0.35, 0], gear, [0, 0, a]); }
       mk(new T.CylinderGeometry(0.075, 0.075, 0.13, 24), iron, null, gear, [Math.PI / 2, 0, 0]);
-      for (let k = 0; k < 5; k++) mk(new T.BoxGeometry(0.035, 0.24, 0.035), iron, [Math.cos(k * TAU / 5) * 0.18, Math.sin(k * TAU / 5) * 0.18, 0], gear, [0, 0, k * TAU / 5 - Math.PI / 2]); }
+      for (let k = 0; k < 5; k++) mk(new T.BoxGeometry(0.045, 0.22, 0.04), iron, [Math.cos(k * TAU / 5) * 0.17, Math.sin(k * TAU / 5) * 0.17, 0], gear, [0, 0, k * TAU / 5 - Math.PI / 2]); }
     w.contact([crate], { size: [1.3, 1.3], darkness: 1.3, opacity: 0.6, static: true });
     w.contact([stoolG], { size: [0.7, 0.7], darkness: 1.3, opacity: 0.6, static: true });
     return () => {};
-  }, { film: { samples: 16, aperture: 0.016, focus: 5.6, near: 0.05, far: 80, bloom: 0.16, threshold: 1.3, vignette: 0.38 } });
+  }, { film: { samples: 16, aperture: 0.016, focus: 4.85, near: 0.05, far: 80, bloom: 0.16, threshold: 1.3, vignette: 0.38 } });
 
   addScene('workshop', function (ctx, t) {
     view3d(ctx, world, t, () => CAM, { motion: 'still' });

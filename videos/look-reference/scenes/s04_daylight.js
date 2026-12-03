@@ -19,7 +19,7 @@
     });
     /* a low sun (about six degrees up) from the right: gold on the lit faces, long shadows across the grass,
        and the sky-lit sides cool by contrast */
-    rig.key.color.set('#ff9a45'); rig.key.intensity = 17;
+    rig.key.color.set('#ff9a45'); rig.key.intensity = 20;
     rig.key.shadow.camera.far = 520; rig.key.shadow.bias = -0.0015; rig.key.shadow.normalBias = 0.25; rig.key.shadow.mapSize.set(4096, 4096);   // a grazing sun: more bias, or the grass stripes
     /* ---- value noise in JS for the land's shape ---- */
     const hsh = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -40,9 +40,9 @@
     { const p = land.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, landH(p.getX(i), p.getZ(i))); land.computeVertexNormals(); }
     const landMat = w.surface({ color: '#5d6b2c', roughness: 0.95, glsl: { albedo: /* glsl */`
       float n = fbm4(P.xz * 0.08), m = fbm4(P.xz * 0.9 + 7.0), f = vnoise(P.xz * 2.2);
-      vec3 grass = mix(vec3(0.19, 0.24, 0.07), vec3(0.42, 0.40, 0.15), smoothstep(0.3, 0.75, n));
-      grass = mix(grass, vec3(0.52, 0.45, 0.22), smoothstep(0.62, 0.8, m) * 0.6);                 // dry, sun-bleached patches
-      grass *= 0.85 + 0.3 * f;
+      vec3 grass = mix(vec3(0.13, 0.19, 0.06), vec3(0.3, 0.31, 0.12), smoothstep(0.3, 0.75, n));
+      grass = mix(grass, vec3(0.42, 0.37, 0.18), smoothstep(0.62, 0.8, m) * 0.5);                 // dry, sun-bleached patches
+      grass *= (0.85 + 0.3 * f) * 0.72;
       float steep = 1.0 - smoothstep(0.55, 0.82, N.y);
       vec3 rock = mix(vec3(0.30, 0.27, 0.23), vec3(0.46, 0.42, 0.36), fbm4(P.xy * 0.4 + P.zy * 0.3));
       rock *= 0.75 + 0.35 * ridged(P.xy * 0.25 + P.zy * 0.25);
@@ -187,7 +187,7 @@
       wall.commit(); }
     /* ---- grass close to the lens: blades that lean in the wind, so the foreground has depth ---- */
     const bladeMat = w.surface({ color: '#6b6b2a', roughness: 0.9, side: T.DoubleSide, glsl: { albedo: /* glsl */`
-      float v = hash12(floor(P.xz * 4.0)); base = mix(vec3(0.2, 0.27, 0.07), vec3(0.5, 0.47, 0.2), v * v) * (0.6 + 0.6 * clamp(L.y / 0.4, 0.0, 1.0));` } });
+      float v = hash12(floor(P.xz * 4.0)); base = mix(vec3(0.12, 0.17, 0.05), vec3(0.32, 0.31, 0.13), v * v) * (0.36 + 0.42 * clamp(L.y / 0.4, 0.0, 1.0));   // a stop under the lit stone, so the tower stays the brightest thing` } });
     { const Rg = rng(3), blade = new T.ConeGeometry(0.018, 0.42, 3, 1); blade.translate(0, 0.21, 0);
       /* tufts in the part of the field the camera sees from 7 to 30 m, thickest along the wall's foot */
       const NG = 9000, grass = w.instances(blade, bladeMat, NG); let k = 0;

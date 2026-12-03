@@ -1,0 +1,36 @@
+{
+    "sex": 0.0,
+    "age": 29,
+    "muscle": 0.5,
+    "weight": 0.45,
+    "height": 0.5,
+    "race": {
+        "caucasian": 0.6,
+        "asian": 0.2,
+        "african": 0.2
+    },
+    "skin": "#bb7c5e",
+    "lips": "#a85a50",
+    "brows": "#4a3628",
+    "hair": {
+        "style": "ponytail01",
+        "color": "#3a2a20"
+    },
+    "outfit": [
+        {
+            "type": "tshirt",
+            "color": "#b65f3f"
+        },
+        {
+            "type": "jeans",
+            "color": "#4a6488"
+        },
+        {
+            "type": "sneakers",
+            "color": "#d6d2ca",
+            "accent": "#2c3e5a"
+        }
+    ],
+    "eyes": "hazel",
+    "brow_style": "eyebrow001"
+}

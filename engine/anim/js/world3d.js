@@ -316,8 +316,13 @@ function _worldAPI(w) {
       const mixer = g.animations.length ? new T.AnimationMixer(root) : null;
       const actions = new Map();
       if (mixer) for (const clip of g.animations) { const a = mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); actions.set(clip.name, a); }
+      /* bones by name, for posing a rigged model in code (people built by engine/human have identity rest
+         rotations, so a bone's rotation is in the world's axes at rest) */
+      const bones = new Map(); root.traverse((o) => { if (o.isBone) bones.set(o.name, o); });
       const h = {
-        object: wrap, clips: g.animations.map((a) => a.name),
+        object: wrap, root, clips: g.animations.map((a) => a.name), bones,
+        bone(n) { const b = bones.get(n); if (!b) throw new Error(`model ${name} has no bone "${n}"`); return b; },
+        meshes() { const out = []; root.traverse((o) => { if (o.isMesh) out.push(o); }); return out; },
         /* the pose at time t from a schedule [[start, clip, o?], …] in time order; each clip
            blends in over o.blend (0.25 s) and plays from its start (o.speed, o.loop: true; o.hold:
            false lets a one-shot clip end — the last frame holds) */

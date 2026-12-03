@@ -19,3 +19,7 @@ __pycache__/
 *.pyc
 node_modules/
 .DS_Store
+
+# MakeHuman CC0 data packs for engine/human (made by prepare_mh.py and prepare_proxies.py; ~55 MB)
+/engine/human/mh.npz
+/engine/human/mh_proxies.npz

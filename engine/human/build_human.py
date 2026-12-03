@@ -1,0 +1,1569 @@
+#!/usr/bin/env python3
+"""Build a rigged, clothed person as a .glb from the CC0 MakeHuman base mesh.
+
+The body, its skeleton and skin weights, the shape targets and the eyes come from MakeHuman's
+CC0 assets (engine/human/mh.npz, made by prepare_mh.py). Clothes, hair, shoes, brows and lips are
+built here, from the body itself: a garment is the body's own surface over the region it covers,
+pushed out by the cloth's thickness, smoothed, with its hems cut straight and given a turned edge;
+the body under it is removed. So every garment fits the body it was made for and is skinned with
+the same weights, and the figure poses with no cloth passing through skin.
+
+    python3 engine/human/build_human.py spec.json out.glb
+
+Setup, once per machine (the data packs are not in git): python3 engine/human/prepare_mh.py packs the base
+mesh, skeleton, weights, targets and eyes into mh.npz; python3 engine/human/prepare_proxies.py packs the
+hair, brow and lash proxies and the skin detail maps into mh_proxies.npz (MakeHuman 1.1.1 system assets,
+CC0 since September 2020). Without mh_proxies.npz hair and brows fall back to shells built here.
+
+A spec (all optional):
+{
+  "sex": 0.0 (female) .. 1.0 (male), "age": 30 (years), "muscle": 0.5, "weight": 0.5, "height": 0.5,
+  "proportions": 0.5, "race": {"african": 0.2, "asian": 0.2, "caucasian": 0.6},
+  "face": {"<target name>": value, ...}          # any MakeHuman target, e.g. "nose/nose-scale-horiz-incr": 0.3
+  "skin": "#c69076", "lips": "#a8665c", "brows": "#3a2a20", "eyes": "brown",
+  "expression": "soft"|"neutral"|"smile"|"laugh"|"serious" or {"<facial unit>": weight, ...},
+  "hair": {"style": "short01".."short04"|"bob01"|"bob02"|"long01"|"ponytail01"|"braid01"|"afro01" (MakeHuman's
+           strand-card proxies), or "short"|"crop"|"bob"|"long"|"bun"|"bald" (shells built here), "color": "#2b211b"},
+  "brow_style": "eyebrow001".."eyebrow012",
+  "beard": {"style": "stubble"|"short"|"full", "color": "#2b211b", "length": 1.0, "volume": 1.0, "cheek": 1.0},
+           # full: cheeks, jaw, chin and throat hanging as a mass, the lips hidden, with a moustache
+  "outfit": [ {"type": "tshirt"|"shirt"|"sweater"|"hoodie"|"jacket"|"coat"|"frockcoat"|"trousers"|"jeans"|"chinos"|"shorts"|"skirt"
+                       |"shoes"|"sneakers"|"boots",
+               "color": "#...", ...type options} ]
+           # a v-necked jacket or coat takes "lapels": width (dm) and "lapel_color"; a frockcoat has lapels and
+           # skirts to the knee, open at the front. Under any outer layer the inner one is cut away where it is
+           # covered, so it never shows through. A skirt takes "open" (a front opening, radians) and "ease".
+}
+Materials carry their kind in the glb ("skin", "cloth:denim", "hair", ...), so a scene can swap in
+its own surfaces (w.person does).
+"""
+import json, math, os, struct, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MH = None
+
+def mh():
+    global MH
+    if MH is None:
+        p = os.path.join(HERE, 'mh.npz')
+        if not os.path.exists(p):
+            sys.exit(f'{p} is missing: run python3 engine/human/prepare_mh.py (needs the MakeHuman CC0 data)')
+        z = np.load(p, allow_pickle=True)
+        MH = {k: z[k] for k in z.files}
+        MH['meta'] = json.loads(str(MH['meta']))
+    return MH
+
+PX = None
+
+def proxies():
+    """MakeHuman's CC0 hair, eyebrows and eyelashes (engine/human/mh_proxies.npz, made by prepare_proxies.py),
+    or {} when it has not been made: the builder then draws hair and brows itself"""
+    global PX
+    if PX is None:
+        p = os.path.join(HERE, 'mh_proxies.npz')
+        PX = {}
+        if os.path.exists(p):
+            z = np.load(p); PX = {k: z[k] for k in z.files}
+            PX['names'] = [str(x) for x in PX['names']]
+    return PX
+
+def tint_png(png, color, gain=1.0):
+    """a hair texture recoloured: its light and dark (the strands, their shading) kept, its hue replaced by
+    `color`; the alpha untouched"""
+    from PIL import Image
+    from io import BytesIO
+    a = np.asarray(Image.open(BytesIO(bytes(png))).convert('RGBA')).astype(np.float64)
+    rgb, al = a[..., :3] / 255.0, a[..., 3]
+    L = rgb @ np.array([0.3, 0.59, 0.11])
+    ref = np.percentile(L[al > 128], 75) if (al > 128).any() else 1.0
+    c = np.array(lin(hexc(color)))
+    out = np.clip(c[None, None, :] * (L / max(ref, 1e-3))[..., None] ** 0.9 * gain, 0, 1)
+    out = np.clip(out, 0, 1) ** (1 / 2.2)
+    im = Image.fromarray(np.dstack([out * 255, al]).astype(np.uint8), 'RGBA')
+    b = BytesIO(); im.save(b, 'PNG', optimize=True); return b.getvalue()
+
+# ---------------------------------------------------------------- shape
+
+def target(name):
+    m = mh(); key = 't:' + name
+    if key + ':i' not in m: return None
+    return m[key + ':i'].astype(np.int64), m[key + ':d'].astype(np.float64)
+
+def add_target(V, name, w):
+    if abs(w) < 1e-6: return False
+    t = target(name)
+    if t is None: return False
+    V[t[0]] += w * t[1]
+    return True
+
+def macro_shape(spec):
+    m = mh(); V = m['verts'].astype(np.float64).copy()
+    g = float(spec.get('sex', 0.5)); yrs = float(spec.get('age', 30))
+    age = (yrs - 1) / ((25 - 1) * 2) if yrs < 25 else (yrs - 25) / ((90 - 25) * 2) + 0.5
+    age = min(max(age, 0), 1)
+    if age < 0.5:
+        old = 0; baby = max(0, 1 - age * 5.333); young = max(0, (age - 0.1875) * 3.2); child = max(0, min(1, 5.333 * age) - young)
+    else:
+        child = baby = 0; old = max(0, age * 2 - 1); young = 1 - old
+    tri = lambda v: (max(0, 1 - v * 2), 1 - (max(0, v * 2 - 1) + max(0, 1 - v * 2)), max(0, v * 2 - 1))
+    G = {'female': 1 - g, 'male': g}
+    A = {'baby': baby, 'child': child, 'young': young, 'old': old}
+    mu = dict(zip(['minmuscle', 'averagemuscle', 'maxmuscle'], tri(float(spec.get('muscle', 0.5)))))
+    we = dict(zip(['minweight', 'averageweight', 'maxweight'], tri(float(spec.get('weight', 0.5)))))
+    h = float(spec.get('height', 0.5)); H = {'minheight': max(0, 1 - h * 2), 'maxheight': max(0, h * 2 - 1)}
+    p = float(spec.get('proportions', 0.5)); P = {'uncommonproportions': max(0, 1 - p * 2), 'idealproportions': max(0, p * 2 - 1)}
+    race = spec.get('race', {'african': 1 / 3, 'asian': 1 / 3, 'caucasian': 1 / 3}); rs = sum(race.values()) or 1
+    for gk, gv in G.items():
+        for ak, av in A.items():
+            for rk, rv in race.items(): add_target(V, f'macrodetails/{rk}-{gk}-{ak}', gv * av * rv / rs)
+            for mk, mv in mu.items():
+                for wk, wv in we.items():
+                    base = gv * av * mv * wv
+                    if base < 1e-6: continue
+                    add_target(V, f'macrodetails/universal-{gk}-{ak}-{mk}-{wk}', base)
+                    for hk, hv in H.items(): add_target(V, f'macrodetails/height/{gk}-{ak}-{mk}-{wk}-{hk}', base * hv)
+                    for pk, pv in P.items(): add_target(V, f'macrodetails/proportions/{gk}-{ak}-{mk}-{wk}-{pk}', base * pv)
+                    if gk == 'female':
+                        cs = float(spec.get('breast', 0.5)); cup = dict(zip(['mincup', 'averagecup', 'maxcup'], tri(cs)))
+                        ff = dict(zip(['minfirmness', 'averagefirmness', 'maxfirmness'], tri(float(spec.get('firmness', 0.5)))))
+                        for ck, cv in cup.items():
+                            for fk, fv in ff.items(): add_target(V, f'breast/female-{ak}-{mk}-{wk}-{ck}-{fk}', base * cv * fv)
+    for name, w in (spec.get('face') or {}).items():
+        if not add_target(V, name, float(w)): print(f'  (no target {name})', file=sys.stderr)
+    return V
+
+# ---------------------------------------------------------------- skeleton and weights
+
+def skeleton(V):
+    m = mh(); meta = m['meta']
+    J = {}
+    for k, idx in meta['joints'].items(): J[k] = V[idx].mean(0)
+    bones = []
+    for name, b in meta['bones']:
+        bones.append({'name': name, 'parent': b['parent'], 'head': J[b['head']], 'tail': J[b['tail']]})
+    return bones
+
+def vertex_weights():
+    """(N,4) bone indices and (N,4) weights for every base vertex, from MakeHuman's default weights."""
+    m = mh(); meta = m['meta']; names = [b[0] for b in meta['bones']]; N = len(m['verts'])
+    W = np.zeros((N, len(names)), np.float32)
+    for bi, name in enumerate(names):
+        k = 'w:' + name
+        if k + ':i' in m: W[m[k + ':i'], bi] = m[k + ':w']
+    return W
+
+def cloth_weights(W):
+    """cloth does not follow the hand: a sleeve's cuff that took the wrist's and the fingers' weights from the
+    body under it twists into flaps when the palm turns. Their weight goes to the forearm's lower bone."""
+    m = mh(); names = [b[0] for b in m['meta']['bones']]; W = W.copy()
+    for sd in ('L', 'R'):
+        tgt = names.index('lowerarm02.' + sd) if 'lowerarm02.' + sd in names else names.index('lowerarm01.' + sd)
+        src = [i for i, n in enumerate(names) if n.endswith('.' + sd) and (n.startswith('wrist') or n.startswith('finger') or n.startswith('metacarpal'))]
+        W[:, tgt] += W[:, src].sum(1); W[:, src] = 0
+    return W
+
+# ---------------------------------------------------------------- mesh helpers
+
+def tri_faces(F):
+    out = []
+    for f in F:
+        if len(f) == 4: out += [[f[0], f[1], f[2]], [f[0], f[2], f[3]]]
+        else: out.append(list(f[:3]))
+    return np.array(out, np.int64)
+
+def vnormals(V, T):
+    n = np.zeros_like(V)
+    fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+    for k in range(3): np.add.at(n, T[:, k], fn)
+    l = np.linalg.norm(n, axis=1, keepdims=True); l[l == 0] = 1
+    return n / l
+
+def neighbours(T, N):
+    a = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); a = np.concatenate([a, a[:, ::-1]])
+    a = np.unique(a, axis=0)
+    return a
+
+def laplace(P, edges, mask, it=3, lam=0.5):
+    """smooth P on vertices where mask is True (others hold still)"""
+    P = P.copy(); N = len(P)
+    deg = np.bincount(edges[:, 0], minlength=N).astype(np.float64); deg[deg == 0] = 1
+    for _ in range(it):
+        s = np.zeros_like(P); np.add.at(s, edges[:, 0], P[edges[:, 1]])
+        avg = s / deg[:, None]
+        P[mask] += lam * (avg[mask] - P[mask])
+    return P
+
+def smooth_normals(P, T, sig, mask=None):
+    """vertex normals averaged over the surface in space (area-weighted Gaussian of radius sig): the shading of
+    cloth reads its large forms, not the crowding of the body's triangles it was cut from (poles at the nipples,
+    the navel, the armpits)"""
+    from scipy.spatial import cKDTree
+    N = vnormals(P, T)
+    tri = P[T]; fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    va = np.zeros(len(P)); np.add.at(va, T.reshape(-1), np.repeat(np.linalg.norm(fn, axis=1) / 6, 3))
+    idx = np.where(mask)[0] if mask is not None else np.arange(len(P))
+    kd = cKDTree(P[idx]); out = N.copy()
+    for a, lst in zip(idx, kd.query_ball_point(P[idx], 2.5 * sig)):
+        j = idx[lst]; w = np.exp(-((P[j] - P[a]) ** 2).sum(1) / (2 * sig * sig)) * va[j] * np.clip(N[j] @ N[a], 0, 1) ** 2
+        n = (N[j] * w[:, None]).sum(0); ln = np.linalg.norm(n)
+        if ln > 1e-12: out[a] = n / ln
+    return out
+
+def boundary_edges(T):
+    e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+    key = np.sort(e, axis=1)
+    u, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    return e[cnt[inv] == 1]
+
+def boundary_loops(T):
+    be = boundary_edges(T); nxt = {}
+    for a, b in be: nxt[int(a)] = int(b)
+    loops = []; seen = set()
+    for s in list(nxt):
+        if s in seen: continue
+        loop = [s]; seen.add(s); c = nxt[s]
+        while c != s and c in nxt and c not in seen:
+            loop.append(c); seen.add(c); c = nxt[c]
+        loops.append(loop)
+    return loops
+
+def hexc(s, a=1.0):
+    s = s.lstrip('#'); return [int(s[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+def lin(c):
+    """sRGB (0..1) to linear: glTF colours (baseColorFactor, COLOR_0) are linear"""
+    c = np.asarray(c, np.float64); return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+# ---------------------------------------------------------------- the figure
+
+class Figure:
+    def __init__(self, spec):
+        m = mh(); self.spec = spec
+        self.V = macro_shape(spec)
+        # a resting expression (MakeHuman's facial units): 'soft' is the at-ease face of someone being looked
+        # at, a hint of a smile and relaxed lids, not the blank stare of the neutral mesh
+        ex = spec.get('expression', 'soft')
+        presets = {'neutral': {}, 'soft': {'mouth-corner-puller': 0.32, 'mouth-compression': 0.15, 'eye-left-slit': 0.22, 'eye-right-slit': 0.22},
+                   'smile': {'mouth-corner-puller': 0.6, 'mouth-elevation': 0.15, 'eye-left-slit': 0.25, 'eye-right-slit': 0.25, 'mouth-compression': 0.1},
+                   # laughing: the cheeks lifted into the eyes (which narrow), the corners of the mouth pulled up
+                   # and back, the lips just parted, the brows lifted at their outer ends
+                   'laugh': {'mouth-corner-puller': 1.0, 'mouth-elevation': 0.3, 'mouth-upward-retraction': 0.25, 'mouth-parling': 0.3,
+                             'eye-left-slit': 0.6, 'eye-right-slit': 0.6, 'eyebrows-left-extern-up': 0.25, 'eyebrows-right-extern-up': 0.25},
+                   'serious': {'mouth-compression': 0.3, 'eyebrows-left-down': 0.2, 'eyebrows-right-down': 0.2}}
+        for k, wgt in (presets.get(ex, {}) if isinstance(ex, str) else ex).items():
+            add_target(self.V, 'expression/units/caucasian/' + k, float(wgt))
+        self.F = [list(f) for f in m['faces']]
+        self.groups = list(m['face_groups'])
+        self.bones = skeleton(self.V)
+        self.bix = {b['name']: i for i, b in enumerate(self.bones)}
+        self.W = vertex_weights()
+        self.J0 = {b['name']: dict(b) for b in self.bones}
+        if spec.get('arms_rest', 0.3) is not None: self.repose(float(spec.get('arms_rest', 0.3)))
+        body_f = [f for f, g in zip(self.F, self.groups) if g == 'body']
+        self.T = tri_faces(body_f)
+        # the body's texture coordinates, per triangle corner (MakeHuman's UV map has seams)
+        uvs = m['uv'] if 'uv' in m else None
+        self.Tuv = uvs[tri_faces([ft for ft, g in zip(m['ftex'], self.groups) if g == 'body'])].astype(np.float64) if uvs is not None else None
+        # one level of midpoint subdivision of the body (the new vertices appended, so MakeHuman's indices
+        # still hold): twice the density for clean cuts at hems and hairlines and for painted detail on the face
+        if spec.get('subdivide', 1):
+            T = self.T; e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), axis=1)
+            ue, inv = np.unique(e, axis=0, return_inverse=True); inv = inv.reshape(-1)
+            n0 = len(self.V); mid = n0 + inv
+            self.V = np.concatenate([self.V, (self.V[ue[:, 0]] + self.V[ue[:, 1]]) / 2])
+            self.W = np.concatenate([self.W, (self.W[ue[:, 0]] + self.W[ue[:, 1]]) / 2])
+            nT = len(T); m01, m12, m20 = mid[:nT], mid[nT:2 * nT], mid[2 * nT:]
+            self.T = np.concatenate([np.stack([T[:, 0], m01, m20], 1), np.stack([T[:, 1], m12, m01], 1),
+                                     np.stack([T[:, 2], m20, m12], 1), np.stack([m01, m12, m20], 1)])
+            if self.Tuv is not None:
+                U = self.Tuv; a, b, c = (U[:, 0] + U[:, 1]) / 2, (U[:, 1] + U[:, 2]) / 2, (U[:, 2] + U[:, 0]) / 2
+                self.Tuv = np.concatenate([np.stack([U[:, 0], a, c], 1), np.stack([U[:, 1], b, a], 1), np.stack([U[:, 2], c, b], 1), np.stack([a, b, c], 1)])
+        self.N = vnormals(self.V, self.T)
+        self.edges = neighbours(self.T, len(self.V))
+        self.parts = []          # (name, kind, color, rough, verts, tris, weights, colors|None, uv|None, extras)
+        self.body_keep = np.ones(len(self.T), bool)
+        self.J = {b['name']: b for b in self.bones}
+        self._regions()
+
+    def repose(self, out):
+        """bring the arms down from MakeHuman's A-pose (about 45 degrees out) to `out` (radians from hanging
+        straight down) before anything is built, so the clothes are cut on arms near where they will be posed:
+        skinning a sleeve made on an A-pose down to the sides bunches the shoulders up like pads. The shoulder
+        drops with it (a quarter of the turn on the clavicle). The skin is moved by its own weights; the
+        skeleton's rest stays rotation-free (heads and tails moved), so the rig works unchanged"""
+        from scipy.spatial.transform import Rotation as Rot
+        idx = {b['name']: i for i, b in enumerate(self.bones)}
+        kids = {}
+        for b in self.bones: kids.setdefault(b['parent'], []).append(b['name'])
+        def below(n):
+            out_ = [n]
+            for k in kids.get(n, []): out_ += below(k)
+            return out_
+        M = np.tile(np.eye(4), (len(self.bones), 1, 1))
+        def rot_about(R, c):
+            m = np.eye(4); m[:3, :3] = R; m[:3, 3] = c - R @ c; return m
+        for sd, sg in (('L', 1), ('R', -1)):
+            ua = np.asarray(self.J0[f'upperarm01.{sd}']['head']); wr = np.asarray(self.J0[f'wrist.{sd}']['head'])
+            d0 = (wr - ua) / np.linalg.norm(wr - ua)
+            fwd = d0[2]                                           # keep the arm's lean forward
+            d1 = np.array([sg * np.sin(out), -np.cos(out), 0.0]); d1[2] = fwd * 0.5; d1 /= np.linalg.norm(d1)
+            ax = np.cross(d0, d1); ang = np.arcsin(min(1.0, np.linalg.norm(ax))); ax /= np.linalg.norm(ax) + 1e-12
+            Rc = Rot.from_rotvec(ax * ang * 0.25).as_matrix(); Ra = Rot.from_rotvec(ax * ang * 0.75).as_matrix()
+            cl = np.asarray(self.J0[f'clavicle.{sd}']['head'])
+            Mc = rot_about(Rc, cl)
+            for n in below(f'clavicle.{sd}'): M[idx[n]] = Mc
+            ua2 = (Mc @ np.append(ua, 1))[:3]
+            Ma = rot_about(Ra, ua2) @ Mc
+            for n in below(f'upperarm01.{sd}'): M[idx[n]] = Ma
+        # the skin: linear blend of the bones' moves
+        W = self.W; s_ = W.sum(1, keepdims=True); s_[s_ == 0] = 1; Wn = W / s_
+        Vh = np.concatenate([self.V, np.ones((len(self.V), 1))], 1)
+        out_v = np.zeros_like(self.V)
+        moved = np.where(np.abs(M - np.eye(4)).sum((1, 2)) > 1e-9)[0]
+        rest_w = 1 - Wn[:, moved].sum(1)
+        out_v += self.V * rest_w[:, None]
+        for b in moved: out_v += (Vh @ M[b].T)[:, :3] * Wn[:, b:b + 1]
+        self.V = out_v
+        for i, b in enumerate(self.bones):
+            b['head'] = (M[i] @ np.append(b['head'], 1))[:3]; b['tail'] = (M[i] @ np.append(b['tail'], 1))[:3]
+
+    # bone-group membership per vertex
+    def grp(self, pred):
+        idx = [i for i, b in enumerate(self.bones) if pred(b['name'])]
+        return self.W[:, idx].sum(1)
+
+    def _regions(self):
+        n = lambda *ks: (lambda s: any(s.startswith(k) for k in ks))
+        self.armL = self.grp(lambda s: s.endswith('.L') and n('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal')(s))
+        self.armR = self.grp(lambda s: s.endswith('.R') and n('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal')(s))
+        self.hand = self.grp(n('wrist', 'finger', 'metacarpal'))
+        self.legL = self.grp(lambda s: s.endswith('.L') and n('upperleg', 'lowerleg', 'foot', 'toe')(s))
+        self.legR = self.grp(lambda s: s.endswith('.R') and n('upperleg', 'lowerleg', 'foot', 'toe')(s))
+        self.foot = self.grp(n('foot', 'toe'))
+        self.headw = self.grp(lambda s: s in ('head', 'jaw') or n('eye', 'levator', 'oculi', 'orbicularis', 'oris', 'risorius', 'temporalis', 'tongue', 'special0')(s))
+        self.neckw = self.grp(n('neck'))
+        V = self.V
+        def along(a, b, P):
+            a = np.asarray(a); d = np.asarray(b) - a; return ((P - a) @ d) / (d @ d)
+        J = self.J
+        self.tArmL = along(J['upperarm01.L']['head'], J['wrist.L']['head'], V)
+        self.tArmR = along(J['upperarm01.R']['head'], J['wrist.R']['head'], V)
+        self.tLegL = along(J['upperleg01.L']['head'], J['foot.L']['head'], V)
+        self.tLegR = along(J['upperleg01.R']['head'], J['foot.R']['head'], V)
+        self.arm = np.maximum(self.armL, self.armR); self.leg = np.maximum(self.legL, self.legR)
+        self.tArm = np.where(V[:, 0] > 0, self.tArmL, self.tArmR)
+        self.tLeg = np.where(V[:, 0] > 0, self.tLegL, self.tLegR)
+        self.torso = np.clip(1 - self.arm - self.leg - self.headw - self.neckw, 0, 1)
+        self.neckY = J['neck01']['head'][1]; self.hipY = J['upperleg01.L']['head'][1]
+        self.waistY = J['spine04']['head'][1] if 'spine04' in J else self.hipY + 1.0
+        self.headC = (J['head']['head'] + J['head']['tail']) / 2
+
+    def bodyv(self):
+        return np.unique(self.T)
+
+    def form(self):
+        """the dress form: the body with its small forms smoothed away (nipples, navel, ribs, knuckles of the
+        spine, the dip between the breasts), keeping its volume (Taubin smoothing: no shrinking). Cloth is laid
+        over this, not over the skin"""
+        if not hasattr(self, '_form'):
+            P = self.V.copy(); mv = np.zeros(len(P), bool); mv[self.bodyv()] = True
+            mv &= (self.headw < 0.5) & (self.hand < 0.5)
+            # the chest first: nipples and the cleft between the breasts smoothed right away (cloth spans them)
+            br = self.grp(lambda n: n.startswith('breast')); mb = mv & (br > 0.05)
+            P = laplace(P, self.edges, mb, it=40, lam=0.5)
+            for _ in range(int(self.spec.get('form_smooth', 120))):
+                P = laplace(P, self.edges, mv, it=1, lam=0.5); P = laplace(P, self.edges, mv, it=1, lam=-0.53)
+            # then the larger forms cloth never follows (the point of the breast, the navel, the lines of the
+            # ribs and the belly): a Gaussian average over the surface in space (not over the mesh's edges,
+            # which crowd round the nipples and the navel), moved along the normal only, on the torso
+            from scipy.spatial import cKDTree
+            sig = float(self.spec.get('form_sigma', 0.16)); tw = np.clip((0.6 - np.maximum(self.arm, self.leg)) / 0.3, 0, 1) * mv
+            idx = np.where(tw > 0)[0]
+            for _ in range(2):
+                N = vnormals(P, self.T); kd = cKDTree(P[idx])
+                # each point weighted by the area it stands for (the mesh is far denser at the nipples)
+                tri = P[self.T]; ta = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1) / 6
+                va = np.zeros(len(P)); np.add.at(va, self.T.reshape(-1), np.repeat(ta, 3))
+                nb = kd.query_ball_point(P[idx], 2.5 * sig)
+                Pn = P.copy()
+                for a, lst in zip(idx, nb):
+                    Q = P[idx[lst]]; w = np.exp(-((Q - P[a]) ** 2).sum(1) / (2 * sig * sig)) * va[idx[lst]]
+                    avg = (Q * w[:, None]).sum(0) / w.sum()
+                    n = (N[idx[lst]] * w[:, None]).sum(0); n /= np.linalg.norm(n) + 1e-12   # the normal, averaged the same way
+                    Pn[a] = P[a] + n * (((avg - P[a]) @ n) * tw[a])
+                P = Pn
+            P = laplace(P, self.edges, mb, it=10, lam=0.5)     # the crowded triangles at the nipples, evened out
+            self._form = (P, vnormals(P, self.T))
+        return self._form
+
+    def tube(self, P, sel, joints, t_ref, t_lo, ease, taper=0.0, amount=1.0, pct=85):
+        """cloth round a limb that hangs as a tube: past t_lo (0 at the first joint, 1 at the last, along the
+        limb's bent axis through `joints`) each point is pushed out from the axis to at least the radius the
+        cloth has at t_ref plus `ease`, narrowing by `taper` per unit of t; so a trouser leg falls straight from
+        the knee and a sleeve does not cling to the forearm"""
+        J = [np.asarray(j, np.float64) for j in joints]
+        seg = [np.linalg.norm(J[i + 1] - J[i]) for i in range(len(J) - 1)]; tot = sum(seg)
+        best = np.full(len(P), np.inf); T = np.zeros(len(P)); AX = np.zeros_like(P)
+        acc = 0.0
+        for i in range(len(J) - 1):
+            a, d = J[i], J[i + 1] - J[i]
+            u = np.clip(((P - a) @ d) / (d @ d), -0.3 if i == 0 else 0, 1.3 if i == len(J) - 2 else 1)
+            ax = a + u[:, None] * d; dist = np.linalg.norm(P - ax, axis=1)
+            m = dist < best; best[m] = dist[m]; AX[m] = ax[m]; T[m] = (acc + u[m] * seg[i]) / tot
+            acc += seg[i]
+        rad = P - AX; r = best + 1e-9
+        near = sel & (np.abs(T - t_ref) < 0.05)
+        if not near.any(): return P
+        rr = np.percentile(r[near], pct)
+        want = (rr + ease) * (1 - taper * np.clip(T - t_ref, 0, None))
+        k = np.clip((T - t_lo) / 0.12, 0, 1) * amount
+        rn = np.maximum(r, r * (1 - k) + want * k)
+        P = P.copy(); P[sel] = AX[sel] + rad[sel] * (rn[sel] / r[sel])[:, None]
+        return P
+
+    def clear(self, P, gap, it=4):
+        """push cloth points out until each is at least `gap` outside the body (along the body's normals
+        near it): smoothing shrinks cloth over bumps (breasts, shoulder blades, knees), and this puts it back on
+        top of them, so the cloth spans the hollows and never shows skin through it"""
+        from scipy.spatial import cKDTree
+        if not hasattr(self, '_kd'):
+            bv = self.bodyv(); self._kdv = bv; F = self.form()[0]; self._kd = cKDTree(F[bv])
+        F, FN = self.form(); BV = F[self._kdv]; BN = FN[self._kdv]
+        P = P.copy(); g = np.broadcast_to(np.asarray(gap, np.float64), (len(P),))
+        for _ in range(it):
+            d, j = self._kd.query(P, k=10)
+            s = ((P[:, None, :] - BV[j]) * BN[j]).sum(-1)              # height over each nearby body point
+            lat = np.sqrt(np.maximum(d ** 2 - s ** 2, 0))
+            need = np.where(lat < 0.25, g[:, None] - s, -1e9)           # only body points nearly under this one
+            k = need.argmax(1); amt = need[np.arange(len(P)), k]
+            mv = amt > 0
+            P[mv] += BN[j[mv, k[mv]]] * amt[mv, None]
+        return P
+
+    # ----- a garment cut cleanly from the body: the region where field > 0, its edges cut exactly on field = 0
+    def cut(self, field, attrs):
+        """the body triangles where field > 0, clipped along field = 0 (new vertices on the cut edges, every
+        attribute interpolated). attrs: {name: (N,) or (N, k) array}. Returns (attrs of the piece, tris, the
+        piece's index into the body for vertices that are body vertices else -1, boundary flag)"""
+        T = self.T; f = field
+        pos = f[T] > 0; anyp = pos.any(1); full = pos.all(1)
+        Ts = T[anyp]; ps = pos[anyp]
+        used = np.unique(Ts[ps]); rm = -np.ones(len(f), np.int64); rm[used] = np.arange(len(used))
+        out = {k: [np.asarray(v)[used]] for k, v in attrs.items()}
+        src = [used.copy()]
+        n = len(used); emap = {}
+        def ev(a, b):
+            nonlocal n
+            key = (a, b) if a < b else (b, a)
+            if key in emap: return emap[key]
+            t = f[a] / (f[a] - f[b])
+            for k, v in attrs.items():
+                v = np.asarray(v); out[k].append((v[a] + t * (v[b] - v[a]))[None])
+            src.append(np.array([-1])); emap[key] = n; n += 1
+            return emap[key]
+        tris = [rm[Ts[ps.all(1)]]]
+        extra = []
+        for tri, pp in zip(Ts[~ps.all(1)], ps[~ps.all(1)]):
+            k = int(pp.sum()); i = int(np.argmax(pp != (k == 2)))     # the odd one out
+            a, b, c = tri[i], tri[(i + 1) % 3], tri[(i + 2) % 3]
+            if k == 1:                       # a inside alone
+                extra.append([rm[a], ev(a, b), ev(a, c)])
+            else:                            # a outside alone
+                ab, ac = ev(a, b), ev(a, c)
+                extra += [[ab, rm[b], rm[c]], [ab, rm[c], ac]]
+        if extra: tris.append(np.array(extra, np.int64))
+        A = {k: np.concatenate(v) for k, v in out.items()}
+        Tl = np.concatenate(tris)
+        bset = np.zeros(n, bool)
+        for L in boundary_loops(Tl): bset[L] = True
+        return A, Tl, np.concatenate(src), bset
+
+    def garment(self, name, kind, color, field, offset, rough=0.85, smooth=12, hide=True, rim=0.05, extra_off=None,
+                shape=None, taper=None, clear=True, double=False, gap_k=0.7, min_off=0.008, post_smooth=0):
+        """a garment (or hair, or brows) over the region field > 0: laid on the dress form, offset by its
+        thickness (+ extra_off(P)), smoothed with its cut edges held, shaped (shape(P, A)), kept clear of the
+        body, with a turned hem; the body under it removed"""
+        Fm, FN = self.form()
+        attrs = {'F': Fm, 'N': FN, 'V': self.V, 'W': self.W, 'arm': self.arm, 'leg': self.leg, 'hand': self.hand, 'foot': self.foot,
+                 'headw': self.headw, 'tArm': self.tArm, 'tLeg': self.tLeg, 'f': field}
+        A, Tl, src, bset = self.cut(field, attrs)
+        Nn = A['N'] / (np.linalg.norm(A['N'], axis=1, keepdims=True) + 1e-9)
+        off = np.full(len(A['F']), offset, np.float64)
+        if extra_off is not None: off = off + extra_off(A['V'])
+        ed = neighbours(Tl, len(A['F']))
+        if taper:
+            dist = np.full(len(off), np.inf); dist[bset] = 0
+            el = np.linalg.norm(A['F'][ed[:, 0]] - A['F'][ed[:, 1]], axis=1)
+            for _ in range(200):
+                nd = np.full(len(off), np.inf); np.minimum.at(nd, ed[:, 0], dist[ed[:, 1]] + el)
+                nd = np.minimum(nd, dist)
+                if np.allclose(nd, dist): break
+                dist = nd
+            k = np.clip(dist / taper, 0, 1); k = k * k * (3 - 2 * k)
+            off = min_off + (off - min_off) * k
+        P = A['F'] + Nn * off[:, None]
+        if smooth: P = laplace(P, ed, ~bset, it=smooth, lam=0.5)
+        if shape is not None: P = shape(P, A)
+        if post_smooth: P = laplace(P, ed, ~bset, it=post_smooth, lam=0.5)     # the shaped cloth evened out
+        if clear: P = self.clear(P, np.maximum(off * gap_k, min_off))
+        # the cut edges run smooth (a hem is a clean line, not the zigzag of the triangles it crosses)
+        for L in boundary_loops(Tl):
+            if len(L) < 6: continue
+            L = np.array(L)
+            for _ in range(int(self.spec.get('hem_smooth', 16))): P[L] = 0.5 * P[L] + 0.25 * (np.roll(P[L], 1, 0) + np.roll(P[L], -1, 0))
+        Wt = cloth_weights(A['W'])
+        verts = [P]; tris = [Tl]; wts = [Wt]
+        if rim:
+            Nl = vnormals(P, Tl)
+            for L in boundary_loops(Tl):
+                k0 = sum(len(v) for v in verts)
+                verts.append(P[L] - Nl[L] * rim); wts.append(Wt[L])
+                nL = len(L)
+                for a in range(nL):
+                    b = (a + 1) % nL
+                    tris.append(np.array([[L[a], L[b], k0 + b], [L[a], k0 + b, k0 + a]]))
+        Vall = np.concatenate(verts); Tall = np.concatenate(tris)
+        sm = np.zeros(len(Vall), bool); sm[:len(P)] = True
+        Nall = smooth_normals(Vall, Tall, float(self.spec.get('normal_sigma', 0.05)), sm) if kind.startswith('cloth') else None
+        self.parts.append(dict(name=name, kind=kind, color=color, rough=rough, V=Vall, T=Tall, W=np.concatenate(wts), double=double, N=Nall))
+        if hide:
+            # body triangles wholly inside, less a ring round the cut, go
+            ins = field > 0
+            cross = self.T[(ins[self.T].any(1)) & ~(ins[self.T].all(1))]
+            ring = np.zeros(len(field), bool); ring[cross.reshape(-1)] = True
+            e = self.edges; nb = ring.copy(); nb[e[ring[e[:, 0]], 1]] = True
+            self.body_keep &= ~((ins & ~nb)[self.T].all(1))
+        return A
+
+    # ----- a garment: the body's surface over a region, offset and hemmed
+    def shell(self, name, kind, color, mask_f, offset, rough=0.85, smooth=6, hide=True, rim=0.06, snap=None, extra_off=None, swell=None, clear=True, taper=None, shape=None, on_form=True):
+        """mask_f(V) -> float per vertex (> 0 inside). offset in body units (dm). snap(i, P) -> P moved to the cut."""
+        V = self.V; T = self.T
+        inside = mask_f(V) > 0
+        sel = inside[T].all(1)
+        if not sel.any(): return
+        Ts = T[sel]; used = np.unique(Ts); remap = -np.ones(len(V), np.int64); remap[used] = np.arange(len(used))
+        if on_form: Fm, FN = self.form(); P = Fm[used].copy(); Nn = FN[used].copy()
+        else: P = V[used].copy(); Nn = self.N[used].copy()
+        off = np.full(len(used), offset, np.float64)
+        if extra_off is not None: off = off + extra_off(V[used])
+        Tl = remap[Ts]
+        ed = neighbours(Tl, len(P))
+        bl = boundary_loops(Tl); bset = np.zeros(len(P), bool)
+        for L in bl: bset[L] = True
+        if taper:
+            # the edge comes down to the skin (a hairline, not a helmet): the offset grows with the distance in
+            # from the boundary, measured over the surface
+            dist = np.full(len(P), np.inf); dist[bset] = 0
+            el = np.linalg.norm(P[ed[:, 0]] - P[ed[:, 1]], axis=1)
+            for _ in range(60):
+                nd = np.full(len(P), np.inf); np.minimum.at(nd, ed[:, 0], dist[ed[:, 1]] + el)
+                nd = np.minimum(nd, dist)
+                if np.allclose(nd, dist): break
+                dist = nd
+            k = np.clip(dist / taper, 0, 1); k = k * k * (3 - 2 * k)
+            off = 0.012 + (off - 0.012) * k
+        P = P + Nn * off[:, None]
+        if snap is not None:
+            for i in np.where(bset)[0]: P[i] = snap(used[i], P[i])
+        # smooth the cloth: removes the body's small forms (navel, collarbones, knuckles of the spine), keeps the hems still
+        if smooth: P = laplace(P, ed, ~bset, it=smooth, lam=0.5)
+        if swell is not None: P = P + vnormals(P, Tl) * swell(P)[:, None]
+        if shape is not None: P = shape(P, used)
+        if clear: P = self.clear(P, off * 0.7 if not taper else np.maximum(off * 0.7, 0.008))
+        Wt = self.W[used]
+        verts = [P]; tris = [Tl]; wts = [Wt]
+        # a turned hem: each boundary loop is extruded inward toward the body, so the edge has thickness
+        if rim:
+            Nl = vnormals(P, Tl)
+            base = len(P)
+            for L in bl:
+                k0 = sum(len(v) for v in verts)
+                inner = P[L] - Nl[L] * rim
+                verts.append(inner); wts.append(Wt[L])
+                n = len(L)
+                for a in range(n):
+                    b = (a + 1) % n
+                    tris.append(np.array([[L[a], L[b], k0 + b], [L[a], k0 + b, k0 + a]]))
+        Pv = np.concatenate(verts); Tt = np.concatenate(tris); Wv = np.concatenate(wts)
+        self.parts.append(dict(name=name, kind=kind, color=color, rough=rough, V=Pv, T=Tt, W=Wv))
+        if hide:
+            # body faces wholly under the cloth (shrunk by one ring) go
+            ins2 = inside.copy()
+            bnd_body = used[bset]
+            ins2[bnd_body] = False
+            for a, b in self.edges:
+                pass
+            ring = np.zeros(len(V), bool); ring[bnd_body] = True
+            nb = np.zeros(len(V), bool); e = self.edges; nb[e[ring[e[:, 0]], 1]] = True
+            ins2[nb] = False
+            self.body_keep &= ~ins2[T].all(1)
+        return used
+
+    # ------------------------------------------------------------ clothes
+    def armlen(self, sd):
+        return np.linalg.norm(np.asarray(self.J['wrist.' + sd]['head']) - self.J['upperarm01.' + sd]['head'])
+
+    def leglen(self, sd):
+        return np.linalg.norm(np.asarray(self.J['foot.' + sd]['head']) - self.J['upperleg01.' + sd]['head'])
+
+    def top(self, o):
+        sleeve = float(o.get('sleeve', 0.4)); hem = o.get('hem', -0.15); color = o.get('color', '#5c6f86')
+        neck = o.get('neck', 'crew'); off = float(o.get('fit', 0.06)); kind = o.get('kind', 'cloth:cotton')
+        J = self.J; hipY = self.hipY; neckY = self.neckY; V = self.V
+        hemY = hipY + hem
+        nC = J['neck01']['head']
+        def neck_cut(P):
+            # crew: a ring round the base of the neck, lower in front; v: a V down the chest; collar: higher
+            dz = P[:, 2] - nC[2]; dx = np.abs(P[:, 0])
+            front = np.clip(dz / 1.0, 0, 1)
+            if neck == 'v': y = neckY - 0.25 - float(o.get('v_depth', 1.0)) * front * np.clip(1 - dx / 0.6, 0, 1)
+            elif neck == 'collar': y = neckY - 0.02 - 0.5 * front * np.clip(1 - dx / 0.45, 0, 1)
+            elif neck == 'hood': y = neckY + 0.2 - 0.3 * front
+            else: y = neckY - 0.12 - 0.4 * front * np.clip(1 - (dx / 0.85) ** 2, 0, 1)
+            return y
+        # the region, as a signed distance (dm): the neckline, the hem, the sleeve ends, never the head or hands
+        f = np.minimum(neck_cut(V) - V[:, 1], V[:, 1] - hemY)
+        La = self.armlen('L')
+        f = np.where(self.arm > 0.35, np.minimum(f, (sleeve - self.tArm) * La), f)
+        f = np.minimum(f, (0.25 - self.hand) * 4)
+        f = np.where(self.headw > 0.3, -1.0, f)
+        f = np.where((self.leg > 0.95), np.minimum(f, -0.01), f)
+        loose = float(o.get('loose', 0.5))
+        chestY = J['spine02']['head'][1] if 'spine02' in J else neckY - 1.2
+        def extra(P):
+            return loose * 0.12 * np.clip((chestY - P[:, 1]) / 1.6, 0, 1)
+        hang = float(o.get('hang', 0.55)); sease = float(o.get('sleeve_ease', 0.1))
+        def shape(P, A):
+            # sleeves hang as tubes from the upper arm
+            for sd, xs in (('L', A['V'][:, 0] > 0), ('R', A['V'][:, 0] <= 0)):
+                sel = xs & (A['arm'] > 0.5)
+                P = self.tube(P, sel, [J['upperarm01.' + sd]['head'], J['lowerarm01.' + sd]['head'], J['wrist.' + sd]['head']], 0.3, 0.2, sease, taper=float(o.get('sleeve_taper', 0.7)), pct=55)
+            # a long sleeve ends in a cuff gathered round the wrist (a knit's rib, a shirt's buttoned band),
+            # not in the open end of a tube
+            if sleeve > 0.6:
+                for sd, xs in (('L', A['V'][:, 0] > 0), ('R', A['V'][:, 0] <= 0)):
+                    a0 = np.asarray(J['lowerarm01.' + sd]['head']); a1 = np.asarray(J['wrist.' + sd]['head']); d = a1 - a0
+                    u = np.clip(((P - a0) @ d) / (d @ d), 0, 1.2)[:, None]; ax = a0 + u * d
+                    uf = np.clip(((A['F'] - a0) @ d) / (d @ d), 0, 1.2)[:, None]; rF = np.linalg.norm(A['F'] - (a0 + uf * d), axis=1)
+                    q = P - ax; r = np.linalg.norm(q, axis=1) + 1e-9
+                    k = np.clip((A['tArm'] - (sleeve - float(o.get('cuff', 0.09)))) / 0.05, 0, 1); k = k * k * (3 - 2 * k)
+                    k = k * (xs & (A['arm'] > 0.5))
+                    # one radius for the whole cuff (the wrist's own, at the cuff), so the thumb's root or a
+                    # stray body vertex under the hem never pushes a flap of the band out
+                    band = (k > 0.5) & np.isfinite(rF)
+                    want = (np.median(rF[band]) if band.sum() > 8 else rF) + off * 1.4
+                    rn = r + k * (want - r)
+                    P = P.copy(); P = ax + q * (rn / r)[:, None] * k[:, None] + (P - ax) * (1 - k[:, None])
+            # the body of the garment spans the hollows of the torso as cloth does: round each level it is a
+            # string round the body (the convex hull of the slice: across the cleft between the breasts, the
+            # spine, the small of the back), and down each side it falls straight from what stands out most
+            # (the bust, the shoulder blades) instead of tucking in under it (the upper envelope along the
+            # height). `hang` 0 hugs, 1 is fully taut
+            tor = (A['arm'] < 0.3) & (A['headw'] < 0.2) & (P[:, 1] < neckY - 0.35)
+            if tor.sum() > 50:
+                P = P.copy(); P[tor] = self.drape(P[tor], neckY - float(o.get('drape_top', 0.7)), hug=float(o.get('hug', 0.0)), hang=hang)
+            return P
+        A = self.garment(o.get('name', 'top'), kind, color, f, off, rough=o.get('rough', 0.88), extra_off=extra,
+                         smooth=int(o.get('smooth', 40)), shape=shape, rim=float(o.get('rim', 0.05)), post_smooth=int(o.get('post_smooth', 6)))
+        if neck == 'collar': self.collar(o, color, kind)
+        if neck == 'v' and o.get('lapels'): self.lapels(o, color, kind)
+        return A
+
+    def drape(self, P, topY, hug=0.08, hang=0.8, nb=96, dy=0.06):
+        """cloth round a torso, P (n, 3) the torso part of a garment: each horizontal slice pushed out to its
+        convex hull (less `hug` of the gap kept, so the cloth still shows the form under it a little), then,
+        below topY, along each direction from the torso's axis, out to the upper envelope of those radii
+        down the height (blended by `hang`): it falls from the bust and the shoulder blades"""
+        from scipy.spatial import ConvexHull
+        c = np.array([0.0, np.median(P[:, 2])])
+        y0, y1 = P[:, 1].min(), P[:, 1].max(); ns = max(2, int((y1 - y0) / dy) + 1)
+        si = np.clip(((P[:, 1] - y0) / dy).astype(int), 0, ns - 1)
+        q = P[:, [0, 2]] - c; r = np.linalg.norm(q, axis=1) + 1e-9; th = np.arctan2(q[:, 0], q[:, 1])
+        ang = np.linspace(-np.pi, np.pi, nb, endpoint=False) + np.pi / nb
+        D = np.stack([np.sin(ang), np.cos(ang)], 1)
+        H = np.full((ns, nb), np.nan)
+        for k in range(ns):
+            m = si == k
+            if m.sum() < 6: continue
+            Q = q[m]
+            try: hull = ConvexHull(Q)
+            except Exception: continue
+            # the radius of the hull along each direction: the ray from the axis to the hull's edge
+            E = hull.equations                      # n.x + d <= 0 inside
+            den = D @ E[:, :2].T                    # (nb, faces)
+            with np.errstate(divide='ignore', invalid='ignore'):
+                t = np.where(den > 1e-9, -E[:, 2][None] / den, np.inf)
+            H[k] = t.min(1)
+        # fill gaps (slices with too few points) from neighbours
+        for k in range(ns):
+            if np.isnan(H[k]).all():
+                j = [i for i in range(ns) if not np.isnan(H[i]).all()]
+                if j: H[k] = H[min(j, key=lambda i: abs(i - k))]
+        H = np.where(np.isfinite(H), H, np.nan)
+        ys = y0 + (np.arange(ns) + 0.5) * dy
+        # down each direction: the upper envelope of the radius over the height below topY (a concave majorant,
+        # so a straight fall from the widest point and a straight span between two that stand out)
+        G = H.copy()
+        below = ys < topY
+        for b in range(nb):
+            col = H[:, b]; ok = below & np.isfinite(col)
+            idx = np.where(ok)[0]
+            if len(idx) < 3: continue
+            pts = [(ys[i], col[i]) for i in idx]
+            hull = []
+            for p in pts:                           # upper hull, monotone chain
+                while len(hull) >= 2 and ((hull[-1][0] - hull[-2][0]) * (p[1] - hull[-2][1]) - (hull[-1][1] - hull[-2][1]) * (p[0] - hull[-2][0])) >= 0:
+                    hull.pop()
+                hull.append(p)
+            hx, hy = np.array(hull).T
+            env = np.interp(ys[idx], hx, hy)
+            G[idx, b] = col[idx] + hang * (env - col[idx])
+        # each point's target radius: bilinear in (height, direction)
+        fy = np.clip((P[:, 1] - y0) / dy - 0.5, 0, ns - 1); k0 = np.floor(fy).astype(int); k1 = np.minimum(k0 + 1, ns - 1); wy = fy - k0
+        fb = (th + np.pi) / (2 * np.pi) * nb - 0.5; b0 = np.floor(fb).astype(int) % nb; b1 = (b0 + 1) % nb; wb = fb - np.floor(fb)
+        def g(k, bb): return G[k, bb]
+        # a little blur over neighbouring slices and directions: the cloth is one smooth sheet
+        for _ in range(6):
+            Gp = np.pad(G, ((1, 1), (0, 0)), mode='edge')
+            G = 0.25 * Gp[:-2] + 0.5 * Gp[1:-1] + 0.25 * Gp[2:]
+            G = 0.25 * np.roll(G, 1, 1) + 0.5 * G + 0.25 * np.roll(G, -1, 1)
+        want = (g(k0, b0) * (1 - wb) + g(k0, b1) * wb) * (1 - wy) + (g(k1, b0) * (1 - wb) + g(k1, b1) * wb) * wy
+        want = np.where(np.isfinite(want), want, r)
+        rn = np.maximum(r, r + (1 - hug) * (want - r))
+        out = P.copy(); out[:, 0] = c[0] + q[:, 0] * rn / r; out[:, 2] = c[1] + q[:, 1] * rn / r
+        return out
+
+    def collar(self, o, color, kind):
+        """a shirt collar on the neckline of the garment just built: a stand that rises close round the neck,
+        then the fall turned down over it to lie on the shoulders, open at the throat with its two points"""
+        part = self.parts[-1]; P = part['V']; Wt = part['W']; T = part['T']
+        loops = boundary_loops(T)
+        L = np.array(max(loops, key=lambda l: P[l, 1].mean()))       # the neckline: the highest loop
+        ring = P[L]; c = ring.mean(0)
+        q = ring - c; az = np.arctan2(q[:, 0], q[:, 2])
+        o_ = np.argsort(az); L = L[o_]; ring = ring[o_]; q = q[o_]; az = az[o_]
+        # start the strip at the back so the opening (az near 0, the front) falls between its two ends
+        st = np.argmin(np.abs(np.abs(az) - np.pi)); idx = np.roll(np.arange(len(L)), -st)
+        L = L[idx]; ring = ring[idx]; q = q[idx]; az = az[idx]
+        az = np.unwrap(az)
+        if az[-1] < az[0]: L = L[::-1]; ring = ring[::-1]; q = q[::-1]; az = az[::-1]
+        out = q.copy(); out[:, 1] = 0; out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-9
+        up = np.array([0, 1.0, 0])
+        hs = float(o.get('collar_stand', 0.28)); hf = float(o.get('collar_fall', 0.36))
+        # the neck's radius a stand's height up
+        nv = (self.neckw > 0.5) & (self.headw < 0.5)
+        yy = ring[:, 1].mean() + hs
+        sel = nv & (np.abs(self.V[:, 1] - yy) < 0.12)
+        nr = np.median(np.linalg.norm((self.V[sel] - c)[:, [0, 2]], axis=1)) if sel.sum() > 5 else 0.5
+        rh = np.linalg.norm(q[:, [0, 2]], axis=1)
+        front = np.clip(np.cos(az), 0, 1)
+        # the throat stays open: the stand is lower in front and the collar's two ends stop short of the middle
+        h1 = hs * (1 - 0.45 * front ** 2)
+        r1 = c + out * np.minimum(rh, nr + 0.05)[:, None] + up * (ring[:, 1] - c[1] + h1)[:, None]
+        r2 = r1 + out * 0.035 + up * 0.012
+        tip = 0.16 * np.clip((front - 0.8) / 0.2, 0, 1)                  # the collar points, longer in front
+        r3 = r2 + out * (0.13 + 0.06 * front)[:, None] - up * (h1 + hf * 0.55 + tip)[:, None] + np.array([0, 0, 1.0]) * (0.05 * front + tip * 0.3)[:, None]
+        # smooth each row along the neckline: the ring's vertices sit unevenly, and a collar that follows them
+        # exactly shows teeth along its edge
+        def sm(R, k=4):
+            R = R.copy()
+            for _ in range(k): R[1:-1] = 0.25 * R[:-2] + 0.5 * R[1:-1] + 0.25 * R[2:]
+            return R
+        r1, r2, r3 = sm(r1), sm(r2), sm(r3, 8)
+        rows = [ring + out * 0.005, r1, r2, r3]
+        keep = np.abs(np.angle(np.exp(1j * az))) > float(o.get('collar_gap', 0.22))     # the opening at the throat
+        n = len(L); Pn = np.concatenate(rows); Wn = np.concatenate([Wt[L]] * 4)
+        tris = []
+        for r in range(3):
+            for a in range(n - 1):
+                b = a + 1
+                if not (keep[a] and keep[b]): continue
+                i0 = r * n; i1 = (r + 1) * n
+                tris += [[i0 + a, i0 + b, i1 + b], [i0 + a, i1 + b, i1 + a]]
+        self.parts.append(dict(name='collar', kind=kind, color=color, rough=part['rough'], V=Pn, T=np.array(tris), W=Wn, double=True))
+
+    def lapels(self, o, color, kind):
+        """the lapels of a coat or jacket: down each side of its V the cloth folds back on itself, a band lying
+        on the chest that is widest at the notch under the collar and narrows to nothing where the coat
+        closes; round the back of the neck it is the collar, standing a little. Width o['lapels'] (dm)."""
+        part = self.parts[-1]; P = part['V']; Wt = part['W']; T = part['T']
+        loops = boundary_loops(T)
+        L = np.array(max(loops, key=lambda l: P[l, 1].mean()))
+        ring = P[L]; c = ring.mean(0)
+        az = np.arctan2(ring[:, 0] - c[0], ring[:, 2] - c[2])
+        # start at the back of the neck, run round to the back again, so the V's bottom is mid-strip
+        st = np.argmin(np.abs(np.abs(az) - np.pi)); idx = np.roll(np.arange(len(L)), -st)
+        L = L[idx]; ring = ring[idx]; az = np.unwrap(az[idx])
+        if az[-1] < az[0]: L = L[::-1]; ring = ring[::-1]; az = az[::-1]
+        Nl = vnormals(P, T)
+        width = float(o['lapels']); y_top = ring[:, 1].max(); y_bot = ring[:, 1].min()
+        t = np.clip((y_top - ring[:, 1]) / max(y_top - y_bot, 1e-6), 0, 1)
+        front = np.clip(np.cos(az), 0, 1)
+        # the lapel's width down the V: rises to the notch, then tapers to the closing point
+        w = width * np.where(front > 0.35, np.clip(t / 0.18, 0.45, 1) * np.clip((1 - t) / 0.7, 0, 1), 0.55)
+        side = np.sign(ring[:, 0]); side[side == 0] = 1
+        from scipy.spatial import cKDTree
+        kd = cKDTree(P)
+        # out across the chest (in front), or down over the shoulders (round the back)
+        lat = np.stack([side * front, -(1 - front), np.zeros_like(front)], 1)
+        lat /= np.linalg.norm(lat, axis=1, keepdims=True) + 1e-9
+        def smooth(A, k):                                                    # along the strip, ends held
+            A = A.copy()
+            for _ in range(k): A[1:-1] = 0.25 * A[:-2] + 0.5 * A[1:-1] + 0.25 * A[2:]
+            return A
+        # the fold line: the V's cut edge (a zigzag of the coat's triangles) smoothed, and set a little in over
+        # the opening so it covers the teeth of the cut
+        Nr = smooth(Nl[L], 6); Nr /= np.linalg.norm(Nr, axis=1, keepdims=True) + 1e-9
+        fold = smooth(ring, 10) - lat * 0.03
+        inner = fold + Nr * 0.07
+        # the outer edge: out across the coat by the lapel's width, laid on the coat's surface (projected onto
+        # its tangent plane at the nearest point, not snapped to a vertex, which makes a saw edge)
+        tgt = fold + lat * w[:, None]
+        _, ni = kd.query(tgt)
+        No = smooth(Nl[ni], 8); No /= np.linalg.norm(No, axis=1, keepdims=True) + 1e-9
+        tgt = tgt - ((tgt - P[ni]) * No).sum(1, keepdims=True) * No
+        outer = smooth(tgt, 12) + No * 0.085
+        mid = 0.5 * (inner + outer) + 0.5 * (Nr + No) * 0.03                # a soft roll along the fold
+        rows = [inner, mid, outer]
+        n = len(L); Pn = np.concatenate(rows)
+        W0 = smooth(Wt[L].astype(np.float64), 6); W1 = smooth(Wt[ni].astype(np.float64), 10)       # skinned as smoothly as it is shaped
+        Wn = np.concatenate([W0, 0.5 * (W0 + W1), W1])
+        tris = []
+        for r in range(2):
+            for a in range(n - 1):
+                b = a + 1; i0 = r * n; i1 = (r + 1) * n
+                tris += [[i0 + a, i0 + b, i1 + b], [i0 + a, i1 + b, i1 + a]]
+        self.parts.append(dict(name='lapels', kind=kind, color=o.get('lapel_color', color), rough=part['rough'], V=Pn, T=np.array(tris), W=Wn, double=True))
+
+    def bottoms(self, o):
+        length = float(o.get('length', 0.97)); color = o.get('color', '#2f3d56'); waist = o.get('waist', 0.35)
+        off = float(o.get('fit', 0.07)); kind = o.get('kind', 'cloth:denim')
+        J = self.J; V = self.V
+        topY = self.hipY + waist
+        Ll = self.leglen('L')
+        f = topY - V[:, 1]
+        f = np.where(self.leg > 0.3, np.minimum(f, (length - self.tLeg) * Ll), f)
+        f = np.where((self.torso > 0.3) & (V[:, 1] < self.hipY - 2.5), -1.0, f)
+        f = np.minimum(f, (0.3 - self.foot) * 4)
+        f = np.where((self.arm > 0.3) | (self.headw > 0.3), -1.0, f)
+        # the leg of the trousers: from the knee down it falls straight (as wide as at the knee, plus ease),
+        # not following the calf in; o.straight 0 for tights, 1 for a straight leg
+        straight = float(o.get('straight', 1.0)); ease = float(o.get('ease', 0.05))
+        def shape(P, A):
+            for sd, xs in (('L', A['V'][:, 0] > 0), ('R', A['V'][:, 0] <= 0)):
+                sel = xs & (A['leg'] > 0.3) & (A['tLeg'] > 0.3)
+                P = self.tube(P, sel, [J['upperleg01.' + sd]['head'], J['lowerleg01.' + sd]['head'], J['foot.' + sd]['head']], 0.5, 0.42, ease, taper=0.15, amount=straight)
+            return P
+        return self.garment(o.get('name', 'trousers'), kind, color, f, off, rough=o.get('rough', 0.9), smooth=int(o.get('smooth', 24)), shape=shape, double=True)
+
+    def under_coat(self):
+        """under an outer layer (a jacket, a coat, a sweater over a shirt), the inner layer is cut away wherever
+        the outer one lies close over it: only what shows (the V of the chest, the collar, the cuffs past the
+        sleeves) is kept, so a raised arm or a twist never pushes the shirt out through the layer over it"""
+        from scipy.spatial import cKDTree
+        outer_names = ('top', 'jacket', 'coat', 'frockcoat', 'lapels')
+        fore = np.array([any(k in b['name'] for k in ('lowerarm', 'wrist', 'finger', 'metacarpal')) for b in self.bones])
+        for i, p in enumerate(self.parts):
+            if p['name'] not in ('top', 'collar') or len(p['T']) == 0: continue
+            outs = [q for q in self.parts[i + 1:] if q['name'] in outer_names and len(q['T'])]
+            if not outs: continue
+            Q = np.concatenate([q['V'] for q in outs])
+            d, j = cKDTree(Q).query(p['V'])
+            # covered: the outer layer lies over the vertex, out along its normal (near the edge of a V the
+            # nearest outer point is off to the side, and the shirt there shows)
+            Cv = Q[j] - p['V']
+            Nv = vnormals(p['V'], p['T'])
+            covered = (d < 0.3) & ((Cv * Nv).sum(1) > 0.85 * d)
+            keep = ~covered[p['T']].all(1)
+            p['T'] = p['T'][keep]
+            # what is kept but lies near under the outer edge sinks a little toward the body, so the outer edge
+            # stays on top when a shoulder lifts (not at the cuffs, which show past the sleeve)
+            near = (d < 0.4) & ((Cv * Nv).sum(1) > 0.3 * d) & (p['W'][:, fore].sum(1) < 0.2)
+            p['V'] = p['V'] - Nv * (0.06 * near)[:, None]
+
+    def skirt(self, o):
+        """a skirt: the body's hips plus a cone that hangs to `length` (fraction of the leg)"""
+        color = o.get('color', '#6b3a3a'); length = float(o.get('length', 0.45)); topY = self.hipY + float(o.get('waist', 0.3))
+        J = self.J; V = self.V
+        # waist ring from the body
+        if o.get('ring', True):
+            self.bottoms({'name': 'skirt-top', 'length': 0.12, 'waist': o.get('waist', 0.3), 'color': color, 'kind': o.get('kind', 'cloth:wool'), 'fit': 0.07})
+        # cone
+        knee = (J['lowerleg01.L']['head'][1] + J['lowerleg01.R']['head'][1]) / 2
+        hipY = self.hipY; y0 = hipY + float(o.get('top', -0.6)); y1 = hipY + (knee - hipY) * length * 2.0
+        segs = 64; rows = 10
+        hipsel = (np.abs(V[:, 1] - y0) < 0.15) & (self.headw < 0.1) & (self.arm < 0.1)
+        cx = 0.0; cz = V[hipsel, 2].mean() if hipsel.any() else 0.1
+        ease = float(o.get('ease', 0.1))
+        rx = np.abs(V[hipsel, 0]).max() + ease if hipsel.any() else 1.8
+        rz = (V[hipsel, 2].max() - V[hipsel, 2].min()) / 2 + ease if hipsel.any() else 1.2
+        flare = float(o.get('flare', 0.35))
+        P = []; Wt = []
+        pelvis = self.bix['root']; ulL = self.bix['upperleg01.L']; ulR = self.bix['upperleg01.R']
+        # an opening at the front (a coat's skirts), radians each side, widening toward the hem: the sheet runs
+        # from one edge of the opening round the back to the other, so each front edge is a smooth line
+        gap = float(o.get('open', 0.0))
+        cols = segs if gap <= 0 else segs + 1
+        for r in range(rows + 1):
+            u = r / rows; y = y0 + (y1 - y0) * u; k = 1 + flare * u; g = gap * u
+            for s in range(cols):
+                a = 2 * math.pi * s / segs if gap <= 0 else g + (2 * math.pi - 2 * g) * s / segs
+                x = math.sin(a) * rx * k; z = cz + math.cos(a) * rz * k * (1 + 0.15 * u)
+                P.append([x, y, z])
+                w = np.zeros(len(self.bones), np.float32)
+                side = ulL if x > 0 else ulR
+                sw = min(0.6, u * 0.8) * min(1, abs(x) / (rx * 0.5))
+                w[pelvis] = 1 - sw; w[side] = sw
+                Wt.append(w)
+        P = np.array(P)
+        # the cone clears the body (and the trousers that will lie on it): at each row and angle it stands at
+        # least `clear` (dm) outside the furthest point of the hips and thighs in that direction
+        body = (self.headw < 0.1) & (self.arm < 0.1) & (V[:, 1] < y0 + 0.2) & (V[:, 1] > y1 - 0.2)
+        if body.any():
+            Q = V[body]; qa = np.arctan2(Q[:, 0] / rx, (Q[:, 2] - cz) / rz); qr = np.hypot(Q[:, 0] / rx, (Q[:, 2] - cz) / rz)
+            clr = float(o.get('clear', 0.18)) / max(rx, rz)
+            pa = np.arctan2(P[:, 0] / rx, (P[:, 2] - cz) / rz); pr = np.hypot(P[:, 0] / rx, (P[:, 2] - cz) / rz)
+            need = np.zeros(len(P))
+            for i in range(len(P)):
+                m = (np.abs(Q[:, 1] - P[i, 1]) < 0.2) & (np.abs(np.angle(np.exp(1j * (qa - pa[i])))) < 0.12)
+                if m.any(): need[i] = qr[m].max() + clr
+            grow = np.maximum(1, need / np.maximum(pr, 1e-6))
+            for _ in range(3):                                # spread the push a little round the ring, no dents
+                g2 = grow.reshape(rows + 1, cols); g2 = np.maximum(g2, (np.roll(g2, 1, 1) + np.roll(g2, -1, 1)) / 2 * 0.98)
+                grow = g2.reshape(-1)
+            P[:, 0] *= grow; P[:, 2] = cz + (P[:, 2] - cz) * grow
+        T = []
+        for r in range(rows):
+            for s in range(segs):
+                a = r * cols + s; b = r * cols + (s + 1) % cols
+                T += [[a, a + cols, b], [b, a + cols, b + cols]]
+        T = np.array(T); Wt = np.array(Wt)
+        self.parts.append(dict(name='skirt', kind=o.get('kind', 'cloth:wool'), color=color, rough=0.9, V=P, T=T, W=Wt, double=True))
+        # hide the thighs above the hem (they are inside the cone)
+        hide = (self.leg > 0.3) & (V[:, 1] > y1 + 0.25)
+        self.body_keep &= ~hide[self.T].all(1)
+
+    def shoes(self, o):
+        """a shoe lofted round the foot: measured from the foot itself (heel to toe, its width and the height of
+        its instep at each station), a rounded-rectangle section, a flat sole of its own colour, lace bars on a
+        sneaker; rigid on the foot bone. o.style sneaker | shoe | boot, o.color, o.sole, o.accent, o.laces"""
+        style = o.get('style', 'boot' if o.get('boot') else 'sneaker')
+        color = np.array(hexc(o.get('color', '#e8e4dc'))); sole = np.array(hexc(o.get('sole', '#efece6' if style == 'sneaker' else '#1c1714')))
+        laces = np.array(hexc(o.get('laces', o.get('color', '#e8e4dc')))); accent = o.get('accent')
+        J = self.J; V = self.V
+        ground = V[self.bodyv(), 1].min()
+        sole_t = {'sneaker': 0.32, 'shoe': 0.18, 'boot': 0.3}[style]
+        allV = []; allT = []; allW = []; allC = []
+        for sd in ('L', 'R'):
+            side = (V[:, 0] > 0) if sd == 'L' else (V[:, 0] <= 0)
+            fv = side & (self.foot > 0.45) & (V[:, 1] < J['foot.' + sd]['head'][1] + 0.3)
+            F = V[fv]; ank = J['foot.' + sd]['head']
+            z0, z1 = F[:, 2].min() - 0.1, F[:, 2].max() + (0.16 if style != 'shoe' else 0.2)
+            n = 36; m = 40; rows = []
+            fb = self.bix['foot.' + sd]
+            for i in range(n + 1):
+                u = i / n; z = z0 + (z1 - z0) * u
+                sl = F[np.abs(F[:, 2] - z) < 0.18]
+                if len(sl) < 3: sl = F[np.argsort(np.abs(F[:, 2] - z))[:12]]
+                cx = (sl[:, 0].max() + sl[:, 0].min()) / 2
+                w = (sl[:, 0].max() - sl[:, 0].min()) / 2 + 0.1
+                top = sl[:, 1].max() + 0.1
+                if style == 'boot': top = max(top, ank[1] + 0.9 * np.clip((0.55 - u) / 0.25, 0, 1))
+                else:
+                    collar = ank[1] - (0.3 if style == 'sneaker' else 0.45)
+                    kk = np.clip((0.45 - u) / 0.2, 0, 1); top = max(top, collar * kk + top * (1 - kk))
+                # the ends close round: the toe lower and narrower, the heel rounded
+                e = (1 - np.clip(abs(2 * u - 1), 0, 1) ** 3.5) ** 0.35        # round at both ends, full in between
+                et = np.clip(np.sin(np.pi * u) ** 0.25, 0, 1)
+                yb = ground - sole_t * (1.0 if u > 0.02 else 0.9)
+                toe = np.clip((u - 0.72) / 0.28, 0, 1)
+                yt = yb + (top - yb) * (1 - 0.45 * toe ** 1.5) * et + 0.02
+                w = w * (0.2 + 0.8 * e) if u > 0.5 else w * (0.45 + 0.55 * e)
+                yc = (yt + yb) / 2; hh = (yt - yb) / 2
+                ring = []
+                for j in range(m):
+                    th = 2 * np.pi * j / m; c, s_ = np.cos(th), np.sin(th)
+                    px = cx + w * np.sign(c) * abs(c) ** 0.55
+                    py = yc + hh * np.sign(s_) * abs(s_) ** (0.4 if s_ < 0 else 0.8)
+                    ring.append([px, py, z])
+                rows.append(ring)
+            P = np.array(rows).reshape(-1, 3)
+            Tt = []
+            for i in range(n):
+                for j in range(m):
+                    a_ = i * m + j; b_ = i * m + (j + 1) % m
+                    Tt += [[a_, b_, a_ + m], [b_, b_ + m, a_ + m]]
+            # caps at heel and toe
+            for i, flip in ((0, True), (n, False)):
+                c_ = len(P); P = np.vstack([P, P[i * m:(i + 1) * m].mean(0)])
+                for j in range(m):
+                    a_ = i * m + j; b_ = i * m + (j + 1) % m
+                    Tt.append([c_, b_, a_] if flip else [c_, a_, b_])
+            Tt = np.array(Tt)
+            # outward winding check: flip if the normals point in
+            Nt = np.cross(P[Tt[:, 1]] - P[Tt[:, 0]], P[Tt[:, 2]] - P[Tt[:, 0]]); cen = P.mean(0)
+            if (Nt * (P[Tt].mean(1) - cen)).sum() < 0: Tt = Tt[:, ::-1]
+            C = np.tile(color, (len(P), 1))
+            C[P[:, 1] < ground - sole_t + (0.3 if style == 'sneaker' else 0.17)] = sole
+            if style == 'sneaker':
+                # lace bars across the instep, and a side stripe in the accent colour
+                zz = (P[:, 2] - z0) / (z1 - z0); up = P[:, 1] > ground + 0.55
+                xx = np.abs(P[:, 0] - P[:, 0].mean())
+                bar = up & (zz > 0.42) & (zz < 0.78) & (xx < 0.22) & (np.sin(zz * 2 * np.pi * 7) > 0.55)
+                C[bar] = laces * 0.92
+                if accent:
+                    st = (np.abs(P[:, 1] - (ground + 0.25)) < 0.1) & (zz > 0.25) & (zz < 0.7) & (xx > 0.3)
+                    C[st] = hexc(accent)
+            W = np.zeros((len(P), len(self.bones)), np.float32); W[:, fb] = 1
+            k = sum(len(v) for v in allV)
+            allV.append(P); allT.append(Tt + k); allW.append(W); allC.append(C)
+        kind = 'leather' if style in ('shoe', 'boot') else 'cloth:canvas'
+        self.parts.append(dict(name='shoes', kind=o.get('kind', kind), color='#ffffff', rough=0.7, V=np.concatenate(allV), T=np.concatenate(allT), W=np.concatenate(allW), C=np.concatenate(allC)))
+        # the foot inside the shoe goes
+        hide = (self.foot > 0.2) & (V[:, 1] < max(J['foot.L']['head'][1], J['foot.R']['head'][1]) + (0.9 if style == 'boot' else -0.1))
+        self.body_keep &= ~hide[self.T].all(1)
+
+    # ------------------------------------------------------------ hair
+    def hair(self, o):
+        style = o.get('style', 'short'); color = o.get('color', '#2b211b')
+        if style == 'bald': return
+        if self.proxy('hair/' + style, color, rough=0.7, gain=float(o.get('gain', 1.0)), name='hair'): return
+        V = self.V; C = self.headC; J = self.J
+        eyeY = (J['eye.L']['head'][1] + J['eye.R']['head'][1]) / 2
+        p = V - C
+        az = np.arctan2(p[:, 0], p[:, 2])               # 0 = front, ±pi = back
+        fr = np.cos(az)                                  # 1 front, -1 back
+        hl = float(o.get('hairline', 0.0))
+        # the hairline: high on the forehead, down to the temples, over the ears, at the nape behind
+        front_y = eyeY + 0.54 + hl; side_y = eyeY + 0.1; back_y = eyeY - 0.75 * float(o.get('nape', 1.0))
+        if style == 'crop': side_y += 0.1; back_y += 0.25
+        fc = np.clip((fr - 0.45) / 0.5, 0, 1) ** 0.8          # the forehead's line runs level, then turns down at the temples
+        yline = np.where(fr > 0, front_y * fc + side_y * (1 - fc), side_y * (1 + fr) + back_y * (-fr))
+        f = V[:, 1] - yline
+        f = np.minimum(f, (self.headw + self.neckw - 0.4) * 4)
+        f = np.minimum(f, V[:, 1] - (eyeY - 1.3))
+        # the ears stay clear
+        for sg in (1, -1):
+            band = (self.headw > 0.5) & (np.abs(V[:, 1] - (eyeY - 0.2)) < 0.3) & (np.abs(V[:, 2] - C[2]) < 0.5) & (V[:, 0] * sg > 0)
+            if band.any():
+                i = np.argmax(V[band, 0] * sg); ec = V[band][i] + np.array([-sg * 0.1, 0, 0])
+                f = np.minimum(f, np.linalg.norm((V - ec) * np.array([1, 0.8, 1.1]), axis=1) - 0.42)
+        vol = float(o.get('volume', 1.0))
+        th = {'short': 0.2, 'crop': 0.07, 'bob': 0.18, 'long': 0.18, 'bun': 0.08}.get(style, 0.12) * vol
+        side_th = {'short': 0.07, 'crop': 0.04}.get(style, th * 0.7)
+        def extra(P):
+            q = P - C
+            top = np.clip((q[:, 1] - 0.2) / 0.9, 0, 1)
+            fwd = np.clip(np.cos(np.arctan2(q[:, 0], q[:, 2])), 0, 1)
+            return side_th + (th - side_th) * top * (0.7 + 0.3 * fwd) - th * 0.5
+        self.garment('hair', 'hair', color, f, th * 0.5, rough=0.8, extra_off=extra, smooth=16, rim=0, hide=False,
+                     taper=float(o.get('taper', 0.35)), clear=True, gap_k=0.85)
+        # the hairline is not a hard edge: the hair thins to the skin over the last few millimetres
+        part = self.parts[-1]; Ph, Th = part['V'], part['T']
+        ed = neighbours(Th, len(Ph)); dist = np.full(len(Ph), np.inf)
+        for L in boundary_loops(Th): dist[L] = 0
+        el = np.linalg.norm(Ph[ed[:, 0]] - Ph[ed[:, 1]], axis=1)
+        for _ in range(100):
+            nd = np.full(len(Ph), np.inf); np.minimum.at(nd, ed[:, 0], dist[ed[:, 1]] + el); nd = np.minimum(nd, dist)
+            if np.allclose(nd, dist): break
+            dist = nd
+        k = np.clip(dist / float(o.get('fade', 0.12)), 0, 1); k = k * k * (3 - 2 * k)
+        skin = np.array(hexc(self.spec.get('skin', '#c69076'))); hc = np.array(hexc(color))
+        part['C'] = hc * k[:, None] + (0.55 * hc + 0.45 * skin) * (1 - k[:, None]); part['color'] = '#ffffff'
+        if style in ('bob', 'long'):
+            self._drape(o, None, color)
+        if style == 'bun':
+            top = C + np.array([0, 0.55, -0.95]); r = 0.4
+            self._sphere('bun', 'hair', color, top, r, self.bix['head'], sx=1.05, sy=0.85, sz=0.9)
+
+    def beard(self, o):
+        """a short or full beard and its moustache, built like the hair: a shell over the cheeks, the jaw, the
+        chin and (for a full beard) the throat, thicker where a beard grows thick (the chin and under it),
+        thinning to the skin along its edges (the cheek line, the sideburns), with the lips left clear; the
+        moustache a second, thinner shell over the upper lip. Colour fades toward the skin at the edges."""
+        style = o.get('style', 'full'); color = o.get('color', '#2b211b')
+        if style not in ('short', 'full'): return
+        V = self.V; C = self.headC; J = self.J
+        eyeY = (J['eye.L']['head'][1] + J['eye.R']['head'][1]) / 2
+        mouth = np.asarray(J['oris01']['head'] if 'oris01' in J else C - np.array([0, 0.9, -0.8]))
+        p = V - C; fr = np.cos(np.arctan2(p[:, 0], p[:, 2]))
+        full = style == 'full'; length = float(o.get('length', 1.0 if full else 0.4))
+        # the upper edge: low on the cheek in front (a line from the corner of the moustache up to the
+        # sideburn), up to the ear's top in front of it
+        # the cheek line: from the sideburn in front of the ear it runs down across the cheek to the corner
+        # of the moustache, a little above the mouth's corner; the moustache (its own shell) covers the lip
+        cf = np.clip((fr - 0.2) / 0.62, 0, 1) ** 0.85
+        top_front = mouth[1] + (0.28 if full else 0.12) * float(o.get('cheek', 1.0))
+        y_top = (eyeY - 0.12) * (1 - cf) + top_front * cf
+        f = y_top - V[:, 1]
+        f = np.minimum(f, (fr + 0.2) * 2)                                   # nothing behind the ear
+        f = np.minimum(f, (self.headw + self.neckw - 0.4) * 4)
+        neckY = self.neckY
+        f = np.minimum(f, V[:, 1] - (neckY - (0.15 if full else -0.35)))   # how far down the throat it grows
+        f = np.where((self.neckw > 0.4) & (fr < 0.3), -1.0, f)               # the back of the neck stays clear
+        # the lips stay clear
+        e = np.sqrt(((V[:, 0] - mouth[0]) / 0.22) ** 2 + ((V[:, 1] - mouth[1] + 0.05) / 0.075) ** 2)
+        if not full or o.get('lips'): f = np.where(fr > 0.6, np.minimum(f, (e - 1) * 0.3), f)   # a full beard hides them
+        th = (0.3 if full else 0.07) * float(o.get('volume', 1.0))
+        def extra(P):
+            q = P - C; frp = np.clip(np.cos(np.arctan2(q[:, 0], q[:, 2])), 0, 1)
+            low = np.clip((mouth[1] - P[:, 1]) / 0.9, 0, 1)                   # thick at the chin and below it
+            return th * (0.35 + 0.65 * low * (0.4 + 0.6 * frp)) * (0.6 + 0.4 * length) - th * 0.5
+        def shape(P, A):
+            if not full: return P
+            # a full beard hangs: below the chin it falls forward and down off the throat, as a mass
+            q = P - C; frp = np.clip(np.cos(np.arctan2(q[:, 0], q[:, 2])), 0, 1)
+            low = np.clip((mouth[1] - 0.35 - P[:, 1]) / 0.8, 0, 1)
+            P = P.copy(); P[:, 2] += 0.75 * length * low * frp; P[:, 1] -= 0.9 * length * low * frp ** 2
+            return P
+        self.garment('beard', 'hair:beard', color, f, th * 0.5, rough=0.85, extra_off=extra, shape=shape, smooth=20, rim=0, hide=False,
+                     taper=0.18, clear=True, gap_k=0.85)
+        self._fade_edge(self.parts[-1], color, 0.1)
+        # the moustache: over the upper lip, from under the nose to the corners of the mouth, a little past them
+        dx = np.abs(V[:, 0] - mouth[0])
+        fm = np.minimum.reduce([V[:, 1] - (mouth[1] + 0.06 - 0.12 * np.clip(dx / 0.3, 0, 1) ** 2),
+                                (mouth[1] + 0.3) - V[:, 1], 0.36 - dx, (fr - 0.7) * 2])
+        self.garment('moustache', 'hair:beard', color, fm, 0.06, rough=0.85, smooth=10, rim=0, hide=False, taper=0.06, clear=True, gap_k=0.85)
+        self._fade_edge(self.parts[-1], color, 0.05)
+
+    def _fade_edge(self, part, color, fade):
+        """a hair shell's colour fades toward the skin over its last few millimetres, so its edge is not a line"""
+        Ph, Th = part['V'], part['T']
+        ed = neighbours(Th, len(Ph)); dist = np.full(len(Ph), np.inf)
+        for L in boundary_loops(Th): dist[L] = 0
+        el = np.linalg.norm(Ph[ed[:, 0]] - Ph[ed[:, 1]], axis=1)
+        for _ in range(100):
+            nd = np.full(len(Ph), np.inf); np.minimum.at(nd, ed[:, 0], dist[ed[:, 1]] + el); nd = np.minimum(nd, dist)
+            if np.allclose(nd, dist): break
+            dist = nd
+        k = np.clip(dist / fade, 0, 1); k = k * k * (3 - 2 * k)
+        skin = np.array(hexc(self.spec.get('skin', '#c69076'))); hc = np.array(hexc(color))
+        part['C'] = hc * k[:, None] + (0.55 * hc + 0.45 * skin) * (1 - k[:, None]); part['color'] = '#ffffff'
+
+    def brows(self):
+        """brows as a thin raised strip of hair over each eye, thick at the inner end, tapering out"""
+        s = self.spec; V = self.V; J = self.J
+        color = s.get('brows', (s.get('hair') or {}).get('color', '#3a2a20'))
+        f = np.full(len(V), -1.0)
+        k = float(s.get('brow_thickness', 1.7))
+        for sd in ('L', 'R'):
+            e = J['eye.' + sd]['head']; sg = 1 if sd == 'L' else -1
+            u = (V[:, 0] - e[0]) * sg                              # out from the nose
+            yc = e[1] + 0.235 + 0.05 * np.clip((u + 0.15) / 0.4, 0, 1) - 0.1 * np.clip((u - 0.22) / 0.22, 0, 1) ** 2
+            thick = k * 0.042 * (1.0 - 0.6 * np.clip((u + 0.15) / 0.55, 0, 1))
+            fs = np.minimum.reduce([thick - np.abs(V[:, 1] - yc), (u + 0.17) * 0.5, (0.42 - u) * 0.5])
+            fs = np.where((V[:, 2] > e[2] - 0.35) & (self.headw > 0.5), fs, -1.0)
+            f = np.maximum(f, fs)
+        self.garment('brows', 'hair', color, f, 0.006, rough=0.85, smooth=2, rim=0, hide=False, taper=0.03, clear=False, min_off=0.002)
+        # hairs, not a painted bar: the edges fade into the skin
+        part = self.parts[-1]; Ph, Th = part['V'], part['T']
+        ed = neighbours(Th, len(Ph)); dist = np.full(len(Ph), np.inf)
+        for L in boundary_loops(Th): dist[L] = 0
+        el = np.linalg.norm(Ph[ed[:, 0]] - Ph[ed[:, 1]], axis=1)
+        for _ in range(60):
+            nd = np.full(len(Ph), np.inf); np.minimum.at(nd, ed[:, 0], dist[ed[:, 1]] + el); nd = np.minimum(nd, dist)
+            if np.allclose(nd, dist): break
+            dist = nd
+        k = np.clip(dist / 0.025, 0, 1); k = k * k * (3 - 2 * k)
+        skin = np.array(hexc(s.get('skin', '#c69076'))); hc = np.array(hexc(color))
+        part['C'] = hc * (0.35 + 0.65 * k[:, None]) + skin * (0.65 * (1 - k[:, None])); part['color'] = '#ffffff'
+
+    def _sphere(self, name, kind, color, c, r, bone, sx=1, sy=1, sz=1, segs=24):
+        P = []; T = []
+        for i in range(segs + 1):
+            th = math.pi * i / segs
+            for j in range(segs):
+                ph = 2 * math.pi * j / segs
+                P.append([c[0] + r * sx * math.sin(th) * math.cos(ph), c[1] + r * sy * math.cos(th), c[2] + r * sz * math.sin(th) * math.sin(ph)])
+        for i in range(segs):
+            for j in range(segs):
+                a = i * segs + j; b = i * segs + (j + 1) % segs
+                T += [[a, b, a + segs], [b, b + segs, a + segs]]
+        W = np.zeros((len(P), len(self.bones)), np.float32); W[:, bone] = 1
+        self.parts.append(dict(name=name, kind=kind, color=color, rough=0.8, V=np.array(P), T=np.array(T), W=W))
+
+    def _drape(self, o, used, color):
+        """hair that falls: the lower edge of the cap swept down to `length` (dm below the eyes), pushed clear of the face, neck and shoulders"""
+        part = self.parts[-1]; P = part['V']; T = part['T']
+        J = self.J; C = self.headC
+        eyeY = (J['eye.L']['head'][1] + J['eye.R']['head'][1]) / 2
+        L = float(o.get('length', 1.6 if o.get('style') == 'bob' else 3.2))
+        loops = boundary_loops(T[: len(T)])
+        # the outer boundary loop of the cap (the longest)
+        loop = max(loops, key=len)
+        ring = P[loop]
+        q = ring - C; az = np.arctan2(q[:, 0], q[:, 2])
+        # the face stays open: points at the front keep to the hairline
+        front = np.cos(az) > 0.35
+        bodyP = self.V[self.bodyv()]
+        rows = 9; newP = []; newW = []; base = len(P)
+        hb = self.bix['head']; nb = self.bix['neck01']; sp = self.bix['spine01']
+        for r in range(1, rows + 1):
+            u = r / rows
+            row = ring.copy()
+            drop = np.where(front, 0.0, 1.0) * (ring[:, 1] - (eyeY - L)) * u
+            # the side strands frame the face: they fall too, but start further back
+            sidef = (np.cos(az) > 0.35) & (np.abs(np.sin(az)) > 0.55)
+            drop = np.where(sidef, (ring[:, 1] - (eyeY - L * 0.85)) * u, drop)
+            row[:, 1] -= drop
+            # outward from the head's axis, more as it falls (volume), then clear of the body
+            rad = row[:, [0, 2]] - C[[0, 2]]; rl = np.linalg.norm(rad, axis=1, keepdims=True) + 1e-6
+            row[:, [0, 2]] += rad / rl * (0.08 + 0.25 * u * float(o.get('volume', 1.0)))
+            newP.append(row)
+            w = np.zeros((len(row), len(self.bones)), np.float32)
+            yy = row[:, 1]
+            k = np.clip((self.neckY - yy) / 1.0, 0, 1)
+            w[:, hb] = 1 - k * 0.7; w[:, nb] = k * 0.4; w[:, sp] = k * 0.3
+            newW.append(w)
+        Q = np.concatenate(newP)
+        # push clear of the body (nearest body point within 0.35 dm -> out along the offset)
+        for _ in range(2):
+            for i in range(0, len(Q), 512):
+                blk = Q[i:i + 512]
+                d = ((blk[:, None, :] - bodyP[None, ::3, :]) ** 2).sum(-1)
+                j = d.argmin(1); near = bodyP[::3][j]; dist = np.sqrt(d[np.arange(len(blk)), j])
+                push = np.clip(0.3 - dist, 0, None)
+                dirv = blk - near; dirv /= np.linalg.norm(dirv, axis=1, keepdims=True) + 1e-6
+                Q[i:i + 512] = blk + dirv * push[:, None]
+        n = len(loop); Tn = []
+        prev = np.array(loop)
+        for r in range(rows):
+            cur = base + r * n + np.arange(n)
+            for a in range(n):
+                b = (a + 1) % n
+                if front[a] and front[b] and not ((np.abs(np.sin(az[a])) > 0.55) and (np.abs(np.sin(az[b])) > 0.55)): continue
+                Tn += [[prev[a], prev[b], cur[b]], [prev[a], cur[b], cur[a]]]
+            prev = cur
+        part['V'] = np.concatenate([P, Q]); part['W'] = np.concatenate([part['W'], np.concatenate(newW)])
+        part['T'] = np.concatenate([T, np.array(Tn, np.int64).reshape(-1, 3)]); part['double'] = True
+
+    # ------------------------------------------------------------ face paint (vertex colours on the skin)
+    def skin_colors(self):
+        s = self.spec; V = self.V; J = self.J
+        skin = np.array(hexc(s.get('skin', '#c69076'))); lips = np.array(hexc(s.get('lips', '#a5625a')))
+        brow = np.array(hexc(s.get('brows', (s.get('hair') or {}).get('color', '#3a2a20'))))
+        C = np.tile(skin, (len(V), 1))
+        # warmth: ears, nose, cheeks, knuckles a little redder; under the jaw and the soles a little paler
+        oris = self.grp(lambda n: n.startswith('oris'))
+        cheek = self.grp(lambda n: n.startswith('risorius') or n.startswith('levator'))
+        lipm = np.clip((oris - 0.55) / 0.3, 0, 1)
+        # the lips are the part of the oris region in front of the teeth and not the skin round them: the
+        # mouth's red sits within a narrow band of the mouth line
+        mouth = J['oris01']['head'] if 'oris01' in J else self.headC
+        ml = np.clip(1 - np.abs(V[:, 1] - mouth[1] - 0.0) / 0.2, 0, 1) * np.clip(1 - np.abs(V[:, 0]) / 0.33, 0, 1)
+        lipm = lipm * (ml > 0.05)
+        C = C * (1 - 0.6 * lipm[:, None]) + lips * 0.6 * lipm[:, None]
+        red = np.array([0.85, 0.45, 0.4])
+        C = C * (1 - 0.1 * cheek[:, None]) + red * skin * 1.4 * 0.1 * cheek[:, None]
+        # brows: an arc over each eye
+        for sd in ('L', 'R'):
+            e = J['eye.' + sd]['head']
+            dx = (V[:, 0] - e[0]); sgn = 1 if sd == 'L' else -1
+            u = dx * sgn                                   # out from the nose
+            yc = e[1] + 0.27 + 0.04 * np.clip(u / 0.25, -1, 1) - 0.09 * np.clip((u - 0.2) / 0.25, 0, 1) ** 2
+            thick = 0.065 * np.clip(1 - (u + 0.05) / 0.6, 0.35, 1)
+            inb = (u > -0.27) & (u < 0.55) & (V[:, 2] > e[2] - 0.4) & (np.abs(V[:, 1] - yc) < thick)
+            k = np.clip(1 - np.abs(V[:, 1] - yc) / thick, 0, 1) * np.clip((u + 0.27) / 0.08, 0, 1) * np.clip((0.55 - u) / 0.12, 0, 1)
+            k = k * k * (3 - 2 * k)                       # a soft edge, as hairs thin out
+            k = k * inb * float(s.get('brow_strength', 0.15))
+            C = C * (1 - k[:, None]) + brow * k[:, None]
+        # stubble or a beard shadow
+        b = s.get('beard')
+        if b and b.get('style') == 'stubble':
+            jaw = self.grp(lambda n: n == 'jaw')
+            under = (V[:, 1] < mouth[1] + 0.12) & (V[:, 1] > self.neckY + 0.05) & (V[:, 2] > self.headC[2] - 0.35)
+            k = np.clip(jaw * 1.2, 0, 1) * under * 0.32
+            bc = np.array(hexc(b.get('color', '#2b211b')))
+            C = C * (1 - k[:, None]) + bc * k[:, None]
+        return C
+
+    # ------------------------------------------------------------ eyes
+    def eyes(self):
+        m = mh(); ev = m['eye_verts']; ef = m['eye_faces']; euv = m['eye_uv']; eft = m['eye_ftex']
+        refs = m['eye_refs']               # base vertex index per eye vertex (single-reference fitting)
+        P = self.V[refs].copy()
+        W = self.W[refs].copy()
+        # unweld by uv: one vertex per (v, vt) pair
+        pairs = {}; Pv = []; UV = []; Wv = []; T = []
+        for f, ft in zip(ef, eft):
+            idx = []
+            for v, t in zip(f, ft):
+                k = (int(v), int(t))
+                if k not in pairs:
+                    pairs[k] = len(Pv); Pv.append(P[v]); UV.append(euv[t]); Wv.append(W[v])
+                idx.append(pairs[k])
+            if len(idx) == 4: T += [[idx[0], idx[1], idx[2]], [idx[0], idx[2], idx[3]]]
+            else: T.append(idx[:3])
+        self.parts.append(dict(name='eyes', kind='eye', color='#ffffff', rough=0.35, V=np.array(Pv), T=np.array(T), W=np.array(Wv), UV=np.array(UV), tex='eye'))
+
+    def proxy(self, asset, color, rough=0.75, gain=1.0, name=None):
+        """a MakeHuman proxy (hair, eyebrows, eyelashes) fitted to this body: each vertex is a weighted sum of
+        three body vertices plus an offset scaled by the body's own size, skinned with their weights; its
+        texture (alpha cards of strands) recoloured to `color`. False when the asset is not packed."""
+        X = proxies()
+        if asset not in X.get('names', []): return False
+        g = lambda f: X[f'{asset}:{f}']
+        refs, w, off, sc, sci = g('refs').astype(np.int64), g('w').astype(np.float64), g('off').astype(np.float64), g('sc'), g('sci')
+        V = self.V
+        s = np.array([abs(V[sci[2 * a], a] - V[sci[2 * a + 1], a]) / sc[a] if sc[a] else 1.0 for a in range(3)])
+        P = (V[refs] * w[..., None]).sum(1) + off * s
+        W = (self.W[refs] * w[..., None]).sum(1)
+        F, FT, UVs = g('F'), g('FT'), g('UV')
+        pairs = {}; Pv = []; UV = []; Wv = []; T = []
+        for f, ft in zip(F, FT):
+            q = []
+            for v, t in zip(f, ft):
+                k = (int(v), int(t))
+                if k not in pairs: pairs[k] = len(Pv); Pv.append(P[v]); UV.append(UVs[t]); Wv.append(W[v])
+                q.append(pairs[k])
+            T.append([q[0], q[1], q[2]])
+            if f[3] != f[2] and f[3] != f[0]: T.append([q[0], q[2], q[3]])
+        self.parts.append(dict(name=name or asset.split('/')[0], kind='hair', color='#ffffff', rough=rough, V=np.array(Pv), T=np.array(T, np.int64),
+                               W=np.array(Wv), UV=np.array(UV), png=tint_png(g('png'), color, gain), alpha=0.35, double=True))
+        return True
+
+    def scalp(self, C):
+        """under a hair proxy the scalp takes the hair's colour, so the gaps between strands read as hair, not skin"""
+        hp = [p for p in self.parts if p['name'] == 'hair' and p.get('png') is not None]
+        if not hp: return C
+        from PIL import Image
+        from io import BytesIO
+        from scipy.spatial import cKDTree
+        hc = np.array(hexc((self.spec.get('hair') or {}).get('color', '#2b211b')))
+        # where the hair really covers: points spread over every card (a card is a large quad, so its corners
+        # alone leave its middle uncovered), kept where the card's texture is strand, not cut-out
+        H = hp[0]; P, T, UV = H['V'], H['T'], H['UV']
+        al = np.asarray(Image.open(BytesIO(bytes(H['png']))).convert('RGBA'))[..., 3]
+        hgt, wid = al.shape
+        b = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1/3, 1/3, 1/3], [2/3, 1/6, 1/6], [1/6, 2/3, 1/6], [1/6, 1/6, 2/3],
+                      [.5, .5, 0], [0, .5, .5], [.5, 0, .5]])
+        S = np.einsum('kj,tjc->tkc', b, P[T]).reshape(-1, 3)
+        U = np.einsum('kj,tjc->tkc', b, UV[T]).reshape(-1, 2)
+        px = np.clip((U[:, 0] % 1) * (wid - 1), 0, wid - 1).astype(int); py = np.clip((1 - U[:, 1] % 1) * (hgt - 1), 0, hgt - 1).astype(int)
+        S = S[al[py, px] > 90]
+        idx = np.where(self.headw + self.neckw > 0.3)[0]
+        d = cKDTree(S).query(self.V[idx])[0]
+        # what lies under the cards, fading out past the hairline (so the line between hair and forehead is
+        # soft, as fine hairs thin out). Hair darker than the skin tints the scalp toward the hair; grey or fair
+        # hair only shades it a little, so a light head of hair never turns the temples ashen. The fade is wide
+        # and eased (about 2 cm): on the face's coarse mesh a narrow one is a single row of vertices, a cut line.
+        lum = lambda c: float(np.dot(np.asarray(c, float), [0.2126, 0.7152, 0.0722]))
+        sk = C[idx]
+        if lum(hc) < lum(sk.mean(0)):
+            k = np.clip(1 - (d - 0.06) / 0.2, 0, 1) ** 1.6 * 0.8; tgt = 0.35 * sk + 0.65 * hc * 0.85
+        else:
+            k = np.clip(1 - (d - 0.05) / 0.14, 0, 1) ** 1.6 * 0.5; tgt = sk * 0.8
+        C = C.copy(); C[idx] = sk * (1 - k[:, None]) + tgt * k[:, None]
+        return C
+
+    def skin_detail(self):
+        """the fine detail of one of MakeHuman's CC0 skin textures (pores, the creases of the lids and lips, the
+        mottling of real skin) as a map to multiply the painted skin colours by: the texture over its own
+        blurred self, so its own tone and hue drop out. Stored /1.6 (a texture holds 0..1), the material's
+        factor puts it back. None when the textures are not packed or spec 'skin_detail' is 0."""
+        s = self.spec; X = proxies()
+        amt = float(s.get('skin_detail', 1.0))
+        if amt <= 0: return None
+        race = s.get('race') or {}
+        dark = race.get('african', 0) > 0.5
+        age = float(s.get('age', 30)); sex = float(s.get('sex', 0.5))
+        name = s.get('skin_map') or f"skin/{'young' if age < 38 else 'middleage' if age < 56 else 'old'}_{'darkskinned' if dark else 'lightskinned'}_{'male' if sex > 0.5 else 'female'}"
+        if f'{name}:png' not in X:
+            name = name.replace('middleage_', 'young_')
+            if f'{name}:png' not in X: return None
+        from PIL import Image, ImageFilter
+        from io import BytesIO
+        im = Image.open(BytesIO(bytes(X[f'{name}:png']))).convert('RGB')
+        a = lin(np.asarray(im).astype(np.float64) / 255.0)
+        bl = lin(np.asarray(im.filter(ImageFilter.GaussianBlur(10))).astype(np.float64) / 255.0)
+        L = lambda x: x @ np.array([0.3, 0.59, 0.11])
+        d = (L(a) + 0.01) / (L(bl) + 0.01)                        # brightness detail only: the hue stays the spec's
+        d = 1 + (np.clip(d, 0.5, 1.5) - 1) * amt
+        out = np.clip(d / 1.6, 0, 1) ** (1 / 2.2)
+        img = Image.fromarray((np.repeat(out[..., None], 3, 2) * 255).astype(np.uint8), 'RGB')
+        b = BytesIO(); img.save(b, 'PNG', optimize=True); return b.getvalue()
+
+    def lashes(self, color):
+        if self.proxy('eyelashes/' + self.spec.get('lash_style', 'eyelashes01'), color, rough=0.9, name='lashes'): return
+        m = mh(); out_v = []; out_t = []; out_w = []
+        for g in ('helper-l-eyelashes-1', 'helper-l-eyelashes-2', 'helper-r-eyelashes-1', 'helper-r-eyelashes-2'):
+            fs = [f for f, gg in zip(self.F, self.groups) if gg == g]
+            T = tri_faces(fs); used = np.unique(T); rm = -np.ones(len(self.V), np.int64); rm[used] = np.arange(len(used))
+            k = sum(len(v) for v in out_v)
+            out_v.append(self.V[used]); out_t.append(rm[T] + k); out_w.append(self.W[used])
+        self.parts.append(dict(name='lashes', kind='hair', color=color, rough=0.9, V=np.concatenate(out_v), T=np.concatenate(out_t), W=np.concatenate(out_w), double=True))
+
+    def build(self):
+        s = self.spec
+        self.eyes()
+        self.lashes('#1a1412')
+        for g in s.get('outfit', []):
+            t = g['type']
+            if t in ('tshirt', 'shirt', 'sweater', 'hoodie', 'polo', 'blouse', 'top'):
+                d = {'tshirt': dict(sleeve=0.38, hem=-0.2, neck='crew', fit=0.06, sleeve_ease=0.18), 'polo': dict(sleeve=0.36, hem=-0.25, neck='collar', fit=0.06),
+                     'shirt': dict(sleeve=0.93, hem=-0.35, neck='collar', fit=0.07, sleeve_ease=0.1), 'blouse': dict(sleeve=0.9, hem=-0.1, neck='v', fit=0.05),
+                     'sweater': dict(sleeve=0.92, hem=-0.25, neck='crew', fit=0.1, kind='cloth:knit', sleeve_ease=0.04, hang=0.7), 'hoodie': dict(sleeve=0.92, hem=-0.4, neck='hood', fit=0.12, kind='cloth:knit'),
+                     'top': {}}[t]
+                d.update(g); self.top(d)
+            elif t in ('jacket', 'coat', 'frockcoat'):
+                d = dict(sleeve=0.99, hem=-0.6 if t == 'jacket' else -3.2, neck='v', fit=0.24, kind='cloth:wool', loose=0.8, hang=1.0, sleeve_ease=0.2)
+                if t == 'frockcoat': d.update(hem=-0.5, lapels=0.75, skirt=0.5, fit=0.16, sleeve_ease=0.08, loose=0.5)
+                d.update(g); d['name'] = t; self.top(d)
+                # a frock coat's skirts: below the waist the coat hangs as a cone to the knee over the legs
+                if d.get('skirt'):
+                    self.skirt({'color': d['color'], 'kind': d['kind'], 'ring': False, 'top': d['hem'] + 0.05, 'length': d['skirt'],
+                                'flare': 0.32, 'ease': 0.24, 'open': float(d.get('open', 0.25))})
+            elif t in ('trousers', 'jeans', 'chinos', 'shorts'):
+                d = {'trousers': dict(kind='cloth:wool'), 'chinos': dict(kind='cloth:cotton'), 'jeans': dict(kind='cloth:denim'), 'shorts': dict(length=0.42, kind='cloth:cotton')}[t]
+                d.update(g); self.bottoms(d)
+            elif t == 'skirt': self.skirt(g)
+            elif t in ('shoes', 'sneakers', 'boots'):
+                d = dict(style={'boots': 'boot', 'sneakers': 'sneaker', 'shoes': 'shoe'}[t]); d.update(g); self.shoes(d)
+        self.under_coat()
+        if s.get('hair'): self.hair(s['hair'])
+        if (s.get('beard') or {}).get('style') in ('short', 'full'): self.beard(s['beard'])
+        bc = s.get('brows', (s.get('hair') or {}).get('color', '#3a2a20'))
+        if not self.proxy('eyebrows/' + s.get('brow_style', 'eyebrow001'), bc, rough=0.85, name='brows') and s.get('brow_geo', True): self.brows()
+        # the body last: what is left of it after the clothes took their regions
+        Tb = self.T[self.body_keep]
+        Cs = self.scalp(self.skin_colors())
+        detail = self.skin_detail()
+        if detail is not None and self.Tuv is not None:
+            # one vertex per (body vertex, uv) pair: the UV map's seams split the mesh
+            Ub = self.Tuv[self.body_keep].reshape(-1, 2); vb = Tb.reshape(-1)
+            key = np.stack([vb, np.round(Ub[:, 0] * 2e5), np.round(Ub[:, 1] * 2e5)], 1).astype(np.int64)
+            uk, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+            vi = vb[first]
+            self.parts.insert(0, dict(name='body', kind='skin', color='#ffffff', rough=0.6, V=self.V[vi], T=inv.reshape(-1, 3), W=self.W[vi], C=Cs[vi],
+                                      UV=Ub[first], png=detail, factor=1.6))
+        else:
+            used = np.unique(Tb); rm = -np.ones(len(self.V), np.int64); rm[used] = np.arange(len(used))
+            self.parts.insert(0, dict(name='body', kind='skin', color='#ffffff', rough=0.6, V=self.V[used], T=rm[Tb], W=self.W[used], C=Cs[used]))
+        return self
+
+def eye_texture(color):
+    """MakeHuman's eye texture with the iris repainted in `color` (a name or #hex): radial fibres, a dark
+    limbal ring, a lighter collarette, a round pupil; the sclera's veins faded. PNG bytes, 512 px"""
+    from PIL import Image
+    from io import BytesIO
+    names = {'brown': '#4a3222', 'dark': '#2e1d14', 'hazel': '#4c3b23', 'blue': '#5f7f9e', 'green': '#5d7652', 'grey': '#7c8890', 'amber': '#8a5a2a'}
+    c = np.array(lin(hexc(names.get(color, color))))
+    im = Image.open(BytesIO(mh()['eye_png'].tobytes())).convert('RGB').resize((512, 512), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float64) / 255.0
+    Y, X = np.mgrid[:512, :512] / 2.0
+    al = lin(a)
+    # the sclera: veins and the pink corners faded toward a soft off-white
+    sat = al.max(2) - al.min(2)
+    white = np.array(lin(hexc('#ece6df')))
+    al = al * 0.35 + white * 0.65 * (al.mean(2, keepdims=True) / white.mean())
+    for cx, cy in ((182.5, 74.7), (76.5, 179.8)):
+        dx, dy = X - cx, Y - cy; r = np.hypot(dx, dy); ang = np.arctan2(dy, dx)
+        R = 29.5; rp = 9.5
+        rng = np.random.RandomState(7)
+        fib = np.zeros_like(r)
+        for k, w_ in ((24, 0.5), (57, 0.3), (131, 0.2)):
+            ph = rng.uniform(0, 6.28, 3)
+            fib += w_ * (0.5 + 0.5 * np.sin(ang * k + ph[0] + 0.8 * np.sin(ang * 5 + ph[1])))
+        t = np.clip((r - rp) / (R - rp), 0, 1)
+        iris = c[None, None, :] * (0.55 + 0.75 * fib[..., None]) * (1.15 - 0.35 * t[..., None])
+        coll = np.exp(-((r - (rp + 5)) / 2.5) ** 2)[..., None]
+        iris = iris * (1 + 0.45 * coll)
+        limb = np.clip((r - (R - 4.5)) / 4.5, 0, 1)[..., None]
+        iris = iris * (1 - 0.75 * limb)
+        aa = np.clip(R + 0.8 - r, 0, 1)[..., None]
+        al = al * (1 - aa) + iris * aa
+        pp = np.clip(rp + 0.8 - r, 0, 1)[..., None]
+        al = al * (1 - pp) + 0.004 * pp
+    srgb = np.where(al <= 0.0031308, al * 12.92, 1.055 * np.clip(al, 0, None) ** (1 / 2.4) - 0.055)
+    out = Image.fromarray((np.clip(srgb, 0, 1) * 255).astype(np.uint8))
+    b = BytesIO(); out.save(b, 'PNG', optimize=True); return b.getvalue()
+
+# ---------------------------------------------------------------- glb writer
+
+def write_glb(fig, path, scale=0.1):
+    bones = fig.bones; nb = len(bones)
+    bin_ = bytearray(); views = []; accs = []
+    def add(arr, target=None, comp=None, typ=None, minmax=False):
+        nonlocal bin_
+        arr = np.ascontiguousarray(arr)
+        while len(bin_) % 4: bin_ += b'\0'
+        off = len(bin_); bin_ += arr.tobytes()
+        v = {'buffer': 0, 'byteOffset': off, 'byteLength': arr.nbytes}
+        if target: v['target'] = target
+        views.append(v)
+        a = {'bufferView': len(views) - 1, 'componentType': comp, 'count': int(arr.shape[0]), 'type': typ}
+        if minmax: a['min'] = arr.min(0).tolist(); a['max'] = arr.max(0).tolist()
+        accs.append(a); return len(accs) - 1
+    nodes = []; mats = []; prims = []; images = []; textures = []
+    # skeleton nodes, rest rotation identity; translation = head - parent head
+    heads = {b['name']: np.asarray(b['head']) * scale for b in bones}
+    idx = {b['name']: i for i, b in enumerate(bones)}
+    for b in bones:
+        par = b['parent']; t = heads[b['name']] - (heads[par] if par else 0)
+        nodes.append({'name': b['name'], 'translation': [float(x) for x in t], 'extras': {'tail': [float(x) for x in np.asarray(b['tail']) * scale]}})
+    for b in bones:
+        if b['parent']:
+            p = nodes[idx[b['parent']]]; p.setdefault('children', []).append(idx[b['name']])
+    roots = [idx[b['name']] for b in bones if not b['parent']]
+    ibm = np.zeros((nb, 4, 4), np.float32)
+    for i, b in enumerate(bones):
+        m = np.eye(4, dtype=np.float32); m[:3, 3] = -heads[b['name']]
+        ibm[i] = m.T            # column-major
+    ibm_acc = add(ibm.reshape(nb, 16), None, 5126, 'MAT4')
+    pngs = []
+    def texture(png):
+        pngs.append(png); return len(pngs) - 1
+    for part in fig.parts:
+        P = (part['V'] * scale).astype(np.float32); T = part['T'].astype(np.uint32)
+        if len(T) == 0: continue
+        Nn = (part['N'] if part.get('N') is not None else vnormals(P.astype(np.float64), T.astype(np.int64))).astype(np.float32)
+        W = part['W']
+        top = np.argsort(-W, axis=1)[:, :4]
+        tw = np.take_along_axis(W, top, 1).astype(np.float32); s = tw.sum(1, keepdims=True); s[s == 0] = 1; tw /= s
+        attrs = {'POSITION': add(P, 34962, 5126, 'VEC3', True), 'NORMAL': add(Nn, 34962, 5126, 'VEC3'),
+                 'JOINTS_0': add(top.astype(np.uint16), 34962, 5123, 'VEC4'), 'WEIGHTS_0': add(tw, 34962, 5126, 'VEC4')}
+        if part.get('C') is not None: attrs['COLOR_0'] = add(lin(part['C']).astype(np.float32), 34962, 5126, 'VEC3')
+        if part.get('UV') is not None:
+            uv = np.asarray(part['UV'], np.float32).copy(); uv[:, 1] = 1 - uv[:, 1]; attrs['TEXCOORD_0'] = add(uv, 34962, 5126, 'VEC2')
+        bcf = [float(x) * float(part.get('factor', 1.0)) for x in lin(hexc(part['color']))] + [1.0]
+        mat = {'name': f"{part['name']}|{part['kind']}", 'pbrMetallicRoughness': {'baseColorFactor': bcf, 'metallicFactor': 0.0, 'roughnessFactor': float(part['rough'])}}
+        if part.get('double'): mat['doubleSided'] = True
+        if part.get('tex') == 'eye':
+            mat['pbrMetallicRoughness']['baseColorTexture'] = {'index': texture(eye_texture(fig.spec.get('eyes', 'brown')))}
+        if part.get('png') is not None:
+            mat['pbrMetallicRoughness']['baseColorTexture'] = {'index': texture(part['png'])}
+            if part.get('alpha'): mat['alphaMode'] = 'MASK'; mat['alphaCutoff'] = float(part['alpha'])
+        mats.append(mat)
+        prims.append({'attributes': attrs, 'indices': add(T.reshape(-1), 34963, 5125, 'SCALAR'), 'material': len(mats) - 1})
+    for i, png in enumerate(pngs):
+        while len(bin_) % 4: bin_ += b'\0'
+        off = len(bin_); bin_ += png; views.append({'buffer': 0, 'byteOffset': off, 'byteLength': len(png)})
+        images.append({'bufferView': len(views) - 1, 'mimeType': 'image/png'}); textures.append({'source': i})
+    mesh_node = len(nodes)
+    nodes.append({'name': 'person', 'mesh': 0, 'skin': 0})
+    gl = {'asset': {'version': '2.0', 'generator': 'lockstep build_human (MakeHuman CC0 base mesh)'},
+          'scene': 0, 'scenes': [{'nodes': roots + [mesh_node]}], 'nodes': nodes,
+          'meshes': [{'name': 'person', 'primitives': prims}], 'materials': mats,
+          'skins': [{'joints': list(range(nb)), 'inverseBindMatrices': ibm_acc, 'skeleton': roots[0]}],
+          'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(bin_)}]}
+    if images: gl['images'] = images; gl['textures'] = textures; gl['samplers'] = [{}]
+    js = json.dumps(gl, separators=(',', ':')).encode()
+    while len(js) % 4: js += b' '
+    while len(bin_) % 4: bin_ += b'\0'
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bin_)))
+        f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
+        f.write(struct.pack('<II', len(bin_), 0x004E4942)); f.write(bin_)
+
+def main():
+    if len(sys.argv) < 3: sys.exit(__doc__)
+    spec = json.load(open(sys.argv[1]))
+    fig = Figure(spec).build()
+    write_glb(fig, sys.argv[2])
+    n = sum(len(p['T']) for p in fig.parts)
+    print(f'{sys.argv[2]}: {len(fig.parts)} parts, {n} triangles, {len(fig.bones)} bones')
+
+if __name__ == '__main__':
+    main()

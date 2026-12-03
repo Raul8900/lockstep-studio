@@ -203,6 +203,202 @@ function kit3d(T, w, world) {
       g.size = [wd, ht];
       return place(g, o);
     },
+
+    /* a person built by engine/human (python3 engine/human/build_human.py spec.json media/<name>.glb): a real
+       body with skin, eyes, hair and clothes on one MakeHuman rig. Loaded at its built height (metres), its
+       materials swapped for matt, lit, procedural ones by kind (skin, hair, cotton, denim, knit, wool, leather,
+       canvas), and posed in code: p.set(pose) every frame. o: at, turn, look (overrides per material kind).
+       Pose (radians; every field optional, 0 = standing straight with arms hanging):
+         lean, side, twist         the spine: forward bend, sideways bend, turn of the chest (spread down it)
+         head: {yaw, pitch, roll}  neck and head
+         hips: {shift, tilt, turn} weight on one leg: shift moves the pelvis sideways (metres), tilt drops
+                                    the free hip, turn rotates the pelvis
+         arm: {l, r}: {down, fwd, out, twist, elbow, wrist, wristSide, curl, thumb}
+                                    down/fwd/out: where the upper arm points, in the chest's frame (unit-free,
+                                    normalised; default {down: 1, out: 0.12, fwd: 0.04}); elbow bends the forearm
+                                    forward; curl closes the fingers (0 open, 1 fist)
+         leg: {l, r}: {fwd, out, knee, toe}  fwd/out swing the thigh; knee bends; the foot stays flat on the
+                                    floor unless toe (lifts the heel)
+       The lower foot is kept on the floor. */
+    async person(name, o = {}) {
+      const m = await w.model(name, { at: o.at, turn: o.turn, shadows: true });
+      /* three.js drops '.' from node names (foot.L → footL): names here are written as MakeHuman's */
+      const san = (n) => n.replace(/[[\].:/]/g, ''), B = (n) => { const b = m.bones.get(san(n)); if (!b) throw new Error(`person ${name}: no bone ${n}`); return b; };
+      /* materials by kind */
+      const fab = {
+        skin: { roughness: 0.58, glsl: /* glsl */`
+          /* the fine detail is in the body's texture (pores, creases); the noise only varies the sheen, sampled
+             in three planes so it never streaks along a surface */
+          float n = (fbm4(L.xy * 400.0) + fbm4(L.yz * 400.0) + fbm4(L.zx * 400.0)) / 3.0;
+          rough = 0.62 + 0.08 * n; h = 0.00008 * n;`, light: /* glsl */`
+          /* light that passes through skin: the shadow side is warmed, not greyed */
+          float sss = pow(1.0 - abs(dot(N, V)), 2.0) * 0.06;
+          outgoingLight += base * vec3(0.9, 0.35, 0.25) * sss * length(outgoingLight);` },
+        hair: { roughness: 0.62, glsl: /* glsl */`
+          float a = atan(L.x, L.z);
+          float s = fbm4(vec2(a * 22.0, L.y * 9.0)), f = vnoise(vec2(a * 70.0 + s * 3.0, L.y * 12.0));
+          float st = vnoise(vec2(a * 260.0 + s * 6.0, L.y * 30.0));
+          base *= 0.72 + 0.3 * s + 0.12 * f + 0.1 * st * clamp(2.0 - length(fwidth(L)) * 260.0, 0.0, 1.0);
+          rough = 0.45 + 0.2 * f; h = 0.0006 * (s + f);` , light: /* glsl */`
+          /* the sheen of hair: a soft band where the light grazes the strands */
+          float sh = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 3.0);
+          outgoingLight += base * 0.25 * sh * length(outgoingLight);` },
+        /* a beard: wavy locks running down, matt, low contrast (no long light streaks), a faint sheen */
+        'hair:beard': { roughness: 0.75, glsl: /* glsl */`
+          /* locks about a centimetre wide and three long (the angle round the body times ~0.1 m is the arc) */
+          float a = atan(L.x, L.z);
+          float w = fbm4(vec2(a * 12.0, L.y * 40.0));
+          float c = fbm4(vec2(a * 30.0 + w * 2.0, L.y * 85.0 + w * 1.5));
+          float lock = smoothstep(0.3, 0.7, c);
+          base *= 0.82 + 0.16 * lock + 0.08 * w;
+          rough = 0.74 + 0.08 * lock; h = 0.0012 * lock;`, light: /* glsl */`
+          float sh = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 3.0);
+          outgoingLight += base * 0.1 * sh * length(outgoingLight);` },
+        'cloth:cotton': { roughness: 0.9, glsl: /* glsl */`
+          /* the weave fades out where a pixel spans more than a few threads (no moiré on a far figure) */
+          float aa = clamp(2.0 - length(fwidth(L)) * 2400.0 / 0.8, 0.0, 1.0);
+          float wv = sin(L.x * 2400.0) * sin(L.y * 2400.0) * aa;
+          float n = fbm4(L.xy * 40.0 + L.z * 30.0);
+          base *= 0.94 + 0.09 * n + 0.015 * wv; rough = 0.86; h = 0.0006 * n;          // the weave in colour only: as relief it shimmers` },
+        'cloth:denim': { roughness: 0.9, glsl: /* glsl */`
+          float tw = sin((L.x + L.z) * 1800.0 + L.y * 1800.0) * clamp(2.0 - length(fwidth(L)) * 1800.0 / 0.8, 0.0, 1.0);
+          float n = fbm4(L.xy * 18.0 + L.z * 11.0), streak = fbm4(vec2(L.x * 60.0 + L.z * 40.0, L.y * 4.0));
+          base *= 0.86 + 0.18 * n + 0.08 * tw; base = mix(base, base * 1.35 + 0.03, smoothstep(0.55, 0.85, streak) * 0.45);
+          rough = 0.88; h = 0.00012 * tw + 0.0008 * n;` },
+        'cloth:knit': { roughness: 0.95, glsl: /* glsl */`
+          float rib = sin(atan(L.x, L.z) * 160.0) * 0.5 * clamp(2.0 - length(fwidth(L)) * 900.0 / 0.8, 0.0, 1.0) + 0.5;
+          float n = fbm4(L.xy * 50.0 + L.z * 40.0);
+          base *= 0.95 + 0.05 * rib + 0.06 * n; rough = 0.95; h = 0.00006 * rib + 0.0004 * n;` },
+        'cloth:wool': { roughness: 0.92, glsl: /* glsl */`
+          float n = fbm4(L.xy * 120.0 + L.z * 90.0), c = fbm4(L.xy * 12.0 + L.z * 9.0);
+          base *= 0.88 + 0.12 * n + 0.08 * c; rough = 0.92; h = 0.0004 * n;` },
+        'cloth:canvas': { roughness: 0.8, glsl: /* glsl */`
+          float wv = sin(L.x * 1500.0) * sin(L.z * 1500.0 + L.y * 1500.0) * clamp(2.0 - length(fwidth(L)) * 1500.0 / 0.8, 0.0, 1.0);
+          base *= 0.95 + 0.05 * wv; rough = 0.78; h = 0.0001 * wv;` },
+        leather: { roughness: 0.6, glsl: /* glsl */`
+          float n = voronoi(L.xy * 260.0 + L.z * 200.0).x;
+          base *= 0.92 + 0.12 * n; rough = 0.68 + 0.12 * n; h = 0.0002 * n;      // satin at most, never glossy` },
+        eye: { roughness: 0.25 },
+      };
+      for (const mesh of m.meshes()) {
+        const old = mesh.material, [part, kind] = (old.name || '|').split('|');
+        const geo = mesh.geometry;
+        if (!geo.attributes.uv) geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+        let f = Object.assign({}, fab[kind] || fab[kind && kind.split(':')[0]] || { roughness: old.roughness }, (o.look || {})[kind] || {});
+        /* textured hair draws its own strands: keep only the sheen */
+        if (kind === 'hair' && old.map) f = Object.assign({}, f, { glsl: 'rough = 0.78;', specularIntensity: 0.4 });
+        const mo = { color: old.color.clone(), roughness: f.roughness, metalness: 0, side: old.side, key: 'person:' + kind };
+        if (f.specularIntensity != null) mo.specularIntensity = f.specularIntensity;
+        if (old.map) mo.map = old.map;
+        /* strand cards (MakeHuman's hair, brows and lashes) are cut out by their texture's alpha, hashed: each
+           film sample keeps a strand pixel with the chance its alpha gives, so the samples average to the
+           texture's soft strand ends (a hard alpha test cuts a ragged line along the hairline) */
+        if (old.alphaTest > 0) { mo.alphaHash = true; mo.side = T.DoubleSide; }
+        if (geo.attributes.color) mo.vertexColors = true;
+        if (kind === 'eye') { mo.clearcoat = 0.6; mo.clearcoatRoughness = 0.15; }
+        const glsl = f.glsl || f.light ? { albedo: f.glsl || '', light: f.light || '' } : null;
+        mesh.material = w.surface ? w.surface(Object.assign(mo, glsl ? { glsl } : {})) : new T.MeshStandardMaterial(mo);
+        mesh.material.name = old.name;
+        mesh.frustumCulled = false;
+      }
+      /* the rest pose, measured once: every bone's head in the model's frame (rest rotations are identity) */
+      m.root.updateMatrixWorld(true);
+      const inv = new T.Matrix4().copy(m.root.matrixWorld).invert();
+      const rest = new Map();
+      for (const [n, b] of m.bones) rest.set(n, new T.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(inv));
+      const R = (n) => rest.get(san(n)), dirOf = (a, b) => R(b).clone().sub(R(a)).normalize();
+      const root = B('root'), rootRest = root.position.clone();
+      const Q = (ax, ang) => new T.Quaternion().setFromAxisAngle(ax, ang);
+      const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);
+      const worldQ = (b) => { const q = new T.Quaternion(); let x = b; const chain = []; while (x && x.isBone) { chain.unshift(x.quaternion); x = x.parent; } for (const c of chain) q.multiply(c); return q; };
+      /* aim a bone (rest direction a→b) along d, given in the model frame, keeping a twist about the bone */
+      const aim = (bone, a, b, d, twist = 0) => {
+        const qp = worldQ(B(bone).parent).invert();
+        const r = dirOf(a, b), q = new T.Quaternion().setFromUnitVectors(r, d.clone().normalize().applyQuaternion(qp));
+        B(bone).quaternion.copy(q.multiply(Q(r, twist)));
+      };
+      const fingers = [...m.bones.keys()].filter((n) => /^finger[1-5]-[1-3][LR]$/.test(n));
+      /* the palm's normal at rest (the A-pose's palms face down and a little back): fingers curl toward it */
+      /* measured from the rest hand: the thumb's side and the middle finger's direction give the palm (in
+         the model's frame +x is the figure's left, so the left hand's palm is fingers × thumb side) */
+      const palmOf = (S) => {
+        const lat = R('finger1-1.' + S).clone().sub(R('finger5-1.' + S)), fd = dirOf('finger3-1.' + S, 'finger3-3.' + S);
+        return (S === 'L' ? new T.Vector3().crossVectors(fd, lat) : new T.Vector3().crossVectors(lat, fd)).normalize();
+      };
+      const PALM = { L: palmOf('L'), R: palmOf('R') };
+      const feetY = Math.min(R('foot.L').y, R('foot.R').y);
+      const p = {
+        object: m.object, model: m,
+        set(s = {}) {
+          for (const b of m.bones.values()) b.quaternion.identity();
+          root.position.copy(rootRest);
+          const hp = s.hips || {};
+          /* the pelvis: the free hip drops (tilt), the pelvis turns; the spine leans and twists in three parts */
+          root.quaternion.copy(Q(Z, hp.tilt || 0)).multiply(Q(Y, hp.turn || 0));
+          root.position.x += (hp.shift || 0);
+          const sp = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'];
+          for (const n of sp) B(n).quaternion.copy(Q(X, (s.lean || 0) / 5)).multiply(Q(Z, ((s.side || 0) - (hp.tilt || 0) * 0.9) / 5)).multiply(Q(Y, ((s.twist || 0) - (hp.turn || 0) * 0.6) / 5));
+          const hd = s.head || {};
+          for (const n of ['neck01', 'neck02', 'neck03']) B(n).quaternion.copy(Q(Y, (hd.yaw || 0) * 0.2)).multiply(Q(X, (hd.pitch || 0) * 0.2)).multiply(Q(Z, (hd.roll || 0) * 0.2));
+          B('head').quaternion.copy(Q(Y, (hd.yaw || 0) * 0.4)).multiply(Q(X, (hd.pitch || 0) * 0.4)).multiply(Q(Z, (hd.roll || 0) * 0.4));
+          m.root.updateMatrixWorld(true);
+          /* arms, in the chest's frame */
+          const chest = worldQ(B('spine01'));
+          for (const side of ['l', 'r']) {
+            const a = Object.assign({ down: 1, out: 0.09, fwd: 0.03 }, (s.arm || {})[side] || {}), S = side === 'l' ? 'L' : 'R', sg = side === 'l' ? 1 : -1;
+            const d = new T.Vector3(sg * a.out, -a.down, a.fwd).applyQuaternion(chest);
+            aim('upperarm01.' + S, 'upperarm01.' + S, 'lowerarm01.' + S, d, sg * (a.twist || 0));
+            const ra = dirOf('upperarm01.' + S, 'lowerarm01.' + S), rf = dirOf('lowerarm01.' + S, 'wrist.' + S);
+            const ax = new T.Vector3().crossVectors(ra, Z).normalize();
+            /* the forearm: a little of the elbow's natural bend, plus the asked bend; the forearm turned palm-in */
+            B('lowerarm01.' + S).quaternion.copy(Q(ax, (a.elbow || 0) + 0.12));
+            /* the forearm turned so the palm faces where a relaxed hand's does (in toward the thigh and a
+               little back), whatever the arm did; pronate adds to that (+ turns the palm back) */
+            {
+              const fw = rf.clone().applyQuaternion(worldQ(B('lowerarm01.' + S))).normalize();
+              const pw = PALM[S].clone().applyQuaternion(worldQ(B('lowerarm01.' + S)));
+              const tg = (a.palm ? new T.Vector3(...a.palm) : new T.Vector3(-sg, 0, -0.3)).applyQuaternion(chest);
+              pw.addScaledVector(fw, -pw.dot(fw)); tg.addScaledVector(fw, -tg.dot(fw));
+              const ang = Math.atan2(fw.dot(new T.Vector3().crossVectors(pw, tg)), pw.dot(tg));
+              B('lowerarm01.' + S).quaternion.multiply(Q(rf, ang + sg * (a.pronate || 0)));
+            }
+            const wa = new T.Vector3().crossVectors(rf, Z).normalize();
+            B('wrist.' + S).quaternion.copy(Q(wa, a.wrist || 0)).multiply(Q(Z, sg * (a.wristSide || 0)));
+            const curl = a.curl != null ? a.curl : 0.25;
+            for (const fn of fingers) {
+              if (!fn.endsWith(S)) continue;
+              const thumb = fn.startsWith('finger1');
+              const seg = +fn.split('-')[1][0], c = thumb ? (a.thumb != null ? a.thumb : curl * 0.5) : curl;
+              const nx = fn.replace(/-(\d)/, (q, k) => '-' + (+k + 1)), r = rest.has(san(nx)) ? dirOf(fn, nx) : dirOf(fn.replace(/-(\d)/, (q, k) => '-' + (+k - 1)), fn);
+              const axf = new T.Vector3().crossVectors(r, PALM[S]).normalize();
+              /* a relaxed hand: the middle joint bends most, and each finger a little more toward the little one */
+              const fi = +fn[6], fk = thumb ? 0.5 : [0, 0, 0.8, 1.0, 1.12, 1.25][fi];
+              B(fn).quaternion.copy(Q(axf, c * [0, 0.6, 1.1, 0.8][seg] * fk));
+            }
+          }
+          /* legs: hip to knee aimed, the knee bent back, the foot flat on the floor (turned with the pelvis) */
+          const pel = worldQ(root);
+          for (const side of ['l', 'r']) {
+            const g = Object.assign({ fwd: 0, out: 0.025 }, (s.leg || {})[side] || {}), S = side === 'l' ? 'L' : 'R', sg = side === 'l' ? 1 : -1;
+            const d = new T.Vector3(sg * g.out, -1, g.fwd).applyQuaternion(Q(Y, hp.turn || 0));
+            aim('upperleg01.' + S, 'upperleg01.' + S, 'lowerleg01.' + S, d, g.twist || 0);
+            B('lowerleg01.' + S).quaternion.copy(Q(X, g.knee || 0));
+            m.root.updateMatrixWorld(true);
+            const fq = worldQ(B('foot.' + S).parent).invert().multiply(Q(Y, (hp.turn || 0) + sg * (g.splay != null ? g.splay : 0.12))).multiply(Q(X, -(g.toe || 0)));
+            B('foot.' + S).quaternion.copy(fq);
+          }
+          /* the lower ankle back on the floor */
+          m.root.updateMatrixWorld(true);
+          const yL = new T.Vector3().setFromMatrixPosition(B('foot.L').matrixWorld).applyMatrix4(inv).y;
+          const yR = new T.Vector3().setFromMatrixPosition(B('foot.R').matrixWorld).applyMatrix4(inv).y;
+          root.position.y += feetY - Math.min(yL, yR);
+          m.root.updateMatrixWorld(true);
+          return p;
+        },
+      };
+      p.set({});
+      return p;
+    },
   };
   return kit;
 }

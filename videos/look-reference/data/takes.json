@@ -3,7 +3,7 @@
   "voice": "none",
   "speed": 1,
   "sample_rate": 24000,
-  "duration": 15.0,
+  "duration": 21.0,
   "speech_end": 0,
   "word_count": 0
  },
@@ -41,6 +41,13 @@
    "title": "An 1850s machine workshop by window light",
    "t0": 12.0,
    "t1": 15.0,
+   "speed": 1
+  },
+  {
+   "id": "people",
+   "title": "Three everyday people in normal clothes",
+   "t0": 15.0,
+   "t1": 21.0,
    "speed": 1
   }
  ],

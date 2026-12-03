@@ -1,7 +1,7 @@
 {
- "title": "Look reference stills: a mechanism in the studio, a tower in a typhoon, a person beside their portrait, a daylight exterior and a period interior",
+ "title": "Look reference stills: a mechanism in the studio, a tower in a typhoon, a person beside their portrait, a daylight exterior, a period interior and everyday people",
  "output": "look_reference",
- "max_seconds": 16,
+ "max_seconds": 21,
  "chapters": [
   {
    "id": "mechanism",
@@ -21,6 +21,10 @@
   },
   {
    "id": "workshop",
+   "mood": "drone"
+  },
+  {
+   "id": "people",
    "mood": "drone"
   }
  ],

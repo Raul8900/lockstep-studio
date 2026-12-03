@@ -11,6 +11,61 @@
   "download": null,
   "credit_required": false,
   "taken": "2026-12-02",
-  "size": [364, 450]
+  "size": [
+   364,
+   450
+  ]
+ },
+ "otis": {
+  "file": "otis.glb",
+  "kind": "model",
+  "source": "added",
+  "title": "Elisha Otis, built from his engraving (engine/human, spec in people/otis.json)",
+  "author": "Built in code by engine/human from the MakeHuman base mesh and system assets",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://github.com/makehumancommunity/makehuman",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-12-03"
+ },
+ "person-a": {
+  "file": "person-a.glb",
+  "kind": "model",
+  "source": "added",
+  "title": "Everyday person A (engine/human, spec in people/person-a.json)",
+  "author": "Built in code by engine/human from the MakeHuman base mesh and system assets",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://github.com/makehumancommunity/makehuman",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-12-03"
+ },
+ "person-b": {
+  "file": "person-b.glb",
+  "kind": "model",
+  "source": "added",
+  "title": "Everyday person B (engine/human, spec in people/person-b.json)",
+  "author": "Built in code by engine/human from the MakeHuman base mesh and system assets",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://github.com/makehumancommunity/makehuman",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-12-03"
+ },
+ "person-c": {
+  "file": "person-c.glb",
+  "kind": "model",
+  "source": "added",
+  "title": "Everyday person C (engine/human, spec in people/person-c.json)",
+  "author": "Built in code by engine/human from the MakeHuman base mesh and system assets",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://github.com/makehumancommunity/makehuman",
+  "download": null,
+  "credit_required": false,
+  "taken": "2026-12-03"
  }
 }
