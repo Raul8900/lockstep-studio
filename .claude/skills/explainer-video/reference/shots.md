@@ -37,10 +37,13 @@ back into the world. One grade (style.json) keeps both in one film.
 
 A recurring hero acts out each line, built in code: a person, or a thing (the dish, the cell, the
 Moon, the coin, the signal, the ship). It moves, glows, cracks, multiplies, travels. When a line
-says "it burst", it bursts. When the story is about a person, they are a character who acts out their
-lines, and the thing they made or used shares the stage with them; a real person's portrait (full
-frame, or on a board in the world with `w.picture`) is cut next to their character, so the viewer
-links the two (reference/characters.md). A crowd or a crew is built figures at the right scale. A "you" story can
+says "it burst", it bursts. When the story is about a person, that person is the hero or shares the
+stage with the thing they made: a character with the period and identity detail that makes them
+recognisable, acting out the lines (gesturing, reacting, operating the machine), and, for a real
+person, their real portrait shown as well (full frame, or on a board in the world with
+`w.picture`), cut next to the character so the viewer links the two. Scenes that really had people
+(a crowd, a crew, a workshop) have them, at the right period and scale. The quality bar, the build
+and the checks are in reference/characters.md. A "you" story can
 also be told with point-of-view shots.
 
 ## Abstract things become physical
@@ -63,7 +66,7 @@ out of the setup shots, not out of the video's length (reference/story.md, "Paci
 The beat that explains how it works is the reason the video exists. Make it easy to follow on a
 phone, seen once:
 
-- **A lit stage, never a void.** For the explanation, move the mechanism onto a clean, lit stage
+- **A plain, lit stage, never a void.** For the explanation, move the mechanism onto a clean, lit stage
   (`await w.lightRig('studio-dark')`: a graded dark backdrop, key and rim) or clear the world around
   it: no crowd, no busy set, no strong pattern behind the moving parts — but never a flat colour
   either. Go back into the world afterwards.

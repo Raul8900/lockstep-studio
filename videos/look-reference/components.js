@@ -79,7 +79,7 @@ function refTowerGeos(T) {
 }
 /* the facade: glass with floor spandrels every 4.3 m and mullions every 1.55 m, a few lit rooms */
 function refFacade(T, w, color, emitK) {
-  return w.surface({ color, roughness: 0.3, metalness: 0.15, glsl: { albedo: /* glsl */`
+  return w.surface({ color, roughness: 0.45, metalness: 0.15, glsl: { albedo: /* glsl */`
     float fl = fract(L.y / 4.3);
     float spand = smoothstep(0.0, 0.03, fl) * (1.0 - smoothstep(0.13, 0.17, fl));
     float hc = abs(N.x) > abs(N.z) ? L.z : L.x;
@@ -100,7 +100,7 @@ function refDamper(T, w, o = {}) {
   const swing = o.swing || 0, Lc = RF.ANCHOR_Y - RF.BALL_Y;
   const b = [swing, RF.ANCHOR_Y - Math.sqrt(Lc * Lc - swing * swing), 0];
   /* the ball: 41 plates, each with a rounded rim, so every seam catches a line of light */
-  const gold = w.surface({ color: '#E6B04C', roughness: 0.17, metalness: 0.95, glsl: { albedo: /* glsl */`
+  const gold = w.surface({ color: '#E6B04C', roughness: 0.4, metalness: 0.95, glsl: { albedo: /* glsl */`
     float pl = fract((L.y + 2.75) / (5.5 / 41.0));
     float groove = smoothstep(0.0, 0.07, pl) * (1.0 - smoothstep(0.93, 1.0, pl));
     base *= mix(0.5, 1.0, groove); rough = mix(0.5, rough, groove);
@@ -117,7 +117,7 @@ function refDamper(T, w, o = {}) {
   const ball = new T.Mesh(new T.LatheGeometry(prof, 96), gold); ball.castShadow = ball.receiveShadow = true; ballG.add(ball);
   const steel = w.surface({ color: RF.STEEL, roughness: 0.38, metalness: 0.85, glsl: { albedo: `rough += 0.08 * (fbm4(L.xy * 4.0) - 0.5);` } });
   const dark = w.surface({ color: RF.STEEL_DK, roughness: 0.5, metalness: 0.7 });
-  const chrome = w.surface({ color: RF.ROD, roughness: 0.14, metalness: 1.0 });
+  const chrome = w.surface({ color: RF.ROD, roughness: 0.25, metalness: 1.0 });
   const waist = new T.Mesh(new T.TorusGeometry(R + 0.12, 0.16, 16, 96), dark); waist.rotation.x = Math.PI / 2; ballG.add(waist);
   const cradle = new T.Mesh(new T.CylinderGeometry(1.7, 1.2, 0.6, 48), w.surface({ color: '#2b3036', roughness: 0.45, metalness: 0.8 })); cradle.position.y = -R - 0.15; ballG.add(cradle);
   /* eight cables from the anchor ring to the waist ring */

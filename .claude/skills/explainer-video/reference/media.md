@@ -28,7 +28,8 @@ are the person's own accounts: if the video needs modern footage and no key is s
 the rest and say in the report where to get one (pexels.com/api, pixabay.com/api/docs).
 
 Pictures and film are for evidence — the real person, place, event or document; animation is built
-in code (reference/shots.md), so most videos need only a handful of them. Light and surfaces are the
+in code (reference/shots.md), people included (reference/characters.md), so most videos need only a
+handful of them. Light and surfaces are the
 exception: Poly Haven's HDRIs, PBR textures and props are CC0 and lift every 3D shot, so look there
 first for `hdri`, `texture` and `model` (reference/look.md).
 
@@ -79,8 +80,8 @@ When the story centres on a real person, find their portrait (`find <slug> photo
 portrait"`, then the museum's terms: "daguerreotype", "engraving", "carte de visite"). Prefer a
 photograph or a contemporary engraving of them, public domain or CC BY; a later painting or an
 illustration whose licence is unclear is a modelling reference only, never shown. Check the
-description says it is that person. It is shown in the video with a `nameTag`, next to the object
-or silhouette that carries the person in the animation (reference/characters.md). A small portrait (under 800
+description says it is that person. It is the reference the character is modelled from
+(reference/characters.md) and is shown in the video with a `nameTag`, next to the character. A small portrait (under 800
 px) works on a board in the world or framed over a blurred copy of itself, not as a full-frame
 push-in.
 

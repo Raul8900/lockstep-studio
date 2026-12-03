@@ -28,8 +28,9 @@
             changed scene can be re-rendered on its own with --from/--to
 
    Render tiers (film worlds): --tier draft | cpu-final | gpu-final, or LOCKSTEP_TIER. A shot declares
-   its motion (view3d(…, { motion: 'still' | 'slow' | 'fast', dof: true })) and the tier picks samples,
-   motion blur and depth of field (film3d.js FILM_TIERS). With no tier given: stills render at
+   its motion (view3d(…, { motion: 'still' | 'slow' | 'fast', dof: true })) and a final tier only raises
+   its samples, never lowers them or takes away motion blur or depth of field (film3d.js FILM_TIERS);
+   draft renders 1 sample for look-dev. With no tier given: stills render at
    gpu-final (a still is cheap at any quality); everything else at cpu-final where WebGL runs in
    software and gpu-final on a real GPU. The same command runs on a laptop with a GPU:
      LOCKSTEP_CHROMIUM_ARGS="--use-angle=metal" (Apple silicon) or

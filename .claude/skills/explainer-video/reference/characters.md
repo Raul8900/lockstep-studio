@@ -60,8 +60,8 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
   covers the crown, sides and back of the skull with volume, never a cap on top; facial hair sits
   below the nose and never covers the eyes; a hat sits above the brows. In the shots where the person
   matters the face is lit and turned at least three-quarters to the camera.
-- **Of one piece with the world.** Matt cloth (roughness 0.6 or more), skin with a little
-  roughness variation, leather and metal props as themselves; lit by the scene's `w.lightRig` key and
+- **Of one piece with the world.** Matt materials: cloth at roughness 0.6 or more, skin and hair
+  0.5 or more with a little variation, never glossy, leather and metal props as themselves; lit by the scene's `w.lightRig` key and
   rim like every other object, with `w.contact` under the feet and shadows cast. Stylised, not
   photoreal: proportion, clothing, pose and light make a figure read as a person; a figure that is
   flatter, brighter or simpler than the world around it reads as a toy.

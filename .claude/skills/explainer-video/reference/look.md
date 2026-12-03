@@ -14,8 +14,12 @@ true the mechanism in it is.
 2. **Value structure.** The hero is the brightest (or the darkest) thing in frame. The background
    sits about two stops below it, or is graded (dark at the floor, a soft glow behind the hero).
    No flat midtone voids: every frame has a real black and a real highlight.
-3. **Materials as the real thing.** Metal is metal (`metalness: 1`, roughness 0.15–0.35), paint is
-   semi-gloss (0.3–0.5), wood, stone and concrete rough. Every hero surface gets one detail layer: a
+3. **Materials as the real thing, matt or satin by default.** Good quality is not everything
+   reflective or shiny. Paint, plastic, cloth, wood, stone and concrete are matt or satin (roughness
+   0.4 or more); metal may read as metal (metalness up, roughness 0.3–0.5, brushed or painted), and
+   only a part that really is polished (a chrome rod, a mirror, wet road in a storm the story is
+   about) goes glossier. Bloom, halation, streaks, wet sheen and grain are added only where the story
+   needs them and checked at full size. Every hero surface gets one detail layer: a
    texture (CC0 from Poly Haven), relief (`surface` with `h`/`bump`), edge wear or grime. Every
    edge in a film world is bevelled (the kit does it; `o.bevel` to change it). Reflections need
    something to reflect: an HDRI (`w.sky(name, { background: false })`) or the preset's room.
@@ -51,7 +55,7 @@ around it reads as a toy: build it up, or use a licensed rigged glTF (`w.model`)
 
 Poly Haven's HDRIs, PBR textures and props are CC0 and are the first place to look for light
 and surfaces (`lockstep find <slug> hdri | texture | model "…"`, then `take`; credited in
-`media/credits.json` like any file). A studio HDRI for reflections on metal, a concrete or steel
+`media/credits.json` like any file). A studio HDRI for the metal parts that should reflect, a concrete or steel
 texture on a hero part, a prop for scale: each costs a minute and lifts the frame more than any
 amount of hand-written colour.
 
@@ -59,9 +63,9 @@ amount of hand-written colour.
 
 | Preset | For | Light | Grade it sets (under the world's own film settings) |
 |---|---|---|---|
-| `studio-dark` | objects, mechanisms, comparisons | graded dark backdrop with a glow behind the hero, warm key front-left, cool rim behind at ~1.7x, dark floor fading out, dim room reflections | bloom 0.16, vignette 0.32, contrast 1.08 |
-| `golden-exterior` | landscapes, harbours, towers, vehicles outdoors | physical sky with a low warm sun, haze, 4096 sun shadows, cool sky fill | bloom 0.12, halation 0.06, vignette 0.24 |
-| `night-practical` | storms, cities, interiors at night | deep blue backdrop, cool moon rim, faint fill; add warm practicals (`w.lights`, `w.glow`). Outdoors, `atmosphere: true` (or settings) swaps the backdrop for a night or storm sky with cloud, and `reach` sets how far the lights stand off | bloom 0.22, streak 0.08, vignette 0.36 |
+| `studio-dark` | objects, mechanisms, comparisons | graded dark backdrop with a glow behind the hero, warm key front-left, cool rim behind at ~1.7x, dark floor fading out, dim room reflections | bloom 0.12, vignette 0.32, contrast 1.08 |
+| `golden-exterior` | landscapes, harbours, towers, vehicles outdoors | physical sky with a low warm sun, haze, 4096 sun shadows, cool sky fill | bloom 0.12, vignette 0.24 |
+| `night-practical` | storms, cities, interiors at night | deep blue backdrop, cool moon rim, faint fill; add warm practicals (`w.lights`, `w.glow`). Outdoors, `atmosphere: true` (or settings) swaps the backdrop for a night or storm sky with cloud, and `reach` sets how far the lights stand off | bloom 0.12, vignette 0.36 |
 
 Options: `key`, `rim`, `fill` (intensities), `keyDir`, `rimDir`, `tint`, `glow` (direction of the
 backdrop's bright patch), `floor` (false or a colour), `hdri` (a media/ HDRI for reflections),

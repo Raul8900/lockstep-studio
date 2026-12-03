@@ -21,8 +21,11 @@
 
    Edges are bevelled in a film world (o.bevel, metres; default 2% of the smallest side, 0 for toon
    shapes): a rounded edge catches a line of light from the rim, which is most of the difference
-   between a primitive and an object. People are not built from shapes: show a person with an
-   object, a silhouette or their real portrait (.claude/skills/explainer-video/reference/characters.md).
+   between a primitive and an object.
+
+   People are built per video as jointed characters (joint groups posed from t) in the video's
+   components.js, or loaded as a licensed rigged glTF (w.model); .claude/skills/explainer-video/
+   reference/characters.md has the method and the bar.
    ===================================================================== */
 
 /* a scale that pops from 0 to 1 at t0 (overshooting a little), for things that appear */

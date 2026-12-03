@@ -127,11 +127,11 @@ function _worldAPI(w) {
     async lightRig(name, ro = {}) {
       const P = {
         'studio-dark': { top: '#0d1219', bottom: '#030405', glowCol: '#262d38', key: 3.2, keyCol: '#ffd2a6', rim: 5.5, rimCol: '#cfe0ff', fill: 0.06, env: 1.0,
-          film: { bloom: 0.16, threshold: 1.6, vignette: 0.32, contrast: 1.08, saturation: 1.04, halation: 0.04 } },
+          film: { bloom: 0.12, threshold: 1.6, vignette: 0.32, contrast: 1.08, saturation: 1.04 } },
         'golden-exterior': { key: 5.0, keyCol: '#ffb874', rim: 0.6, rimCol: '#b9cdf0', fill: 0.2, env: 0.9,
-          film: { bloom: 0.12, threshold: 2.2, vignette: 0.24, contrast: 1.05, saturation: 1.06, halation: 0.06 } },
+          film: { bloom: 0.12, threshold: 2.2, vignette: 0.24, contrast: 1.05, saturation: 1.06 } },
         'night-practical': { top: '#0b1424', bottom: '#020308', glowCol: '#10203a', key: 0.5, keyCol: '#7f96c8', rim: 2.6, rimCol: '#a9c4ff', fill: 0.1, env: 0.5,
-          film: { bloom: 0.22, threshold: 1.2, vignette: 0.36, contrast: 1.1, saturation: 1.0, streak: 0.08, halation: 0.05 } },
+          film: { bloom: 0.12, threshold: 1.2, vignette: 0.36, contrast: 1.1, saturation: 1.0 } },
       }[name];
       if (!P) throw new Error(`lightRig: no preset "${name}"; there are studio-dark, golden-exterior, night-practical`);
       if (w.o.film) w.o.film = Object.assign({}, P.film, w.o.film === true ? {} : w.o.film);

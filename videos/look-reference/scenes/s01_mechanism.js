@@ -10,7 +10,7 @@
   const world = world3d(async (T, w) => {
     const toBall = [0 - CAM.from[0], RF.BALL_Y + 6 - CAM.from[1], 0 - CAM.from[2]], l = Math.hypot(...toBall);   // the glow a little above the ball
     await w.lightRig('studio-dark', {
-      glow: toBall.map((x) => x / l), glowSize: 0.34, glowColor: '#4a5366', key: 4.0, rim: 12, floor: '#15181d', floorRoughness: 0.3, pool: { radius: 12, height: 40, intensity: 9000 },
+      glow: toBall.map((x) => x / l), glowSize: 0.34, glowColor: '#4a5366', key: 4.0, rim: 12, floor: '#15181d', floorRoughness: 0.5, pool: { radius: 12, height: 40, intensity: 9000 },
       keyDir: [-18, 15, 5], rimDir: [12, 16, -16], area: 16, fogNear: 34, fogFar: 90,
     });
     const d = refDamper(T, w, { swing: 0.35 });

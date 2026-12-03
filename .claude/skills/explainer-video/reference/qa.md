@@ -44,15 +44,17 @@ Open the image and check, for every still:
 - Is every picture sharp at the size it is shown? A 640 px photo pushed in to fill 1920 px is mush:
   find a larger one.
 - At the first and last still of the scene: is the frame already (still) full and moving?
-- For a person: does their character read at phone size (face, pose, period) and act what the line
-  says? Is a real person's portrait the right person and held long enough to read the name
-  (reference/characters.md)?
+- For a person on screen: is the face visible, lit and turned toward the camera, not covered by
+  hair, a beard, a hat, a prop, another figure or the caption band? Does the pose read at phone
+  size, and act what the line says? Does a real person's character look like their portrait, and
+  is the portrait the right person, held long enough to read the name (reference/characters.md)?
 - For a real picture: no printed caption, border, margin or colour chart from the scan anywhere in
   the move.
 - For a real object built in 3D (an aircraft, a car, a bridge): does its silhouette match the
   reference drawings from the side, top and front (scene-api.md, Film worlds)? Hold the full-size
-  still next to a reference photo: nose, tail, wing and engine positions, proportions. Materials
-  read as the real thing (reference/look.md): metal shines, paint is semi-gloss.
+  still next to a reference photo: nose, tail, wing and engine positions, proportions. Anything
+  shiny, wet or glowing that the story does not need comes out; materials are matt or satin unless
+  the real part is polished (reference/look.md, rule 3).
 
 Sample densely around cues — the frame 0.1 s before, on, and 0.3 s after each reveal — and at
 least every 1–2 seconds elsewhere. View small text at full size, not only on the sheet.
@@ -67,16 +69,18 @@ bin/lockstep sheet <slug> 0s <each beat's start + 0.5 s> <each mechanism step> <
 bin/lockstep still <slug> --safe <time>           # any still the sheet shows a problem in, at full size
 ```
 
-Take at least: the first frame (the hook picture, already moving), every person's character in
-its key poses and their portrait, each step of the mechanism and its slowed close-up, every real
+Take at least: the first frame (the hook picture, already moving), every character's first
+appearance, main action and key poses, every real person's portrait, each step of the mechanism and its slowed close-up, every real
 photograph and clip at the start and end of its move, the payoff, and the last frame beside the
 first (the loop). Open every still at full size, then check:
 
 - [ ] Each still shows what its caption says (Pass 1's questions).
-- [ ] People: each character matches its reference images and period, face lit and readable,
-      feet planted, the key pose reads; a real person's portrait is the right person, cropped clean
-      and held (reference/characters.md, "Checking a character").
-- [ ] The mechanism: one moving part at a time, on a lit stage (never a flat void), the states side by side, the
+- [ ] Characters: faces readable, period and identity right, poses that read; nobody's face hidden
+      (by hair, a beard, a hat, a prop, another figure or the caption band); feet planted; each one
+      matches its reference images, and a real person's character looks like their portrait.
+- [ ] Portraits: the right person, cropped clean and held (reference/characters.md, "Checking a
+      character").
+- [ ] The mechanism: one moving part at a time, on a plain, lit stage (nothing busy behind it, never a flat void), the states side by side, the
       decisive part filling the frame in the close-up; a viewer could say what happens from the
       stills alone (reference/shots.md, "Showing a mechanism").
 - [ ] Real pictures: the right subject, sharp at its size, no scan margins or printed captions.
@@ -123,6 +127,8 @@ and this prompt:
 You are reviewing style frames for a YouTube Short. You did not make them.
 You get: the frames, one line per frame saying what it must show, the
 channel's visual rules (look.md), and two reference stills that set the bar.
+Frames with a person also come with characters.md and the reference
+images (and portrait) the character was modelled from.
 
 For each frame:
 1. Say in one line what a viewer sees first. If it isn't the subject of
@@ -138,7 +144,8 @@ Reply as a list, one block per frame, then one line: overall PASS or FIX.
 ```
 
 Where no subagent can be started, review in a clean pass: open only the stills, the shot lines,
-look.md and the reference stills, and answer the prompt before looking at any code.
+look.md, the reference stills (and characters.md with the reference images for a frame with a
+person), and answer the prompt before looking at any code.
 
 Fix, re-render the stills that changed, look again. When every box holds, build.
 
@@ -282,7 +289,7 @@ it is acceptable.
 | A face is hidden in a shot where the person matters | A beard, hat or hair built over the face; another figure, the set or the camera angle in the way | Facial hair below the nose, hats above the brows; check every character shot at phone size and move the camera or the crowd |
 | The back or side of a character's head looks bald | The hair is a cap on the crown only | Build hair that covers the crown, sides and back of the skull; check from behind and the side |
 | An action does not read | It moves along the lens axis (a swing toward the camera), or has no wind-up | Stage it across the frame, in profile or three-quarter; add anticipation and follow-through |
-| The explanation is hard to follow | The mechanism shown in the busy world, at full speed, with several parts moving at once | A lit stage (`lightRig('studio-dark')`), the states side by side, slowed down, a close-up on the part that does the work (shots.md, "Showing a mechanism") |
+| The explanation is hard to follow | The mechanism shown in the busy world, at full speed, with several parts moving at once | A plain, lit stage (`lightRig('studio-dark')`), the states side by side, slowed down, a close-up on the part that does the work (shots.md, "Showing a mechanism") |
 | The video feels flat though it is accurate | The outcome was told before it was shown | Rewrite so the beat that shows it is where the viewer learns it (story.md, "Holding the payoff back") |
 | An archive picture shows a printed caption or a border mid-move | The scan was used as downloaded | Crop it to the picture (media.md, "Cleaning archive scans"); check the first and last frame of the move |
 | A quote mark or symbol shows in a caption | The recogniser attached punctuation to a word in `data/words.json` | Strip it from `data/words.json` and rebuild the captions; again after every re-record |

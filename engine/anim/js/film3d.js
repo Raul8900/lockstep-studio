@@ -609,8 +609,10 @@ function _glslType(v, T) {
 /* ---------- the film pipeline ---------- */
 const _F = { ready: false };
 const FILM_DEFAULTS = {
-  /* the base the lighting presets (w.lightRig) and a world's own film settings build on; how many
-     samples, how much blur and whether the lens is used come from the render tier (FILM_TIERS) */
+  /* clean and stylised by default: the lens effects are there to be reached for, one at a time,
+     where they help the read (a glow on a hot brake, a little bloom on a landing light). The lighting
+     presets (w.lightRig) and a world's own film settings build on these; the render tier (FILM_TIERS)
+     can only raise the sample count, never lower it */
   samples: 12, shutter: 0.5, aperture: 0, focus: 20, exposure: 1,
   bloom: 0.12, threshold: 2.5, knee: 0.6, bloomRadius: 1, bloomScatter: 0.6, halation: 0, streak: 0, streakTint: [0.55, 0.7, 1.0], streakThreshold: 3,
   vignette: 0.2, aberration: 0, grain: 0.01, saturation: 1.0, contrast: 1.0, lift: [0, 0, 0], gamma: [1, 1, 1], gain: [1, 1, 1], toe: 0,
@@ -667,30 +669,29 @@ function _filmInit() {
 
 /* ---------- render tiers ----------
    A shot says how much it moves (view3d(…, { motion: 'still' | 'slow' | 'fast', dof: true })) and the
-   tier turns that into samples, shutter and depth of field, so the same scene code renders a 1-sample
-   draft in the container, a lean CPU final, or a rich GPU final. The tier comes from LOCKSTEP_TIER or
-   render.js's --tier (default: cpu-final where WebGL runs in software, gpu-final on a real GPU,
-   gpu-final for stills). A shot that declares no motion keeps its own film.samples (draft caps it at 1).
-   samples: per motion; dofSamples: the least a shot with depth of field gets (fewer looks grainy);
-   dof: which shots may have it ('all', 'still' or none). LOCKSTEP_FILM_SAMPLES is a cap on top. */
+   tier sets a floor on its samples. The tier comes from LOCKSTEP_TIER or render.js's --tier (default:
+   cpu-final where WebGL runs in software, gpu-final on a real GPU, gpu-final for stills).
+   - draft: 1 sample, no blur, no lens — look-dev only, never a delivered frame.
+   - cpu-final / gpu-final: never below what the shot would have had before tiers existed: the world's
+     own film.samples (FILM_DEFAULTS.samples, 12, when it sets none), its shutter (motion blur on every
+     shot, as before) and its depth of field wherever it asks. The tier only raises the samples, to its
+     floor for the shot's motion, and to dofSamples when the lens is open.
+   LOCKSTEP_FILM_SAMPLES sets the count outright, as it always has. */
 const FILM_TIERS = {
-  draft:       { still: 1, slow: 1, fast: 1,  dofSamples: 1,  dof: 'none',  blur: false },
-  'cpu-final': { still: 2, slow: 2, fast: 6,  dofSamples: 8,  dof: 'still', blur: true },
-  'gpu-final': { still: 4, slow: 4, fast: 16, dofSamples: 12, dof: 'all',   blur: true },
+  draft:       { still: 1,  slow: 1,  fast: 1,  dofSamples: 1,  final: false },
+  'cpu-final': { still: 8,  slow: 8,  fast: 12, dofSamples: 12, final: true },
+  'gpu-final': { still: 16, slow: 16, fast: 16, dofSamples: 16, final: true },
 };
 function _filmQuality(fo, o, k0) {
   const tier = FILM_TIERS[window.FILM_TIER] || null, motion = o.motion || fo.motion || null;
   const wantsDof = !!(o.dof || fo.dof || fo.aperture > 0 || (k0 && k0.aperture > 0));
-  let samples = fo.samples, shutter = fo.shutter, dof = true;   // no tier: the lens is as the shot set it
-  if (tier) {
-    if (motion) {
-      samples = tier[motion] || tier.slow;
-      shutter = motion === 'fast' && tier.blur ? fo.shutter : 0;
-    } else if (window.FILM_TIER === 'draft') { samples = 1; shutter = 0; }
-    dof = wantsDof && (tier.dof === 'all' || (tier.dof === 'still' && motion === 'still'));
-    if (dof) samples = Math.max(samples, tier.dofSamples);
+  let samples = fo.samples, shutter = fo.shutter, dof = true;   // no tier: exactly as the shot set it
+  if (tier && !tier.final) { samples = 1; shutter = 0; dof = false; }
+  else if (tier) {
+    samples = Math.max(samples, motion ? (tier[motion] || tier.slow) : 0);
+    if (wantsDof) samples = Math.max(samples, tier.dofSamples);
   }
-  if (window.FILM_SAMPLES) samples = Math.min(samples, +window.FILM_SAMPLES);
+  if (window.FILM_SAMPLES) samples = +window.FILM_SAMPLES;
   samples = Math.max(1, Math.round(samples));
   if (samples === 1) { shutter = 0; dof = false; }
   return { samples, shutter, dof };

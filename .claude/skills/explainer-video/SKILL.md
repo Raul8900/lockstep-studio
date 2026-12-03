@@ -31,21 +31,22 @@ frame by frame (reference/story.md, reference/shots.md):
   matters: the mechanism gets the time it takes to be understood (15–20 s for a mechanism of
   several steps, never under 10 s), real footage 4–8 s with the voice silent for part of it. The time comes
   out of the setup; the explanation is never squeezed to hit a length (reference/story.md, "Pacing").
-- **A mechanism you can follow.** Slowed down, on a lit stage (never a flat void), its states side by side
+- **A mechanism you can follow.** Slowed down, on a plain, lit stage (nothing busy behind it, never a flat void), its states side by side
   (before and after, loaded and released), a close-up on the part that does the work, each step
   seen before the next is said (reference/shots.md, "Showing a mechanism").
 - **One world built in code, one hero.** The animation is three.js: a stage, a lab, a city, a
-  cell, space — shapes, worlds and motion in code — around one hero thing (the cell, the dish, the
-  Moon, the coin, the machine) that acts out each line. Light and surfaces may come from free CC0
+  cell, space — shapes, worlds and motion in code — around one hero (a person, or a thing: the cell, the
+  dish, the Moon, the coin, the machine) that acts out each line. Light and surfaces may come from free CC0
   assets (Poly Haven HDRIs, PBR textures, props), credited; nothing is AI-generated. Abstract ideas
   become physical things (a dose is a stack of glowing blocks; a delay is a ring that counts).
 - **A frame worth pausing on.** Every 3D shot is lit, not just visible: a lighting preset, a key and
   a rim, a real black and a highlight, materials that read as the real thing, contact grounding,
   depth. Fewer, richer setups (8–12 a minute), each taken to the channel's bar by a look-dev pass
   before any scene is built (reference/look.md).
-- **People as real characters.** A person in the story is on screen as a character who acts out
-  their lines: anatomy and period clothing from reference images, a face that reads at phone size,
-  motion with weight, lit and grounded like the rest of the world. Built in code, or a licensed
+- **People as real characters.** Whoever the story is about, and whoever a scene would really
+  hold, is on screen as a character who acts out their lines: anatomy, period and identity detail
+  from reference images, a face that reads at phone size, motion with weight, lit and grounded like
+  the rest of the world, with supporting figures and crowds where the scene had them. Built in code, or a licensed
   rigged glTF where one fits. A real person's portrait, their object, a silhouette or their hands
   come in alongside the character, never instead of it (reference/characters.md).
 - **Real pictures only as evidence.** A photograph or clip of the real person, place, event or
@@ -153,7 +154,7 @@ carry on with the keyless sources and say in the report how to add one (`PEXELS_
 | 5 | Script | `script.py` | reference/story.md |
 | 6 | Voice and captions | narration, word timings, `caption_phrases.json` | `voice`, `check-voice`, `words`, `captions` |
 | 7 | Music | moods (+ palette) in `video.json` | `score` → reference/audio.md |
-| 8 | **Look-dev, then scenes** | locked style frames in `look/`, then `scenes/sNN_<beat>.js` | subagents; `still --tier draft`, `lint`, `sheet` → reference/look.md, reference/scene-api.md |
+| 8 | **Look-dev, then scenes** | locked style frames in `look/`, then `scenes/sNN_<beat>.js`, characters in `components.js` | subagents; `still --tier draft`, `lint`, `sheet` → reference/look.md, reference/scene-api.md, reference/characters.md |
 | 9 | **Self-review** | key stills of every beat, checked and fixed | `sheet`, `still` → reference/qa.md "Pass 1b" |
 | 10 | Build | MP4 + SRT + QA + docs + credits | `lockstep build <slug>` |
 | 11 | Review and fix | a video you would publish | reference/qa.md |
@@ -254,7 +255,9 @@ steps yourself in a clean pass that opens only those files.
 **8a. Look-dev.** One subagent takes the 2–3 key shots of the video (the hook, the mechanism, the
 payoff) to a locked style frame each. It gets: `script.py`, the shot plan for those shots (the
 brief's shot table), `reference/look.md`, the reference stills in `reference/look/`,
-`reference/scene-api.md`, and the world code if any exists. It builds the worlds in
+`reference/scene-api.md`, the world code if any exists, and, when the story has people,
+`reference/characters.md` with the portrait and reference images of each person (their character
+is one of the key shots). It builds the worlds in
 `components.js`, runs the three passes in look.md (light and value; materials, grounding and
 depth; camera and motion) with draft stills (`bin/lockstep still <slug> --tier draft <time>`),
 ends each pass with a final-quality still and the reviewer (reference/qa.md, "The reviewer"), and
@@ -263,7 +266,8 @@ lens). Those frames are the bar for every other shot in the video.
 
 **8b. Scenes.** One or more subagents (one per 3–5 beats) build the scenes. Each gets: the script
 lines of its beats, their rows of the shot plan, `reference/look.md`, `reference/scene-api.md`,
-the locked style frames in `look/` and `components.js`. Every shot reuses a locked world (a new
+`reference/characters.md` when its beats have people, the locked style frames in `look/` and
+`components.js`. Every shot reuses a locked world (a new
 camera on a lit world is a new shot) and declares its motion (`view3d(…, { motion, dof })`) instead
 of a sample count. Each returns its scenes linted, with a sheet of its stills.
 
@@ -276,7 +280,9 @@ addScene('discovery', (ctx, t) => {
 });
 ```
 3D worlds built in code — a lit stage (`w.lightRig`), shapes with bevelled edges, contact
-grounding, characters who act out the lines, labels, lines, arrows, crowds of instances (`world3d` + the kit:
+grounding, people as characters (reference/characters.md: build each one once, check it alone at
+full size beside its portrait, then pose it from the cues), labels, lines, arrows, crowds of
+instances (`world3d` + the kit:
 `w.lightRig`, `w.box`, `w.contact`, `w.instances` …, `view3d`, `camPath`); real
 pictures as evidence (`photo`, `photoPath`, `film`, `cutout`, or `w.picture` on a board inside the
 world); several shots inside one beat
@@ -295,8 +301,8 @@ A full render takes an hour or more; it is never the first time a shot is seen. 
 reference/qa.md "Pass 1b" yourself: render key stills of every beat — the first frame, each
 person's portrait and their character in its key poses, every step of the mechanism, every real
 picture, the reveal, the last frame — and open each at full size. Check them against the
-references (portrait, period drawings, real photographs) and against the rules here: the
-mechanism's step legible, framing inside the safe zone, no leftover margins on archive scans,
+references (portrait, period drawings, real photographs) and against the rules here: faces
+visible and readable, each character like its portrait, the mechanism's step legible, framing inside the safe zone, no leftover margins on archive scans,
 captions clean. Then send the 3D stills to the reviewer subagent for the appeal checks (qa.md,
 "Appeal" and "The reviewer") and apply its fixes. Read
 the script once more for tension (is the outcome held back until it is shown?). Fix what you find,
