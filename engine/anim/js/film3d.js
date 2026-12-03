@@ -609,8 +609,8 @@ function _glslType(v, T) {
 /* ---------- the film pipeline ---------- */
 const _F = { ready: false };
 const FILM_DEFAULTS = {
-  /* clean and stylised by default: the lens effects are there to be reached for, one at a time,
-     where they help the read (a glow on a hot brake, a little bloom on a landing light) */
+  /* the base the lighting presets (w.lightRig) and a world's own film settings build on; how many
+     samples, how much blur and whether the lens is used come from the render tier (FILM_TIERS) */
   samples: 12, shutter: 0.5, aperture: 0, focus: 20, exposure: 1,
   bloom: 0.12, threshold: 2.5, knee: 0.6, bloomRadius: 1, bloomScatter: 0.6, halation: 0, streak: 0, streakTint: [0.55, 0.7, 1.0], streakThreshold: 3,
   vignette: 0.2, aberration: 0, grain: 0.01, saturation: 1.0, contrast: 1.0, lift: [0, 0, 0], gamma: [1, 1, 1], gain: [1, 1, 1], toe: 0,
@@ -665,6 +665,37 @@ function _filmInit() {
   F.ready = true;
 }
 
+/* ---------- render tiers ----------
+   A shot says how much it moves (view3d(…, { motion: 'still' | 'slow' | 'fast', dof: true })) and the
+   tier turns that into samples, shutter and depth of field, so the same scene code renders a 1-sample
+   draft in the container, a lean CPU final, or a rich GPU final. The tier comes from LOCKSTEP_TIER or
+   render.js's --tier (default: cpu-final where WebGL runs in software, gpu-final on a real GPU,
+   gpu-final for stills). A shot that declares no motion keeps its own film.samples (draft caps it at 1).
+   samples: per motion; dofSamples: the least a shot with depth of field gets (fewer looks grainy);
+   dof: which shots may have it ('all', 'still' or none). LOCKSTEP_FILM_SAMPLES is a cap on top. */
+const FILM_TIERS = {
+  draft:       { still: 1, slow: 1, fast: 1,  dofSamples: 1,  dof: 'none',  blur: false },
+  'cpu-final': { still: 2, slow: 2, fast: 6,  dofSamples: 8,  dof: 'still', blur: true },
+  'gpu-final': { still: 4, slow: 4, fast: 16, dofSamples: 12, dof: 'all',   blur: true },
+};
+function _filmQuality(fo, o, k0) {
+  const tier = FILM_TIERS[window.FILM_TIER] || null, motion = o.motion || fo.motion || null;
+  const wantsDof = !!(o.dof || fo.dof || fo.aperture > 0 || (k0 && k0.aperture > 0));
+  let samples = fo.samples, shutter = fo.shutter, dof = true;   // no tier: the lens is as the shot set it
+  if (tier) {
+    if (motion) {
+      samples = tier[motion] || tier.slow;
+      shutter = motion === 'fast' && tier.blur ? fo.shutter : 0;
+    } else if (window.FILM_TIER === 'draft') { samples = 1; shutter = 0; }
+    dof = wantsDof && (tier.dof === 'all' || (tier.dof === 'still' && motion === 'still'));
+    if (dof) samples = Math.max(samples, tier.dofSamples);
+  }
+  if (window.FILM_SAMPLES) samples = Math.min(samples, +window.FILM_SAMPLES);
+  samples = Math.max(1, Math.round(samples));
+  if (samples === 1) { shutter = 0; dof = false; }
+  return { samples, shutter, dof };
+}
+
 /* render world w at time t through the film camera into ctx. cam: an object as view3d takes, or a
    function of time returning one (so the camera moves inside the shutter too) */
 function filmRender(ctx, w, t, cam, o = {}) {
@@ -672,8 +703,9 @@ function filmRender(ctx, w, t, cam, o = {}) {
   if (!_F.ready) _filmInit();
   const F = _F; F.world = w;
   const fo = Object.assign({}, FILM_DEFAULTS, w.o.film === true ? {} : w.o.film, o.film || {}, window.FILM_OVERRIDE || {});
-  const N = Math.max(1, Math.round(window.FILM_SAMPLES || fo.samples));
   const c = w.camera, camAt = typeof cam === 'function' ? cam : () => cam;
+  const q = _filmQuality(fo, o, camAt(t)), N = q.samples;
+  fo.shutter = q.shutter;
   const prevTM = r.toneMapping; r.toneMapping = T.NoToneMapping;
   r.setClearColor(0x000000, 1);
   r.setRenderTarget(F.acc); r.setClearColor(0x000000, 0); r.clear(); r.setClearColor(0x000000, 1);
@@ -689,7 +721,7 @@ function filmRender(ctx, w, t, cam, o = {}) {
     if (k.roll) c.rotateZ(k.roll);
     c.updateMatrixWorld();
     /* the lens: a point on the aperture (golden-angle spiral), the pixel grid jittered */
-    const ap = (k.aperture == null ? fo.aperture : k.aperture), focus = k.focus || fo.focus;
+    const ap = q.dof ? (k.aperture == null ? fo.aperture : k.aperture) : 0, focus = k.focus || fo.focus;
     let ox = 0, oy = 0;
     if (N > 1) {
       ox = (_halton(s + 1, 2) - 0.5) * fo.jitter; oy = (_halton(s + 1, 3) - 0.5) * fo.jitter;

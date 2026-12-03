@@ -44,15 +44,14 @@ Open the image and check, for every still:
 - Is every picture sharp at the size it is shown? A 640 px photo pushed in to fill 1920 px is mush:
   find a larger one.
 - At the first and last still of the scene: is the frame already (still) full and moving?
-- For a person on screen: is the face visible, lit and turned toward the camera, not covered by
-  hair, a beard, a hat, a prop, another figure or the caption band? Does the pose read at phone
-  size? Does a real person's character look like their portrait (reference/characters.md)?
+- For a person: is the portrait the right person and held long enough to read the name? Does the
+  object or silhouette that carries them read at phone size (reference/characters.md)?
 - For a real picture: no printed caption, border, margin or colour chart from the scan anywhere in
   the move.
 - For a real object built in 3D (an aircraft, a car, a bridge): does its silhouette match the
   reference drawings from the side, top and front (scene-api.md, Film worlds)? Hold the full-size
-  still next to a reference photo: nose, tail, wing and engine positions, proportions. Anything
-  shiny, wet or glowing that the story does not need comes out.
+  still next to a reference photo: nose, tail, wing and engine positions, proportions. Materials
+  read as the real thing (reference/look.md): metal shines, paint is semi-gloss.
 
 Sample densely around cues — the frame 0.1 s before, on, and 0.3 s after each reveal — and at
 least every 1–2 seconds elsewhere. View small text at full size, not only on the sheet.
@@ -67,14 +66,15 @@ bin/lockstep sheet <slug> 0s <each beat's start + 0.5 s> <each mechanism step> <
 bin/lockstep still <slug> --safe <time>           # any still the sheet shows a problem in, at full size
 ```
 
-Take at least: the first frame (the hook picture, already moving), every character's first
-appearance and main action, each step of the mechanism and its slowed close-up, every real
+Take at least: the first frame (the hook picture, already moving), every person's portrait and the
+object or silhouette that carries them, each step of the mechanism and its slowed close-up, every real
 photograph and clip at the start and end of its move, the payoff, and the last frame beside the
 first (the loop). Open every still at full size, then check:
 
 - [ ] Each still shows what its caption says (Pass 1's questions).
-- [ ] Characters: faces readable, period and identity right, poses that read; nobody's face hidden.
-- [ ] The mechanism: one moving part at a time, on a plain backdrop, the states side by side, the
+- [ ] People: the portrait is the right person, cropped clean and held; their object or silhouette
+      reads as theirs; no figure built from shapes (reference/characters.md).
+- [ ] The mechanism: one moving part at a time, on a lit stage (never a flat void), the states side by side, the
       decisive part filling the frame in the close-up; a viewer could say what happens from the
       stills alone (reference/shots.md, "Showing a mechanism").
 - [ ] Real pictures: the right subject, sharp at its size, no scan margins or printed captions.
@@ -84,6 +84,51 @@ first (the loop). Open every still at full size, then check:
       "Holding the payoff back"); the mechanism beat has the seconds its steps need (`lockstep
       pacing <slug>`).
 - [ ] Every 3D object of a real thing matches its references (Pass 1's last question).
+
+### Appeal: would someone pause on it
+
+Correct is not enough. Every 3D key still is also scored 1–5 on six appeal checks, side by side
+with the reference stills in `reference/look/` (reference/look.md has the rules behind each):
+
+- [ ] **A1 Light:** a key and a rim are visible; the hero separates from the background.
+- [ ] **A2 Value range:** a real black and a real highlight; no flat midtone areas, no beige void.
+- [ ] **A3 Material:** you can tell what each hero part is made of.
+- [ ] **A4 Grounding and depth:** nothing floats; at least two depth layers.
+- [ ] **A5 Detail at phone size:** at 40% scale the hero still shows detail; no plain primitive on
+      the hero.
+- [ ] **A6 Stop-scroll:** next to the reference stills, a viewer would pause on it.
+
+The scores come from the reviewer below, not from the session that built the shot (it has read
+the code and sees what it meant, not what is there). A key still passes at 4 or more on every
+check; below that, apply its fixes and score again. After two rounds, keep the better version and
+note what still falls short in the report: the build never waits on a score.
+
+### The reviewer
+
+A separate subagent (the Agent tool) with a fresh context: no scene code, no research, no history.
+It gets the stills, one line per still saying what it must show (from the shot plan), look.md and
+the two reference stills, and this prompt:
+
+```
+You are reviewing style frames for a YouTube Short. You did not make them.
+You get: the frames, one line per frame saying what it must show, the
+channel's visual rules (look.md), and two reference stills that set the bar.
+
+For each frame:
+1. Say in one line what a viewer sees first. If it isn't the subject of
+   the brief line, that's a fail.
+2. Score A1-A6 from 1 to 5, comparing side by side with the reference
+   stills, not with your idea of a good frame.
+3. Name the weakest check and give up to 3 fixes, most important first,
+   each concrete enough to apply in code ("rim light to 2x key",
+   "bevel the beam edges", "background 2 stops darker"). No praise.
+4. Verdict: PASS only if every score is 4 or more; otherwise FIX.
+
+Reply as a list, one block per frame, then one line: overall PASS or FIX.
+```
+
+Where no subagent can be started, review in a clean pass: open only the stills, the shot lines,
+look.md and the reference stills, and answer the prompt before looking at any code.
 
 Fix, re-render the stills that changed, look again. When every box holds, build.
 
@@ -227,7 +272,7 @@ it is acceptable.
 | A face is hidden in a shot where the person matters | A beard, hat or hair built over the face; another figure, the set or the camera angle in the way | Facial hair below the nose, hats above the brows; check every character shot at phone size and move the camera or the crowd |
 | The back or side of a character's head looks bald | The hair is a cap on the crown only | Build hair that covers the crown, sides and back of the skull; check from behind and the side |
 | An action does not read | It moves along the lens axis (a swing toward the camera), or has no wind-up | Stage it across the frame, in profile or three-quarter; add anticipation and follow-through |
-| The explanation is hard to follow | The mechanism shown in the busy world, at full speed, with several parts moving at once | A plain backdrop, the states side by side, slowed down, a close-up on the part that does the work (shots.md, "Showing a mechanism") |
+| The explanation is hard to follow | The mechanism shown in the busy world, at full speed, with several parts moving at once | A lit stage (`lightRig('studio-dark')`), the states side by side, slowed down, a close-up on the part that does the work (shots.md, "Showing a mechanism") |
 | The video feels flat though it is accurate | The outcome was told before it was shown | Rewrite so the beat that shows it is where the viewer learns it (story.md, "Holding the payoff back") |
 | An archive picture shows a printed caption or a border mid-move | The scan was used as downloaded | Crop it to the picture (media.md, "Cleaning archive scans"); check the first and last frame of the move |
 | A quote mark or symbol shows in a caption | The recogniser attached punctuation to a word in `data/words.json` | Strip it from `data/words.json` and rebuild the captions; again after every re-record |

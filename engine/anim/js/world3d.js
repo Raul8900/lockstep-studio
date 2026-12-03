@@ -109,6 +109,135 @@ function _worldAPI(w) {
       scene.add(g);
       return g;
     },
+    /* ---------- lighting presets: a whole lit stage in one call, so no shot starts in a flat void ----------
+       await w.lightRig('studio-dark', o)      objects and mechanisms: a graded dark backdrop with a glow behind the
+                                               hero, warm key, cool rim at 1.5-2x the key, a dark floor that fades out
+       await w.lightRig('golden-exterior', o)  landscapes, harbours, towers: a low warm sun in a physical sky with haze
+       await w.lightRig('night-practical', o)  storms, cities, interiors at night: deep blue, a cool moon rim; add
+                                               your own practicals (w.lights, w.glow) for the warm points
+       o: key, rim, fill (intensities), keyDir, rimDir ([x, y, z] where each light comes from; default: key front-left
+       and high, rim behind and right of a camera on +z), tint (the backdrop's colour), glow ([x, y, z]: the backdrop's
+       bright patch, default behind the hero), floor (false for none, or a colour), area (shadow box half-size),
+       hdri (a media/ HDRI name for reflections instead of the code-built room), env (reflection strength),
+       sun (golden-exterior: direction to the sun). In a film world each preset also sets the grade (bloom,
+       vignette, contrast …) under whatever the world's own film settings say.
+       Returns { key, rim, fill, backdrop, floor } to animate (key.intensity, rim.color …). */
+    async lightRig(name, ro = {}) {
+      const P = {
+        'studio-dark': { top: '#141a24', bottom: '#05070a', glowCol: '#2a3446', key: 3.2, keyCol: '#ffd2a6', rim: 5.5, rimCol: '#cfe0ff', fill: 0.12, env: 0.35,
+          film: { bloom: 0.16, threshold: 1.6, vignette: 0.32, contrast: 1.08, saturation: 1.04, halation: 0.04 } },
+        'golden-exterior': { key: 5.0, keyCol: '#ffb874', rim: 0.6, rimCol: '#b9cdf0', fill: 0.2, env: 0.9,
+          film: { bloom: 0.12, threshold: 2.2, vignette: 0.24, contrast: 1.05, saturation: 1.06, halation: 0.06 } },
+        'night-practical': { top: '#0b1424', bottom: '#020308', glowCol: '#10203a', key: 0.5, keyCol: '#7f96c8', rim: 2.6, rimCol: '#a9c4ff', fill: 0.1, env: 0.15,
+          film: { bloom: 0.22, threshold: 1.2, vignette: 0.36, contrast: 1.1, saturation: 1.0, streak: 0.08, halation: 0.05 } },
+      }[name];
+      if (!P) throw new Error(`lightRig: no preset "${name}"; there are studio-dark, golden-exterior, night-practical`);
+      if (w.o.film) w.o.film = Object.assign({}, P.film, w.o.film === true ? {} : w.o.film);
+      const api = this, out = {};
+      /* reflections: an HDRI if one is named, else the code-built room, dimmed */
+      if (ro.hdri) await api.sky(ro.hdri, { background: false, intensity: ro.env == null ? P.env : ro.env, rotate: ro.hdriRotate });
+      else if (name !== 'golden-exterior' || !api.atmosphere) api.room(ro.env == null ? P.env : ro.env);
+      if (name === 'golden-exterior' && api.atmosphere) {
+        const sd = ro.sun || [-0.45, 0.1, -1];
+        await api.atmosphere(Object.assign({ sun: sd, sunColor: [10, 5.4, 2.4], zenith: [0.05, 0.13, 0.36], horizon: [1.0, 0.7, 0.45], ground: [0.1, 0.08, 0.06],
+          sunSize: 0.012, clouds: 0.3, haze: { density: 0.0006, falloff: 0.01, tint: [1.0, 0.82, 0.64], sunScatter: 0.012 }, env: ro.env == null ? P.env : ro.env }, ro.atmosphere || {}));
+        const L = Math.hypot(...sd), d = sd.map((x) => (x / L) * 80);
+        out.key = api.sun({ dir: ro.keyDir || d, intensity: ro.key == null ? P.key : ro.key, color: P.keyCol, area: ro.area || 20 });
+        out.key.shadow.mapSize.set(4096, 4096); out.key.shadow.camera.far = 200;
+        out.rim = api.sun({ dir: ro.rimDir || [-d[0], 40, -d[2]], intensity: ro.rim == null ? P.rim : ro.rim, color: P.rimCol, shadow: false });
+        out.fill = api.ambient('#bcd0ec', ro.fill == null ? P.fill : ro.fill);
+        return out;
+      }
+      /* the backdrop: a dome that follows the camera, graded from tint at the top to near-black at the
+         floor line, with a soft glow round one direction (behind the hero) */
+      const top = new T.Color(ro.tint ? (COL[ro.tint] || ro.tint) : P.top), bot = new T.Color(P.bottom), glc = new T.Color(ro.glowColor ? (COL[ro.glowColor] || ro.glowColor) : P.glowCol);
+      const gd = new T.Vector3(...(ro.glow || [0, 0.15, -1])).normalize();
+      const dm = new T.ShaderMaterial({
+        uniforms: { uTop: { value: top }, uBot: { value: bot }, uGlow: { value: glc }, uGlowDir: { value: gd }, uGlowSize: { value: ro.glowSize || 0.35 } },
+        side: T.BackSide, depthWrite: false, depthTest: false, fog: false,
+        vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize((modelMatrix * vec4(position, 0.0)).xyz); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+        fragmentShader: `uniform vec3 uTop, uBot, uGlow, uGlowDir; uniform float uGlowSize; varying vec3 vDir;
+          void main(){ vec3 d = normalize(vDir); float h = smoothstep(-0.05, 0.6, d.y);
+            vec3 c = mix(uBot, uTop, h); float g = exp(-pow(acos(clamp(dot(d, uGlowDir), -1.0, 1.0)) / uGlowSize, 2.0));
+            c += uGlow * g * 1.6;
+            /* a whisper of dither so the gradient never bands */
+            c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+            gl_FragColor = vec4(c, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`,
+      });
+      const dome = new T.Mesh(new T.SphereGeometry(1, 48, 24), dm);
+      dome.scale.setScalar(400); dome.renderOrder = -1000; dome.frustumCulled = false;
+      dome.onBeforeRender = (r, s, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); };
+      scene.add(dome); w.opaque = true; out.backdrop = dome;
+      scene.background = null;
+      /* a dark floor that fades into the bottom of the backdrop */
+      if (ro.floor !== false) {
+        const fc = ro.floor ? new T.Color(COL[ro.floor] || ro.floor) : bot.clone().lerp(top, 0.25);
+        out.floor = api.ground({ color: '#' + fc.getHexString(), roughness: ro.floorRoughness == null ? 0.42 : ro.floorRoughness, size: 400 });
+        scene.fog = new T.Fog(bot, ro.fogNear || 14, ro.fogFar || 60);
+      }
+      out.key = api.sun({ dir: ro.keyDir || [-4, 7, 5], intensity: ro.key == null ? P.key : ro.key, color: P.keyCol, area: ro.area || 6 });
+      out.rim = api.sun({ dir: ro.rimDir || [5, 4, -7], intensity: ro.rim == null ? P.rim : ro.rim, color: P.rimCol, shadow: false });
+      out.fill = api.ambient('#9fb2d0', ro.fill == null ? P.fill : ro.fill);
+      return out;
+    },
+
+    /* ---------- contact grounding ----------
+       a soft dark patch where things touch the floor (the shadow no light casts: the floor occluded by what
+       stands on it). Cheap: one small top-down depth render, blurred, on a plane just above the floor. Use it
+       under everything that rests on something, with or without a sun shadow.
+       w.contact(obj or [objs], o): o.y (floor height, 0), o.size ([w, d] of the patch; default: the objects'
+       footprint x 1.6), o.height (how far up an object still darkens the floor; default: its height x 0.5),
+       o.darkness (1.2), o.blur (2.5), o.opacity (0.85), o.res (256), o.static (true: rendered once). */
+    contact(objs, co = {}) {
+      const list = Array.isArray(objs) ? objs : [objs], LAYER = 7;
+      const box = new T.Box3(); list.forEach((o) => { o.updateMatrixWorld(true); box.expandByObject(o); });
+      const sz = box.getSize(new T.Vector3()), ctr = box.getCenter(new T.Vector3());
+      const pw = co.size ? co.size[0] : Math.max(0.2, sz.x * 1.6), pd = co.size ? co.size[1] : Math.max(0.2, sz.z * 1.6);
+      const ch = co.height || Math.max(0.05, sz.y * 0.5), res = co.res || 256, y0 = co.y || 0;
+      const rtA = new T.WebGLRenderTarget(res, res), rtB = new T.WebGLRenderTarget(res, res);
+      rtA.texture.generateMipmaps = rtB.texture.generateMipmaps = false;
+      const grp = new T.Group(); grp.position.set(co.at ? co.at[0] : ctr.x, y0 + 0.002, co.at ? co.at[1] : ctr.z); scene.add(grp);
+      const pg = new T.PlaneGeometry(pw, pd).rotateX(Math.PI / 2);
+      const plane = new T.Mesh(pg, new T.MeshBasicMaterial({ map: rtA.texture, transparent: true, opacity: co.opacity == null ? 0.85 : co.opacity, depthWrite: false, side: T.DoubleSide, fog: false }));
+      plane.renderOrder = 1; plane.scale.y = -1; grp.add(plane);
+      const cam = new T.OrthographicCamera(-pw / 2, pw / 2, pd / 2, -pd / 2, 0, ch); cam.rotation.x = Math.PI / 2; grp.add(cam);
+      cam.layers.set(LAYER);
+      list.forEach((o) => o.traverse((m) => m.layers.enable(LAYER)));
+      const dmat = new T.MeshDepthMaterial(); dmat.depthTest = false; dmat.depthWrite = false;
+      const dark = { value: co.darkness == null ? 1.2 : co.darkness };
+      dmat.onBeforeCompile = (sh) => { sh.uniforms.darkness = dark; sh.fragmentShader = 'uniform float darkness;\n' + sh.fragmentShader.replace('gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );', 'gl_FragColor = vec4( vec3( 0.0 ), ( 1.0 - fragCoordZ ) * darkness );'); };
+      const blurM = new T.ShaderMaterial({ uniforms: { tIn: { value: null }, uStep: { value: new T.Vector2() } }, depthTest: false, depthWrite: false,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: `uniform sampler2D tIn; uniform vec2 uStep; varying vec2 vUv;
+          void main(){ vec4 s = vec4(0.0); float wt[5]; wt[0] = 0.227; wt[1] = 0.1945; wt[2] = 0.1216; wt[3] = 0.054; wt[4] = 0.0162;
+            s += texture2D(tIn, vUv) * wt[0];
+            for (int i = 1; i < 5; i++) { s += texture2D(tIn, vUv + uStep * float(i)) * wt[i]; s += texture2D(tIn, vUv - uStep * float(i)) * wt[i]; }
+            gl_FragColor = s; }` });
+      const quad = new T.Mesh(new T.PlaneGeometry(2, 2), blurM); quad.frustumCulled = false;
+      const qs = new T.Scene(); qs.add(quad); const qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const blur = (amt) => {
+        blurM.uniforms.tIn.value = rtA.texture; blurM.uniforms.uStep.value.set(amt / res, 0); r.setRenderTarget(rtB); r.render(qs, qc);
+        blurM.uniforms.tIn.value = rtB.texture; blurM.uniforms.uStep.value.set(0, amt / res); r.setRenderTarget(rtA); r.render(qs, qc);
+      };
+      let r = null, done = false;
+      const draw = (rr) => {
+        if (done && co.static !== false) return;
+        r = rr; const prevT = r.getRenderTarget(), prevBg = scene.background, prevFog = scene.fog, prevO = scene.overrideMaterial, prevCC = r.getClearColor(new T.Color()), prevCA = r.getClearAlpha();
+        plane.visible = false; scene.background = null; scene.fog = null; scene.overrideMaterial = dmat;
+        r.setClearColor(0x000000, 0); r.setRenderTarget(rtA); r.clear(); r.render(scene, cam);
+        scene.overrideMaterial = prevO;
+        const b = co.blur == null ? 2.5 : co.blur; blur(b); blur(b * 0.4);
+        plane.visible = true; scene.background = prevBg; scene.fog = prevFog;
+        r.setRenderTarget(prevT); r.setClearColor(prevCC, prevCA);
+        done = true;
+      };
+      w.prePasses = w.prePasses || []; w.prePasses.push((rr) => draw(rr));
+      return { plane, group: grp, redraw() { done = false; } };
+    },
+
     /* materials that look right under image-based light */
     mat(color, mo = {}) { return new T.MeshStandardMaterial(Object.assign({ color: new T.Color(COL[color] || color), roughness: 0.45, metalness: 0 }, mo)); },
     glow(color, intensity = 2) { const c = new T.Color(COL[color] || color); return new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: intensity, roughness: 0.4 }); },
@@ -222,6 +351,7 @@ function view3d(ctx, w, t, cam, o = {}) {
   if (cam.roll) c.rotateZ(cam.roll);
   if (c.fov !== (cam.fov || 40)) { c.fov = cam.fov || 40; c.updateProjectionMatrix(); }
   const r = _3.renderer;
+  for (const pp of w.prePasses || []) pp(r, c, t, null);
   r.toneMappingExposure = o.exposure || w.exposure || 1;
   r.setClearColor(0x000000, 0);
   r.render(w.scene, c);

@@ -14,7 +14,9 @@ plan, not a script on its own.
 script, the pictures, the stills, an install or the render. Where a choice comes up, make the
 reasonable one by the tests in this skill, write it down in the brief (or the report), and carry
 on. The quality gates are yours: the brief check, the key-stills self-review before the full
-render (step 9), and the build's verdict. Publishing the video is outside this skill.
+render (step 9), the reviewer's appeal scores on the style frames (step 8a), and the build's
+verdict. A gate that fails twice is noted in the report and passed with the better version; it
+never stops the build. Publishing the video is outside this skill.
 
 What makes a short worth watching was learned from five successful science and history shorts,
 frame by frame (reference/story.md, reference/shots.md):
@@ -29,19 +31,22 @@ frame by frame (reference/story.md, reference/shots.md):
   matters: the mechanism gets the time it takes to be understood (15–20 s for a mechanism of
   several steps, never under 10 s), real footage 4–8 s with the voice silent for part of it. The time comes
   out of the setup; the explanation is never squeezed to hit a length (reference/story.md, "Pacing").
-- **A mechanism you can follow.** Slowed down, on a plain backdrop, its states side by side
+- **A mechanism you can follow.** Slowed down, on a lit stage (never a flat void), its states side by side
   (before and after, loaded and released), a close-up on the part that does the work, each step
   seen before the next is said (reference/shots.md, "Showing a mechanism").
-- **One world built in code, one hero.** The animation is three.js, all code: a stage, a lab, a
-  city, a cell, space — built from shapes — around one hero (a person, or a thing: the cell, the
-  dish, the Moon, the coin) that acts out each line. Nothing is downloaded or AI-generated for the
-  animation. Abstract ideas become physical things (a dose is a stack of glowing blocks; a delay is
-  a ring that counts).
-- **People when the story has them.** Whoever the story is about, and whoever a scene would really
-  hold, is on screen as a stylised, rigged character built in code at the best quality you can
-  reach: period and identity detail, a face that stays readable, the poses and actions the story
-  needs, supporting figures and crowds where the scene had them. A real person the story centres
-  on is also shown in their real portrait (reference/characters.md).
+- **One world built in code, one hero.** The animation is three.js: a stage, a lab, a city, a
+  cell, space — shapes, worlds and motion in code — around one hero thing (the cell, the dish, the
+  Moon, the coin, the machine) that acts out each line. Light and surfaces may come from free CC0
+  assets (Poly Haven HDRIs, PBR textures, props), credited; nothing is AI-generated. Abstract ideas
+  become physical things (a dose is a stack of glowing blocks; a delay is a ring that counts).
+- **A frame worth pausing on.** Every 3D shot is lit, not just visible: a lighting preset, a key and
+  a rim, a real black and a highlight, materials that read as the real thing, contact grounding,
+  depth. Fewer, richer setups (8–12 a minute), each taken to the channel's bar by a look-dev pass
+  before any scene is built (reference/look.md).
+- **People through what is theirs.** A person the story centres on is shown in their real
+  portrait, next to their object, their machine or their silhouette — never as a figure built from
+  shapes. A licensed rigged model only when the story cannot work without a body in motion
+  (reference/characters.md).
 - **Real pictures only as evidence.** A photograph or clip of the real person, place, event or
   document comes in when the real thing is the point — at most about one shot in three.
   For each beat, ask: would the real thing show the viewer something the animation can't? A real
@@ -89,9 +94,9 @@ the person or the brief says otherwise.
 1. **Decide before you make.** No narration and no scene before `bin/lockstep brief <video>`
    passes: the story, the hook, the world and hero, and a shot plan that names the media for
    every shot.
-2. **Animation is code; media only free, properly licensed, always credited.** Worlds, objects and
-   places and the people in them are built with three.js (`kit3d`, reference/characters.md),
-   never downloaded or AI-generated. Pictures and film come from
+2. **Animation is code; media only free, properly licensed, always credited.** Worlds, objects,
+   places and their motion are built with three.js (`kit3d`, `film3d`); free CC0 HDRIs, textures
+   and props light and dress them (reference/look.md); nothing is AI-generated. Pictures and film come from
    the free sources `lockstep find` searches (public domain, CC0, CC BY, the Pexels and Pixabay
    licences) or from files the person gives you with their licence (`lockstep media <v> add`).
    Never non-commercial or no-derivatives; share-alike only if the request already accepts it for
@@ -113,9 +118,10 @@ the person or the brief says otherwise.
 7. **Frames are pure functions of time.** No `Math.random()`, no `Date`, no state kept between
    frames: frames render out of order on several workers. Use `hash(n)` and `rng(seed)`.
 8. **Look at your own frames.** Render stills and open them. Judge them as a viewer on a phone
-   would: is the subject of the line on screen, big, and moving? Before the full render, review key
-   stills of every beat at full size and fix what they show (step 9); a long render is never the
-   first time a shot is seen.
+   would: is the subject of the line on screen, big, and moving — and would they pause on it next
+   to the reference stills (`reference/look/`)? Before the full render, review key stills of every
+   beat at full size and fix what they show (step 9); a long render is never the first time a shot
+   is seen.
 
 ## Setup (once per machine or cloud session)
 
@@ -146,7 +152,7 @@ carry on with the keyless sources and say in the report how to add one (`PEXELS_
 | 5 | Script | `script.py` | reference/story.md |
 | 6 | Voice and captions | narration, word timings, `caption_phrases.json` | `voice`, `check-voice`, `words`, `captions` |
 | 7 | Music | moods (+ palette) in `video.json` | `score` → reference/audio.md |
-| 8 | Scenes | `scenes/sNN_<beat>.js`, characters in `components.js` | `lint`, `still`, `sheet` → reference/scene-api.md, reference/characters.md |
+| 8 | **Look-dev, then scenes** | locked style frames in `look/`, then `scenes/sNN_<beat>.js` | subagents; `still --tier draft`, `lint`, `sheet` → reference/look.md, reference/scene-api.md |
 | 9 | **Self-review** | key stills of every beat, checked and fixed | `sheet`, `still` → reference/qa.md "Pass 1b" |
 | 10 | Build | MP4 + SRT + QA + docs + credits | `lockstep build <slug>` |
 | 11 | Review and fix | a video you would publish | reference/qa.md |
@@ -235,7 +241,30 @@ A licensed track is the alternative when the person asks for one: `lockstep find
 "suspenseful building"` searches Kevin MacLeod's Incompetech catalogue (CC BY 4.0, credited), then
 `"music": { "track": "name", "start": 0 }`.
 
-### 8. Scenes
+### 8. Look-dev, then scenes
+
+You orchestrate here; the shots are built by subagents (the Agent tool) with clean contexts, so the
+visual work gets the attention the research, licensing and audio would otherwise crowd out. Give
+each one only the files named below, as paths to read — never the research notes, sources,
+licensing, audio logs or the production report. Where no subagent can be started, do the same
+steps yourself in a clean pass that opens only those files.
+
+**8a. Look-dev.** One subagent takes the 2–3 key shots of the video (the hook, the mechanism, the
+payoff) to a locked style frame each. It gets: `script.py`, the shot plan for those shots (the
+brief's shot table), `reference/look.md`, the reference stills in `reference/look/`,
+`reference/scene-api.md`, and the world code if any exists. It builds the worlds in
+`components.js`, runs the three passes in look.md (light and value; materials, grounding and
+depth; camera and motion) with draft stills (`bin/lockstep still <slug> --tier draft <time>`),
+ends each pass with a final-quality still and the reviewer (reference/qa.md, "The reviewer"), and
+writes `look/<shot>.jpg` plus a one-line note per frame of what was locked (preset, HDRI, materials,
+lens). Those frames are the bar for every other shot in the video.
+
+**8b. Scenes.** One or more subagents (one per 3–5 beats) build the scenes. Each gets: the script
+lines of its beats, their rows of the shot plan, `reference/look.md`, `reference/scene-api.md`,
+the locked style frames in `look/` and `components.js`. Every shot reuses a locked world (a new
+camera on a lit world is a new shot) and declares its motion (`view3d(…, { motion, dof })`) instead
+of a sample count. Each returns its scenes linted, with a sheet of its stills.
+
 One file per beat, drawing the shot plan (reference/scene-api.md has the whole API):
 ```js
 const lab = useImage('fleming-lab');                    // setup: declare the media
@@ -244,9 +273,9 @@ addScene('discovery', (ctx, t) => {
   circleIt(ctx, ...pic.at(0.62, 0.58), 120, 90, { p: tw(t, c.mould, c.mould + 0.6) });       // pinned to the picture
 });
 ```
-3D worlds built in code — a stage, shapes, labels, lines, arrows, people as rigged characters
-(reference/characters.md: build each one once, check it alone at full size beside its portrait,
-then pose it from the cues), crowds of instances (`world3d` + the kit: `w.studio`, `w.box`, `w.instances` …, `view3d`, `camPath`); real
+3D worlds built in code — a lit stage (`w.lightRig`), shapes with bevelled edges, contact
+grounding, labels, lines, arrows, crowds of instances or silhouettes (`world3d` + the kit:
+`w.lightRig`, `w.box`, `w.contact`, `w.instances` …, `view3d`, `camPath`); real
 pictures as evidence (`photo`, `photoPath`, `film`, `cutout`, or `w.picture` on a board inside the
 world); several shots inside one beat
 (`shots`), and overlays that read on any picture (`bigNumber`, `ringGauge`, `pointer`, `circleIt`,
@@ -262,10 +291,12 @@ someone wants to watch it take shape; nothing waits on it.
 ### 9. Self-review before the full render
 A full render takes an hour or more; it is never the first time a shot is seen. Work through
 reference/qa.md "Pass 1b" yourself: render key stills of every beat — the first frame, each
-character's main pose, every step of the mechanism, every real picture, the reveal, the last
-frame — and open each at full size. Check them against the references (portrait, period drawings,
-real photographs) and against the rules here: faces visible and readable, the mechanism's step
-legible, framing inside the safe zone, no leftover margins on archive scans, captions clean. Read
+person's portrait and the object that carries them, every step of the mechanism, every real
+picture, the reveal, the last frame — and open each at full size. Check them against the
+references (portrait, period drawings, real photographs) and against the rules here: the
+mechanism's step legible, framing inside the safe zone, no leftover margins on archive scans,
+captions clean. Then send the 3D stills to the reviewer subagent for the appeal checks (qa.md,
+"Appeal" and "The reviewer") and apply its fixes. Read
 the script once more for tension (is the outcome held back until it is shown?). Fix what you find,
 re-render those stills, and only then build.
 
@@ -278,6 +309,15 @@ credits → report, then the verdict. Run it in the background and keep working.
 process may be cut off (a time limit on the session), render in chunks so an interruption loses
 only one chunk: `lockstep render <slug> --to 30` then `--from 30`, with `LOCKSTEP_CHUNK=30` for
 many workers on short spans, then the rest of the build steps.
+
+The render tier follows the machine: `cpu-final` where WebGL runs in software (a cloud session),
+`gpu-final` on a real GPU; `--tier` names one (scene-api.md, "Render tiers"). A session never waits
+for a GPU: it renders `cpu-final` itself. To let a GPU render the final instead, write
+`out/render-job.json` — `{ "branch", "commit", "tier": "gpu-final", "from", "to" }` — and say in the
+report that `node engine/render.js videos/<slug> video --tier gpu-final` (then `bin/lockstep
+assemble <slug>`) produces the same files on a machine with a GPU (Apple silicon:
+`LOCKSTEP_CHROMIUM_ARGS="--use-angle=metal"`; NVIDIA: `"--enable-gpu --ignore-gpu-blocklist"`,
+`--workers 1` or 2 on a 4 GB card).
 
 ### 11. Review and fix
 Open `dist/contact_sheet.jpg` and both `dist/mobile_preview_*.jpg` and work through
@@ -310,8 +350,8 @@ restore` downloads everything again). Commit the project folder and hand the MP4
 - **Length:** the shortest that tells the story, usually 45–60 s. Hard maximum 180 s.
 - **Ending:** a loop back into the first line ("Made for Shorts").
 - **Topic angle, world, look, voice, music:** decided in the brief, from the topic.
-- **People:** whoever the story is about is on screen as a character; a real person also in their
-  real portrait.
+- **People:** whoever the story is about is shown in their real portrait, next to their object,
+  machine or silhouette; never a figure built from shapes.
 - **Language:** English narration.
 
 What the person does say overrides all of this. Never stop to ask: when the topic is ambiguous,

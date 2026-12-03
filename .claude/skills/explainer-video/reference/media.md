@@ -27,9 +27,10 @@ Keys: in the environment or in `~/.config/lockstep/keys.json` (`{"PEXELS_API_KEY
 are the person's own accounts: if the video needs modern footage and no key is set, carry on with
 the rest and say in the report where to get one (pexels.com/api, pixabay.com/api/docs).
 
-Media are for evidence — the real person, place, event or document. Animation is built in code
-(reference/shots.md), people included (reference/characters.md), so most videos need only a
-handful of pictures and clips.
+Pictures and film are for evidence — the real person, place, event or document; animation is built
+in code (reference/shots.md), so most videos need only a handful of them. Light and surfaces are the
+exception: Poly Haven's HDRIs, PBR textures and props are CC0 and lift every 3D shot, so look there
+first for `hdri`, `texture` and `model` (reference/look.md).
 
 ## The loop: find, look, take
 
@@ -78,8 +79,8 @@ When the story centres on a real person, find their portrait (`find <slug> photo
 portrait"`, then the museum's terms: "daguerreotype", "engraving", "carte de visite"). Prefer a
 photograph or a contemporary engraving of them, public domain or CC BY; a later painting or an
 illustration whose licence is unclear is a modelling reference only, never shown. Check the
-description says it is that person. It is the reference the character is modelled from
-(reference/characters.md) and is shown in the video with a `nameTag`. A small portrait (under 800
+description says it is that person. It is shown in the video with a `nameTag`, next to the object
+or silhouette that carries the person in the animation (reference/characters.md). A small portrait (under 800
 px) works on a board in the world or framed over a blurred copy of itself, not as a full-frame
 push-in.
 
@@ -109,10 +110,12 @@ find the moment with a frame sheet first, e.g.
 
 ## 3D
 
-Worlds and the things in them are built in code (scene-api.md, "Built in code"). When a realistic prop
-helps, `find <slug> model "…"` searches Poly Haven (props, furniture, food, nature) and Khronos
-samples; `hdri` finds skies that light a world realistically; `texture` finds
-surfaces. A picture can also be a texture (`await w.texture('earth-map')` on a sphere: NASA's
+Worlds, shapes and motion are built in code (scene-api.md, "Built in code"); light and surfaces come
+from free assets wherever they lift the frame. Poly Haven first, for all three kinds:
+`find <slug> hdri "studio"` (a studio HDRI for reflections on metal: `w.sky(name, { background:
+false })` or `w.lightRig(…, { hdri: name })`), `hdri "overcast harbour"` (a sky that lights an
+exterior), `texture "rusty steel"` (PBR maps on a hero part), `model "…"` (props for scale and detail:
+furniture, tools, crates; Khronos samples too). 1k–2k files are plenty at 1080x1920. A picture can also be a texture (`await w.texture('earth-map')` on a sphere: NASA's
 Blue Marble). A file you have yourself goes in with
 `lockstep media <slug> add <file> --as name --licence CC0 --author "…" --page <url>`.
 

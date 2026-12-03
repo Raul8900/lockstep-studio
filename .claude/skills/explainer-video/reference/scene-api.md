@@ -102,15 +102,16 @@ shots(ctx, t, [
 
 ## 3D worlds (`world3d.js`, three.js)
 
-A world is built once at boot, in code, from three.js shapes, materials and light (and, only
-when the real thing is needed, a picture from `media/`); a draw function views it through a
+A world is built once at boot, in code, from three.js shapes, materials and light (with free CC0
+HDRIs, textures and props from `media/` for light and surfaces, reference/look.md); a draw function views it through a
 camera. Frames are deterministic: every pose is set from `t`, never from a clock.
 
 ```js
 const lab = world3d(async (T, w) => {                  // T: three.js; w: this world's helpers
-  w.studio();                                           // seamless floor into fog, soft light, shadows
-  const dish = w.cyl(0.25, 0.04, '#dfe8ee', { at: [0.6, 1.0, 0.3], toon: true });  // a prop: a petri dish
-  const bench = w.box([1.6, 0.9, 0.7], 'data', { at: [0.6, 0.45, 0.3] });
+  await w.lightRig('studio-dark');                      // graded dark backdrop, warm key, cool rim, a floor that fades out
+  const dish = w.cyl(0.25, 0.04, '#dfe8ee', { at: [0.6, 1.0, 0.3], mat: { roughness: 0.2 } });  // a prop: a petri dish
+  const bench = w.box([1.6, 0.9, 0.7], 'data', { at: [0.6, 0.45, 0.3] });   // edges bevelled in a film world
+  w.contact([dish, bench]);                             // soft contact shadows where they touch the floor
   const big = w.label('1928', { size: 0.6, color: 'accent', at: [0, 2.6, 0] });
   const route = w.line([[-2, 0.05, 1], [0, 0.6, 1.5], [2, 0.05, 1]], { color: 'accent' });
   return (t) => {                                       // the world's state at time t — set everything from t
@@ -132,14 +133,14 @@ addScene('lab', (ctx, t) => {
 
 ### Built in code (`kit3d.js`)
 
-People are built per video as rigged characters (a hierarchy of joint groups posed from `t`) in
-the video's `components.js`, from the shapes below and `T` directly: reference/characters.md has
-the build, the poses, crowds and the checks.
+Shapes are for things, not people: a person is shown by their portrait, their object or a
+silhouette (reference/characters.md). In a film world `box` and `cyl` have bevelled edges (`o.bevel`
+in metres; default 2% of the smallest side; 0 for toon and glow shapes; `o.bevelSegments`).
 
 
 | `w.` | |
 |---|---|
-| `studio({ color, floor, light, intensity })` | a seamless stage: the floor runs into fog of the background colour, soft light, a key light with shadows |
+| `studio({ color, floor, light, intensity })` | a flat, even stage for diagrams and toon worlds; for anything lit, use `lightRig` |
 | `box(size, c, o)` · `ball(r, c, o)` · `cyl(r, h, c, o)` · `capsule(r, len, c, o)` · `cone(r, h, c, o)` · `torus(r, tube, c, o)` · `group(o)` | shapes, placed: `o.at`, `o.rot`, `o.parent`, `o.toon` (cartoon shading), `o.glow`, `o.outline` (a dark rim) |
 | `label(text, { size, color, weight, flat, at })` | text standing in the world, facing the camera (`flat`: a fixed plate); scale it with `pop3(t, t0)` × `userData.baseScale` |
 | `line(points, { color, radius, glow })` → `.draw(k)` | a tube through points that draws itself on |
@@ -153,6 +154,8 @@ the build, the poses, crowds and the checks.
 
 | `w.` | |
 |---|---|
+| `await lightRig(name, o)` → `{ key, rim, fill, backdrop, floor }` | a whole lit stage in one call: `'studio-dark'` (objects, mechanisms), `'golden-exterior'` (outdoors by day), `'night-practical'` (storms, cities, night); sets the film grade under the world's own settings. Options and the table: reference/look.md |
+| `contact(obj \| [objs], { y, size, height, darkness, blur, opacity, static })` | soft contact shadows where things meet the floor (a blurred top-down depth render on a plane); `static: false` for things that move, `.redraw()` after moving a static one |
 | `room(intensity)` | even studio light (three.js RoomEnvironment) |
 | `await sky(name, { background, blur, intensity, rotate })` | an HDRI from `media/` lights the world and is its background (`background: false`: light only) |
 | `sun({ dir, intensity, color, shadow, area })` · `ambient(color, intensity)` | a key light with soft shadows; a fill |
@@ -181,12 +184,12 @@ aberration and grain. `videos/look-dusk-runway/` is the worked example (an airli
 runway at golden hour, built from measured sections); read its scene and `components.js` before
 building one.
 
-**Clean and stylised, not photoreal.** The look to aim for is a well-lit, well-composed animation
-with correct shapes, not a photograph: matt paint (roughness 0.4 or more), a low sun from the
-camera's side so the subject is lit rather than silhouetted, soft shadows, a clear sky gradient.
-The film defaults are already light (bloom 0.12, no halation or aberration, grain 0.01); add gloss,
-wet reflections, bloom, spray or grain only where the story needs them, and check each one at full
-size. A shiny or wet look multiplies what can go wrong and is what made earlier tests read as uncanny.
+**Stylised, physically lit.** The look to aim for is a well-lit, well-composed animation with
+correct shapes and materials that read as the real thing (reference/look.md): metal is metal
+(metalness 1, roughness 0.15–0.35), paint semi-gloss, every hero surface with one detail layer, a
+key and a rim, contact grounding, depth from haze or the lens. Start from a `lightRig` preset: it
+sets the light and the grade together, and the world's own `film` settings override it. Check each
+effect at full size against the reference stills.
 
 **References first, then shape, then light.** Before writing geometry for a real object
 (an aircraft, a car, a bridge), collect side, top and front reference drawings with dimensions
@@ -222,13 +225,23 @@ addScene('look', (ctx, t) => view3d(ctx, world, t, (tt) => ({ from, to, fov, foc
 | `lathe(profile, o)` · `wing(o)` | bodies of revolution (nacelles, bottles, rockets, wheels) and aerofoil surfaces; `wing({ stations: [{ s, le, c, y, twist, thick }] })` follows a measured planform (kinks, dihedral, taper) |
 | `blackbody(K)` · `handheld(t, amp, seed, freq)` | the colour of hot metal; a camera operator's drift |
 
+**Render tiers.** A shot declares how much it moves and the tier decides the cost:
+`view3d(ctx, world, t, cam, { motion: 'still' | 'slow' | 'fast', dof: true })`. `--tier draft` (or
+`LOCKSTEP_TIER`) renders everything at 1 sample, no blur, no lens — for look-dev. `cpu-final`
+(the default where WebGL runs in software): 2 samples for still and slow shots with no motion blur,
+6 for fast ones with blur, depth of field only on still shots (8 samples). `gpu-final` (the default
+on a real GPU, and for `still`): 4 / 16 samples, depth of field wherever a shot asks (12 or more).
+A shot that declares no motion keeps its own `film.samples`. Never hard-code a sample count in a
+new video: declare motion and let the tier choose. `LOCKSTEP_FILM_SAMPLES` caps it.
+
 Film settings (`FILM_DEFAULTS` in film3d.js): `samples`, `shutter` (0.5 = 180°), `aperture`
 (metres; 0 = everything sharp), `focus`, `exposure`, `bloom`, `threshold`, `bloomScatter` (how far
 the glow spreads), `halation`, `streak`, `flare`, `vignette`, `aberration`, `grain`, `saturation`,
 `contrast`, `lift`/`gamma`/`gain`. Look-dev without editing code:
 `LOCKSTEP_FILM='{"exposure":1.4}' LOCKSTEP_FILM_SAMPLES=1 node engine/render.js <video> still 3s`.
-Cost: about 1.2 s a sample in software, so 16 samples ≈ 20 s a frame; a 6-second shot renders in
-about an hour. Look-dev at 1 sample, render at 16.
+Cost: about 1.2 s a sample in software, so a still or slow shot at cpu-final is ~2.5 s a frame and
+a 16-sample still ≈ 20 s; look-dev at `--tier draft`. On a GPU the same frames take a fraction of
+that, and the same command runs there (render.js, "Render tiers").
 
 ## Overlays (`overlays.js`)
 

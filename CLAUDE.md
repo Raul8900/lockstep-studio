@@ -2,8 +2,9 @@
 
 A pipeline that turns a topic into a finished vertical short (1080 × 1920, 30 fps, voiceover,
 a score composed for each video, synthesised sound design, word-synced captions): a story animated in code with
-three.js (objects, mechanisms, places and the people in the story built from shapes, people as
-stylised rigged characters; nothing AI-generated), with real photographs and film from free,
+three.js (objects, mechanisms and places built in code, lit from presets, dressed with free CC0
+HDRIs, textures and props; people shown through their portrait, object or silhouette; nothing
+AI-generated), with real photographs and film from free,
 licensed sources only as evidence (a real person's portrait included).
 The narration is recorded first and every cut, camera move, overlay, sound and caption is timed
 from its measured word timings.
@@ -60,9 +61,9 @@ feedback comes after it, as a revision.
 
 ## Branches
 
-`foundation-v2` is the production branch: the current engine and skill, and the branch new videos
-are made from. Start work on a new branch from `origin/foundation-v2` (one per video or engine
-change) and merge it back into `foundation-v2` through a pull request. `develop` holds the earlier
+`foundation-v6` is the production branch: the current engine and skill, and the branch new videos
+are made from (each `foundation-vN` builds on the one before). Start work on a new branch from
+`origin/foundation-v6` (one per video or engine change). `develop` holds the earlier
 engine and `main` is legacy: do not commit or push to either.
 
 ## Conventions

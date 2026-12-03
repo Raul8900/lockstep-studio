@@ -11,8 +11,8 @@ follow; reference/shots.md is how they look.
   sentence, with the picture already showing it: a number that seems impossible, a famous thing in
   a year, a person in trouble. No greeting, no title, no "did you know", no question.
 - **They have a protagonist.** A named person, an object, an animal, or the viewer ("you are
-  standing in…"). The facts happen *to* someone. When it is a person, they are on screen, animated,
-  doing what the line says (reference/characters.md).
+  standing in…"). The facts happen *to* someone. When it is a person, they are on screen through their real
+  portrait and the object, machine or silhouette that acts out the line (reference/characters.md).
 - **They escalate.** Every 8–15 seconds the stakes rise or the story turns: "but there was a
   problem", "and it gets stranger", "that's when…". A video that only adds facts flattens out.
 - **They end on a payoff that calls back to the first line** — the mystery answered, the number

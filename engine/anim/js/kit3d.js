@@ -19,15 +19,54 @@
        path.draw(tw(t, c.a, c.b));
      };
 
-   People are built per video as rigged characters (joint groups posed from t) in the video's
-   components.js; .claude/skills/explainer-video/reference/characters.md has the method.
+   Edges are bevelled in a film world (o.bevel, metres; default 2% of the smallest side, 0 for toon
+   shapes): a rounded edge catches a line of light from the rim, which is most of the difference
+   between a primitive and an object. People are not built from shapes: show a person with an
+   object, a silhouette or their real portrait (.claude/skills/explainer-video/reference/characters.md).
    ===================================================================== */
 
 /* a scale that pops from 0 to 1 at t0 (overshooting a little), for things that appear */
 const pop3 = (t, t0, d = 0.45) => (t <= t0 ? 0.0001 : Math.max(0.0001, E.outBack(clamp((t - t0) / d))));
 
+/* a box with rounded edges and corners: a subdivided box whose vertices are pulled onto a rounded
+   shell (as three.js's RoundedBoxGeometry does), with the subdivisions packed into the rounded band */
+function _roundedBox(T, sx, sy, sz, r, seg = 3) {
+  r = Math.max(0, Math.min(r, sx / 2, sy / 2, sz / 2) - 1e-5);
+  const n = seg * 2 + 1, g = new T.BoxGeometry(sx, sy, sz, n, n, n), P = g.attributes.position, Nm = g.attributes.normal;
+  const half = [sx / 2, sy / 2, sz / 2], v = new T.Vector3(), inner = new T.Vector3(), d = new T.Vector3();
+  const remap = (x, h) => {                          // uniform grid -> seg steps across each rounded band, one across the middle
+    const k = Math.round((x / (2 * h) + 0.5) * n);
+    if (k <= seg) return -h + r * (k / seg);
+    if (k >= seg + 1) return h - r * ((n - k) / seg);
+    return x;
+  };
+  for (let i = 0; i < P.count; i++) {
+    v.set(remap(P.getX(i), half[0]), remap(P.getY(i), half[1]), remap(P.getZ(i), half[2]));
+    inner.set(Math.max(-half[0] + r, Math.min(half[0] - r, v.x)), Math.max(-half[1] + r, Math.min(half[1] - r, v.y)), Math.max(-half[2] + r, Math.min(half[2] - r, v.z)));
+    d.subVectors(v, inner);
+    if (d.lengthSq() > 1e-12 && r > 0) { d.normalize(); v.copy(inner).addScaledVector(d, r); Nm.setXYZ(i, d.x, d.y, d.z); }
+    P.setXYZ(i, v.x, v.y, v.z);
+  }
+  P.needsUpdate = true; Nm.needsUpdate = true;
+  return g;
+}
+/* a cylinder (or a tapered one: r at the bottom, r2 at the top) with rounded rims, turned on a lathe */
+function _roundedCyl(T, r, r2, h, b, radial = 48, seg = 4) {
+  b = Math.max(0, Math.min(b, r * 0.5, r2 * 0.5, h / 2 - 1e-5));
+  const pts = [new T.Vector2(0, -h / 2)];
+  const arc = (cx, cy, a0, a1) => { for (let i = 0; i <= seg; i++) { const a = a0 + (a1 - a0) * i / seg; pts.push(new T.Vector2(cx + Math.cos(a) * b, cy + Math.sin(a) * b)); } };
+  arc(r - b, -h / 2 + b, -Math.PI / 2, 0);
+  arc(r2 - b, h / 2 - b, 0, Math.PI / 2);
+  pts.push(new T.Vector2(0, h / 2));
+  const g = new T.LatheGeometry(pts, radial);
+  g.computeVertexNormals();
+  return g;
+}
+
 /* ---------- the kit ---------- */
-function kit3d(T, w) {
+function kit3d(T, w, world) {
+  const filmWorld = !!(world && world.o && world.o.film);
+  const bevelOf = (o, dims) => (o.toon || o.glow ? (o.bevel || 0) : o.bevel != null ? o.bevel : filmWorld ? 0.02 * Math.min(...dims) : 0);
   const scene = w.scene;
   const col = (c, fb) => new T.Color(c == null ? fb : (COL[c] || c));
   const _toonRamp = (() => { const d = new Uint8Array([70, 70, 70, 255, 160, 160, 160, 255, 255, 255, 255, 255]); const t = new T.DataTexture(d, 3, 1, T.RGBAFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
@@ -57,9 +96,15 @@ function kit3d(T, w) {
   const kit = {
     toon, outline,
     /* shapes, placed: o.at, o.rot, o.toon, o.glow, o.outline, o.parent, o.mat (extra material settings) */
-    box(size, c, o = {}) { return place(new T.Mesh(new T.BoxGeometry(size[0], size[1], size[2]), material(c, o)), o); },
+    box(size, c, o = {}) {
+      const b = bevelOf(o, size);
+      return place(new T.Mesh(b > 0 ? _roundedBox(T, size[0], size[1], size[2], b, o.bevelSegments || 3) : new T.BoxGeometry(size[0], size[1], size[2]), material(c, o)), o);
+    },
     ball(r, c, o = {}) { return place(new T.Mesh(new T.SphereGeometry(r, 48, 32), material(c, o)), o); },
-    cyl(r, h, c, o = {}) { return place(new T.Mesh(new T.CylinderGeometry(o.r2 == null ? r : o.r2, r, h, 48), material(c, o)), o); },
+    cyl(r, h, c, o = {}) {
+      const r2 = o.r2 == null ? r : o.r2, b = bevelOf(o, [r * 2, h]);
+      return place(new T.Mesh(b > 0 && r2 > 0 ? _roundedCyl(T, r, r2, h, b, 48, o.bevelSegments || 4) : new T.CylinderGeometry(r2, r, h, 48), material(c, o)), o);
+    },
     capsule(r, len, c, o = {}) { return place(new T.Mesh(new T.CapsuleGeometry(r, len, 12, 32), material(c, o)), o); },
     cone(r, h, c, o = {}) { return place(new T.Mesh(new T.ConeGeometry(r, h, 48), material(c, o)), o); },
     torus(r, tube, c, o = {}) { return place(new T.Mesh(new T.TorusGeometry(r, tube, 24, 64), material(c, o)), o); },

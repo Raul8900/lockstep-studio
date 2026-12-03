@@ -27,6 +27,14 @@
             out/frames/fNNNNN.jpg; work is handed out in 5-second chunks, so a
             changed scene can be re-rendered on its own with --from/--to
 
+   Render tiers (film worlds): --tier draft | cpu-final | gpu-final, or LOCKSTEP_TIER. A shot declares
+   its motion (view3d(…, { motion: 'still' | 'slow' | 'fast', dof: true })) and the tier picks samples,
+   motion blur and depth of field (film3d.js FILM_TIERS). With no tier given: stills render at
+   gpu-final (a still is cheap at any quality); everything else at cpu-final where WebGL runs in
+   software and gpu-final on a real GPU. The same command runs on a laptop with a GPU:
+     LOCKSTEP_CHROMIUM_ARGS="--use-angle=metal" (Apple silicon) or
+     LOCKSTEP_CHROMIUM_ARGS="--enable-gpu --ignore-gpu-blocklist" (NVIDIA), with --workers 1-2 on a 4 GB card.
+
    Film clips (useVideo in a scene) are cut into JPEG frames once, by ffmpeg, into
    out/media/<name>/ when the page asks for them (POST /prepare-media); a render
    waits for the frames it needs (renderFrameReady), so output never depends on timing.
@@ -54,7 +62,14 @@ const CHUNK = Math.max(1, parseInt(process.env.LOCKSTEP_CHUNK || '150', 10));
 const CLIP_W = 1440;            // film frames are cut to at most this width (room for a pan) at the frame's height
 const MIME = { '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.hdr': 'application/octet-stream', '.mp4': 'video/mp4' };
 
-const [projArg, mode, ...rest] = process.argv.slice(2);
+const [projArg, mode, ...rest] = (() => {
+  const a = process.argv.slice(2), i = a.indexOf('--tier');
+  if (i >= 0) { process.env.LOCKSTEP_TIER = a[i + 1]; a.splice(i, 2); }
+  return a;
+})();
+const TIERS = ['draft', 'cpu-final', 'gpu-final'];
+if (process.env.LOCKSTEP_TIER && !TIERS.includes(process.env.LOCKSTEP_TIER)) { console.error(`--tier must be one of ${TIERS.join(', ')}`); process.exit(1); }
+let _tierSaid = false;
 if (!projArg || !mode) {
   console.log('usage: node engine/render.js <video-dir> meta | still [--safe] [--out dir] <frame|12.5s>... | scan | lint | look | transitions | bench <frame>... | video [--workers N] [--from s] [--to s] | preview');
   process.exit(1);
@@ -188,6 +203,15 @@ async function openPage(browser, port, debugSafe, special) {
   await page.waitForFunction(() => window.READY || window.BOOT_ERROR, null, { timeout: 600000 });   // the first boot cuts film clips
   const err = await page.evaluate(() => window.BOOT_ERROR);
   if (err) throw new Error('boot failed: ' + err);
+  /* the render tier: named, or picked from the mode and whether WebGL runs on a real GPU */
+  const gl = await page.evaluate(() => {
+    try { const g = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl'); const x = g.getExtension('WEBGL_debug_renderer_info');
+      return String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); } catch (e) { return ''; }
+  });
+  const software = !gl || /swiftshader|llvmpipe|software|softpipe/i.test(gl);
+  const tier = process.env.LOCKSTEP_TIER || (mode === 'still' ? 'gpu-final' : software ? 'cpu-final' : 'gpu-final');
+  await page.evaluate((t) => { window.FILM_TIER = t; }, tier);
+  if (!_tierSaid) { _tierSaid = true; console.log(`tier ${tier} (WebGL: ${gl || 'unknown'}${software ? ', software' : ''})`); }
   return page;
 }
 
