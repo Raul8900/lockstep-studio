@@ -14,12 +14,12 @@
     "brows": "#4a3628",
     "hair": {
         "style": "ponytail01",
-        "color": "#3a2a20"
+        "color": "#2e1d13"
     },
     "outfit": [
         {
             "type": "tshirt",
-            "color": "#b65f3f"
+            "color": "#b5683f"
         },
         {
             "type": "jeans",
@@ -27,10 +27,10 @@
         },
         {
             "type": "sneakers",
-            "color": "#d6d2ca",
+            "color": "#bdb8ae",
             "accent": "#2c3e5a"
         }
     ],
     "eyes": "hazel",
-    "brow_style": "eyebrow001"
+    "look": "stylised"
 }

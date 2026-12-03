@@ -14,13 +14,15 @@
     "hair": {
         "style": "short04",
         "color": "#77726d",
-        "gain": 0.85
+        "gain": 0.85,
+        "recede": 0.45
     },
     "outfit": [
         {
             "type": "shirt",
             "color": "#c3d2e0",
-            "hang": 0.3
+            "hang": 0.3,
+            "hem": -0.05
         },
         {
             "type": "sweater",
@@ -41,8 +43,7 @@
         }
     ],
     "eyes": "brown",
-    "brow_style": "eyebrow008",
-    "skin_map": "skin/middleage_darkskinned_male",
-    "skin_detail": 0.7,
-    "expression": "laugh"
+    "expression": "grin",
+    "look": "stylised",
+    "face_smooth": 0.6
 }

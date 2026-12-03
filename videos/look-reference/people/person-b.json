@@ -12,8 +12,10 @@
     "lips": "#8f5249",
     "brows": "#1b1512",
     "hair": {
-        "style": "short01",
-        "color": "#1e1813"
+        "style": "short03",
+        "color": "#150f0b",
+        "volume": 1.8,
+        "lift": 0.2
     },
     "beard": {
         "style": "stubble",
@@ -27,7 +29,7 @@
         },
         {
             "type": "chinos",
-            "color": "#c4ad86"
+            "color": "#9a8665"
         },
         {
             "type": "shoes",
@@ -36,5 +38,6 @@
         }
     ],
     "eyes": "dark",
-    "brow_style": "eyebrow001"
+    "look": "stylised",
+    "expression": "talk"
 }

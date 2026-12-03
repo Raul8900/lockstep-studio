@@ -7,7 +7,7 @@
 (window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
   const T0 = 15;
   /* where they stand: a loose half circle opening to the camera (x, z, turn in radians) */
-  const AT = [[-0.5, 0.25, 0.5], [0.05, -0.45, 0.0], [0.55, 0.15, -0.55]];
+  const AT = [[-0.5, 0.25, 0.5], [0.05, -0.45, 0.0], [0.66, 0.15, -0.55]];
   const EYE = [1.53, 1.66, 1.62];
   const toward = (i, d, h, side = 0) => {                                         // a camera d metres in front of person i
     const [x, z, a] = AT[i], b = a + side;
@@ -16,14 +16,14 @@
   const full = (i) => ({ from: toward(i, 3.4, 1.0, 0.25), to: [AT[i][0], 0.88, AT[i][1]], fov: 34 });
   const face = (i) => ({ from: toward(i, 0.85, EYE[i] + 0.04, 0.35), to: [AT[i][0], EYE[i] - 0.03, AT[i][1]], fov: 30 });
   const SHOTS = [full(0), full(1), full(2), face(0), face(1), face(2),
-    { from: [0.3, 1.3, 5.8], to: [0.06, 1.02, -0.1], fov: 29 }, null, null];
+    { from: [0.38, 1.3, 6.1], to: [0.12, 1.02, -0.1], fov: 29 }, null, null];
   /* the poses (+x is each figure's own left): A holds a coffee and listens with her weight on her left leg,
      B is mid-sentence with one hand open, C laughs along with his weight on his right leg */
   const POSE = [
     { hips: { shift: 0.025, tilt: 0.05, turn: 0.05 }, side: -0.04, lean: 0.02, head: { yaw: 0.35, pitch: 0.04, roll: 0.06 },
-      arm: { l: { elbow: 0.12, curl: 0.45, out: 0.13, fwd: -0.06 }, r: { down: 0.92, fwd: 0.2, out: 0.06, elbow: 1.0, curl: 1.05, thumb: 0.5 } },
+      arm: { l: { elbow: 0.12, curl: 0.45, out: 0.13, fwd: -0.06 }, r: { down: 0.92, fwd: 0.2, out: 0.06, elbow: 1.0, curl: 0.9, thumb: 0.75 } },
       leg: { l: { out: 0.01 }, r: { fwd: 0.06, out: 0.06, knee: 0.16, splay: 0.22 } } },
-    { hips: { shift: -0.02, tilt: -0.04 }, side: 0.03, lean: 0.05, twist: -0.08, head: { yaw: -0.2, pitch: 0.02, roll: -0.03 },
+    { hips: { shift: -0.02, tilt: -0.04 }, side: 0.03, lean: 0.05, twist: -0.08, head: { yaw: 0.3, pitch: 0.02, roll: -0.03 },
       arm: { l: { elbow: 0.1, curl: 0.5, out: 0.09 }, r: { down: 1, fwd: 0.22, out: 0.2, elbow: 0.75, palm: [0.35, 1, 0.1], curl: 0.38, thumb: 0.2 } },
       leg: { l: { fwd: 0.04, out: 0.07, knee: 0.12, splay: 0.25 }, r: { out: 0.02 } } },
     { hips: { shift: -0.02, tilt: -0.05 }, side: 0.05, lean: 0.06, head: { yaw: -0.42, pitch: -0.03, roll: 0.05 },
@@ -34,7 +34,7 @@
   let cup = null;
   const world = world3d(async (T, w) => {
     const rig = await w.lightRig('studio-dark', {
-      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 2.6, rim: 10, env: 0.7, floor: '#16191e', floorRoughness: 0.95,
+      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 2.8, rim: 16, env: 0.7, floor: '#16191e', floorRoughness: 0.95,
       pool: { radius: 3.2, height: 5, intensity: 25 }, keyDir: [-4, 5, 4.5], rimDir: [4.5, 4, -4], area: 3, fogNear: 4.5, fogFar: 13,
     });
     rig.key.color.set('#fff0e2'); rig.rim.color.set('#c4d4ff');
@@ -70,7 +70,7 @@
       const pos = (n) => new T.Vector3().setFromMatrixPosition(m.bone(n).matrixWorld);
       const wr = pos('wristR'), f3 = pos('finger3-1R'), f1 = pos('finger1-1R'), f5 = pos('finger5-1R');
       const fd = f3.clone().sub(wr).normalize(), palm = new T.Vector3().crossVectors(f1.clone().sub(f5), fd).normalize();
-      cup.position.copy(f3).addScaledVector(palm, 0.045).addScaledVector(fd, -0.012);
+      cup.position.copy(f3).lerp(wr, 0.35).addScaledVector(palm, 0.058);     // in the palm, the fingers round its far side
       /* close-ups: B talking with his hand open, then A's cup */
       const hb = P[1].model; hb.root.updateMatrixWorld(true);
       const h = new T.Vector3().setFromMatrixPosition(hb.bone('finger3-1R').matrixWorld);

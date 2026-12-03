@@ -29,7 +29,7 @@
   let P, hat, board;
   const world = world3d(async (T, w) => {
     const rig = await w.lightRig('studio-dark', {
-      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 3.2, rim: 9, env: 0.5, floor: '#14171c', floorRoughness: 0.95,
+      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 3.4, rim: 15, env: 0.5, floor: '#14171c', floorRoughness: 0.95,
       pool: { radius: 2.2, height: 5, intensity: 25 }, keyDir: [-4, 5, 4.5], rimDir: [4.5, 4, -4], area: 3, fogNear: 4, fogFar: 12,
     });
     rig.key.color.set('#ffeedd'); rig.rim.color.set('#c0d0ff');           // a cool rim, so the dark coat's edge separates from the dark ground
@@ -63,6 +63,8 @@
     board = new T.Group(); w.add(board);
     const pic = await w.picture('otis-portrait', { width: 0.5, frame: '#2a2622', lit: true });
     pic.position.set(0, 1.5, 0); board.add(pic);
+    /* the engraving a stop under Otis, so he stays the brightest thing in frame */
+    pic.traverse((o) => { if (o.isMesh && o.material && o.material.color) o.material.color.multiplyScalar(0.55); });
     const wood = w.surface({ color: '#3a2a1e', roughness: 0.7 });
     const post = new T.Mesh(new T.CylinderGeometry(0.018, 0.022, 1.2, 16), wood); post.position.set(0, 0.6, -0.05); post.castShadow = true; board.add(post);
     const foot = new T.Mesh(new T.CylinderGeometry(0.15, 0.17, 0.03, 40), wood); foot.position.set(0, 0.015, -0.05); foot.castShadow = foot.receiveShadow = true; board.add(foot);
@@ -80,19 +82,24 @@
       /* the hat held by its brim in the right hand: crown down (its opening toward the leg) when held low,
          crown up when raised */
       const wr = pos('wristR'), f3 = pos('finger3-1R'), f1 = pos('finger1-1R'), f5 = pos('finger5-1R');
+      /* the grip: halfway between the thumb's tip and the middle fingertip */
+      const grip = pos('finger1-3R').add(pos('finger3-3R')).multiplyScalar(0.5);
       const fd = f3.clone().sub(wr).normalize(), palm = new T.Vector3().crossVectors(f1.clone().sub(f5), fd).normalize();
       if (turn) {
         /* held low by the edge of its brim, the crown turned out from the leg: the hat's centre is a brim's
            width on from the fingertips, its brim in the fingers, nothing passing through the hand */
         const ax = palm.clone().negate();
         const along = fd.clone().addScaledVector(ax, -fd.dot(ax)).normalize();
-        hat.position.copy(f3).addScaledVector(along, 0.15).addScaledVector(ax, -0.02);
+        /* the brim's plane runs between the thumb's tip and the fingertips (pinched), its edge 3 cm into the grip */
+        hat.position.copy(grip).addScaledVector(along, 0.128).addScaledVector(ax, -0.012);
         hat.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), ax);
       } else {
         /* held by the near edge of the brim between thumb and fingers: the hat's centre a brim's width out
            past the fingers, its crown tipped a little away from him */
         const outw = new T.Vector3(fd.x, 0, fd.z).normalize();
-        hat.position.copy(f3).addScaledVector(outw, 0.135); hat.position.y -= 0.005;
+        /* the brim pinched: the thumb's tip on top of it, the fingers under it; its edge 3 cm into the hand */
+        const th = pos('finger1-3R');
+        hat.position.copy(grip).addScaledVector(outw, 0.11); hat.position.y = th.y - 0.012 - 0.008;
         hat.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(outw.x * 0.25, 1, outw.z * 0.25).normalize());
       }
       /* the face close: three-quarter from the key light's side, so the near cheek is the lit one */

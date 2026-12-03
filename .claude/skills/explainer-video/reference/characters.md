@@ -24,7 +24,7 @@ they do, they are built.
 
 Pick per video, from what the story needs and what exists. Both are allowed; neither is a fallback.
 
-1. **Built in code** (the default): a jointed figure in the video's `components.js` (below). Full
+1. **Built in code** (the default): the engine's person builder for anyone seen up close, or a jointed figure in the video's `components.js` for crowds (both below). Full
    control over the person's look, period clothing and every pose, so it can be modelled from their
    portrait and act exactly what the line says.
 2. **A licensed rigged glTF**: a rigged, textured model with its own skeleton and clips, CC0 or
@@ -65,6 +65,30 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
   rim like every other object, with `w.contact` under the feet and shadows cast. Stylised, not
   photoreal: proportion, clothing, pose and light make a figure read as a person; a figure that is
   flatter, brighter or simpler than the world around it reads as a toy.
+
+## The engine's person builder (engine/human)
+
+For a person seen at full size or close (a face that matters, hands on a prop), build them with
+`python3 engine/human/build_human.py people/<name>.json media/<name>.glb` (the spec options are at the
+top of that file) and load the glb as a rigged model. It starts from the CC0 MakeHuman body, so anatomy,
+skeleton and skin weights are right; clothes are cut from the body, so nothing passes through skin.
+Set `"look": "stylised"` in every spec. What makes a stylised person appealing, not a toy or a game
+figure:
+
+- **Adult proportions.** Eyes only a little larger, a simpler nose and mouth, a real jaw and chin, the
+  head at its true size. A big round head with low-set features reads as a child.
+- **Hair and beards as sculpted masses**, matt, a few soft locks, never strands or stripes, never shiny.
+  Dark hair stays dark under a cool rim: pick its colour a step darker than the reference. A full beard
+  hangs as one mass with a moustache over it; sideburns stop in front of the ear.
+- **Clothes with real edges.** Collars and lapels are solid with thickness (never single sheets that
+  show their backs), a neckline has a rolled band, a shoe has a sole of its own colour.
+- **One clear value step per figure** (top, trousers, shoes not all the same value), and an expression
+  that fits the line: talking shows the mouth open, a smile reaches the eyes.
+- **Hands on props.** Place a held prop from the finger joints (between the first and third finger),
+  then check a close still that the fingers wrap it and nothing passes through.
+- **A portrait beside a character** is dimmed to sit in the scene, so it never outshines the person.
+
+The code-built figure below is for crowds and small background people, where a light figure is enough.
 
 ## Building a character in code
 

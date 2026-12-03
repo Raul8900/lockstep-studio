@@ -224,6 +224,23 @@ function kit3d(T, w, world) {
       const m = await w.model(name, { at: o.at, turn: o.turn, shadows: true });
       /* three.js drops '.' from node names (foot.L → footL): names here are written as MakeHuman's */
       const san = (n) => n.replace(/[[\].:/]/g, ''), B = (n) => { const b = m.bones.get(san(n)); if (!b) throw new Error(`person ${name}: no bone ${n}`); return b; };
+      /* the stylised look's sculpted hair: big locks that run with the combing (the builder's flow
+         coordinates: u round the parting or the tie, v along the strands), each lock a rounded ridge with a
+         groove between, two scales of lock (n1, n2 a turn), a little tone per lock; matt with one soft sheen.
+         Periodic in u, so the seam never shows */
+      const sculptHair = (n1, n2, wa = 1, depth = 1, con = 1) => ({ roughness: 0.78, specularIntensity: 0.35,  /* matt: dark hair stays dark under a cool rim, not a grey-blue sheen */ glsl: /* glsl */`
+          float uu = UV.x, vv = 1.0 - UV.y, a = 6.2831853 * uu;
+          vec2 pc = vec2(cos(a), sin(a));
+          float wob = fbm4(pc * 1.6 + vec2(vv * 3.0, 0.0)) - 0.5, wob2 = fbm4(pc * 4.0 + vec2(0.0, vv * 7.0)) - 0.5;
+          float x1 = uu * ${n1.toFixed(1)} + wob * ${(0.9 * wa).toFixed(2)}, x2 = uu * ${n2.toFixed(1)} + wob * ${(2.6 * wa).toFixed(2)} + wob2 * 0.8;
+          /* each scale fades out where a pixel spans most of a lock (no moiré on a far figure) */
+          float f1 = clamp(2.0 - fwidth(x1) * 4.0, 0.0, 1.0), f2 = clamp(2.0 - fwidth(x2) * 4.0, 0.0, 1.0);
+          float l1 = mix(0.6, pow(sin(3.14159 * fract(x1)), 0.6), f1), l2 = mix(0.6, pow(sin(3.14159 * fract(x2)), 0.8), f2);
+          float tone = hash11(mod(floor(x1), ${n1.toFixed(1)}) + 3.1) - 0.5;
+          base *= mix(0.88, 0.8 + 0.16 * l1 + 0.03 * l2 + 0.1 * tone, ${con.toFixed(2)});
+          rough = 0.8 - 0.03 * l1; h = ${(0.0022 * depth).toFixed(5)} * l1 + ${(0.0007 * depth).toFixed(5)} * l2;`, light: /* glsl */`
+          float sh = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 3.0);
+          outgoingLight += base * 0.04 * sh * length(outgoingLight);` });
       /* materials by kind */
       const fab = {
         skin: { roughness: 0.58, glsl: /* glsl */`
@@ -254,6 +271,18 @@ function kit3d(T, w, world) {
           rough = 0.74 + 0.08 * lock; h = 0.0012 * lock;`, light: /* glsl */`
           float sh = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 3.0);
           outgoingLight += base * 0.1 * sh * length(outgoingLight);` },
+        'hair:sculpt': sculptHair(12, 36, 1, 0.5, 0.65),
+        'hair:lock': sculptHair(10, 30),
+        /* a sculpted beard: locks that wander more and stand less proud (no planks) */
+        'hair:beardsculpt': sculptHair(26, 80, 3.0, 0.3, 0.4),
+        'hair:mlock': sculptHair(6, 16, 1, 0.6, 0.6),
+        /* the stylised look's brows: one soft matt shape, no strands */
+        'hair:brow': { roughness: 0.85, glsl: /* glsl */`rough = 0.85;` },
+        /* the stylised look's skin: smooth and warm, no pores, no sheen noise; a soft wrap of warm light into the
+           shadow side (skin's own scatter) and a gentle rim, satin at most */
+        'skin:smooth': { roughness: 0.66, glsl: /* glsl */`rough = 0.66;`, light: /* glsl */`
+          float sss = pow(1.0 - abs(dot(N, V)), 2.0) * 0.08;
+          outgoingLight += base * vec3(0.95, 0.4, 0.3) * sss * length(outgoingLight);` },
         'cloth:cotton': { roughness: 0.9, glsl: /* glsl */`
           /* the weave fades out where a pixel spans more than a few threads (no moiré on a far figure) */
           float aa = clamp(2.0 - length(fwidth(L)) * 2400.0 / 0.8, 0.0, 1.0);
