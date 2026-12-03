@@ -1,0 +1,4 @@
+{ "meta": { "voice": "none", "speed": 1, "sample_rate": 24000, "duration": 6.0, "speech_end": 0, "word_count": 0 },
+  "beats": [ { "id": "mechanism", "title": "The damper ball in a dark studio", "t0": 0.0, "t1": 3.0, "speed": 1 },
+             { "id": "exterior", "title": "The tower in a typhoon at night", "t0": 3.0, "t1": 6.0, "speed": 1 } ],
+  "takes": [] }

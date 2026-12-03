@@ -60,7 +60,7 @@ amount of hand-written colour.
 |---|---|---|---|
 | `studio-dark` | objects, mechanisms, comparisons | graded dark backdrop with a glow behind the hero, warm key front-left, cool rim behind at ~1.7x, dark floor fading out, dim room reflections | bloom 0.16, vignette 0.32, contrast 1.08 |
 | `golden-exterior` | landscapes, harbours, towers, vehicles outdoors | physical sky with a low warm sun, haze, 4096 sun shadows, cool sky fill | bloom 0.12, halation 0.06, vignette 0.24 |
-| `night-practical` | storms, cities, interiors at night | deep blue backdrop, cool moon rim, faint fill; add warm practicals (`w.lights`, `w.glow`) | bloom 0.22, streak 0.08, vignette 0.36 |
+| `night-practical` | storms, cities, interiors at night | deep blue backdrop, cool moon rim, faint fill; add warm practicals (`w.lights`, `w.glow`). Outdoors, `atmosphere: true` (or settings) swaps the backdrop for a night or storm sky with cloud, and `reach` sets how far the lights stand off | bloom 0.22, streak 0.08, vignette 0.36 |
 
 Options: `key`, `rim`, `fill` (intensities), `keyDir`, `rimDir`, `tint`, `glow` (direction of the
 backdrop's bright patch), `floor` (false or a colour), `hdri` (a media/ HDRI for reflections),

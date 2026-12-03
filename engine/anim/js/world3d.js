@@ -119,7 +119,9 @@ function _worldAPI(w) {
        and high, rim behind and right of a camera on +z), tint (the backdrop's colour), glow ([x, y, z]: the backdrop's
        bright patch, default behind the hero), floor (false for none, or a colour), area (shadow box half-size),
        hdri (a media/ HDRI name for reflections instead of the code-built room), env (reflection strength),
-       sun (golden-exterior: direction to the sun). In a film world each preset also sets the grade (bloom,
+       sun (golden-exterior: direction to the sun), atmosphere (golden-exterior: settings for its sky; night-practical:
+       true or settings, for a physical night or storm sky with cloud instead of the backdrop, as an exterior needs),
+       reach (sky presets: how far the key and rim stand off, ~ the scene's size; 80). In a film world each preset also sets the grade (bloom,
        vignette, contrast …) under whatever the world's own film settings say.
        Returns { key, rim, fill, backdrop, floor } to animate (key.intensity, rim.color …). */
     async lightRig(name, ro = {}) {
@@ -136,16 +138,24 @@ function _worldAPI(w) {
       const api = this, out = {};
       /* reflections: an HDRI if one is named, else the code-built room, dimmed */
       if (ro.hdri) await api.sky(ro.hdri, { background: false, intensity: ro.env == null ? P.env : ro.env, rotate: ro.hdriRotate });
-      else if (name !== 'golden-exterior' || !api.atmosphere) api.room(ro.env == null ? P.env : ro.env);
-      if (name === 'golden-exterior' && api.atmosphere) {
-        const sd = ro.sun || [-0.45, 0.1, -1];
-        await api.atmosphere(Object.assign({ sun: sd, sunColor: [10, 5.4, 2.4], zenith: [0.05, 0.13, 0.36], horizon: [1.0, 0.7, 0.45], ground: [0.1, 0.08, 0.06],
-          sunSize: 0.012, clouds: 0.3, haze: { density: 0.0006, falloff: 0.01, tint: [1.0, 0.82, 0.64], sunScatter: 0.012 }, env: ro.env == null ? P.env : ro.env }, ro.atmosphere || {}));
-        const L = Math.hypot(...sd), d = sd.map((x) => (x / L) * 80);
+      const skyLit = !!api.atmosphere && (name === 'golden-exterior' || !!ro.atmosphere);
+      if (!ro.hdri && !skyLit) api.room(ro.env == null ? P.env : ro.env);
+      if (skyLit) {
+        /* a physical sky instead of the backdrop: the golden sun, or (night-practical with o.atmosphere) a storm
+           or night sky lit from behind the cloud by a dim moon; the lights keep the preset's colours */
+        const night = name !== 'golden-exterior', sd = ro.sun || (night ? [0.6, 0.18, -0.8] : [-0.45, 0.1, -1]);
+        const base = night
+          ? { sun: sd, sunColor: [0.9, 1.0, 1.25], zenith: [0.006, 0.010, 0.022], horizon: [0.05, 0.065, 0.10], ground: [0.01, 0.012, 0.016],
+              sunSize: 0.01, clouds: 0.9, cloudHeight: 1100, cloudScale: 650, wind: [0.03, 0.012], stars: 0,
+              haze: { density: 0.0005, falloff: 0.0016, tint: [0.45, 0.52, 0.66], sunScatter: 0.002 } }
+          : { sun: sd, sunColor: [10, 5.4, 2.4], zenith: [0.05, 0.13, 0.36], horizon: [1.0, 0.7, 0.45], ground: [0.1, 0.08, 0.06],
+              sunSize: 0.012, clouds: 0.3, haze: { density: 0.0006, falloff: 0.01, tint: [1.0, 0.82, 0.64], sunScatter: 0.012 } };
+        await api.atmosphere(Object.assign(base, { env: ro.env == null ? P.env : ro.env }, ro.atmosphere === true ? {} : (ro.atmosphere || {})));
+        const L = Math.hypot(...sd), d = sd.map((x) => (x / L) * (ro.reach || 80));
         out.key = api.sun({ dir: ro.keyDir || d, intensity: ro.key == null ? P.key : ro.key, color: P.keyCol, area: ro.area || 20 });
-        out.key.shadow.mapSize.set(4096, 4096); out.key.shadow.camera.far = 200;
-        out.rim = api.sun({ dir: ro.rimDir || [-d[0], 40, -d[2]], intensity: ro.rim == null ? P.rim : ro.rim, color: P.rimCol, shadow: false });
-        out.fill = api.ambient('#bcd0ec', ro.fill == null ? P.fill : ro.fill);
+        out.key.shadow.mapSize.set(4096, 4096); out.key.shadow.camera.far = Math.max(200, (ro.reach || 80) * 2.5);
+        out.rim = api.sun({ dir: ro.rimDir || [-d[0], Math.abs(d[1]) + (ro.reach || 80) * 0.5, -d[2]], intensity: ro.rim == null ? P.rim : ro.rim, color: P.rimCol, shadow: false });
+        out.fill = api.ambient(night ? '#6f84aa' : '#bcd0ec', ro.fill == null ? P.fill : ro.fill);
         return out;
       }
       /* the backdrop: a dome that follows the camera, graded from tint at the top to near-black at the

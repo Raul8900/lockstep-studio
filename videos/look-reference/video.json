@@ -1,0 +1,7 @@
+{
+  "title": "Look reference stills: the Taipei 101 damper in the studio, the tower in the typhoon",
+  "output": "look_reference",
+  "max_seconds": 8,
+  "chapters": [ { "id": "mechanism", "mood": "drone" }, { "id": "exterior", "mood": "drone" } ],
+  "lint": { "ignore": [ { "rule": "hex-colour", "file": "components.js", "why": "the real materials of the tower and its damper" } ] }
+}
