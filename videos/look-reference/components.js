@@ -89,8 +89,8 @@ function refFacade(T, w, color, emitK) {
     base = mix(base, base * 0.42, frame);
     rough = mix(0.22, 0.6, frame);
     float run = hash12(vec2(floor(L.y / 4.3), floor(hc / 9.3) + 17.0));
-    float lit = step(0.84, run) * step(0.25, hash12(vec2(floor(L.y / 4.3), floor(hc / 1.55)))) * (1.0 - frame) * step(abs(N.y), 0.6);
-    emit = vec3(1.0, 0.76, 0.48) * lit * ${emitK.toFixed(3)};` } });
+    float lit = step(0.9, run) * step(0.25, hash12(vec2(floor(L.y / 4.3), floor(hc / 1.55)))) * (1.0 - frame) * step(abs(N.y), 0.6);
+    emit = vec3(1.0, 0.68, 0.38) * lit * ${emitK.toFixed(3)};` } });
 }
 
 /* the damper on a floor at y = 0: returns { group, ball, pistons, parts } (parts: everything that stands
@@ -100,7 +100,7 @@ function refDamper(T, w, o = {}) {
   const swing = o.swing || 0, Lc = RF.ANCHOR_Y - RF.BALL_Y;
   const b = [swing, RF.ANCHOR_Y - Math.sqrt(Lc * Lc - swing * swing), 0];
   /* the ball: 41 plates, each with a rounded rim, so every seam catches a line of light */
-  const gold = w.surface({ color: RF.GOLD, roughness: 0.26, metalness: 0.9, glsl: { albedo: /* glsl */`
+  const gold = w.surface({ color: '#E6B04C', roughness: 0.17, metalness: 0.95, glsl: { albedo: /* glsl */`
     float pl = fract((L.y + 2.75) / (5.5 / 41.0));
     float groove = smoothstep(0.0, 0.07, pl) * (1.0 - smoothstep(0.93, 1.0, pl));
     base *= mix(0.5, 1.0, groove); rough = mix(0.5, rough, groove);
@@ -119,7 +119,7 @@ function refDamper(T, w, o = {}) {
   const dark = w.surface({ color: RF.STEEL_DK, roughness: 0.5, metalness: 0.7 });
   const chrome = w.surface({ color: RF.ROD, roughness: 0.14, metalness: 1.0 });
   const waist = new T.Mesh(new T.TorusGeometry(R + 0.12, 0.16, 16, 96), dark); waist.rotation.x = Math.PI / 2; ballG.add(waist);
-  const cradle = new T.Mesh(new T.CylinderGeometry(1.7, 1.2, 0.6, 48), dark); cradle.position.y = -R - 0.15; ballG.add(cradle);
+  const cradle = new T.Mesh(new T.CylinderGeometry(1.7, 1.2, 0.6, 48), w.surface({ color: '#2b3036', roughness: 0.45, metalness: 0.8 })); cradle.position.y = -R - 0.15; ballG.add(cradle);
   /* eight cables from the anchor ring to the waist ring */
   const cableMat = w.surface({ color: RF.CABLE, roughness: 0.4, metalness: 0.8, glsl: { albedo: `base *= 0.8 + 0.2 * step(0.5, fract(L.y * 6.0 + atan(L.x, L.z) * 0.95));` } });
   const up = new T.Vector3(0, 1, 0), tmp = new T.Vector3();
@@ -144,9 +144,9 @@ function refDamper(T, w, o = {}) {
     const body = rod(new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 1, 40), steel), foot, at(3.4));
     const cap = rod(new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 1, 40), dark), at(3.2), at(3.55));
     const ram = rod(new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 1, 24), chrome), at(3.4), end);
-    const pad = w.box([1.4, 0.5, 1.4], RF.STEEL_DK, { at: [foot[0], 0.25, foot[2]], rot: [0, -a, 0], mat: { metalness: 0.7, roughness: 0.5 } });
+    const pad = w.box([1.4, 0.5, 1.4], RF.STEEL_DK, { at: [foot[0], 0.25, foot[2]], rot: [0, -a, 0], parent: g, mat: { metalness: 0.7, roughness: 0.5 } });
     for (const bx of [-0.5, 0.5]) for (const bz of [-0.5, 0.5]) {
-      const bolt = w.cyl(0.07, 0.12, RF.STEEL, { at: [foot[0] + bx * ca - bz * sa, 0.56, foot[2] + bx * sa + bz * ca], mat: { metalness: 0.9, roughness: 0.3 } });
+      const bolt = w.cyl(0.07, 0.12, RF.STEEL, { at: [foot[0] + bx * ca - bz * sa, 0.56, foot[2] + bx * sa + bz * ca], parent: g, mat: { metalness: 0.9, roughness: 0.3 } });
       parts.push(bolt);
     }
     pistons.push({ body, cap, ram, pad }); parts.push(pad, body);

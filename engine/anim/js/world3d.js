@@ -118,7 +118,7 @@ function _worldAPI(w) {
        o: key, rim, fill (intensities), keyDir, rimDir ([x, y, z] where each light comes from; default: key front-left
        and high, rim behind and right of a camera on +z), tint (the backdrop's colour), glow ([x, y, z]: the backdrop's
        bright patch, default behind the hero), floor (false for none, or a colour), area (shadow box half-size),
-       hdri (a media/ HDRI name for reflections instead of the code-built room), env (reflection strength),
+       pool (a soft pool of light on the floor round the hero; see below), hdri (a media/ HDRI name for reflections instead of the code-built studio: softboxes at the key and rim), env (reflection strength),
        sun (golden-exterior: direction to the sun), atmosphere (golden-exterior: settings for its sky; night-practical:
        true or settings, for a physical night or storm sky with cloud instead of the backdrop, as an exterior needs),
        reach (sky presets: how far the key and rim stand off, ~ the scene's size; 80). In a film world each preset also sets the grade (bloom,
@@ -126,11 +126,11 @@ function _worldAPI(w) {
        Returns { key, rim, fill, backdrop, floor } to animate (key.intensity, rim.color …). */
     async lightRig(name, ro = {}) {
       const P = {
-        'studio-dark': { top: '#141a24', bottom: '#05070a', glowCol: '#2a3446', key: 3.2, keyCol: '#ffd2a6', rim: 5.5, rimCol: '#cfe0ff', fill: 0.12, env: 0.35,
+        'studio-dark': { top: '#0d1219', bottom: '#030405', glowCol: '#262d38', key: 3.2, keyCol: '#ffd2a6', rim: 5.5, rimCol: '#cfe0ff', fill: 0.06, env: 1.0,
           film: { bloom: 0.16, threshold: 1.6, vignette: 0.32, contrast: 1.08, saturation: 1.04, halation: 0.04 } },
         'golden-exterior': { key: 5.0, keyCol: '#ffb874', rim: 0.6, rimCol: '#b9cdf0', fill: 0.2, env: 0.9,
           film: { bloom: 0.12, threshold: 2.2, vignette: 0.24, contrast: 1.05, saturation: 1.06, halation: 0.06 } },
-        'night-practical': { top: '#0b1424', bottom: '#020308', glowCol: '#10203a', key: 0.5, keyCol: '#7f96c8', rim: 2.6, rimCol: '#a9c4ff', fill: 0.1, env: 0.15,
+        'night-practical': { top: '#0b1424', bottom: '#020308', glowCol: '#10203a', key: 0.5, keyCol: '#7f96c8', rim: 2.6, rimCol: '#a9c4ff', fill: 0.1, env: 0.5,
           film: { bloom: 0.22, threshold: 1.2, vignette: 0.36, contrast: 1.1, saturation: 1.0, streak: 0.08, halation: 0.05 } },
       }[name];
       if (!P) throw new Error(`lightRig: no preset "${name}"; there are studio-dark, golden-exterior, night-practical`);
@@ -139,7 +139,21 @@ function _worldAPI(w) {
       /* reflections: an HDRI if one is named, else the code-built room, dimmed */
       if (ro.hdri) await api.sky(ro.hdri, { background: false, intensity: ro.env == null ? P.env : ro.env, rotate: ro.hdriRotate });
       const skyLit = !!api.atmosphere && (name === 'golden-exterior' || !!ro.atmosphere);
-      if (!ro.hdri && !skyLit) api.room(ro.env == null ? P.env : ro.env);
+      if (!ro.hdri && !skyLit) {
+        /* a photo studio as the reflection: a dark room with a softbox where the key is, a strip light where the
+           rim is and a dim panel overhead, so metal and glass show bright shaped highlights on dark (a generic
+           bright room would light every surface the same and flatten the frame) */
+        const es = new T.Scene(), dark = new T.Color(P.bottom).lerp(new T.Color(P.top), 0.5);
+        es.background = dark;
+        const box = (dir, w, h, col, k) => {
+          const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(k), side: T.DoubleSide }));
+          const v = new T.Vector3(...dir).normalize().multiplyScalar(10); m.position.copy(v); m.lookAt(0, 0, 0); es.add(m);
+        };
+        const kd = ro.keyDir || [-4, 7, 5], rd = ro.rimDir || [5, 4, -7];
+        box(kd, 7, 5, P.keyCol, 6); box(rd, 2.2, 9, P.rimCol, 7); box([0, 1, 0.01], 8, 8, '#ffffff', 0.6);
+        box([-kd[0], 0.4, -kd[2]], 5, 3, P.rimCol, 0.5);                       // a faint bounce card opposite the key
+        scene.environment = _3.pmrem.fromScene(es, 0.02).texture; scene.environmentIntensity = ro.env == null ? P.env : ro.env;
+      }
       if (skyLit) {
         /* a physical sky instead of the backdrop: the golden sun, or (night-practical with o.atmosphere) a storm
            or night sky lit from behind the cloud by a dim moon; the lights keep the preset's colours */
@@ -161,15 +175,15 @@ function _worldAPI(w) {
       /* the backdrop: a dome that follows the camera, graded from tint at the top to near-black at the
          floor line, with a soft glow round one direction (behind the hero) */
       const top = new T.Color(ro.tint ? (COL[ro.tint] || ro.tint) : P.top), bot = new T.Color(P.bottom), glc = new T.Color(ro.glowColor ? (COL[ro.glowColor] || ro.glowColor) : P.glowCol);
-      const gd = new T.Vector3(...(ro.glow || [0, 0.15, -1])).normalize();
+      const gd = new T.Vector3(...(ro.glow || [0, 0.3, -1])).normalize();
       const dm = new T.ShaderMaterial({
-        uniforms: { uTop: { value: top }, uBot: { value: bot }, uGlow: { value: glc }, uGlowDir: { value: gd }, uGlowSize: { value: ro.glowSize || 0.35 } },
+        uniforms: { uTop: { value: top }, uBot: { value: bot }, uGlow: { value: glc }, uGlowDir: { value: gd }, uGlowSize: { value: ro.glowSize || 0.28 } },
         side: T.BackSide, depthWrite: false, depthTest: false, fog: false,
         vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize((modelMatrix * vec4(position, 0.0)).xyz); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
         fragmentShader: `uniform vec3 uTop, uBot, uGlow, uGlowDir; uniform float uGlowSize; varying vec3 vDir;
-          void main(){ vec3 d = normalize(vDir); float h = smoothstep(-0.05, 0.6, d.y);
+          void main(){ vec3 d = normalize(vDir); float h = smoothstep(0.02, 0.7, d.y);
             vec3 c = mix(uBot, uTop, h); float g = exp(-pow(acos(clamp(dot(d, uGlowDir), -1.0, 1.0)) / uGlowSize, 2.0));
-            c += uGlow * g * 1.6;
+            c += uGlow * g * 1.2 * smoothstep(-0.02, 0.12, d.y);
             /* a whisper of dither so the gradient never bands */
             c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
             gl_FragColor = vec4(c, 1.0);
@@ -191,6 +205,15 @@ function _worldAPI(w) {
       out.key = api.sun({ dir: ro.keyDir || [-4, 7, 5], intensity: ro.key == null ? P.key : ro.key, color: P.keyCol, area: ro.area || 6 });
       out.rim = api.sun({ dir: ro.rimDir || [5, 4, -7], intensity: ro.rim == null ? P.rim : ro.rim, color: P.rimCol, shadow: false });
       out.fill = api.ambient('#9fb2d0', ro.fill == null ? P.fill : ro.fill);
+      /* a pool of light on the floor round the hero (o.pool: true or { at, radius, height, intensity }): from a camera
+         that looks down, the floor is the backdrop, so this is the glow behind the subject */
+      if (ro.pool && ro.floor !== false) {
+        const po = ro.pool === true ? {} : ro.pool, at = po.at || [0, 0, 0], ht = po.height || 30, rad = po.radius || 10;
+        const sp = new T.SpotLight(new T.Color(P.keyCol).lerp(new T.Color('#ffffff'), 0.5), po.intensity == null ? 600 : po.intensity, ht * 3, Math.atan(rad / ht) * 1.4, 1.0, 2);
+        sp.position.set(at[0], at[1] + ht, at[2]); sp.target.position.set(at[0], at[1], at[2]); sp.castShadow = true;
+        sp.shadow.mapSize.set(2048, 2048); sp.shadow.bias = -0.0004; sp.shadow.radius = 6;
+        scene.add(sp, sp.target); out.pool = sp;
+      }
       return out;
     },
 
