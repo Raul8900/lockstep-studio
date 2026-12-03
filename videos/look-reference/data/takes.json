@@ -1,4 +1,48 @@
-{ "meta": { "voice": "none", "speed": 1, "sample_rate": 24000, "duration": 6.0, "speech_end": 0, "word_count": 0 },
-  "beats": [ { "id": "mechanism", "title": "The damper ball in a dark studio", "t0": 0.0, "t1": 3.0, "speed": 1 },
-             { "id": "exterior", "title": "The tower in a typhoon at night", "t0": 3.0, "t1": 6.0, "speed": 1 } ],
-  "takes": [] }
+{
+ "meta": {
+  "voice": "none",
+  "speed": 1,
+  "sample_rate": 24000,
+  "duration": 15.0,
+  "speech_end": 0,
+  "word_count": 0
+ },
+ "beats": [
+  {
+   "id": "mechanism",
+   "title": "The damper ball in a dark studio",
+   "t0": 0.0,
+   "t1": 3.0,
+   "speed": 1
+  },
+  {
+   "id": "exterior",
+   "title": "The tower in a typhoon at night",
+   "t0": 3.0,
+   "t1": 6.0,
+   "speed": 1
+  },
+  {
+   "id": "person",
+   "title": "Elisha Otis as a character beside his portrait",
+   "t0": 6.0,
+   "t1": 9.0,
+   "speed": 1
+  },
+  {
+   "id": "daylight",
+   "title": "A lighthouse on a headland in low golden sun",
+   "t0": 9.0,
+   "t1": 12.0,
+   "speed": 1
+  },
+  {
+   "id": "workshop",
+   "title": "An 1850s machine workshop by window light",
+   "t0": 12.0,
+   "t1": 15.0,
+   "speed": 1
+  }
+ ],
+ "takes": []
+}

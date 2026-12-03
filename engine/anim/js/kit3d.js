@@ -188,14 +188,17 @@ function kit3d(T, w, world) {
     },
 
     /* a real photograph from media/ as a framed board in the world (graded like every picture):
-       o.width (metres), o.at, o.rot, o.frame (colour; false for none) */
+       o.width (metres), o.at, o.rot, o.frame (colour; false for none), o.lit (true: lit by the scene's rig) */
     async picture(name, o = {}) {
       const file = CREDITS[name] && CREDITS[name].file ? 'project/media/' + CREDITS[name].file : `project/media/${name}.jpg`;
       const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => rej(new Error('no picture ' + file + ' — take one with lockstep find / take')); x.src = file; });
       const c = _graded(im, im.naturalWidth, im.naturalHeight, {});
       const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
       const wd = o.width || 2, ht = wd * im.naturalHeight / im.naturalWidth, g = new T.Group();
-      g.add(new T.Mesh(new T.PlaneGeometry(wd, ht), new T.MeshBasicMaterial({ map: tex, toneMapped: false })));
+      /* o.lit: a print on a board in the scene, lit by its rig like everything round it (matt paper), so it never
+         glows brighter than the world; the default is a backlit, unlit picture */
+      const face = o.lit ? new T.MeshStandardMaterial({ map: tex, roughness: o.lit.roughness || 0.85, metalness: 0 }) : new T.MeshBasicMaterial({ map: tex, toneMapped: false });
+      const pm = new T.Mesh(new T.PlaneGeometry(wd, ht), face); if (o.lit) pm.receiveShadow = true; g.add(pm);
       if (o.frame !== false) { const f = new T.Mesh(new T.BoxGeometry(wd + 0.08, ht + 0.08, 0.04), w.mat(o.frame || '#f2efe8')); f.position.z = -0.025; g.add(f); }
       g.size = [wd, ht];
       return place(g, o);
