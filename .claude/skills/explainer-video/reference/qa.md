@@ -44,8 +44,9 @@ Open the image and check, for every still:
 - Is every picture sharp at the size it is shown? A 640 px photo pushed in to fill 1920 px is mush:
   find a larger one.
 - At the first and last still of the scene: is the frame already (still) full and moving?
-- For a person: is the portrait the right person and held long enough to read the name? Does the
-  object or silhouette that carries them read at phone size (reference/characters.md)?
+- For a person: does their character read at phone size (face, pose, period) and act what the line
+  says? Is a real person's portrait the right person and held long enough to read the name
+  (reference/characters.md)?
 - For a real picture: no printed caption, border, margin or colour chart from the scan anywhere in
   the move.
 - For a real object built in 3D (an aircraft, a car, a bridge): does its silhouette match the
@@ -66,14 +67,15 @@ bin/lockstep sheet <slug> 0s <each beat's start + 0.5 s> <each mechanism step> <
 bin/lockstep still <slug> --safe <time>           # any still the sheet shows a problem in, at full size
 ```
 
-Take at least: the first frame (the hook picture, already moving), every person's portrait and the
-object or silhouette that carries them, each step of the mechanism and its slowed close-up, every real
+Take at least: the first frame (the hook picture, already moving), every person's character in
+its key poses and their portrait, each step of the mechanism and its slowed close-up, every real
 photograph and clip at the start and end of its move, the payoff, and the last frame beside the
 first (the loop). Open every still at full size, then check:
 
 - [ ] Each still shows what its caption says (Pass 1's questions).
-- [ ] People: the portrait is the right person, cropped clean and held; their object or silhouette
-      reads as theirs; no figure built from shapes (reference/characters.md).
+- [ ] People: each character matches its reference images and period, face lit and readable,
+      feet planted, the key pose reads; a real person's portrait is the right person, cropped clean
+      and held (reference/characters.md, "Checking a character").
 - [ ] The mechanism: one moving part at a time, on a lit stage (never a flat void), the states side by side, the
       decisive part filling the frame in the close-up; a viewer could say what happens from the
       stills alone (reference/shots.md, "Showing a mechanism").
@@ -98,6 +100,13 @@ with the reference stills in `reference/look/` (reference/look.md has the rules 
       the hero.
 - [ ] **A6 Stop-scroll:** next to the reference stills, a viewer would pause on it.
 
+A still with a person in it is also scored on two character checks:
+
+- [ ] **C1 Anatomy and detail:** proportions right, period clothing with real detail, a face that
+      reads at phone size; nothing toy-like next to the world.
+- [ ] **C2 Acting:** the pose says what the line says, with weight (anticipation or follow-through
+      visible, feet planted, the action staged across the camera).
+
 The scores come from the reviewer below, not from the session that built the shot (it has read
 the code and sees what it meant, not what is there). A key still passes at 4 or more on every
 check; below that, apply its fixes and score again. After two rounds, keep the better version and
@@ -106,8 +115,9 @@ note what still falls short in the report: the build never waits on a score.
 ### The reviewer
 
 A separate subagent (the Agent tool) with a fresh context: no scene code, no research, no history.
-It gets the stills, one line per still saying what it must show (from the shot plan), look.md and
-the two reference stills, and this prompt:
+It gets the stills, one line per still saying what it must show (from the shot plan), look.md,
+characters.md and the reference images when a still has a person in it, the two reference stills,
+and this prompt:
 
 ```
 You are reviewing style frames for a YouTube Short. You did not make them.
@@ -117,7 +127,7 @@ channel's visual rules (look.md), and two reference stills that set the bar.
 For each frame:
 1. Say in one line what a viewer sees first. If it isn't the subject of
    the brief line, that's a fail.
-2. Score A1-A6 from 1 to 5, comparing side by side with the reference
+2. Score A1-A6 (and C1-C2 on frames with a person) from 1 to 5, comparing side by side with the reference
    stills, not with your idea of a good frame.
 3. Name the weakest check and give up to 3 fixes, most important first,
    each concrete enough to apply in code ("rim light to 2x key",

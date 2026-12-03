@@ -11,8 +11,8 @@ follow; reference/shots.md is how they look.
   sentence, with the picture already showing it: a number that seems impossible, a famous thing in
   a year, a person in trouble. No greeting, no title, no "did you know", no question.
 - **They have a protagonist.** A named person, an object, an animal, or the viewer ("you are
-  standing in…"). The facts happen *to* someone. When it is a person, they are on screen through their real
-  portrait and the object, machine or silhouette that acts out the line (reference/characters.md).
+  standing in…"). The facts happen *to* someone. When it is a person, they are on screen as a
+  character who acts out the line, and a real person also in their portrait (reference/characters.md).
 - **They escalate.** Every 8–15 seconds the stakes rise or the story turns: "but there was a
   problem", "and it gets stranger", "that's when…". A video that only adds facts flattens out.
 - **They end on a payoff that calls back to the first line** — the mystery answered, the number
@@ -188,6 +188,6 @@ name stays whole. `lockstep captions <slug> --draft` drafts them; edit by hand.
 angles and the one kept; the story with its beats; three hooks and the one kept; the world and the
 hero (reference/shots.md); the shot plan with the media search for every shot; the pacing (each
 beat's seconds and pace, the held moments, and which setup beats pay for them); the look; sound and
-voice; what would make it fail. Under "World and hero", name every person on screen and what they
-do on which line; under "Story", where the outcome is held back and the beat that shows it; under
+voice; what would make it fail. Under "World and hero", name every person on screen, what they look like
+and wear, and what they do on which line; under "Story", where the outcome is held back and the beat that shows it; under
 "Pacing", the mechanism's steps and the seconds each gets. `lockstep brief <slug>` checks that every section is written.

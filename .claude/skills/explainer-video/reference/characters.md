@@ -1,47 +1,158 @@
-# People: showing a person without building one
+# People: characters, built and animated well
 
-When the story has a person in it, the viewer should feel them there. But a figure assembled in
-code from capsules, spheres and lathed limbs reads as a toy next to a lit, textured world, and it
-cost earlier videos hours that the mechanism needed. So people are shown in the ways below, and
-never as a figure built from shapes.
+When the story has a person in it, that person is on screen as a character and acts out their
+lines: the inventor, the pilot, the worker it happened to, the crowd that watched, "you". A viewer
+follows a face before anything else in the frame, and a story about a person told only with objects
+feels empty. Characters are made at the same bar as everything else in the world: lit by its light
+rig, grounded, detailed enough to hold up at full size, and checked in the key stills and by the
+reviewer. A stiff, toy-like figure is a quality failure to fix, never a reason to leave people out.
 
-## The ways to show a person, best first
+## When to draw people
 
-1. **Their real portrait** (a real person): a photograph, painting or engraving of them, public
-   domain or CC BY, found with `lockstep find <slug> photo "<name> portrait"`. Full frame or on a
-   board in the world (`w.picture`) for at least 2.5 s, moving, with a `nameTag` (name and the role
-   or year that matters). Crop away a scan's printed caption, border or margin first. A small
-   portrait (under 800 px) goes on a board or framed over a blurred copy of itself, not a full-frame
-   push-in.
-2. **Their object or their machine**: the tool, the instrument, the machine they made, lit as the
-   hero in the moment they used it (the axe beside the cut rope, the open notebook, the empty
-   cockpit seat with the harness still swinging). The object carries the person.
-3. **A silhouette**: a dark figure against light — a doorway, a window, a lit sky, a glowing
-   screen — with no face to get wrong. A licensed rigged glTF (below), lit from behind with the
-   rim only, or a flat cut-out shape in the world. Good for "you", for crowds, and for scale beside
-   a machine.
-4. **Hands only**: a pair of hands on the lever, the rope, the wheel, from a licensed model, shot
-   close. Scale and action without a face.
+- **The story centres on a person** (an inventor, a pilot, a scientist, "you"): that person is a
+  character in the world and acts out their lines. If they are a real person, their real portrait
+  is shown too (below).
+- **A scene has people in it** (a crowd at a demonstration, a crew, workers by a machine): build
+  them, at the right period and scale, so the place feels inhabited and the stakes are human.
+- **A mechanism needs a scale or a hand** (someone pulls the lever, stands on the platform): a
+  figure shows how big it is and what it does to a person.
 
-Put the portrait next to the object or the silhouette in the edit, so the viewer links the two.
-If no portrait exists under a usable licence, say so in the report and let the object carry it.
-Only the real people of the story are shown; never imply someone said or endorsed what they did
-not.
+A mechanism beat can still be the mechanism alone: people go where they serve the story, and when
+they do, they are built.
 
-## When a body in motion is the point
+## Two routes to a good character
 
-Only when the story cannot be told without a person moving (a gymnast's turn, a pilot's
-ejection), use a **licensed rigged glTF** with its own animation clips (`lockstep find <slug> model
-"…"`, `await w.model(name)` and its `act(t, schedule)`), CC0 or CC BY credited. Light it as part of
-the world (key and rim), keep it mid-distance or in silhouette, and check it at full size in the
-key stills. Never an AI-generated figure, never a model ripped from a game or a paid store, never
-a figure built from kit shapes.
+Pick per video, from what the story needs and what exists. Both are allowed; neither is a fallback.
 
-## Checking (key stills, reference/qa.md "Pass 1b")
+1. **Built in code** (the default): a jointed figure in the video's `components.js` (below). Full
+   control over the person's look, period clothing and every pose, so it can be modelled from their
+   portrait and act exactly what the line says.
+2. **A licensed rigged glTF**: a rigged, textured model with its own skeleton and clips, CC0 or
+   CC BY (credited in `media/credits.json` and the description), found with `lockstep find <slug>
+   model "…"` and loaded with `await w.model(name, { height })`; `act(t, schedule)` plays its clips
+   on the narration's clock. Use it when one fits the person, period and look, or when the motion
+   itself is the point (a gymnast's turn, a sprint, a fall). Its clothes and face must fit the story;
+   a modern mannequin in an 1854 scene does not. Never an AI-generated figure, never a model ripped
+   from a game or bought from a store.
 
-- The portrait: is it the right person (the file's description says so), cropped clean, held long
-  enough to read the name?
-- The object or silhouette: is it lit as the hero, readable at phone size, and is it clear whose it
-  is (the portrait just before, or the narration naming them on that shot)?
-- A rigged model: limbs not clipping, feet on the ground, size right against the props, no face
-  closer than a third of the frame's height unless it holds up at full size.
+The real portrait, their object, a silhouette and a close-up of hands are **additions alongside the
+character**, for the shots where they say more (the portrait to prove who it was, the object in the
+moment it mattered, hands on the lever in the close-up). They never replace the character.
+
+## What good looks like
+
+- **Anatomy from reference.** Collect two or three reference images of real people of the right
+  build, period and clothing (the portrait, period photographs, costume plates) during research, and
+  build from them, not from memory. Proportions: a head about one seventh to one eighth of the
+  height, shoulders about two heads wide, elbows at the waist, wrists at the hip joint, fingertips at
+  mid-thigh, knees at the halfway point of the leg. A neck, a waist, a pelvis that is wider than the
+  waist, hands and feet the right size (a hand about the length of the face).
+- **Recognisable identity.** For a real person, model from their portrait and descriptions: hair
+  colour and cut, facial hair, build, age, the clothing they are pictured in, one or two signature
+  items (a hat, glasses, a tool, a uniform). Hold a full-size still beside the portrait: someone who
+  has seen the portrait should know who it is.
+- **The right period and role.** Clothing, hats, hairstyles and props are researched like any fact
+  (the era, the country, the job) and noted in `docs/sources.md`. A coat has lapels, buttons, pockets
+  and a hem with thickness; a shirt has a collar and cuffs; trousers break over the shoe; shoes have a
+  sole. Supporting figures and crowds are dressed for the same time and place.
+- **A face that reads at phone size.** Eyes (white, iris, a dark pupil and a highlight), brows,
+  nose, mouth and ears placed on the front of the head, with the eyes about halfway down it. Hair
+  covers the crown, sides and back of the skull with volume, never a cap on top; facial hair sits
+  below the nose and never covers the eyes; a hat sits above the brows. In the shots where the person
+  matters the face is lit and turned at least three-quarters to the camera.
+- **Of one piece with the world.** Matt cloth (roughness 0.6 or more), skin with a little
+  roughness variation, leather and metal props as themselves; lit by the scene's `w.lightRig` key and
+  rim like every other object, with `w.contact` under the feet and shadows cast. Stylised, not
+  photoreal: proportion, clothing, pose and light make a figure read as a person; a figure that is
+  flatter, brighter or simpler than the world around it reads as a toy.
+
+## Building a character in code
+
+Put the builder in the video's `components.js` as one function that takes options (clothing
+colours, hair, facial hair, hat, build, age, accessories) and returns `{ g, joints, set(pose) }`, so
+the main character, supporting figures and the crowd all come from it.
+
+- **A rig of joints.** A hierarchy of `T.Group`s: hips → spine → chest → neck → head; chest →
+  shoulder → elbow → wrist → hand on each side; hips → hip joint → knee → ankle → toe on each side.
+  Every joint rotates; the meshes hang off the joints, so a pose is a set of angles. Pivots sit at the
+  real joint (the shoulder pivot inside the top of the arm, not at its centre).
+- **Body parts from proper shapes.** The torso and pelvis as `T.LatheGeometry` profiles (waist,
+  chest, shoulders; hip, seat) scaled flat front to back; upper and lower limbs as tapered lathes or
+  capsules that overlap at the joint so no gap opens when it bends; head as a lathe or scaled sphere
+  with a jaw and chin; hands with a palm and a thumb (fingers as one or two mitts, or four when hands
+  are close to camera); shoes with a sole and a toe cap. Clothing as separate shells over the body: a
+  coat's lapels and skirts, a waistcoat, a collar, sleeves that end in a cuff, a skirt as an open cone
+  with `DoubleSide`. 24–32 segments around, so silhouettes stay smooth at full size, and the kit's
+  bevels on anything boxy.
+- **Poses as data.** A pose is an object of joint angles (lean, twist, head pitch and yaw, crouch,
+  each arm's raise, spread and elbow bend, wrist, each leg's step and knee bend, a prop's state). Keep
+  a neutral pose, build each action the story needs as key poses, and blend between them at times
+  taken from the cues: `poseAt(t, [[t0, NEUTRAL], [at('beat', 'signal') - 0.2, SIGNAL, 0.35], …])`
+  with an ease over each blend. Every pose is a pure function of `t`.
+- **List the actions in the brief.** Under "World and hero", name each person, what they look like
+  and wear, and what they do on which line (waves, points, braces, looks up, steps back, bows, cuts
+  the rope). Each gets its key poses, and the shot is framed for it.
+
+## Motion with weight
+
+- **Anticipation, action, follow-through.** A swing winds up first (the body turns away, the weight
+  goes back), the action is fast, and the body overshoots and settles after. A reach leads with the
+  eyes and head, then the shoulder, then the hand.
+- **Weight and balance.** The hips carry the weight: over the planted foot when standing, dropping on
+  each step, sinking before a jump or a lift. Heavy things are lifted with bent knees and a slow
+  start; light things move fast.
+- **Arcs and overlap.** Hands and heads travel in arcs, not straight lines. Parts start and stop at
+  different moments (the hand trails the elbow; the coat tail and hair settle after the body stops).
+- **Feet that stay planted.** A planted foot does not slide. Walk cycles match the stride to the
+  distance travelled (stride length × steps per second = speed); the contact foot is locked to the
+  ground while the hips move over it.
+- **Never frozen.** A standing figure breathes, shifts weight now and then, blinks, and turns the
+  head to what the line is about.
+- **Staging.** Big actions are staged across the camera, not toward it: a swing, a throw or a pull
+  reads in profile or three-quarter and is lost along the lens axis. Move the camera to suit the
+  action, and hold the key pose long enough to read (at least 0.3 s).
+- **Hands and props.** A held prop is parented to the hand joint, so it moves with the arm. Hands
+  meet what they touch and never pass through the body or the prop.
+
+### Supporting figures and crowds
+
+- Use the same builder with varied clothing, hair, height, age and build from `hash(i)`; mix men
+  and women where the scene had both.
+- For more than about twenty people, a lighter version of the same figure (fewer segments, simpler
+  faces) or `w.instances`, posed with a few shared parameters (looking up, cheering, stepping back)
+  offset per person by `hash(i)`, so they never move in unison.
+- Keep crowds out of the line between the camera and the subject: a crowd frames the action, it
+  never hides it.
+
+## Real people: the character and the portrait
+
+When the story centres on a real person, show both:
+
+1. **The character**: modelled from the portrait, acting out the story.
+2. **Their real portrait**: a photograph, painting or engraving of them, public domain or CC BY
+   (credited), found with `lockstep find <slug> photo "<name> portrait"`. Full frame or on a board in
+   the world (`w.picture`) for at least 2.5 s, moving, with a `nameTag` (name and the role or year that
+   matters). Crop away a scan's printed caption, border or margin first. A small portrait (under
+   800 px) goes on a board or framed over a blurred copy of itself, not a full-frame push-in.
+
+Put them next to each other in the edit (the portrait, then a move into the character; or the
+character turning into the portrait's framing), so the viewer knows the figure is that person. If no
+portrait exists under a usable licence, say so in the report and let the character carry it. Only
+the real people of the story are shown; never imply someone said or endorsed what they did not.
+
+## Checking a character
+
+**In look-dev**, before the character goes into any scene: render it alone on the video's lit stage
+from the front, three-quarter and side, at full size, and once in its key action pose.
+
+- Proportions against the reference images; no gaps at the joints, no part through another.
+- Hair covering the back and sides of the head; facial hair and hats clear of the eyes.
+- Beside the real portrait, if there is one: recognisably the same person.
+- At a third of the frame's height, viewed at phone size: the face, the pose and who-and-when
+  (period, role) all read.
+
+**In the key stills** (reference/qa.md, "Pass 1b"), every shot where a person matters: the face
+visible and lit, not hidden by another figure, a prop, the platform or the caption band; feet on the
+ground and not sliding between stills; size right against the props; the action's key pose
+readable. These stills go to the reviewer like every other 3D still and are scored on the appeal
+checks plus C1 and C2 (qa.md, "Appeal").

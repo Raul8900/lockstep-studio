@@ -41,10 +41,11 @@ true the mechanism in it is.
 
 ## People
 
-People are shown with an object that is theirs, a mechanism they made, a silhouette against
-light, or their real portrait (reference/characters.md) — never a figure assembled from capsules
-and spheres. A rigged figure is used only when the story cannot work without a body in motion,
-and then a licensed rigged glTF (`w.model`).
+People are characters held to the same bar as the rest of the frame (reference/characters.md):
+proportions from reference images, period clothing with real detail (collars, lapels, cuffs, soles),
+a face that reads at phone size, matt cloth and skin lit by the rig's key and rim, contact shadows
+under the feet, and motion with weight. A figure that is flatter, brighter or simpler than the world
+around it reads as a toy: build it up, or use a licensed rigged glTF (`w.model`) that fits.
 
 ## Light and surfaces from free assets
 
@@ -79,6 +80,10 @@ reviewer"):
    grounding, haze or dust for depth, scale detail.
 3. **Camera and motion** (A6, rules 7–9): lens and framing, the move, DoF on the hero, labels
    anchored in 3D; a 3-second clip at the final tier to check the motion reads at 1x.
+
+When the story has a person in it, their character is one of the key shots: its turnaround
+(front, three-quarter, side) and its key action pose go through the same three passes, and the
+reviewer adds C1 and C2 (reference/characters.md, "Checking a character").
 
 A pass moves on when the reviewer scores its checks 4 or more. If a pass fails twice, keep the
 better version, note what still falls short in the brief, and move on: the build never waits.

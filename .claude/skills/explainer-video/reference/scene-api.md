@@ -133,8 +133,8 @@ addScene('lab', (ctx, t) => {
 
 ### Built in code (`kit3d.js`)
 
-Shapes are for things, not people: a person is shown by their portrait, their object or a
-silhouette (reference/characters.md). In a film world `box` and `cyl` have bevelled edges (`o.bevel`
+People are built as jointed characters from these shapes (reference/characters.md has the rig,
+the proportions and the posing). In a film world `box` and `cyl` have bevelled edges (`o.bevel`
 in metres; default 2% of the smallest side; 0 for toon and glow shapes; `o.bevelSegments`).
 
 

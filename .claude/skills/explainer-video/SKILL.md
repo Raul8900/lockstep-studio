@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: Produce a finished vertical explainer video (9:16, 1080x1920, 30 fps MP4 with voiceover, a score composed for each video, sound design and word-synced burned-in captions) for Instagram Reels / YouTube Shorts on any topic, using this repository's lockstep engine. Each video tells a story in one world animated in code with three.js — objects, mechanisms, places and the people in the story, built from shapes — with real photographs and film from free, licensed sources where the real thing is the evidence (a real person's portrait included), and a camera that never stops, paced per scene (time and held moments for the explanation and the real footage), planned in a creative brief before anything is recorded and checked on key stills before the full render. Runs from topic to finished, validated render on its own, without stopping for approval. Use when asked to make, create or produce an explainer video, short or reel about a topic ("make a video about X"), or to revise or re-render a video under videos/.
+description: Produce a finished vertical explainer video (9:16, 1080x1920, 30 fps MP4 with voiceover, a score composed for each video, sound design and word-synced burned-in captions) for Instagram Reels / YouTube Shorts on any topic, using this repository's lockstep engine. Each video tells a story in one world animated in code with three.js — objects, mechanisms, places, and the people in the story as characters built and animated at the same quality as the world — with real photographs and film from free, licensed sources where the real thing is the evidence (a real person's portrait included), and a camera that never stops, paced per scene (time and held moments for the explanation and the real footage), planned in a creative brief before anything is recorded and checked on key stills before the full render. Runs from topic to finished, validated render on its own, without stopping for approval. Use when asked to make, create or produce an explainer video, short or reel about a topic ("make a video about X"), or to revise or re-render a video under videos/.
 ---
 
 # Explainer video
@@ -43,10 +43,11 @@ frame by frame (reference/story.md, reference/shots.md):
   a rim, a real black and a highlight, materials that read as the real thing, contact grounding,
   depth. Fewer, richer setups (8–12 a minute), each taken to the channel's bar by a look-dev pass
   before any scene is built (reference/look.md).
-- **People through what is theirs.** A person the story centres on is shown in their real
-  portrait, next to their object, their machine or their silhouette — never as a figure built from
-  shapes. A licensed rigged model only when the story cannot work without a body in motion
-  (reference/characters.md).
+- **People as real characters.** A person in the story is on screen as a character who acts out
+  their lines: anatomy and period clothing from reference images, a face that reads at phone size,
+  motion with weight, lit and grounded like the rest of the world. Built in code, or a licensed
+  rigged glTF where one fits. A real person's portrait, their object, a silhouette or their hands
+  come in alongside the character, never instead of it (reference/characters.md).
 - **Real pictures only as evidence.** A photograph or clip of the real person, place, event or
   document comes in when the real thing is the point — at most about one shot in three.
   For each beat, ask: would the real thing show the viewer something the animation can't? A real
@@ -196,7 +197,8 @@ the line says, at the size the shot needs (a full-frame push-in wants at least 1
 short side). When candidates are close or all weak, decide by rule 3's tests. Record in the
 brief which shots were close calls (the choice and the runner-up) and any gap no free source could
 fill. Crop a scan's printed caption, border or margin off before it is used full frame. For a real
-person the story centres on, take their portrait (reference/characters.md).
+person the story centres on, take their portrait, and two or three reference images of the build,
+period clothing and hair the character will be modelled from (reference/characters.md).
 
 ### 4. Look
 `style.json` decides what is not the picture: the colour grade every photograph, clip and render
@@ -274,7 +276,7 @@ addScene('discovery', (ctx, t) => {
 });
 ```
 3D worlds built in code — a lit stage (`w.lightRig`), shapes with bevelled edges, contact
-grounding, labels, lines, arrows, crowds of instances or silhouettes (`world3d` + the kit:
+grounding, characters who act out the lines, labels, lines, arrows, crowds of instances (`world3d` + the kit:
 `w.lightRig`, `w.box`, `w.contact`, `w.instances` …, `view3d`, `camPath`); real
 pictures as evidence (`photo`, `photoPath`, `film`, `cutout`, or `w.picture` on a board inside the
 world); several shots inside one beat
@@ -291,7 +293,7 @@ someone wants to watch it take shape; nothing waits on it.
 ### 9. Self-review before the full render
 A full render takes an hour or more; it is never the first time a shot is seen. Work through
 reference/qa.md "Pass 1b" yourself: render key stills of every beat — the first frame, each
-person's portrait and the object that carries them, every step of the mechanism, every real
+person's portrait and their character in its key poses, every step of the mechanism, every real
 picture, the reveal, the last frame — and open each at full size. Check them against the
 references (portrait, period drawings, real photographs) and against the rules here: the
 mechanism's step legible, framing inside the safe zone, no leftover margins on archive scans,
@@ -350,8 +352,8 @@ restore` downloads everything again). Commit the project folder and hand the MP4
 - **Length:** the shortest that tells the story, usually 45–60 s. Hard maximum 180 s.
 - **Ending:** a loop back into the first line ("Made for Shorts").
 - **Topic angle, world, look, voice, music:** decided in the brief, from the topic.
-- **People:** whoever the story is about is shown in their real portrait, next to their object,
-  machine or silhouette; never a figure built from shapes.
+- **People:** whoever the story is about is on screen as a character, built and animated to
+  reference/characters.md, and a real person also in their credited portrait.
 - **Language:** English narration.
 
 What the person does say overrides all of this. Never stop to ask: when the topic is ambiguous,
