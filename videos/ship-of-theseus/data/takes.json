@@ -1,61 +1,61 @@
 {
  "meta": {
   "voice": "af_heart",
-  "speed": 1.15,
+  "speed": 1.05,
   "sample_rate": 24000,
-  "duration": 61.225,
-  "speech_end": 59.9353,
-  "word_count": 167
+  "duration": 83.102,
+  "speech_end": 82.5619,
+  "word_count": 215
  },
  "beats": [
   {
    "id": "hook",
    "title": "The question",
-   "t0": 0.295,
-   "t1": 6.295,
-   "speed": 1.15
+   "t0": 0.3038,
+   "t1": 6.5038,
+   "speed": 1.05
   },
   {
    "id": "story",
    "title": "Plank by plank",
-   "t0": 6.8982,
-   "t1": 13.2262,
-   "speed": 1.15
+   "t0": 7.111,
+   "t1": 16.9026,
+   "speed": 1.0
   },
   {
    "id": "gut",
    "title": "The same ship",
-   "t0": 13.8148,
-   "t1": 18.5875,
-   "speed": 1.15
+   "t0": 17.5026,
+   "t1": 22.7305,
+   "speed": 1.0
   },
   {
    "id": "twist",
    "title": "Two ships",
-   "t0": 19.1664,
-   "t1": 33.5673,
-   "speed": 1.04
+   "t0": 23.4596,
+   "t1": 38.8305,
+   "speed": 0.98
   },
   {
    "id": "ise",
    "title": "It really happens",
-   "t0": 34.2112,
-   "t1": 39.4862,
-   "speed": 1.15
+   "t0": 39.5316,
+   "t1": 45.1816,
+   "speed": 1.05
   },
   {
    "id": "answer",
    "title": "The wood",
-   "t0": 40.143,
-   "t1": 49.6841,
-   "speed": 1.15
+   "t0": 45.8634,
+   "t1": 55.9416,
+   "speed": 1.05
   },
   {
    "id": "you",
    "title": "The river",
-   "t0": 50.4191,
-   "t1": 59.9353,
-   "speed": 1.15
+   "t0": 56.6772,
+   "t1": 82.5619,
+   "speed": 1.05
   }
  ],
  "takes": [
@@ -63,128 +63,168 @@
    "take": 0,
    "beat": "hook",
    "text": "In 1655, Thomas Hobbes asked what happens if you rebuild the Ship of Theseus from its old planks.",
-   "t0": 0.295,
-   "t1": 6.295,
+   "t0": 0.3038,
+   "t1": 6.5038,
    "pause_after": 0.45
   },
   {
    "take": 1,
    "beat": "story",
    "text": "Plutarch tells how Athens kept its hero's ship for centuries.",
-   "t0": 6.8982,
-   "t1": 10.1482,
-   "pause_after": 0.2
+   "t0": 7.111,
+   "t1": 10.636,
+   "pause_after": 0.35
   },
   {
    "take": 2,
    "beat": "story",
    "text": "Every time a plank rotted, they swapped in a new one.",
-   "t0": 10.5012,
-   "t1": 13.2262,
-   "pause_after": 0.45
+   "t0": 11.1568,
+   "t1": 14.0318,
+   "pause_after": 0.5
   },
   {
    "take": 3,
-   "beat": "gut",
-   "text": "Until not one original plank was left.",
-   "t0": 13.8148,
-   "t1": 16.0648,
-   "pause_after": 0.25
+   "beat": "story",
+   "text": "Plank after plank, year after year.",
+   "t0": 14.7026,
+   "t1": 16.9026,
+   "pause_after": 0.45
   },
   {
    "take": 4,
    "beat": "gut",
-   "text": "It never left, so it's still the same ship.",
-   "t0": 16.4625,
-   "t1": 18.5875,
-   "pause_after": 0.4
+   "text": "Until not one original plank was left.",
+   "t0": 17.5026,
+   "t1": 19.8776,
+   "pause_after": 0.35
   },
   {
    "take": 5,
-   "beat": "twist",
-   "text": "Then Hobbes added a twist.",
-   "t0": 19.1664,
-   "t1": 20.7664,
-   "pause_after": 0.3
+   "beat": "gut",
+   "text": "It never left, so it's still the same ship.",
+   "t0": 20.3805,
+   "t1": 22.7305,
+   "pause_after": 0.55
   },
   {
    "take": 6,
    "beat": "twist",
-   "text": "Someone keeps every old plank as it comes off, and rebuilds the ship, in the same order.",
-   "t0": 21.2768,
-   "t1": 26.2518,
-   "pause_after": 1.3
+   "text": "Then Hobbes added a twist.",
+   "t0": 23.4596,
+   "t1": 25.0846,
+   "pause_after": 0.4
   },
   {
    "take": 7,
    "beat": "twist",
-   "text": "Now there are two ships.",
-   "t0": 27.7641,
-   "t1": 28.9641,
-   "pause_after": 0.5
+   "text": "Someone keeps every old plank as it comes off, and rebuilds the ship, in the same order.",
+   "t0": 25.7048,
+   "t1": 31.0547,
+   "pause_after": 1.5
   },
   {
    "take": 8,
    "beat": "twist",
-   "text": "If both are the original, two ships are one. Hobbes called that absurd.",
-   "t0": 29.6172,
-   "t1": 33.5673,
-   "pause_after": 0.5
+   "text": "Now there are two ships.",
+   "t0": 32.7789,
+   "t1": 34.0289,
+   "pause_after": 0.6
   },
   {
    "take": 9,
-   "beat": "ise",
-   "text": "This really happens. Japan's Ise Shrine is rebuilt every 20 years, beside the old one.",
-   "t0": 34.2112,
-   "t1": 39.4862,
-   "pause_after": 0.5
+   "beat": "twist",
+   "text": "If both are the original, two ships are one. Hobbes called that absurd.",
+   "t0": 34.7805,
+   "t1": 38.8305,
+   "pause_after": 0.55
   },
   {
    "take": 10,
-   "beat": "answer",
-   "text": "Hobbes's answer depends on what you call a ship.",
-   "t0": 40.143,
-   "t1": 42.593,
-   "pause_after": 0.25
+   "beat": "ise",
+   "text": "This really happens. Japan's Ise Shrine is rebuilt every 20 years, beside the old one.",
+   "t0": 39.5316,
+   "t1": 45.1816,
+   "pause_after": 0.5
   },
   {
    "take": 11,
    "beat": "answer",
-   "text": "If a ship is its wood, the rebuilt one is Theseus's.",
-   "t0": 42.9808,
-   "t1": 45.8808,
-   "pause_after": 0.3
+   "text": "Hobbes's answer depends on what you call a ship.",
+   "t0": 45.8634,
+   "t1": 48.5634,
+   "pause_after": 0.25
   },
   {
    "take": 12,
    "beat": "answer",
-   "text": "The harbour ship is, in his words, numerically another ship.",
-   "t0": 46.3341,
-   "t1": 49.6841,
-   "pause_after": 0.6
+   "text": "If a ship is its wood, the rebuilt one is Theseus's.",
+   "t0": 48.9602,
+   "t1": 52.0602,
+   "pause_after": 0.3
   },
   {
    "take": 13,
-   "beat": "you",
-   "text": "But a person, he said, stays the same, like a river from one spring.",
-   "t0": 50.4191,
-   "t1": 54.1441,
-   "pause_after": 0.3
+   "beat": "answer",
+   "text": "The harbour ship is, in his words, numerically another ship.",
+   "t0": 52.5166,
+   "t1": 55.9416,
+   "pause_after": 0.6
   },
   {
    "take": 14,
    "beat": "you",
-   "text": "So you're the harbour ship.",
-   "t0": 54.6429,
-   "t1": 55.9179,
-   "pause_after": 0.4
+   "text": "But a person, he said, stays the same, like a river from one spring.",
+   "t0": 56.6772,
+   "t1": 60.7022,
+   "pause_after": 0.3
   },
   {
    "take": 15,
    "beat": "you",
-   "text": "Today, your body replaced about 330 billion cells.",
-   "t0": 56.4853,
-   "t1": 59.9353,
+   "text": "So you're the harbour ship.",
+   "t0": 61.2154,
+   "t1": 62.5404,
+   "pause_after": 0.45
+  },
+  {
+   "take": 16,
+   "beat": "you",
+   "text": "Every day, your body replaces about 330 billion cells.",
+   "t0": 63.1468,
+   "t1": 67.2468,
+   "pause_after": 0.35
+  },
+  {
+   "take": 17,
+   "beat": "you",
+   "text": "That's almost 4 million every second.",
+   "t0": 67.748,
+   "t1": 69.998,
+   "pause_after": 0.3
+  },
+  {
+   "take": 18,
+   "beat": "you",
+   "text": "Most of them are blood cells.",
+   "t0": 70.4737,
+   "t1": 72.0737,
+   "pause_after": 0.35
+  },
+  {
+   "take": 19,
+   "beat": "you",
+   "text": "In about 100 days, you make 30 trillion new cells, about as many as your whole body holds.",
+   "t0": 72.5768,
+   "t1": 78.3518,
+   "pause_after": 0.45
+  },
+  {
+   "take": 20,
+   "beat": "you",
+   "text": "Now imagine someone kept every cell you lost, and rebuilt you.",
+   "t0": 78.9869,
+   "t1": 82.5619,
    "pause_after": 0.0
   }
  ]

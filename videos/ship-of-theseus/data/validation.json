@@ -1,10 +1,10 @@
 {
  "file": {
   "path": "dist/ship_of_theseus_vertical.mp4",
-  "size_mb": 99.7,
+  "size_mb": 143.7,
   "container": "QuickTime / MOV",
-  "duration_s": 61.233,
-  "overall_bitrate_mbps": 13.02,
+  "duration_s": 83.1,
+  "overall_bitrate_mbps": 13.84,
   "faststart": true
  },
  "video": {
@@ -16,8 +16,8 @@
   "aspect": "9:16",
   "pix_fmt": "yuv420p",
   "fps": 30.0,
-  "frames": 1837,
-  "bitrate_mbps": 12.74,
+  "frames": 2493,
+  "bitrate_mbps": 13.56,
   "color": "bt709/bt709/bt709 tv"
  },
  "audio": {
@@ -26,44 +26,46 @@
   "sample_rate": 48000,
   "channels": 2,
   "bitrate_kbps": 269,
-  "duration_s": 61.162
+  "duration_s": 83.029
  },
  "decode_errors": 0,
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.985913,
-  "psnr_avg_db": 46.778677
+  "ssim_all": 0.985582,
+  "psnr_avg_db": 46.558636
  },
  "loudness": {
   "integrated_lufs": -14.0,
   "range_lu": 2.2,
-  "true_peak_dbtp": -3.2
+  "true_peak_dbtp": -3.4
  },
  "sync": {
   "narration_lag_ms_in_mp4": 0,
   "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
  },
  "final_mix_asr": {
-  "wer_percent": 1.72,
-  "errors": 3,
-  "words": 174,
+  "wer_percent": 2.69,
+  "errors": 6,
+  "words": 223,
   "diffs": [
+   "['heros ship -> heroes shipped']",
    "['hobbes -> hobbs']",
    "['hobbes -> hobbs']",
-   "['hobbess -> hobbss']"
+   "['ise -> issei']",
+   "['hobbess -> hobbs']"
   ]
  },
  "caption_timing_crosscheck": {
-  "matched_words": 152,
+  "matched_words": 197,
   "median_offset_ms": -100,
-  "mean_abs_dev_ms": 79,
+  "mean_abs_dev_ms": 82,
   "p95_abs_dev_ms": 200,
   "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"
  },
  "captions": {
-  "phrases": 61,
-  "two_line": 0,
+  "phrases": 77,
+  "two_line": 1,
   "max_width_px": 816,
   "x_extent": [
    132,
@@ -73,7 +75,7 @@
    1185,
    1345
   ],
-  "min_on_screen_s": 0.33,
+  "min_on_screen_s": 0.35,
   "max_words": 5
  }
 }

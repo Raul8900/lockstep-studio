@@ -15,14 +15,15 @@
    ===================================================================== */
 
 const SH = {
-  L: 20, B: 1.35,              // hull length, half-beam
-  K: 6, J: 8,                  // strakes per side, segments per strake
-  HARBOUR: [0, 0.32, 3.7],     // the harbour ship's origin (keel ~ −0.6 below the water)
+  L: 26, B: 1.8,               // hull length, half-beam (v2: a bigger galley)
+  K: 7, J: 10,                 // strakes per side, segments per strake
+  HARBOUR: [0, 0.36, 4.4],     // the harbour ship's origin (keel ~ −0.7 below the water)
   SHED: [0, 2.55, -10],        // the rebuilt ship on its stocks in the shed
   QUAY_Y: 0.9,                 // the quay's top
   HOBBES: [14.2, 0.9, -1.3],
   PLUTARCH: [-15.5, 0.9, -1.2],
   YOU: [-12.6, 0.9, -1.0],
+  TWIN: [-14.9, 0.9, -1.25],   // the "you" rebuilt from the cells you lost (the loop)
   ISE: [-3000, 0, 0],
   OLD: '#5A3A24', NEW: '#D9A865', RIB: '#7A5634', BRONZE: '#B5803F', STONE: '#CDBE9E', PAVE: '#D8CCB0',
   TILE: '#B5553A', WALL: '#EFE7D6', WATER: '#24636E', SAIL: '#E9DFC8', ROPE: '#B99A66',
@@ -36,8 +37,8 @@ function shHalfWidth(u) {
   const a = Math.abs(u);
   return SH.B * (u > 0 ? Math.pow(Math.max(0, 1 - Math.pow(a, 2.0)), 0.62) : Math.pow(Math.max(0, 1 - Math.pow(a, 2.6)), 0.5));
 }
-function shGun(u) { return 0.95 + 0.22 * u * u + 0.5 * Math.pow(Math.max(0, -u), 5); }
-function shKeel(u) { return -0.92 + 0.32 * Math.pow(Math.abs(u), 4); }
+function shGun(u) { return 1.12 + 0.3 * u * u + 0.6 * Math.pow(Math.max(0, -u), 5); }
+function shKeel(u) { return -1.05 + 0.38 * Math.pow(Math.abs(u), 4); }
 function shPt(u, v, s) {
   const th = v * Math.PI / 2, hw = shHalfWidth(u), g = shGun(u), k = shKeel(u);
   const z = hw * Math.pow(Math.sin(th), 0.75);
@@ -97,7 +98,10 @@ function shMotion() {
     answer: first('answer') - 0.5, depends: at('answer', 'depends'), wood: at('answer', 'wood'), rebuiltA: at('answer', 'rebuilt'), theseusA: at('answer', "theseus's"),
     harbour: at('answer', 'harbour'), numerically: at('answer', 'numerically'), another: at('answer', 'another'),
     you: first('you') - 0.5, person: at('you', 'person'), stays: at('you', 'stays'), river: at('you', 'river'), spring: at('you', 'spring'),
-    youre: at('you', "you're"), harbourY: at('you', 'harbour'), today: at('you', 'today'), n330: at('you', '330'), cells: at('you', 'cells'),
+    youre: at('you', "you're"), harbourY: at('you', 'harbour'), everyY: at('you', 'every'), n330: at('you', '330'), cells: at('you', 'cells'),
+    thats: at('you', "that's"), n4: at('you', '4'), second: at('you', 'second'), most: at('you', 'most'), blood: at('you', 'blood'),
+    n100: at('you', '100'), n30: at('you', '30'), trillion: at('you', 'trillion'), whole: at('you', 'whole'),
+    nowY: at('you', 'now'), imagine: at('you', 'imagine'), keptY: at('you', 'kept'), lost: at('you', 'lost'), rebuiltY: at('you', 'rebuilt'),
     end: DATA.dur,
   };
   /* the shots inside beats */
@@ -111,23 +115,41 @@ function shMotion() {
   c.harbShot = c.harbour - 0.35;          // answer: the harbour ship
   c.youShot = c.river - 0.45;             // you: the figure
   c.youWide = c.youre - 0.3;              // you: beside the harbour ship
-  c.youEnd = c.today - 0.25;              // you: the number
+  c.youEnd = c.everyY - 0.25;             // you: 330 billion a day
+  c.secShot = c.thats - 0.25;             // you: 3.8 million a second, mostly blood
+  c.dayShot = c.n100 - 0.3;               // you: 30 trillion in about 100 days
+  c.twinShot = c.nowY - 0.25;             // you: rebuilt from the cells you lost (runs into the opening)
 
   /* plank processes */
   const slots = shSlots(), n = slots.length;
-  const ordA = slots.map((_, i) => i).sort((a, b) => hash(a * 7.13 + 1) - hash(b * 7.13 + 1));
-  const rankA = new Array(n); ordA.forEach((i, r) => { rankA[i] = r / (n - 1); });
+  const slotIx = (s, k, j) => slots.findIndex((q) => q.s === s && q.k === k && q.j === j);
+  const firstA = [slotIx(1, 4, 3), slotIx(1, 5, 3), slotIx(1, 3, 3)];
+  const ordA = firstA.concat(slots.map((_, i) => i).filter((i) => !firstA.includes(i)).sort((a, b) => hash(a * 7.13 + 1) - hash(b * 7.13 + 1)));
+  const rankA = new Array(n); ordA.forEach((i, r) => { rankA[i] = r; });
   const rankB = slots.map((sl) => ((SH.J - 1 - sl.j) * SH.K + sl.k) / (SH.J * SH.K - 1) * 0.97 + (sl.s > 0 ? 0 : 0.03));
-  const A0 = c.every - 0.2, A1 = c.left + 0.15;
+  const A0 = c.every - 0.15, A1 = c.left + 0.15;
   const RW0 = c.twist + 0.2, RW1 = c.hobbesT + 0.5;
-  const B0 = c.someone - 0.05, SW = c.order - c.someone + 0.1, FD = 1.3;
+  const B0 = c.someone - 0.05, FD = 1.3, SW = Math.max(c.order - c.someone + 0.1, c.now - 0.3 - FD - B0);
   const POP = 0.28, NEWIN = 0.4;
   const S = { c, slots, A0, A1, RW0, RW1, B0, SW, FD };
 
   /* state of slot i at process time: returns { h: 'old'|'new'|'none', hk (0..1 slide of the new plank in),
      o: { mode: 'harbour'|'pop'|'fly'|'shed'|'gone'|'dissolve', k }, glow } */
+  const firstB = [slotIx(1, 4, 5), slotIx(1, 4, 4), slotIx(1, 5, 5)];
+  const ordB = firstB.concat(slots.map((_, i) => i).filter((i) => !firstB.includes(i)).sort((a, b) => rankB[a] - rankB[b]));
+  const posB = new Array(n); ordB.forEach((i, r) => { posB[i] = r; });
+  const FB = [0, 1.15, 2.1], TB = 2.75;   // the first three take off alone; the rest follow from TB, faster and faster
+  const startB = (i) => posB[i] < 3 ? FB[posB[i]] : TB + (SW - TB) * Math.pow((posB[i] - 3) / (n - 4), 0.8);
   const procB = (i, tau) => {
-    const p = rankB[i] * SW;
+    if (posB[i] < 3 && tau >= 0) {          /* a slow, single flight: pop, glow, a long arc, settle */
+      const p = startB(i), age = tau - p, FDs = 2.0, POPs = 0.45;
+      if (age < 0) return { h: 'old', o: { mode: 'harbour' }, glow: prog(tau, p - 0.35, p) };
+      const hk = prog(age, POPs + 0.15, POPs + 0.15 + 0.7), h = age > POPs + 0.15 ? 'new' : 'none';
+      if (age < POPs) return { h, hk, o: { mode: 'pop', k: age / POPs }, glow: 1 };
+      if (age < FDs) return { h, hk, o: { mode: 'fly', k: (age - POPs) / (FDs - POPs) }, glow: 1 };
+      return { h, hk, o: { mode: 'shed', k: 1 }, glow: 1 - prog(age, FDs, FDs + 0.8) };
+    }
+    const p = posB[i] < 3 ? rankB[i] * SW : startB(i);
     if (tau < p - 0.25) return { h: 'old', o: { mode: 'harbour' }, glow: 0 };
     if (tau < p) return { h: 'old', o: { mode: 'harbour' }, glow: prog(tau, p - 0.25, p) };
     const age = tau - p;
@@ -137,14 +159,16 @@ function shMotion() {
     if (age < FD) return { h, hk, o: { mode: 'fly', k: (age - POP) / (FD - POP) }, glow: 1 };
     return { h, hk, o: { mode: 'shed', k: 1 }, glow: 1 - prog(age, FD, FD + 0.6) };
   };
+  const FA = [0, 1.45, 2.6], TA = 3.6, WA = A1 - A0 - 1.0;   // three slow swaps, close up; then the rest, faster and faster
   const procA = (i, tau) => {
-    const p = rankA[i] * (A1 - A0 - 1.0);
+    const r = rankA[i], slow = r < 3, f = slow ? 2.0 : 1;
+    const p = slow ? FA[r] : TA + (WA - TA) * Math.pow((r - 3) / (n - 4), 0.75);
     if (tau < p) return { h: 'old', o: { mode: 'harbour' }, glow: 0 };
-    const age = tau - p;
-    const hk = prog(age, POP + 0.05, POP + 0.05 + NEWIN);
-    const h = age > POP + 0.05 ? 'new' : 'none';
-    if (age < POP) return { h, hk, o: { mode: 'pop', k: age / POP }, glow: 0 };
-    if (age < POP + 0.75) return { h, hk, o: { mode: 'dissolve', k: (age - POP) / 0.75 }, glow: 0 };
+    const age = tau - p, pop = POP * f, dis = 0.75 * f, nin = NEWIN * f;
+    const hk = prog(age, pop + 0.05, pop + 0.05 + nin);
+    const h = age > pop + 0.05 ? 'new' : 'none';
+    if (age < pop) return { h, hk, o: { mode: 'pop', k: age / pop }, glow: 0 };
+    if (age < pop + dis) return { h, hk, o: { mode: 'dissolve', k: (age - pop) / dis }, glow: 0 };
     return { h, hk, o: { mode: 'gone' }, glow: 0 };
   };
   const ALLNEW = { h: 'new', hk: 1, o: { mode: 'gone' }, glow: 0 };
@@ -154,7 +178,7 @@ function shMotion() {
     if (t < c.story) return procB(i, SW * (0.18 + 0.42 * t / c.story));      // the hook: planks already flying
     if (t < c.twist) return t < A0 ? ALLOLD : procA(i, t - A0);
     if (t < RW0) return ALLNEW;
-    if (t < RW1) return procA(i, (A1 - A0) * (1 - E.io2(prog(t, RW0, RW1))));  // the rewind
+    if (t < RW1) return procA(i, (A1 - A0 + 2.0) * (1 - E.io2(prog(t, RW0, RW1))));  // the rewind
     if (t < c.ise) return t < B0 ? ALLOLD : procB(i, t - B0);
     return DONE;
   };
@@ -247,7 +271,7 @@ function shFrame(T, w, mats, o = {}) {
   const kp = []; for (let i = 0; i <= 24; i++) { const u = lerp(-0.99, 0.99, i / 24); kp.push([u * SH.L / 2, shKeel(u) - 0.05, 0]); }
   tube(kp, 0.11, mats.rib);
   /* ribs */
-  const nr = o.ribs || 13;
+  const nr = o.ribs || 17;
   for (let r = 0; r < nr; r++) {
     const u = lerp(-0.86, 0.86, r / (nr - 1)), pts = [];
     for (let i = 0; i <= 12; i++) pts.push(shPt(u, 1 - i / 12, 1).map((x, q) => (q === 2 ? x * 0.985 : x)));
@@ -256,39 +280,75 @@ function shFrame(T, w, mats, o = {}) {
   }
   /* gunwale rails */
   for (const s of [1, -1]) { const pts = []; for (let i = 0; i <= 30; i++) { const u = lerp(-0.975, 0.97, i / 30); const p = shPt(u, 1, s); pts.push([p[0], p[1] + 0.035, p[2] * 1.01]); } tube(pts, 0.06, mats.rail); }
-  /* stem (bow) and the curling stern post (aphlaston) */
-  tube([[9.3, shKeel(0.93) - 0.05, 0], [10.05, -0.4, 0], [10.25, 0.6, 0], [10.15, 1.5, 0], [9.95, 1.85, 0]], 0.12, mats.rib);
-  tube([[-9.3, shKeel(-0.93) - 0.05, 0], [-10.0, -0.3, 0], [-10.55, 0.9, 0], [-10.75, 2.1, 0], [-10.45, 3.1, 0], [-9.85, 3.55, 0], [-9.4, 3.35, 0], [-9.55, 3.05, 0]], 0.13, mats.rib);
+  /* stem (bow) and the curling stern post (aphlaston), scaled to the hull */
+  const fx = SH.L / 20, fy = 1.2;
+  const S2 = (pts) => pts.map(([x, y, z]) => [x * fx, y * fy, z]);
+  tube([[9.3 * fx, shKeel(0.93) - 0.05, 0], ...S2([[10.05, -0.4, 0], [10.25, 0.6, 0], [10.15, 1.5, 0], [9.95, 1.85, 0]])], 0.15, mats.rib);
+  const sternPts = S2([[-10.0, -0.3, 0], [-10.55, 0.9, 0], [-10.75, 2.1, 0], [-10.45, 3.1, 0], [-9.85, 3.55, 0], [-9.4, 3.35, 0], [-9.55, 3.05, 0]]);
+  tube([[-9.3 * fx, shKeel(-0.93) - 0.05, 0], ...sternPts], 0.16, mats.rib);
+  /* the aphlaston's fan: thinner curled ribs spreading either side of the post */
+  for (const dz of [-0.36, -0.18, 0.18, 0.36]) {
+    const sp = Math.abs(dz) / 0.36;
+    tube(sternPts.slice(2).map(([x, y, z], i) => [x + 0.12 * sp * i, y - 0.1 * sp * i, dz * (0.4 + 0.25 * i)]), 0.07, mats.rib);
+  }
   if (o.dressed) {
+    const DY = shGun(0) - 0.32;
     /* deck */
     const sh = new T.Shape();
     for (let i = 0; i <= 40; i++) { const u = lerp(-0.92, 0.92, i / 40); sh.lineTo(u * SH.L / 2, shHalfWidth(u) * 0.93); }
     for (let i = 40; i >= 0; i--) { const u = lerp(-0.92, 0.92, i / 40); sh.lineTo(u * SH.L / 2, -shHalfWidth(u) * 0.93); }
-    const deck = new T.Mesh(new T.ShapeGeometry(sh, 40), mats.deck); deck.rotation.x = -Math.PI / 2; deck.position.y = 0.78; deck.receiveShadow = true; g.add(deck);
-    /* the ram */
-    const ram = new T.Mesh(new T.ConeGeometry(0.26, 1.5, 20), mats.bronze); ram.rotation.z = -Math.PI / 2; ram.position.set(10.75, -0.25, 0); ram.scale.set(1, 1, 0.75); ram.castShadow = true; g.add(ram);
-    const ramB = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 0.35, 20), mats.bronze); ramB.rotation.z = -Math.PI / 2; ramB.position.set(10.05, -0.25, 0); ramB.scale.set(1, 1, 0.8); g.add(ramB);
-    /* mast, yard and furled sail */
-    const mast = new T.Mesh(new T.CylinderGeometry(0.1, 0.13, 9, 14), mats.rail); mast.position.set(0.8, 0.78 + 4.5, 0); mast.castShadow = true; g.add(mast);
-    const yard = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 9.5, 10), mats.rail); yard.rotation.x = Math.PI / 2; yard.position.set(0.8, 8.9, 0); g.add(yard);
-    const sail = new T.Mesh(new T.CapsuleGeometry(0.22, 8.6, 6, 14), mats.sail); sail.rotation.x = Math.PI / 2; sail.position.set(0.8, 8.62, 0); sail.scale.set(1, 1, 1.2); sail.castShadow = true; g.add(sail);
-    for (const z of [-0.9, 0.9]) tube([[0.8, 8.95, 0], [z > 0 ? 9.5 : -9.2, 1.1, 0]], 0.015, mats.rope);
-    tube([[0.8, 8.95, 0], [0.8, 1.0, 1.25]], 0.012, mats.rope); tube([[0.8, 8.95, 0], [0.8, 1.0, -1.25]], 0.012, mats.rope);
-    /* (no oars: a moored galley, and the planks are the story) */
+    const deck = new T.Mesh(new T.ShapeGeometry(sh, 40), mats.deck); deck.rotation.x = -Math.PI / 2; deck.position.y = DY; deck.receiveShadow = true; g.add(deck);
+    const box = (sx, sy, sz, at, mat, rot) => { const m = new T.Mesh(new T.BoxGeometry(sx, sy, sz), mat); m.position.set(...at); if (rot) m.rotation.set(...rot); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    /* raised decks at bow and stern, each with a low rail */
+    { const ub = 0.8, us = -0.8, xb = ub * SH.L / 2, xs = us * SH.L / 2;
+      box(2.6, 0.14, shHalfWidth(0.86) * 1.9, [xb + 0.9, shGun(0.85) - 0.12, 0], mats.deck);
+      box(3.0, 0.14, shHalfWidth(-0.86) * 1.9, [xs - 0.9, shGun(-0.85) - 0.1, 0], mats.deck);
+      for (const s of [1, -1]) box(3.0, 0.32, 0.07, [xs - 0.9, shGun(-0.85) + 0.1, s * shHalfWidth(-0.86) * 0.92], mats.rail); }
+    /* rowing benches (thwarts) and the thirty oars, drawn in and laid along the benches */
+    for (let i = 0; i < 15; i++) { const u = lerp(-0.6, 0.62, i / 14), hw = shHalfWidth(u); box(0.24, 0.09, hw * 1.86, [u * SH.L / 2, DY + 0.34, 0], mats.rail); }
+    { const oarG = new T.CylinderGeometry(0.045, 0.05, 6.6, 8), bladeG = new T.BoxGeometry(0.07, 1.1, 0.26);
+      for (const s of [1, -1]) for (let i = 0; i < 6; i++) {
+        const og = new T.Group(); og.position.set(-0.6 + 0.35 * i * s, DY + 0.45 + 0.07 * (i % 2), s * (0.45 + 0.13 * i)); og.rotation.z = Math.PI / 2 + 0.02 * (i - 2.5); g.add(og);
+        const oar = new T.Mesh(oarG, mats.oar); oar.castShadow = true; og.add(oar);
+        const blade = new T.Mesh(bladeG, mats.oar); blade.position.y = -3.4; blade.rotation.y = Math.PI / 2; blade.castShadow = true; og.add(blade);
+      } }
+    /* a painted band under the rail, and the tholes the oars pull against */
+    for (const s of [1, -1]) { const pts = []; for (let i = 0; i <= 40; i++) { const u = lerp(-0.96, 0.95, i / 40); const p = shPt(u, 0.955, s); pts.push([p[0], p[1], p[2] * 1.03]); } tube(pts, 0.055, mats.paint); }
+    { const tg = new T.CylinderGeometry(0.03, 0.035, 0.26, 8);
+      for (const s of [1, -1]) for (let i = 0; i < 15; i++) { const u = lerp(-0.62, 0.66, i / 14), p = shPt(u, 1, s); const m = new T.Mesh(tg, mats.rib); m.position.set(p[0], p[1] + 0.17, p[2] * 1.01); m.castShadow = true; g.add(m); } }
+    /* the bronze ram and the smaller ram above it */
+    const ram = new T.Mesh(new T.ConeGeometry(0.34, 2.0, 20), mats.bronze); ram.rotation.z = -Math.PI / 2; ram.position.set(10.75 * fx + 0.2, -0.3, 0); ram.scale.set(1, 1, 0.75); ram.castShadow = true; g.add(ram);
+    const ramB = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 0.45, 20), mats.bronze); ramB.rotation.z = -Math.PI / 2; ramB.position.set(10.05 * fx + 0.1, -0.3, 0); ramB.scale.set(1, 1, 0.8); g.add(ramB);
+    const pro = new T.Mesh(new T.ConeGeometry(0.17, 0.8, 16), mats.bronze); pro.rotation.z = -Math.PI / 2; pro.position.set(10.25 * fx + 0.35, 0.55, 0); g.add(pro);
+    /* catheads: short beams across the bow */
+    box(0.24, 0.24, shHalfWidth(0.78) * 2 + 1.0, [0.78 * SH.L / 2, shGun(0.78) - 0.05, 0], mats.rail);
+    /* two steering oars at the stern quarters */
+    for (const s of [1, -1]) {
+      const u = -0.8, sg = new T.Group(); sg.position.set(u * SH.L / 2, shGun(u) + 0.35, s * (shHalfWidth(u) + 0.22)); sg.rotation.set(s * 0.16, 0, -0.5); g.add(sg);
+      const shaft = new T.Mesh(new T.CylinderGeometry(0.08, 0.09, 4.4, 10), mats.oar); shaft.position.y = -2.0; shaft.castShadow = true; sg.add(shaft);
+      const blade = new T.Mesh(new T.BoxGeometry(0.09, 1.6, 0.55), mats.oar); blade.position.y = -3.9; blade.rotation.y = Math.PI / 2; blade.castShadow = true; sg.add(blade);
+      const tiller = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.0, 8), mats.rib); tiller.position.set(0, 0.1, -s * 0.45); tiller.rotation.x = Math.PI / 2; sg.add(tiller);
+    }
+    /* mast, yard and the furled sail with its brails; stays and shrouds */
+    const MX = 1.0, MH = 11.2, top = DY + MH;
+    const mast = new T.Mesh(new T.CylinderGeometry(0.12, 0.17, MH, 14), mats.rail); mast.position.set(MX, DY + MH / 2, 0); mast.castShadow = true; g.add(mast);
+    const cap = new T.Mesh(new T.BoxGeometry(0.36, 0.42, 0.32), mats.rib); cap.position.set(MX, top - 0.05, 0); g.add(cap);
+    const yard = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 12.4, 10), mats.rail); yard.rotation.x = Math.PI / 2; yard.position.set(MX, top - 0.5, 0); g.add(yard);
+    const sail = new T.Mesh(new T.CapsuleGeometry(0.27, 11.2, 6, 14), mats.sail); sail.rotation.x = Math.PI / 2; sail.position.set(MX, top - 0.82, 0); sail.scale.set(1, 1, 1.25); sail.castShadow = true; g.add(sail);
+    for (let i = 0; i < 7; i++) { const r = new T.Mesh(new T.TorusGeometry(0.3, 0.025, 6, 18), mats.rope); r.position.set(MX, top - 0.8, -5.0 + i * (10 / 6)); r.scale.set(1, 1.2, 1); g.add(r); }
+    tube([[MX, top - 0.2, 0], [9.95 * fx, 1.85 * fy, 0]], 0.022, mats.rope);
+    tube([[MX, top - 0.2, 0], [-10.3 * fx, 3.2 * fy, 0]], 0.022, mats.rope);
+    for (const s of [1, -1]) for (const dx of [-0.9, 0.9]) { const p = shPt((MX + dx) / (SH.L / 2), 1, s); tube([[MX, top - 0.35, 0], [p[0], p[1] + 0.05, p[2]]], 0.014, mats.rope); }
+    /* a pennant at the stern */
+    { const fl = new T.Mesh(new T.PlaneGeometry(0.9, 0.32), mats.paint); fl.position.set(-9.9 * fx + 0.45, 3.65 * fy + 0.05, 0); fl.material = mats.paint; g.add(fl); }
     if (o.oars) {
     const oarG = new T.CylinderGeometry(0.035, 0.04, 5.2, 8), bladeG = new T.BoxGeometry(0.06, 0.95, 0.24);
     for (const s of [1, -1]) for (let i = 0; i < 15; i++) {
       const u = lerp(-0.62, 0.66, i / 14), p = shPt(u, 0.97, s);
       const og = new T.Group(); og.position.set(p[0], p[1] + 0.05, p[2]); g.add(og);
-      og.rotation.set(s * 0.52, 0, 0.12);
-      const oar = new T.Mesh(oarG, mats.oar); oar.position.y = -0.2; oar.rotation.x = 0; og.add(oar);
-      oar.position.set(0, 0, 0); oar.geometry = oarG;
-      oar.rotation.x = s * (Math.PI / 2 - 0.0);
-      oar.position.set(0, 0, s * 2.1);
+      const oar = new T.Mesh(oarG, mats.oar); og.add(oar); oar.rotation.x = s * Math.PI / 2; oar.position.set(0, 0, s * 2.1);
       const blade = new T.Mesh(bladeG, mats.oar); blade.position.set(0, 0, s * 4.55); blade.rotation.x = Math.PI / 2; og.add(blade);
-      og.rotation.set(-s * 0.0, 0, 0);
       og.rotateX(s * 0.42);
-      og.castShadow = true;
     }
     }
   }
@@ -448,20 +508,34 @@ function shWorld() {
     h.sunL = sunL;
 
     /* ======== materials ======== */
-    const wood = (col, old) => w.surface({ color: col, roughness: old ? 0.82 : 0.62, uniforms: { uGlow: { value: 0 } }, glsl: { albedo: /* glsl */`
-      float g1 = fbm(vec2(UV.x * 0.9, UV.y * 7.0)), g2 = vnoise(vec2(UV.x * 6.0, UV.y * 30.0));
-      base *= 0.8 + 0.32 * g1 + 0.08 * g2;
-      float edge = smoothstep(0.0, 0.1, UV.y) * smoothstep(1.0, 0.9, UV.y);
-      base *= mix(0.7, 1.0, edge);
-      ${old ? 'base = mix(base, vec3(0.30, 0.29, 0.27), 0.28 * fbm(vec2(UV.x * 2.5, UV.y * 3.0)));' : ''}
-      h = 0.002 * g2;
+    const wood = (col, old) => w.surface({ color: col, roughness: old ? 0.86 : 0.55, uniforms: { uGlow: { value: 0 } }, glsl: { albedo: /* glsl */`
+      vec2 q = UV;
+      float warp = fbm(vec2(q.x * 0.22, q.y * 1.5 + 3.1)) * 2.2;
+      float ring = 0.5 + 0.5 * sin((q.y * 7.0 + warp + 0.7 * fbm(vec2(q.x * 0.9, q.y * 4.0))) * 6.2832);
+      float fine = vnoise(vec2(q.x * 2.2, q.y * 70.0));
+      base *= 0.76 + 0.2 * ring + 0.1 * fine;
+      float edge = smoothstep(0.0, 0.09, q.y) * smoothstep(1.0, 0.91, q.y);
+      base *= mix(0.5, 1.0, edge);
+      vec2 tn = vec2((fract(q.x / 0.9) - 0.5) * 0.9, (min(abs(q.y - 0.27), abs(q.y - 0.73))) * 0.4);
+      float peg = 1.0 - smoothstep(0.016, 0.026, length(tn));
+      ${old ? `
+      float wx = fbm(vec2(q.x * 0.6, q.y * 2.0));
+      base = mix(base, vec3(0.34, 0.32, 0.29), 0.38 * wx);
+      base *= 0.8 + 0.28 * fbm(q * vec2(1.7, 3.0) + 7.0);
+      float crack = smoothstep(0.9, 0.985, ridged(vec2(q.x * 0.55, q.y * 5.0 + 2.0)));
+      base *= 1.0 - 0.5 * crack;` : `
+      base *= 1.02 + 0.06 * fbm(q * vec2(0.5, 2.0));`}
+      base = mix(base, base * 0.3, peg);
+      h = 0.0015 * fine + 0.001 * ring - 0.002 * peg ${old ? '- 0.003 * crack' : ''};
       emit = vec3(1.0, 0.62, 0.18) * uGlow * (0.6 + 0.4 * (1.0 - edge));` } });
     const mats = {
       old: wood(SH.OLD, true), oldFly: wood(SH.OLD, true), neu: wood(SH.NEW, false),
-      rib: w.surface({ color: SH.RIB, roughness: 0.75 }), rail: w.surface({ color: '#6E4B2D', roughness: 0.65 }),
+      rib: w.surface({ color: SH.RIB, roughness: 0.75, glsl: { albedo: `base *= 0.85 + 0.2 * fbm(vec2(P.x * 0.8 + P.z * 3.0, P.y * 6.0));` } }),
+      rail: w.surface({ color: '#6E4B2D', roughness: 0.65, glsl: { albedo: `base *= 0.85 + 0.2 * fbm(vec2(P.x * 3.0 + P.z * 3.0, P.y * 12.0));` } }),
       deck: w.surface({ color: '#A57A4C', roughness: 0.8, glsl: { albedo: `base *= 0.82 + 0.25 * step(0.08, fract(P.z * 4.0)) * (0.8 + 0.3 * hash11(floor(P.z * 4.0)));` } }),
       bronze: w.surface({ color: SH.BRONZE, roughness: 0.35, metalness: 0.85 }), sail: w.surface({ color: SH.SAIL, roughness: 0.9 }),
       rope: w.surface({ color: SH.ROPE, roughness: 0.9 }), oar: w.surface({ color: '#8B6A44', roughness: 0.7 }),
+      paint: w.surface({ color: '#8E3424', roughness: 0.7, side: T.DoubleSide, glsl: { albedo: `base *= 0.88 + 0.14 * fbm(P.xz * 1.3);` } }),
     };
     mats.oldFly.uniforms.uGlow.value = 0.2;
     h.mats = mats;
@@ -544,34 +618,43 @@ function shWorld() {
     /* ======== the shipwright's shed, on the quay ======== */
     { const S0 = SH.SHED, gy = SH.QUAY_Y, timber = w.surface({ color: '#6A4A2E', roughness: 0.75 });
       const postG = new T.BoxGeometry(0.35, 6.0, 0.35);
-      for (const x of [-13.5, -4.5, 4.5, 13.5]) for (const z of [-4.8, -15.2]) { const p = new T.Mesh(postG, timber); p.position.set(x, gy + 3.0, S0[2] - (-10 - z) + 0); p.position.z = z; p.castShadow = p.receiveShadow = true; w.add(p); }
-      for (const z of [-4.8, -15.2]) { const b = new T.Mesh(new T.BoxGeometry(27.6, 0.35, 0.4), timber); b.position.set(0, gy + 6.0, z); b.castShadow = true; w.add(b); }
+      for (const x of [-16.5, -5.5, 5.5, 16.5]) for (const z of [-4.8, -15.2]) { const p = new T.Mesh(postG, timber); p.position.set(x, gy + 3.0, S0[2] - (-10 - z) + 0); p.position.z = z; p.castShadow = p.receiveShadow = true; w.add(p); }
+      for (const z of [-4.8, -15.2]) { const b = new T.Mesh(new T.BoxGeometry(33.6, 0.35, 0.4), timber); b.position.set(0, gy + 6.0, z); b.castShadow = true; w.add(b); }
       const tiles = w.surface({ color: SH.TILE, roughness: 0.8, side: T.DoubleSide, glsl: { albedo: /* glsl */`
         float row = fract(L.z * 2.6); float col = fract(L.x * 2.2 + 0.5 * floor(L.z * 2.6));
         base *= (0.72 + 0.32 * smoothstep(0.0, 0.25, row)) * (0.85 + 0.25 * smoothstep(0.1, 0.5, abs(col - 0.5) * 2.0)) * (0.88 + 0.2 * hash12(floor(vec2(L.x * 2.2, L.z * 2.6))));` } });
       for (const s of [-1]) {
-        const roof = new T.Mesh(new T.BoxGeometry(29, 0.18, 6.6), tiles);
+        const roof = new T.Mesh(new T.BoxGeometry(35, 0.18, 6.6), tiles);
         roof.position.set(0, gy + 7.55, -10 + s * 2.85); roof.rotation.x = s * 0.5; roof.castShadow = true; roof.receiveShadow = true; w.add(roof);
       }
-      const ridge = new T.Mesh(new T.BoxGeometry(29, 0.4, 0.4), timber); ridge.position.set(0, gy + 9.05, -10); w.add(ridge);
-      for (const x of [-13.5, -4.5, 4.5, 13.5]) { const tie = new T.Mesh(new T.BoxGeometry(0.25, 0.3, 10.6), timber); tie.position.set(x, gy + 6.0, -10); w.add(tie); }
+      const ridge = new T.Mesh(new T.BoxGeometry(35, 0.4, 0.4), timber); ridge.position.set(0, gy + 9.05, -10); w.add(ridge);
+      for (const x of [-16.5, -5.5, 5.5, 16.5]) { const tie = new T.Mesh(new T.BoxGeometry(0.25, 0.3, 10.6), timber); tie.position.set(x, gy + 6.0, -10); w.add(tie); }
       /* the back wall, planked, so the skeleton reads against it */
-      const wall = new T.Mesh(new T.BoxGeometry(27.4, 6.0, 0.2), w.surface({ color: '#5A4029', roughness: 0.85, glsl: { albedo: `base *= 0.82 + 0.22 * step(0.06, fract(P.y * 2.6)) * (0.8 + 0.3 * hash11(floor(P.y * 2.6)));` } }));
+      const wall = new T.Mesh(new T.BoxGeometry(33.4, 6.0, 0.2), w.surface({ color: '#5A4029', roughness: 0.85, glsl: { albedo: `base *= 0.82 + 0.22 * step(0.06, fract(P.y * 2.6)) * (0.8 + 0.3 * hash11(floor(P.y * 2.6)));` } }));
       wall.position.set(0, gy + 3.0, -15.3); wall.receiveShadow = true; w.add(wall);
       /* stocks under the keel, a ladder, timber stacks */
-      for (let i = 0; i < 7; i++) { const u = lerp(-0.75, 0.75, i / 6), x = u * SH.L / 2, top = SH.SHED[1] + shKeel(u) - 0.13;
+      for (let i = 0; i < 9; i++) { const u = lerp(-0.78, 0.78, i / 8), x = u * SH.L / 2, top = SH.SHED[1] + shKeel(u) - 0.13;
         const b = new T.Mesh(new T.BoxGeometry(0.6, top - gy, 1.3), timber); b.position.set(x, gy + (top - gy) / 2, -10); b.castShadow = b.receiveShadow = true; w.add(b);
         for (const s of [1, -1]) { const pr = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 2.6, 8), timber); pr.position.set(x, gy + 1.15, -10 + s * 1.55); pr.rotation.x = -s * 0.45; w.add(pr); } }
       const stack = new T.Mesh(new T.BoxGeometry(5, 0.5, 1.2), w.surface({ color: '#8C6A45', roughness: 0.8, glsl: { albedo: `base *= 0.8 + 0.25 * step(0.1, fract(P.y * 8.0));` } }));
-      stack.position.set(-11, gy + 0.25, -13.4); stack.castShadow = true; w.add(stack);
+      stack.position.set(-14, gy + 0.25, -13.4); stack.castShadow = true; w.add(stack);
     }
     /* quay dressing: bollards, amphorae, a coil of rope */
     { const stone = w.surface({ color: '#B9AA8A', roughness: 0.85 }), clay = w.surface({ color: '#B8673F', roughness: 0.75 });
-      for (const x of [-22, -8, 7, 21, 34, -34]) { const b = new T.Mesh(new T.CylinderGeometry(0.22, 0.3, 0.7, 14), stone); b.position.set(x, SH.QUAY_Y + 0.35, -0.6); b.castShadow = true; w.add(b); }
+      for (const x of [-17.5, -6, 7, 17.5, 34, -34]) { const b = new T.Mesh(new T.CylinderGeometry(0.22, 0.3, 0.7, 14), stone); b.position.set(x, SH.QUAY_Y + 0.35, -0.6); b.castShadow = true; w.add(b); }
       const ampProf = [[0, 0], [0.05, 0.02], [0.17, 0.25], [0.22, 0.48], [0.2, 0.62], [0.08, 0.72], [0.06, 0.86], [0.08, 0.9], [0, 0.9]].map(([r, y]) => new T.Vector2(r, y));
       const ampG = new T.LatheGeometry(ampProf, 20);
-      const amps = [[-19.5, -2.8], [-19.0, -3.3], [-18.4, -2.9], [-20.0, -3.5], [9.5, -2.6], [10.1, -3.0], [18.5, -2.4]];
+      const amps = [[-23.0, -2.6], [-22.4, -3.1], [-23.6, -3.2], [-22.0, -2.5], [9.5, -2.6], [10.1, -3.0], [18.5, -2.4]];
       for (const [x, z] of amps) { const a = new T.Mesh(ampG, clay); a.position.set(x, SH.QUAY_Y, z); a.rotation.z = (hash(x) - 0.5) * 0.1; a.castShadow = true; w.add(a); }
+      /* mooring lines from bow and stern to the bollards, and a gangplank */
+      { const H = SH.HARBOUR, rope = (a, b, sag) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - sag, (a[2] + b[2]) / 2];
+          const cv = new T.CatmullRomCurve3([a, m, b].map((p) => new T.Vector3(...p))); const r = new T.Mesh(new T.TubeGeometry(cv, 30, 0.035, 8), mats.rope); r.castShadow = true; w.add(r); };
+        const bow = shPt(0.9, 1, -1), st = shPt(-0.88, 1, -1);
+        rope([H[0] + bow[0], H[1] + bow[1], H[2] + bow[2]], [17.5, SH.QUAY_Y + 0.6, -0.6], 0.55);
+        rope([H[0] + st[0], H[1] + st[1], H[2] + st[2]], [-17.5, SH.QUAY_Y + 0.6, -0.6], 0.55);
+        const gx = 3.5, gp = shPt(gx / (SH.L / 2), 1, -1), a = [gx, SH.QUAY_Y + 0.05, -0.4], b = [gx, H[1] + gp[1] + 0.05, H[2] + gp[2]];
+        const len = Math.hypot(b[1] - a[1], b[2] - a[2]), plank = new T.Mesh(new T.BoxGeometry(0.75, 0.07, len), mats.rail);
+        plank.position.set(gx, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); plank.rotation.x = -Math.atan2(b[1] - a[1], b[2] - a[2]); plank.castShadow = plank.receiveShadow = true; w.add(plank); }
       const coil = new T.Mesh(new T.TorusGeometry(0.4, 0.09, 8, 24), mats.rope); coil.rotation.x = Math.PI / 2; coil.position.set(-6.5, SH.QUAY_Y + 0.09, -0.9); w.add(coil);
       /* two small boats further along the quay */
       for (const [x, z, r] of [[-38, 3.2, 0.05], [36, 3.0, -0.04]]) {
@@ -592,9 +675,9 @@ function shWorld() {
       const p = shPt(lerp(sl.u0, sl.u1, 0.55), lerp(sl.v0, sl.v1, 0.5), sl.s);
       e.position.set(p[0] - g.ctr[0] + g.nrm[0] * 0.012, p[1] - g.ctr[1] + g.nrm[1] * 0.012, p[2] - g.ctr[2] + g.nrm[2] * 0.012);
       e.lookAt(e.position.x + g.nrm[0], e.position.y + g.nrm[1], e.position.z + g.nrm[2]);
-      const a = new T.Mesh(new T.CircleGeometry(0.2, 24), eyeW); a.scale.set(1.5, 0.85, 1); e.add(a);
-      const r = new T.Mesh(new T.CircleGeometry(0.105, 20), eyeR); r.position.z = 0.003; e.add(r);
-      const b = new T.Mesh(new T.CircleGeometry(0.06, 16), eyeD); b.position.z = 0.006; e.add(b);
+      const a = new T.Mesh(new T.CircleGeometry(0.27, 24), eyeW); a.scale.set(1.5, 0.85, 1); e.add(a);
+      const r = new T.Mesh(new T.CircleGeometry(0.14, 20), eyeR); r.position.z = 0.003; e.add(r);
+      const b = new T.Mesh(new T.CircleGeometry(0.08, 16), eyeD); b.position.z = 0.006; e.add(b);
     };
     for (let i = 0; i < slots.length; i++) {
       const sl = slots[i], G = shPlankGeo(T, sl);
@@ -667,8 +750,11 @@ function shWorld() {
     const NCELL = 1500, cellG = new T.SphereGeometry(1, 8, 6);
     const cellOld = w.instances(cellG, new T.MeshStandardMaterial({ color: new T.Color('#C4672A'), emissive: new T.Color('#C4672A'), emissiveIntensity: 0.9, roughness: 0.5 }), NCELL);
     const cellNew = w.instances(cellG, new T.MeshStandardMaterial({ color: new T.Color('#FFE2A6'), emissive: new T.Color('#FFD58A'), emissiveIntensity: 1.6, roughness: 0.5 }), NCELL);
-    cellOld.castShadow = cellNew.castShadow = false; cellOld.frustumCulled = cellNew.frustumCulled = false;
-    h.cells = { paths, NCELL, cellOld, cellNew };
+    const cellBlood = w.instances(cellG, new T.MeshStandardMaterial({ color: new T.Color('#D8322A'), emissive: new T.Color('#C8241C'), emissiveIntensity: 1.1, roughness: 0.5 }), NCELL);
+    /* the loop: a second "you", built from the cells you lost (old amber cells flying across) */
+    const NTW = 1100, twinC = w.instances(cellG, new T.MeshStandardMaterial({ color: new T.Color('#C4672A'), emissive: new T.Color('#D9782F'), emissiveIntensity: 1.2, roughness: 0.5 }), NTW);
+    for (const q of [cellOld, cellNew, cellBlood, twinC]) { q.castShadow = false; q.frustumCulled = false; }
+    h.cells = { paths, NCELL, cellOld, cellNew, cellBlood, NTW, twinC };
 
     const tmpV = new T.Vector3(), up = new T.Vector3(0, 1, 0);
     /* the plank in flight: an arc from the harbour slot to the shed slot */
@@ -722,22 +808,44 @@ function shWorld() {
       hob.set(M.hobbes(t)); plu.set(M.plutarch(t)); you.set(M.you(t));
       hob.g.visible = !atIse; plu.g.visible = t < c.gut + 0.5; you.g.visible = t > c.you - 0.1;
       /* the cells */
-      { const { paths: ps, NCELL: nc, cellOld: co, cellNew: cn } = h.cells;
-        const show = t > c.you - 0.1, g = you.g;
-        const sw = tw(t, c.today - 0.3, c.cells + 0.9, E.io2);
+      { const { paths: ps, NCELL: nc, cellOld: co, cellNew: cn, cellBlood: cb, NTW, twinC } = h.cells;
+        const show = t > c.you - 0.1, g = you.g, HIDE = [0, -999, 0];
+        /* old cells give way to new: a share at "every day", all of them by "30 trillion" */
+        const sw = 0.3 * tw(t, c.everyY - 0.3, c.cells + 0.6, E.io2) + 0.7 * tw(t, c.n30 - 0.2, c.whole + 0.4, E.io2);
+        const bl = tw(t, c.blood - 0.25, c.blood + 0.45, E.io2) * (1 - tw(t, c.n100 - 0.3, c.n30, E.io2));
+        /* the flow: steady, quick through "every second", then steady again; integrated so it never jumps */
+        const phase = (x) => x + 1.6 * (Math.max(0, Math.min(x, c.blood + 0.6) - (c.n4 + 0.1)));
+        const cr = Math.cos(g.rotation.y), sr = Math.sin(g.rotation.y);
+        const toWorld = (G, lx, ly, lz) => { const cc = Math.cos(G.ry), ss = Math.sin(G.ry); return [G.x + lx * cc + lz * ss, G.y + ly, G.z - lx * ss + lz * cc]; };
+        const ph = phase(t);
         for (let i = 0; i < nc; i++) {
-          if (!show) { co.set(i, [0, -999, 0], 0.0001); cn.set(i, [0, -999, 0], 0.0001); continue; }
-          const pth = ps[i % ps.length], sp = 0.11 + 0.05 * hash(i + 0.3), u = (hash(i * 1.37) + t * sp) % 1;
+          if (!show) { co.set(i, HIDE, 0.0001); cn.set(i, HIDE, 0.0001); cb.set(i, HIDE, 0.0001); continue; }
+          const pth = ps[i % ps.length], sp = 0.11 + 0.05 * hash(i + 0.3), u = (hash(i * 1.37) + ph * sp) % 1;
           pth.getPointAt(u, tmpV);
           const a = hash(i * 2.1) * TAU, rr = 0.06 * Math.sqrt(hash(i * 5.3));
           const lx = tmpV.x + Math.cos(a) * rr, ly = tmpV.y, lz = tmpV.z + Math.sin(a) * rr * 0.8;
-          const cr = Math.cos(g.rotation.y), sr = Math.sin(g.rotation.y);
           const wp = [g.position.x + lx * cr + lz * sr, g.position.y + ly, g.position.z - lx * sr + lz * cr];
-          const isNew = hash(i * 9.1) < 0.35 + 0.6 * sw;
+          const isNew = hash(i * 9.1) < 0.3 + 0.7 * sw, isBlood = isNew && hash(i * 3.3) < 0.9 * bl;
           const s = 0.013 + 0.01 * hash(i * 4.4);
-          if (isNew) { cn.set(i, wp, s); co.set(i, [0, -999, 0], 0.0001); } else { co.set(i, wp, s); cn.set(i, [0, -999, 0], 0.0001); }
+          co.set(i, isNew ? HIDE : wp, isNew ? 0.0001 : s);
+          cn.set(i, isNew && !isBlood ? wp : HIDE, isNew && !isBlood ? s : 0.0001);
+          cb.set(i, isBlood ? wp : HIDE, isBlood ? s * 1.1 : 0.0001);
         }
-        co.commit(); cn.commit(); }
+        co.commit(); cn.commit(); cb.commit();
+        /* the twin: each lost cell leaves the figure, arcs across and settles into the same place in a second body */
+        const G1 = { x: g.position.x, y: g.position.y, z: g.position.z, ry: g.rotation.y }, Tw = SH.TWIN, G2 = { x: Tw[0], y: Tw[1], z: Tw[2], ry: 0.45 };
+        for (let j = 0; j < NTW; j++) {
+          const t0 = c.imagine - 0.2 + 2.6 * Math.pow(hash(j * 1.91), 1.3), age = t - t0;
+          if (age < 0 || !show) { twinC.set(j, HIDE, 0.0001); continue; }
+          const pth = ps[j % ps.length], u = hash(j * 2.71);
+          pth.getPointAt(u, tmpV);
+          const a = hash(j * 4.1) * TAU, rr = 0.06 * Math.sqrt(hash(j * 6.3));
+          const lx = tmpV.x + Math.cos(a) * rr, ly = tmpV.y, lz = tmpV.z + Math.sin(a) * rr * 0.8;
+          const A = toWorld(G1, lx, ly, lz), B = toWorld(G2, lx, ly, lz), k = E.io2(clamp(age / 1.15)), arc = (0.5 + 0.5 * hash(j * 8.8)) * 4 * k * (1 - k);
+          const drift = 0.006 * Math.sin(t * 2.0 + j);
+          twinC.set(j, [lerp(A[0], B[0], k), lerp(A[1], B[1], k) + arc + drift, lerp(A[2], B[2], k)], (0.012 + 0.009 * hash(j * 4.4)) * (0.6 + 0.4 * k));
+        }
+        twinC.commit(); }
       /* Ise: the old hall's pillars lift away after "beside" */
       if (h.iseHalls) for (const H of h.iseHalls) H.hall.visible = atIse;
     };
@@ -774,24 +882,25 @@ function shShots() {
     return { from: [Y[0] + f[0] * d, Y[1] + 1.5, Y[2] + f[1] * d], to: [Y[0], Y[1] + y, Y[2]], fov }; };
   const shots = [
     /* hook: under the arc of flying planks, pulling back */
-    [0, [[0, { from: [14.5, 4.2, 11.5], to: [8.0, 5.2, -3.5], fov: 48 }], [c.portrait, { from: [16.5, 5.0, 17.5], to: [6.5, 4.0, -4.0], fov: 48 }]]],
+    [0, [[0, { from: [25, 3.6, 21], to: [-3.0, 3.6, 3.5], fov: 46 }], [c.portrait, { from: [28, 4.0, 24], to: [-3.0, 3.6, 3.0], fov: 46 }]]],
     /* hook: Hobbes, same framing as the portrait; his head follows a plank; pull back to both ships */
-    [c.hobChar, [[c.hobChar, hobClose(2.4, 32)], [c.planks0 - 0.2, hobClose(2.9, 34)], [c.story, { from: [20.0, 4.5, 12.0], to: [6.0, 1.8, -1.0], fov: 46 }]]],
+    [c.hobChar, [[c.hobChar, hobClose(2.4, 32)], [c.planks0 - 0.2, hobClose(2.9, 34)], [c.story, { from: [31, 4.4, 23], to: [1.0, 3.9, 3.0], fov: 46 }]]],
     /* story: Plutarch and his scroll */
     [c.story, [[c.story, { from: [-14.3, 2.45, 1.7], to: [-15.6, 2.2, -1.2], fov: 34 }], [c.dolly, { from: [-13.9, 2.5, 2.4], to: [-15.3, 2.1, -1.2], fov: 36 }]]],
     /* story: along the lit side of the hull while the planks are swapped */
-    [c.dolly, [[c.dolly, { from: [-7.5, 2.3, 13.0], to: [-3.0, 0.6, 3.7], fov: 38 }], [c.gut, { from: [7.0, 2.3, 13.0], to: [3.0, 0.6, 3.7], fov: 38 }]]],
+    [c.dolly, [[c.dolly, { from: [-4.3, 1.55, 12.6], to: [-3.9, 0.95, 5.9], fov: 40 }], [c.dolly + 3.9, { from: [-3.6, 1.7, 12.0], to: [-3.9, 0.95, 5.9], fov: 40 }],
+      [c.gut - 0.2, { from: [-15.0, 4.8, 23.0], to: [1.5, 1.0, 3.8], fov: 44 }]]],
     /* gut: the whole hull, every plank new */
-    [c.gut, [[c.gut, { from: [19, 4.2, 16.5], to: [1.0, 1.2, 2.5], fov: 40 }], [c.twist, { from: [17.5, 3.8, 15.5], to: [1.0, 1.2, 2.5], fov: 39 }]]],
+    [c.gut, [[c.gut, { from: [24, 5.2, 21], to: [1.0, 1.4, 3.0], fov: 42 }], [c.twist, { from: [22.5, 4.8, 20], to: [1.0, 1.4, 3.0], fov: 41 }]]],
     /* twist: the rewind (the old planks come back) */
-    [c.twist, [[c.twist, { from: [16, 4.2, 16.5], to: [-1.0, 1.2, 2.5], fov: 38 }], [c.hobbesT + 0.55, { from: [15, 3.8, 15.5], to: [-1.0, 1.2, 2.5], fov: 37 }]]],
+    [c.twist, [[c.twist, { from: [21, 5.0, 20.5], to: [-1.0, 1.4, 3.0], fov: 41 }], [c.hobbesT + 0.55, { from: [20, 4.6, 19.5], to: [-1.0, 1.4, 3.0], fov: 40 }]]],
     /* twist: Hobbes raises a finger */
     [c.hobbesT + 0.55, [[c.hobbesT + 0.55, hobClose(2.8, 33)], [c.mech0, hobClose(2.4, 32)]]],
     /* twist: each old plank pops, flies over the quay and clicks into the same slot of the shed hull */
-    [c.mech0, [[c.mech0, { from: [13.5, 4.6, 13.0], to: [5.0, 3.6, -3.5], fov: 46 }], [c.comes + 0.3, { from: [14.5, 6.5, 15.0], to: [4.0, 3.6, -4.5], fov: 46 }],
-      [c.rebuilds + 0.2, { from: [11, 8.5, 22.0], to: [3.0, 2.6, -6.0], fov: 48 }], [c.wide2, { from: [8, 9.5, 24.0], to: [2.5, 2.6, -6.5], fov: 48 }]]],
+    [c.mech0, [[c.mech0, { from: [24, 12.5, 21], to: [1.0, 1.8, -3.0], fov: 48 }], [c.comes + 0.3, { from: [25, 13.5, 22], to: [0.5, 1.8, -3.0], fov: 48 }],
+      [c.rebuilds + 0.2, { from: [26, 15, 24], to: [0.0, 1.8, -3.5], fov: 48 }], [c.wide2, { from: [27, 16, 25], to: [0.0, 1.8, -3.5], fov: 48 }]]],
     /* twist: two ships */
-    [c.wide2, [[c.wide2, { from: [7.5, 7.5, 23.0], to: [4.0, 2.6, -5.0], fov: 50 }], [c.absurdShot, { from: [6.5, 7.2, 21.5], to: [3.5, 2.6, -5.0], fov: 50 }]]],
+    [c.wide2, [[c.wide2, { from: [27, 16, 25], to: [0.0, 1.8, -3.5], fov: 48 }], [c.absurdShot, { from: [25.5, 15, 23.5], to: [0.0, 1.8, -3.5], fov: 48 }]]],
     /* twist: absurd */
     [c.absurdShot, [[c.absurdShot, hobClose(2.6, 33)], [c.ise, hobClose(2.3, 32)]]],
     /* ise: over the cedars to the two plots, the new hall beside the old */
@@ -810,7 +919,13 @@ function shShots() {
     /* you: beside the harbour ship */
     [c.youWide, [[c.youWide, { from: [-7.2, 2.5, 6.8], to: [-11.4, 1.6, -0.6], fov: 42 }], [c.youEnd, { from: [-7.8, 2.4, 6.2], to: [-11.8, 1.6, -0.7], fov: 40 }]]],
     /* you: the number */
-    [c.youEnd, [[c.youEnd, youClose(3.0, 40, 1.15)], [c.end, youClose(2.4, 38, 1.15)]]],
+    [c.youEnd, [[c.youEnd, youClose(3.0, 40, 1.15)], [c.secShot, youClose(2.5, 38, 1.15)]]],
+    /* you: almost 4 million a second, mostly blood: close on the chest, the flow quickens */
+    [c.secShot, [[c.secShot, youClose(1.9, 36, 1.25)], [c.dayShot, youClose(1.6, 36, 1.25)]]],
+    /* you: 30 trillion in about 100 days: the whole body turns over */
+    [c.dayShot, [[c.dayShot, youClose(2.6, 40, 1.1)], [c.twinShot, youClose(3.1, 40, 1.05)]]],
+    /* you: someone rebuilds you from the cells you lost; this runs straight back into the opening */
+    [c.twinShot, [[c.twinShot, { from: [-8.2, 2.3, 2.1], to: [-13.1, 1.15, -1.0], fov: 44 }], [c.end, { from: [-7.6, 2.8, 2.5], to: [-13.1, 1.25, -1.0], fov: 46 }]]],
   ];
   return (_SHC = { shots });
 }

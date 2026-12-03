@@ -1,91 +1,117 @@
 1
-00:00:00,245 --> 00:00:04,260
+00:00:00,254 --> 00:00:04,444
 In 1655, Thomas Hobbes asked
 what happens if you rebuild
 
 2
-00:00:04,270 --> 00:00:06,595
+00:00:04,454 --> 00:00:06,804
 the Ship of Theseus from its old planks.
 
 3
-00:00:06,848 --> 00:00:10,441
+00:00:07,061 --> 00:00:10,936
 Plutarch tells how Athens kept
 its hero's ship for centuries.
 
 4
-00:00:10,451 --> 00:00:13,526
+00:00:11,107 --> 00:00:14,332
 Every time a plank rotted,
 they swapped in a new one.
 
 5
-00:00:13,765 --> 00:00:16,365
-Until not one original plank was left.
+00:00:14,653 --> 00:00:17,203
+Plank after plank, year after year.
 
 6
-00:00:16,412 --> 00:00:18,888
+00:00:17,453 --> 00:00:20,178
+Until not one original plank was left.
+
+7
+00:00:20,330 --> 00:00:23,030
 It never left, so it's
 still the same ship.
 
-7
-00:00:19,116 --> 00:00:21,066
+8
+00:00:23,410 --> 00:00:25,385
 Then Hobbes added a twist.
 
-8
-00:00:21,227 --> 00:00:25,092
+9
+00:00:25,655 --> 00:00:29,870
 Someone keeps every old plank as it
 comes off, and rebuilds the ship,
 
-9
-00:00:25,102 --> 00:00:26,552
+10
+00:00:29,880 --> 00:00:31,355
 in the same order.
 
-10
-00:00:27,714 --> 00:00:29,264
+11
+00:00:32,729 --> 00:00:34,329
 Now there are two ships.
 
-11
-00:00:29,567 --> 00:00:32,057
+12
+00:00:34,731 --> 00:00:37,296
 If both are the original,
 two ships are one.
 
-12
-00:00:32,067 --> 00:00:33,867
+13
+00:00:37,306 --> 00:00:39,130
 Hobbes called that absurd.
 
-13
-00:00:34,161 --> 00:00:35,551
+14
+00:00:39,482 --> 00:00:40,997
 This really happens.
 
-14
-00:00:35,561 --> 00:00:39,786
+15
+00:00:41,007 --> 00:00:45,482
 Japan's Ise Shrine is rebuilt
 every 20 years, beside the old one.
 
-15
-00:00:40,093 --> 00:00:42,893
+16
+00:00:45,813 --> 00:00:48,863
 Hobbes's answer depends
 on what you call a ship.
 
-16
-00:00:42,931 --> 00:00:46,181
+17
+00:00:48,910 --> 00:00:52,360
 If a ship is its wood, the
 rebuilt one is Theseus's.
 
-17
-00:00:46,284 --> 00:00:49,984
+18
+00:00:52,467 --> 00:00:56,242
 The harbour ship is, in his
 words, numerically another ship.
 
-18
-00:00:50,369 --> 00:00:54,444
+19
+00:00:56,627 --> 00:01:01,002
 But a person, he said, stays the
 same, like a river from one spring.
 
-19
-00:00:54,593 --> 00:00:56,218
+20
+00:01:01,165 --> 00:01:02,840
 So you're the harbour ship.
 
-20
-00:00:56,435 --> 00:01:00,235
-Today, your body replaced
+21
+00:01:03,097 --> 00:01:07,547
+Every day, your body replaces
 about 330 billion cells.
+
+22
+00:01:07,698 --> 00:01:10,298
+That's almost 4 million every second.
+
+23
+00:01:10,424 --> 00:01:12,374
+Most of them are blood cells.
+
+24
+00:01:12,527 --> 00:01:16,817
+In about 100 days, you make 30
+trillion new cells, about as many
+
+25
+00:01:16,827 --> 00:01:18,652
+as your whole body holds.
+
+26
+00:01:18,937 --> 00:01:22,862
+Now imagine someone kept every
+cell you lost, and rebuilt you.

@@ -1,7 +1,7 @@
 {
   "title": "Two Ships Claim to Be the Ship of Theseus",
   "output": "ship_of_theseus_vertical",
-  "max_seconds": 63,
+  "max_seconds": 90,
   "music": { "palette": "cinematic", "key": "auto", "bpm": "auto", "seed": 0 },
   "chapters": [
     { "id": "hook",   "name": "THE QUESTION", "mood": "mystery" },
