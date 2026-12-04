@@ -1,25 +1,24 @@
 {
     "sex": 1.0,
     "age": 35,
-    "muscle": 0.55,
+    "muscle": 0.45,
     "weight": 0.5,
     "height": 0.55,
     "race": {
-        "asian": 0.8,
-        "caucasian": 0.2
+        "caucasian": 1.0
     },
-    "skin": "#ad7754",
-    "lips": "#8f5249",
-    "brows": "#1b1512",
+    "skin": "#d9a786",
+    "lips": "#b87064",
+    "brows": "#3a281c",
     "hair": {
         "style": "short03",
-        "color": "#150f0b",
+        "color": "#3b2a1e",
         "volume": 1.8,
         "lift": 0.2
     },
     "beard": {
         "style": "stubble",
-        "color": "#1b1512"
+        "color": "#3b2a1e"
     },
     "outfit": [
         {

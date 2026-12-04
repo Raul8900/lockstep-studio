@@ -276,11 +276,29 @@ function kit3d(T, w, world) {
         /* a sculpted beard: locks that wander more and stand less proud (no planks) */
         'hair:beardsculpt': sculptHair(26, 80, 3.0, 0.3, 0.4),
         'hair:mlock': sculptHair(6, 16, 1, 0.6, 0.6),
+        /* the stylised look's hair as one fused sculpted mass: its locks are in the shape, the strands are
+           cut a little deeper than on a cap so the mass reads as hair, not clay */
+        'hair:fused': sculptHair(16, 44, 1, 1.0, 0.85),
+        /* a fused beard (its u runs three turns to the turn: its locks span a small angle from their combing point) */
+        'hair:beardfused': sculptHair(8, 22, 1.4, 1.0, 0.8),
         /* the stylised look's brows: one soft matt shape, no strands */
         'hair:brow': { roughness: 0.85, glsl: /* glsl */`rough = 0.85;` },
         /* the stylised look's skin: smooth and warm, no pores, no sheen noise; a soft wrap of warm light into the
            shadow side (skin's own scatter) and a gentle rim, satin at most */
         'skin:smooth': { roughness: 0.66, glsl: /* glsl */`rough = 0.66;`, light: /* glsl */`
+          /* painted skin: the light is measured in units of the skin's own colour, then laid back on as that
+             colour. A strong key or rim rolls off (skin never bleaches to a pale grey-white patch), the shadow side
+             turns warmer and redder (skin's scatter) and never goes black; the light's own tint stays, a little */
+          const vec3 W3 = vec3(0.2126, 0.7152, 0.0722);
+          float bl = max(dot(base, W3), 1e-4);
+          float s = max(dot(outgoingLight, W3), 0.0) / bl;
+          float sc = 1.15 * s / (1.0 + 0.15 * s) + 0.06 * exp(-6.0 * s);
+          /* the film's tone curve greys bright warm colours: the skin goes in a little richer, so it comes out as
+             the colour the spec asked for, not a pale beige */
+          base = max(mix(vec3(bl), base, 1.4), vec3(0.0));
+          vec3 warm = mix(vec3(1.14, 0.8, 0.72), vec3(1.0), smoothstep(0.08, 0.9, sc));
+          vec3 tint = clamp(outgoingLight / max(base * s, vec3(1e-4)), vec3(0.6), vec3(1.6));
+          outgoingLight = base * sc * warm * mix(vec3(1.0), tint, 0.3);
           float sss = pow(1.0 - abs(dot(N, V)), 2.0) * 0.08;
           outgoingLight += base * vec3(0.95, 0.4, 0.3) * sss * length(outgoingLight);` },
         'cloth:cotton': { roughness: 0.9, glsl: /* glsl */`

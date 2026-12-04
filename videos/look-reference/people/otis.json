@@ -1,28 +1,29 @@
 {
     "sex": 1.0,
     "age": 50,
-    "muscle": 0.5,
+    "muscle": 0.4,
     "weight": 0.6,
     "height": 0.55,
     "race": {
         "caucasian": 1.0
     },
-    "skin": "#c8937a",
-    "lips": "#9c5d54",
+    "skin": "#d8a487",
+    "lips": "#b06f63",
     "eyes": "brown",
     "brows": "#2f251f",
     "hair": {
         "style": "short02",
         "color": "#35271f",
-        "recede": 0,
-        "lift": 0.28,
-        "side": 0.26,
-        "volume": 1.45,
+        "recede": 0.3,
+        "lift": 0.36,
+        "side": 0.36,
+        "volume": 0.95,
         "pole": [
             0.9,
             0.9,
             -0.4
-        ]
+        ],
+        "ears": "over"
     },
     "beard": {
         "style": "full",
@@ -42,7 +43,7 @@
             "type": "frockcoat",
             "color": "#1c1d21",
             "neck": "v",
-            "v_depth": 1.1,
+            "v_depth": 1.9,
             "lapel_color": "#2c2d33"
         },
         {

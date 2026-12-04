@@ -44,6 +44,8 @@ echo "== python packages"
 if [ "$CHECK" = 0 ]; then
   have_py numpy && have_py scipy && have_py soundfile && have_py PIL && have_py onnx && have_py onnxruntime && have_py kokoro_onnx \
     || pip install --quiet numpy scipy soundfile pillow onnx onnxruntime kokoro-onnx 2>&1 | grep -v "WARNING: Running pip as" || true
+  # the person builder fuses stylised hair and beards into one sculpted mass (marching cubes)
+  have_py skimage || pip install --quiet scikit-image 2>&1 | grep -v "WARNING: Running pip as" || true
   # misaki (pronunciation front-end): its [en] extra pulls packages that do not build everywhere,
   # so install the pieces it actually uses, binary wheels only
   have_py spacy && have_py regex && have_py addict \
@@ -54,7 +56,7 @@ if [ "$CHECK" = 0 ]; then
     || pip install --quiet --no-deps "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" 2>&1 | grep -v "WARNING: Running pip as" || true
   if [ "$WITH_ASR" = 1 ]; then have_py sherpa_onnx || pip install --quiet sherpa-onnx 2>&1 | grep -v "WARNING: Running pip as" || true; fi
 fi
-for m in numpy scipy soundfile PIL onnx onnxruntime kokoro_onnx espeakng_loader phonemizer spacy regex misaki num2words en_core_web_sm; do
+for m in numpy scipy skimage soundfile PIL onnx onnxruntime kokoro_onnx espeakng_loader phonemizer spacy regex misaki num2words en_core_web_sm; do
   if have_py "$m"; then ok "$m"; else miss "python module $m"; fi
 done
 

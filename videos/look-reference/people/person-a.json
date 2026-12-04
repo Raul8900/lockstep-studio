@@ -1,20 +1,19 @@
 {
     "sex": 0.0,
     "age": 29,
-    "muscle": 0.5,
+    "muscle": 0.4,
     "weight": 0.45,
     "height": 0.5,
     "race": {
-        "caucasian": 0.6,
-        "asian": 0.2,
-        "african": 0.2
+        "caucasian": 1.0
     },
-    "skin": "#bb7c5e",
-    "lips": "#a85a50",
+    "skin": "#e2b294",
+    "lips": "#c47a6c",
     "brows": "#4a3628",
     "hair": {
-        "style": "ponytail01",
-        "color": "#2e1d13"
+        "style": "bob01",
+        "color": "#3a2417",
+        "length": 1.9
     },
     "outfit": [
         {

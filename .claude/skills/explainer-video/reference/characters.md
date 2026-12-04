@@ -78,14 +78,34 @@ figure:
 - **Adult proportions.** Eyes only a little larger, a simpler nose and mouth, a real jaw and chin, the
   head at its true size. A big round head with low-set features reads as a child.
 - **Hair and beards as sculpted masses**, matt, a few soft locks, never strands or stripes, never shiny.
-  Dark hair stays dark under a cool rim: pick its colour a step darker than the reference. A full beard
-  hangs as one mass with a moustache over it; sideburns stop in front of the ear.
-- **Clothes with real edges.** Collars and lapels are solid with thickness (never single sheets that
-  show their backs), a neckline has a rolled band, a shoe has a sole of its own colour.
+  Dark hair stays dark under a cool rim: pick its colour a step darker than the reference. The builder
+  fuses big locks into one mass (grooves where they meet, a silhouette of its own: volume on top, a
+  fringe with thickness); a cap painted on the scalp reads as a helmet, separate lock shapes as plates.
+  A full beard is the same: locks from the cheek line down over the jaw, hanging below the chin as a
+  rounded mass, with the moustache's two drooping locks fused into it (a moustache laid on a slab reads
+  as a knot); sideburns stop in front of the ear, and the beard starts just under the lower lip, so only the
+  lip shows between it and the moustache (a band of bare chin there reads as a slot). Lock ends sink into the
+  skin, so the beard's top edge is one soft line, not a row of points. Long hair is cut nearly level at its
+  ends, blunt, not tapered: hanging locks that end at different heights in points read as dripping claws.
+- **Skin painted, not lit like plastic.** Under the filmic tone map bright warm skin washes out to grey:
+  the skin shader holds its saturation and warms the shadow side. Keep rim lights on faces gentle (a
+  rim strong enough to separate a dark coat bleaches a cheek); light the face with a fill instead.
+- **Eyes that are open and alive**: lids lifted a little, a catchlight in each eye, brows as flat
+  painted strokes that sit on the skin (a raised brow strip reads as a stuck-on piece).
+- **Clothes with real edges and a cut.** Collars and lapels are solid with thickness (never single
+  sheets that show their backs), a neckline has a rolled band. A shoe is a made thing: an upper on a
+  sole a little wider than it, a block heel with the arch lifted, the toe springing off the ground; a
+  rounded loft round the foot reads as a clog. A tailored coat is fitted to its waist with the skirts
+  flaring from there, its sleeves end open over the shirt cuff, and it is open enough at the chest to
+  show the lapels and the shirt. A layer under a coat never comes out through it.
 - **One clear value step per figure** (top, trousers, shoes not all the same value), and an expression
-  that fits the line: talking shows the mouth open, a smile reaches the eyes.
+  that fits the line: talking shows the mouth open, a smile reaches the eyes. An open mouth is dark inside,
+  with teeth and a tongue (the builder adds them from the mesh's helpers); lips parted over bare skin read as
+  a flat plate.
 - **Hands on props.** Place a held prop from the finger joints (between the first and third finger),
-  then check a close still that the fingers wrap it and nothing passes through.
+  then check a close still that the fingers wrap it and nothing passes through. Hold a thing by the part
+  a hand can close on (a hat by its crown, against the palm, the fingers round it): resting on the
+  fingertips it reads as balanced, not held.
 - **A portrait beside a character** is dimmed to sit in the scene, so it never outshines the person.
 
 The code-built figure below is for crowds and small background people, where a light figure is enough.

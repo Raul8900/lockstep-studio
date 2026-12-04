@@ -1,19 +1,18 @@
 {
     "sex": 1.0,
     "age": 62,
-    "muscle": 0.45,
+    "muscle": 0.38,
     "weight": 0.6,
     "height": 0.5,
     "race": {
-        "african": 0.85,
-        "caucasian": 0.15
+        "caucasian": 1.0
     },
-    "skin": "#6f4a36",
-    "lips": "#5e3a32",
-    "brows": "#56514c",
+    "skin": "#ddaa8f",
+    "lips": "#b5736a",
+    "brows": "#7d7f82",
     "hair": {
         "style": "short04",
-        "color": "#77726d",
+        "color": "#8a8c8f",
         "gain": 0.85,
         "recede": 0.45
     },
