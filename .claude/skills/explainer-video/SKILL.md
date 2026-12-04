@@ -135,7 +135,8 @@ bin/lockstep sources             # the media sources; Pexels and Pixabay need a 
 
 Install whatever `doctor` reports missing and carry on; setup is part of the job, not a question.
 Where Playwright cannot download its own Chromium (some cloud machines), point `LOCKSTEP_CHROMIUM`
-at another Chromium build (with `LOCKSTEP_CHROMIUM_ARGS` for its switches).
+at another Chromium build (with `LOCKSTEP_CHROMIUM_ARGS` for its switches). That override is only for
+such machines: anywhere else the render picks its browser and the GPU itself.
 
 Pexels and Pixabay hold most modern stock photos and footage. Their keys are free (pexels.com/api,
 pixabay.com/api/docs) but belong to the person: if a topic needs modern footage and no key is set,
@@ -319,13 +320,14 @@ only one chunk: `lockstep render <slug> --to 30` then `--from 30`, with `LOCKSTE
 many workers on short spans, then the rest of the build steps.
 
 The render tier follows the machine: `cpu-final` where WebGL runs in software (a cloud session),
-`gpu-final` on a real GPU; `--tier` names one (scene-api.md, "Render tiers"). A session never waits
-for a GPU: it renders `cpu-final` itself. To let a GPU render the final instead, write
-`out/render-job.json` — `{ "branch", "commit", "tier": "gpu-final", "from", "to" }` — and say in the
-report that `node engine/render.js videos/<slug> video --tier gpu-final` (then `bin/lockstep
-assemble <slug>`) produces the same files on a machine with a GPU (Apple silicon:
-`LOCKSTEP_CHROMIUM_ARGS="--use-angle=metal"`; NVIDIA: `"--enable-gpu --ignore-gpu-blocklist"`,
-`--workers 1` or 2 on a 4 GB card).
+`gpu-final` on a real GPU; `--tier` names one (scene-api.md, "Render tiers"). The render finds and uses
+the machine's GPU by itself (Metal on a Mac, Direct3D on Windows, Vulkan or GL on Linux; render.js,
+"One place to start Chromium"), so nobody sets anything for it and a session never asks for a GPU
+setting. Its first line says which it got: `tier gpu-final (WebGL: …)` on a GPU, `…, software`
+without one. A session never waits for a GPU: it renders `cpu-final` itself. To let a GPU render the
+final instead, write `out/render-job.json` — `{ "branch", "commit", "tier": "gpu-final", "from", "to" }`
+— and say in the report that the same `lockstep render <slug>` (then `bin/lockstep assemble <slug>`)
+on a machine with a GPU produces the same files there, at gpu-final (`--workers 1` or 2 on a 4 GB card).
 
 ### 11. Review and fix
 Open `dist/contact_sheet.jpg` and both `dist/mobile_preview_*.jpg` and work through

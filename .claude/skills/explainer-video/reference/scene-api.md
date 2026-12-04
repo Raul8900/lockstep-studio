@@ -249,7 +249,8 @@ the glow spreads), `halation`, `streak`, `flare`, `vignette`, `aberration`, `gra
 `LOCKSTEP_FILM='{"exposure":1.4}' LOCKSTEP_FILM_SAMPLES=1 node engine/render.js <video> still 3s`.
 Cost: about 1.2 s a sample in software, so a 12-sample frame at cpu-final is ~15 s and a
 16-sample still ≈ 20 s; a 6-second shot renders in about an hour. Look-dev at `--tier draft`. On a GPU the same frames take a fraction of
-that, and the same command runs there (render.js, "Render tiers").
+that, and the same command runs there: the render finds the GPU itself and renders at gpu-final, with
+nothing to set (render.js, "One place to start Chromium").
 
 ## Overlays (`overlays.js`)
 

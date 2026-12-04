@@ -32,9 +32,8 @@
    its samples, never lowers them or takes away motion blur or depth of field (film3d.js FILM_TIERS);
    draft renders 1 sample for look-dev. With no tier given: stills render at
    gpu-final (a still is cheap at any quality); everything else at cpu-final where WebGL runs in
-   software and gpu-final on a real GPU. The same command runs on a laptop with a GPU:
-     LOCKSTEP_CHROMIUM_ARGS="--use-angle=metal" (Apple silicon) or
-     LOCKSTEP_CHROMIUM_ARGS="--enable-gpu --ignore-gpu-blocklist" (NVIDIA), with --workers 1-2 on a 4 GB card.
+   software and gpu-final on a real GPU. The same command runs on a laptop with a GPU and uses it with
+   nothing to set (see "One place to start Chromium" below); --workers 1-2 on a 4 GB card.
 
    Film clips (useVideo in a scene) are cut into JPEG frames once, by ffmpeg, into
    out/media/<name>/ when the page asks for them (POST /prepare-media); a render
@@ -209,21 +208,73 @@ async function openPage(browser, port, debugSafe, special) {
     try { const g = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl'); const x = g.getExtension('WEBGL_debug_renderer_info');
       return String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); } catch (e) { return ''; }
   });
-  const software = !gl || /swiftshader|llvmpipe|software|softpipe/i.test(gl);
+  const software = !gl || SOFTWARE_GL.test(gl);
   const tier = process.env.LOCKSTEP_TIER || (mode === 'still' ? 'gpu-final' : software ? 'cpu-final' : 'gpu-final');
   await page.evaluate((t) => { window.FILM_TIER = t; }, tier);
   if (!_tierSaid) { _tierSaid = true; console.log(`tier ${tier} (WebGL: ${gl || 'unknown'}${software ? ', software' : ''})`); }
   return page;
 }
 
-/* One place to start Chromium. (Forcing SwiftShader with --use-angle=swiftshader made every frame
-   about 6x slower — it moves 2D canvases onto the software GPU too — so it is not set: headless
-   Chromium already runs WebGL in software where there is no GPU.)
-   LOCKSTEP_CHROMIUM names a Chromium to use instead of Playwright's own (a machine where Playwright's
-   download is unavailable); LOCKSTEP_CHROMIUM_ARGS adds switches to it. */
-const launchBrowser = () => (process.env.LOCKSTEP_CHROMIUM
-  ? chromium.launch({ executablePath: process.env.LOCKSTEP_CHROMIUM, args: (process.env.LOCKSTEP_CHROMIUM_ARGS || '').split(/\s+/).filter(Boolean) })
-  : chromium.launch());
+/* One place to start Chromium, on the machine's GPU when it has one, with nothing to set.
+   The first render on a machine tries the GPU routes for its platform, best first: Google Chrome if it is
+   installed, then Playwright's full Chromium, then its headless shell, each with the switches that turn
+   the GPU on there (Metal on a Mac; Direct3D on Windows; Vulkan, EGL or GL on Linux). A route is kept only
+   if it launches and its WebGL renderer names real hardware (not SwiftShader or llvmpipe); the answer is
+   cached per machine (os.tmpdir()/lockstep-gpu-*.json, a week), so later renders start at once. With no
+   GPU, or none that headless Chromium can use, it starts Playwright's Chromium as before and WebGL runs in
+   software. (Forcing SwiftShader with --use-angle=swiftshader made every frame about 6x slower — it moves
+   2D canvases onto the software GPU too — so the software route sets nothing.)
+   Overrides, never needed: LOCKSTEP_GPU=0 skips the GPU; LOCKSTEP_CHROMIUM names a Chromium to use instead
+   (a machine where Playwright's download is unavailable) and LOCKSTEP_CHROMIUM_ARGS adds switches to it. */
+const os = require('os');
+const SOFTWARE_GL = /swiftshader|llvmpipe|software|softpipe|microsoft basic render/i;
+const GPU_SWITCHES = {
+  darwin: [['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']],
+  win32: [['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']],
+  linux: [['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface', '--enable-gpu', '--ignore-gpu-blocklist'],
+          ['--use-gl=egl', '--enable-gpu', '--ignore-gpu-blocklist'],
+          ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist']],
+};
+async function probeGL(opts) {
+  let b = null;
+  try {
+    b = await chromium.launch(opts);
+    const page = await b.newPage();
+    return String(await page.evaluate(() => {
+      try { const g = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl'); const x = g.getExtension('WEBGL_debug_renderer_info');
+        return String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); } catch (e) { return ''; }
+    }) || '');
+  } catch (e) { return null; } finally { if (b) await b.close().catch(() => {}); }
+}
+let _gpuRoute;                                       // undefined: not looked for yet; null: no GPU route
+async function gpuRoute() {
+  if (_gpuRoute !== undefined) return _gpuRoute;
+  _gpuRoute = null;
+  if (process.env.LOCKSTEP_GPU === '0') return null;
+  let ver = ''; try { ver = require('playwright/package.json').version; } catch (e) {}
+  const cache = path.join(os.tmpdir(), `lockstep-gpu-${process.platform}-${process.arch}-${ver}.json`);
+  try { const c = JSON.parse(fs.readFileSync(cache, 'utf8')); if (Date.now() - c.at < 7 * 864e5) return (_gpuRoute = c.route); } catch (e) {}
+  const routes = [];
+  for (const channel of ['chrome', 'chromium', undefined])
+    for (const args of GPU_SWITCHES[process.platform] || GPU_SWITCHES.linux) routes.push(channel ? { channel, args } : { args });
+  for (const r of routes) {
+    const gl = await probeGL(r);
+    if (gl && !SOFTWARE_GL.test(gl)) { _gpuRoute = r; break; }
+  }
+  try { fs.writeFileSync(cache, JSON.stringify({ at: Date.now(), route: _gpuRoute })); } catch (e) {}
+  return _gpuRoute;
+}
+async function launchBrowser() {
+  if (process.env.LOCKSTEP_CHROMIUM)
+    return chromium.launch({ executablePath: process.env.LOCKSTEP_CHROMIUM, args: (process.env.LOCKSTEP_CHROMIUM_ARGS || '').split(/\s+/).filter(Boolean) });
+  const extra = (process.env.LOCKSTEP_CHROMIUM_ARGS || '').split(/\s+/).filter(Boolean);
+  const r = await gpuRoute();
+  if (r) {
+    try { return await chromium.launch({ ...r, args: [...r.args, ...extra] }); }
+    catch (e) { _gpuRoute = null; }                  // the GPU route stopped working: software this time
+  }
+  return chromium.launch(extra.length ? { args: extra } : {});
+}
 
 async function withPage(debugSafe, fn, special) {
   const server = await startServer(); const port = server.address().port;
