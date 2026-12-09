@@ -232,13 +232,22 @@ function kit3d(T, w, world) {
           float uu = UV.x, vv = 1.0 - UV.y, a = 6.2831853 * uu;
           vec2 pc = vec2(cos(a), sin(a));
           float wob = fbm4(pc * 1.6 + vec2(vv * 3.0, 0.0)) - 0.5, wob2 = fbm4(pc * 4.0 + vec2(0.0, vv * 7.0)) - 0.5;
-          float x1 = uu * ${n1.toFixed(1)} + wob * ${(0.9 * wa).toFixed(2)}, x2 = uu * ${n2.toFixed(1)} + wob * ${(2.6 * wa).toFixed(2)} + wob2 * 0.8;
+          /* the locks, the bundles inside each lock and the strands all follow the same combing (one wobble, scaled
+             with the count), so the inner lines run with the lock and never cross it as contour lines (wood grain) */
+          float x1 = uu * ${n1.toFixed(1)} + wob * ${(0.9 * wa).toFixed(2)} + wob2 * 0.12;
+          float x2 = uu * ${n2.toFixed(1)} + wob * ${(0.9 * wa * n2 / n1).toFixed(2)} + wob2 * ${(0.12 * n2 / n1).toFixed(2)};
+          float x3 = uu * ${(n2 * 6).toFixed(1)} + wob * ${(0.9 * wa * n2 * 6 / n1).toFixed(2)} + wob2 * ${(0.12 * n2 * 6 / n1).toFixed(2)};
           /* each scale fades out where a pixel spans most of a lock (no moiré on a far figure) */
-          float f1 = clamp(2.0 - fwidth(x1) * 4.0, 0.0, 1.0), f2 = clamp(2.0 - fwidth(x2) * 4.0, 0.0, 1.0);
-          float l1 = mix(0.6, pow(sin(3.14159 * fract(x1)), 0.6), f1), l2 = mix(0.6, pow(sin(3.14159 * fract(x2)), 0.8), f2);
+          float f1 = clamp(2.0 - fwidth(x1) * 4.0, 0.0, 1.0), f2 = clamp(2.0 - fwidth(x2) * 4.0, 0.0, 1.0), f3 = clamp(2.0 - fwidth(x3) * 3.0, 0.0, 1.0);
+          /* a lock is a broad soft rounded mass with a narrow soft parting between it and the next: flat-topped,
+             not the ridge of a carving */
+          float g1 = fract(x1), g2 = fract(x2);
+          float l1 = mix(0.75, smoothstep(0.0, 0.3, g1) * smoothstep(1.0, 0.7, g1), f1);
+          float l2 = mix(0.7, smoothstep(0.0, 0.45, g2) * smoothstep(1.0, 0.55, g2), f2);
+          float st = mix(0.5, hash11(mod(floor(x3), ${(n2 * 6).toFixed(1)}) + 7.7) * (0.6 + 0.4 * vnoise(vec2(floor(x3) * 0.37, vv * 9.0))), f3);
           float tone = hash11(mod(floor(x1), ${n1.toFixed(1)}) + 3.1) - 0.5;
-          base *= mix(0.88, 0.8 + 0.16 * l1 + 0.03 * l2 + 0.1 * tone, ${con.toFixed(2)});
-          rough = 0.8 - 0.03 * l1; h = ${(0.0022 * depth).toFixed(5)} * l1 + ${(0.0007 * depth).toFixed(5)} * l2;`, light: /* glsl */`
+          base *= mix(0.9, 0.83 + 0.11 * l1 + 0.04 * l2 + 0.08 * tone + 0.07 * (st - 0.5), ${con.toFixed(2)});
+          rough = 0.8 - 0.03 * l1; h = ${(0.0013 * depth).toFixed(5)} * l1 + ${(0.0004 * depth).toFixed(5)} * l2 + ${(0.00012 * depth).toFixed(5)} * st;`, light: /* glsl */`
           float sh = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 3.0);
           outgoingLight += base * 0.04 * sh * length(outgoingLight);` });
       /* materials by kind */
@@ -342,7 +351,7 @@ function kit3d(T, w, world) {
            texture's soft strand ends (a hard alpha test cuts a ragged line along the hairline) */
         if (old.alphaTest > 0) { mo.alphaHash = true; mo.side = T.DoubleSide; }
         if (geo.attributes.color) mo.vertexColors = true;
-        if (kind === 'eye') { mo.clearcoat = 0.6; mo.clearcoatRoughness = 0.15; }
+        if (kind === 'eye') { mo.clearcoat = 0.3; mo.clearcoatRoughness = 0.3; }      /* one soft highlight: a hard glassy one reads as a doll's eye */
         const glsl = f.glsl || f.light ? { albedo: f.glsl || '', light: f.light || '' } : null;
         mesh.material = w.surface ? w.surface(Object.assign(mo, glsl ? { glsl } : {})) : new T.MeshStandardMaterial(mo);
         mesh.material.name = old.name;

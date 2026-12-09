@@ -92,18 +92,33 @@ figure:
   rim strong enough to separate a dark coat bleaches a cheek); light the face with a fill instead.
 - **Eyes that are open and alive**: lids lifted a little, a catchlight in each eye, brows as flat
   painted strokes that sit on the skin (a raised brow strip reads as a stuck-on piece).
+- **A face that is easy on the eyes** is simplified, not detailed. What reads as uncanny: sclera showing
+  all round the iris (a stare; the iris fills most of the opening), a glassy double highlight (one soft
+  catchlight), dark rings under the eyes and a deep socket shadow (keep the lids and the skin below a
+  little lighter), lumpy cheeks and nose-to-mouth folds (smooth them into broad planes), thin lips and
+  pinched nostrils, and an even flat skin colour, which reads as a mannequin. Give the skin the pigment
+  of real skin (warmer nose, cheeks, ears and lips, a soft mottling) with its pores and fine creases blurred
+  away: real pores on a simplified face read as a mask. Paint the brows into the skin's texture, at its
+  resolution, not the mesh's (a brow painted per vertex has a jagged edge): full and rounded at the inner
+  end, the arch two thirds out, the tail thinning to a point, about one eye-height above the lid, with a
+  faint breakup of fine hairs at the edge. A brow that is a thin even stripe set high reads as make-up.
 - **Clothes with real edges and a cut.** Collars and lapels are solid with thickness (never single
   sheets that show their backs), a neckline has a rolled band. A shoe is a made thing: an upper on a
   sole a little wider than it, a block heel with the arch lifted, the toe springing off the ground; a
   rounded loft round the foot reads as a clog. A tailored coat is fitted to its waist with the skirts
-  flaring from there, its sleeves end open over the shirt cuff, and it is open enough at the chest to
+  flaring from there (the skirts start under the bodice's hem all the way round, following it where it
+  dips at the back, so the seam shows no gap and no ledge), buttons down its closing edge, its sleeves end open over the shirt cuff, and it is open enough at the chest to
   show the lapels and the shirt. A layer under a coat never comes out through it.
 - **One clear value step per figure** (top, trousers, shoes not all the same value), and an expression
   that fits the line: talking shows the mouth open, a smile reaches the eyes. An open mouth is dark inside,
   with teeth and a tongue (the builder adds them from the mesh's helpers); lips parted over bare skin read as
   a flat plate.
 - **Hands on props.** Place a held prop from the finger joints (between the first and third finger),
-  then check a close still that the fingers wrap it and nothing passes through. Hold a thing by the part
+  then check a close still that the fingers wrap it and nothing passes through. Curl the fingers to the
+  prop's size (a cup about 8 cm across takes about two thirds of a fist; a full fist sinks the fingertips
+  into it) and check from above too: from the front, fingers wrapped round a cup look laid across it.
+- **Hair and beards as soft masses of locks**: broad rounded locks with narrow soft partings and fine
+  strands running with them. Lines that cross a lock, or ridges of even depth, read as carved wood. Hold a thing by the part
   a hand can close on (a hat by its crown, against the palm, the fingers round it): resting on the
   fingertips it reads as balanced, not held.
 - **A portrait beside a character** is dimmed to sit in the scene, so it never outshines the person.

@@ -146,12 +146,16 @@ def macro_shape(spec):
 # head: larger eyes (the lids and sockets with them), a rounder skull with a taller cranium, a smaller, softer
 # nose and mouth, fuller cheeks. A spec's own "face" values are added on top (and can undo any of these).
 STYLISED_FACE = {
-    'eyes/l-eye-scale-incr': 1.35, 'eyes/r-eye-scale-incr': 1.35,
+    'eyes/l-eye-scale-incr': 1.22, 'eyes/r-eye-scale-incr': 1.22,
     'head/head-round': 0.2, 'head/head-scale-vert-incr': 0.08,
     'forehead/forehead-scale-vert-incr': 0.1,
     'nose/nose-scale-horiz-decr': 0.55, 'nose/nose-scale-vert-decr': 0.45, 'nose/nose-scale-depth-decr': 0.35, 'nose/nose-point-width-incr': 0.3,
     'nose/nose-flaring-decr': 0.8, 'nose/nose-hump-decr': 0.6, 'nose/nose-nostrils-width-decr': 0.5, 'nose/nose-point-up': 0.2,
     'mouth/mouth-scale-horiz-decr': 0.2,
+    # soft full lips with a clear bow (thin lips on a smooth face read as a mannequin's), the nostrils rounded
+    # and less flared (pinched dark slits read as real anatomy under a doll's skin)
+    'mouth/mouth-upperlip-volume-incr': 0.35, 'mouth/mouth-lowerlip-volume-incr': 0.4, 'mouth/mouth-cupidsbow-incr': 0.3,
+    'nose/nose-nostrils-angle-up': 0.3, 'mouth/mouth-laugh-lines-in': 0.5,
     'cheek/l-cheek-volume-decr': 0.15, 'cheek/r-cheek-volume-decr': 0.15,
     'chin/chin-prominent-decr': 0.2, 'eyebrows/eyebrows-trans-up': 0.2,
     # an adult's proportions kept (a child's big cranium and short midface on an adult body reads as a child):
@@ -160,7 +164,7 @@ STYLISED_FACE = {
     'eyes/l-eye-bag-decr': 1.0, 'eyes/r-eye-bag-decr': 1.0, 'eyes/l-eye-height2-incr': 0.4, 'eyes/r-eye-height2-incr': 0.4,
     # the upper lid lifted off the iris and the fold above it shallower: a lid resting low over the iris reads as
     # sleepy or cross, a deep socket as gaunt (both make a smooth face look uncanny)
-    'expression/units/caucasian/eye-left-opened-up': 0.6, 'expression/units/caucasian/eye-right-opened-up': 0.6,
+    'expression/units/caucasian/eye-left-opened-up': 0.42, 'expression/units/caucasian/eye-right-opened-up': 0.42,
     'eyes/l-eye-eyefold-up': 0.5, 'eyes/r-eye-eyefold-up': 0.5, 'eyes/l-eye-eyefold-convex': 0.4, 'eyes/r-eye-eyefold-convex': 0.4,
 }
 
@@ -200,6 +204,16 @@ def stylise(V, spec):
         for lam in (0.5, -0.53):
             s_ = np.zeros_like(P); np.add.at(s_, E[:, 0], P[E[:, 1]])
             P += (lam * w)[:, None] * (s_ / deg[:, None] - P)
+    # the cheeks and the folds from the nose to the mouth smoothed further: lumps there read as a real face
+    # under a smooth skin (the lids and lips are left as they are, which a longer pass over the whole face moves)
+    w2 = np.clip((hw - 0.3) / 0.4, 0, 1) * used
+    for e in eyes: w2 *= np.clip((np.linalg.norm(V - e, axis=1) - 0.42) / 0.12, 0, 1)
+    if mouth is not None: w2 *= np.clip((np.linalg.norm((V - mouth) * np.array([0.8, 1.6, 1.0]), axis=1) - 0.15) / 0.08, 0, 1)
+    w2 *= float(spec.get('face_smooth', 1.0))
+    for _ in range(int(spec.get('cheek_smooth_it', 80))):
+        for lam in (0.5, -0.53):
+            s_ = np.zeros_like(P); np.add.at(s_, E[:, 0], P[E[:, 1]])
+            P += (lam * w2)[:, None] * (s_ / deg[:, None] - P)
     V = P
     # the head a little larger on the body, about the top of the neck; the neck blends
     k = float(spec.get('head_scale', 1.0))
@@ -1048,8 +1062,19 @@ class Figure:
             if not outs: continue
             Q = np.concatenate([q['V'] for q in outs])
             # how far each outer point is from that layer's edges (the V, the hem, the sleeve ends)
-            Bq = np.concatenate([q['V'][np.concatenate(boundary_loops(q['T']))] if boundary_loops(q['T']) else q['V'][:1] + 1e3 for q in outs])
-            far_edge = (cKDTree(Bq).query(Q)[0] > 0.22) & np.concatenate([np.full(len(q['V']), q['name'] in tailored) for q in outs])
+            # (an edge another outer layer covers, a frock coat's waist seam under its skirts, is no opening)
+            Bl = []
+            for q in outs:
+                bl = boundary_loops(q['T'])
+                if not bl: Bl.append(q['V'][:1] + 1e3); continue
+                B = q['V'][np.concatenate(bl)]
+                others = [r['V'] for r in outs if r is not q and r['name'] == 'coatskirt']   # (lapels over the V leave it open)
+                if others:
+                    B = B[cKDTree(np.concatenate(others)).query(B)[0] > 0.15]
+                Bl.append(B if len(B) else q['V'][:1] + 1e3)
+            Bq = np.concatenate(Bl)
+            # (any outer layer: a sweater's sleeve over a fuller shirt sleeve hides it at the elbow just as a coat's does)
+            far_edge = (cKDTree(Bq).query(Q)[0] > 0.22)
             d, j = cKDTree(Q).query(p['V'])
             # covered: the outer layer lies over the vertex, out along its normal (near the edge of a V the
             # nearest outer point is off to the side, and the shirt there shows); away from the outer layer's
@@ -1059,11 +1084,58 @@ class Figure:
             Nv = vnormals(p['V'], p['T'])
             covered = (d < 0.3) & (((Cv * Nv).sum(1) > 0.85 * d) | far_edge[j])
             keep = ~covered[p['T']].all(1)
+            # under a coat whose skirts hang from its waist seam the shirt never shows below the seam: its tail
+            # (which a seam's close fit would push out through the cloth) is cut a little above it
+            sk = [q for q in outs if q['name'] == 'coatskirt']
+            if sk:
+                seam = sk[0]['V'][:, 1].max()
+                keep &= ~(p['V'][p['T'], 1] < seam + 0.25).all(1)
             p['T'] = p['T'][keep]
             # what is kept but lies near under the outer edge sinks a little toward the body, so the outer edge
             # stays on top when a shoulder lifts (not at the cuffs, which show past the sleeve)
             near = (d < 0.4) & ((Cv * Nv).sum(1) > 0.3 * d) & (p['W'][:, fore].sum(1) < 0.2)
             p['V'] = p['V'] - Nv * (0.06 * near)[:, None]
+
+    def buttons(self, name, n, color=None):
+        """a row of n cloth-covered buttons down the closing edge of a coat, from just below the V of its lapels to
+        just above its waist hem: small domed discs lying on the cloth, a shade darker than it, matt; each rides
+        on the coat vertex under it"""
+        part = next((q for q in self.parts if q['name'] == name), None)
+        if part is None or n <= 0: return
+        P = part['V']; Wp = part['W']
+        front = (np.abs(P[:, 0]) < 0.1) & (P[:, 2] > np.median(P[:, 2]))
+        if front.sum() < 10: return
+        ytop = P[front, 1].max(); ybot = P[:, 1].min()
+        y0 = ytop - 0.18; y1 = ybot + 0.22
+        if y0 <= y1: return
+        col = np.array(hexc(color)) if color else np.clip(np.array(hexc(part['color'])) * 1.9 + 0.03, 0, 1)
+        r = 0.1; segs, rows = 14, 5
+        allV, allT, allW = [], [], []
+        for i in range(n):
+            y = y0 + (y1 - y0) * i / max(n - 1, 1)
+            m = front & (np.abs(P[:, 1] - y) < 0.12)
+            if not m.any(): continue
+            idx = np.nonzero(m)[0]; j = idx[np.argmax(P[idx, 2] - 2.0 * np.abs(P[idx, 0] - 0.04))]
+            c = P[j]
+            sel = (np.abs(P[:, 1] - c[1]) < 0.3) & (np.abs(P[:, 0]) < 0.8)
+            ax = np.array([0.0, c[1], np.mean(P[sel, 2]) - 0.6]); nrm = c - ax; nrm[1] = 0; nrm /= np.linalg.norm(nrm) + 1e-9
+            t1 = np.cross([0.0, 1.0, 0.0], nrm); t1 /= np.linalg.norm(t1) + 1e-9; t2 = np.cross(nrm, t1)
+            base = len(allV) and sum(len(v) for v in allV)
+            V_ = [c + nrm * 0.03]
+            for rr in range(1, rows + 1):
+                ph = rr / rows * math.pi / 2
+                for k in range(segs):
+                    a = 2 * math.pi * k / segs
+                    V_.append(c + nrm * (0.006 + 0.03 * math.cos(ph)) + r * math.sin(ph) * (math.cos(a) * t1 + math.sin(a) * t2))
+            T_ = [[0, 1 + (k + 1) % segs, 1 + k] for k in range(segs)]
+            for rr in range(rows - 1):
+                for k in range(segs):
+                    a0 = 1 + rr * segs + k; a1 = 1 + rr * segs + (k + 1) % segs
+                    T_ += [[a0, a1, a0 + segs], [a1, a1 + segs, a0 + segs]]
+            allV.append(np.array(V_)); allT.append(np.array(T_) + base); allW.append(np.tile(Wp[j], (len(V_), 1)))
+        if not allV: return
+        self.parts.append(dict(name=name + '-buttons', kind='cloth:wool', color='#%02x%02x%02x' % tuple(int(255 * x) for x in np.clip(col, 0, 1)),
+                               rough=0.6, V=np.concatenate(allV), T=np.concatenate(allT), W=np.concatenate(allW), double=True))
 
     def skirt(self, o):
         """a skirt: the body's hips plus a cone that hangs to `length` (fraction of the leg)"""
@@ -1075,6 +1147,12 @@ class Figure:
         # cone
         knee = (J['lowerleg01.L']['head'][1] + J['lowerleg01.R']['head'][1]) / 2
         hipY = self.hipY; y0 = hipY + float(o.get('top', -0.6)); y1 = hipY + (knee - hipY) * length * 2.0
+        # a coat's skirts start at its bodice's hem (the waist seam), just under its edge
+        ov = next((q for q in self.parts if q['name'] == o.get('over')), None)
+        if ov is not None:
+            armc = [i for i, b in enumerate(self.bones) if any(b['name'].startswith(k) for k in ('upperarm', 'lowerarm', 'hand', 'finger', 'wrist', 'metacarpal'))]
+            tq = ov['V'][np.asarray(ov['W'])[:, armc].sum(1) < 0.05]     # the bodice, not its sleeves
+            hy = tq[:, 1].min(); y0 = hy + 0.06
         segs = 64; rows = 10
         hipsel = (np.abs(V[:, 1] - y0) < 0.15) & (self.headw < 0.1) & (self.arm < 0.1)
         cx = 0.0; cz = V[hipsel, 2].mean() if hipsel.any() else 0.1
@@ -1088,9 +1166,22 @@ class Figure:
         # from one edge of the opening round the back to the other, so each front edge is a smooth line
         gap = float(o.get('open', 0.0))
         cols = segs if gap <= 0 else segs + 1
+        if ov is not None:
+            # the bodice's hem round the body (lower at the back than in front): its height and how far out it
+            # stands at each angle; the skirts' top row follows it, so the seam is closed all the way round
+            low = tq[tq[:, 1] < hipY]
+            la = np.arctan2(low[:, 0] / rx, (low[:, 2] - cz) / rz); lr = np.hypot(low[:, 0] / rx, (low[:, 2] - cz) / rz)
+            hem_y = np.full(cols, hy); hem_r = np.zeros(cols)
+            for s_ in range(cols):
+                m = np.abs(np.angle(np.exp(1j * (la - 2 * math.pi * s_ / segs)))) < 0.12
+                if m.any():
+                    hem_y[s_] = low[m, 1].min(); mm = m & (low[:, 1] < hem_y[s_] + 0.1); hem_r[s_] = lr[mm].max()
         for r in range(rows + 1):
-            u = r / rows; y = y0 + (y1 - y0) * u; k = 1 + flare * u; g = gap * u
+            u = r / rows
+            if ov is not None: u = (r / rows) ** 1.5         # rows close together under the waist seam, where the shape turns
+            y = y0 + (y1 - y0) * u; k = 1 + flare * u; g = gap * u
             for s in range(cols):
+                if ov is not None: y = hem_y[s] + 0.05 + (y1 - hem_y[s] - 0.05) * u
                 a = 2 * math.pi * s / segs if gap <= 0 else g + (2 * math.pi - 2 * g) * s / segs
                 x = math.sin(a) * rx * k; z = cz + math.cos(a) * rz * k * (1 + 0.15 * u)
                 P.append([x, y, z])
@@ -1108,10 +1199,20 @@ class Figure:
             clr = float(o.get('clear', 0.18)) / max(rx, rz)
             pa = np.arctan2(P[:, 0] / rx, (P[:, 2] - cz) / rz); pr = np.hypot(P[:, 0] / rx, (P[:, 2] - cz) / rz)
             need = np.zeros(len(P))
+            # a coat's skirts leave its bodice flush at the waist seam: below the seam they stand out at least as
+            # far as the bodice's hem (no ledge where one ends and the other begins), then flare from there
             for i in range(len(P)):
                 m = (np.abs(Q[:, 1] - P[i, 1]) < 0.2) & (np.abs(np.angle(np.exp(1j * (qa - pa[i])))) < 0.12)
                 if m.any(): need[i] = qr[m].max() + clr
+                sc = i % cols
+                if ov is not None and hem_r[sc] > 0 and P[i, 1] > hem_y[sc] - 0.6:
+                    # the top row tucked just inside the bodice's hem, the rows under it just outside: the bodice
+                    # laps over the skirts at the seam, as cloth sewn there does
+                    if i < cols: need[i] = hem_r[sc] - 0.03 / max(rx, rz)
+                    else: need[i] = max(need[i], hem_r[sc] + (0.004 if P[i, 1] > hem_y[sc] - 0.25 else 0.012) / max(rx, rz))
             grow = np.maximum(1, need / np.maximum(pr, 1e-6))
+            if ov is not None:                               # the tucked top row may come in as well as out
+                top = need[:cols] > 0; grow[:cols][top] = need[:cols][top] / np.maximum(pr[:cols][top], 1e-6)
             for _ in range(3):                                # spread the push a little round the ring, no dents
                 g2 = grow.reshape(rows + 1, cols); g2 = np.maximum(g2, (np.roll(g2, 1, 1) + np.roll(g2, -1, 1)) / 2 * 0.98)
                 grow = g2.reshape(-1)
@@ -1764,13 +1865,13 @@ class Figure:
             Ns /= np.linalg.norm(Ns, axis=1, keepdims=True)
             rad = k * (0.031 * (1 - 0.7 * t ** 1.2) + 0.007) * (0.6 + 0.4 * np.clip(t / 0.15, 0, 1) ** 0.5)   # a stroke, not a block
             fl = 0.26
-            pts = pts + Ns * (rad * fl * 0.75 + 0.004)[:, None]       # lying flat on the skin (clear of it all along), its edges sunk into it
+            pts = pts + Ns * (rad * fl * 0.35 + 0.0015)[:, None]      # sunk almost flush: a brow standing proud of the skin reads as stuck on
             # the smoothed line can cut under the brow bone where the skin curves: lift each point back clear of the
             # skin nearest it
             kd3 = cKDTree(V[sel])
             for _ in range(2):
                 _, jj = kd3.query(pts, k=8); jj = sel[jj]
-                lift = np.max(np.einsum('nkd,nd->nk', V[jj] - pts[:, None, :], Ns), axis=1) + rad * fl * 0.75 + 0.004
+                lift = np.max(np.einsum('nkd,nd->nk', V[jj] - pts[:, None, :], Ns), axis=1) + rad * fl * 0.35 + 0.0015
                 pts = pts + Ns * np.clip(lift, 0, None)[:, None]
             tan = np.gradient(pts, axis=0); up = np.cross(Ns, tan)   # the section's wide axis lies in the skin
             segs = 16
@@ -1968,19 +2069,43 @@ class Figure:
                 d = np.linalg.norm((V - cc) * np.array([1.0, 1.3, 2.0]), axis=1)
                 k = np.clip(1 - d / 0.38, 0, 1) ** 1.5 * 0.22 * (V[:, 2] > e[2] - 0.2) * (self.headw > 0.5)
                 C = C * (1 - k[:, None]) + (skin * np.array([1.08, 0.72, 0.68])) * k[:, None]
+        if sty:
+            # no dark ring under the eyes: the lower lid's hollow takes a little light skin (tired eyes read as unwell)
+            for sd, sg in (('L', 1), ('R', -1)):
+                e = J['eye.' + sd]['head']; cc = e + np.array([sg * 0.02, -0.17, 0.1])
+                d = np.linalg.norm((V - cc) * np.array([0.8, 1.8, 1.4]), axis=1)
+                k = np.clip(1 - d / 0.2, 0, 1) ** 1.2 * 0.45 * (V[:, 2] > e[2] - 0.1) * (self.headw > 0.5)
+                C = C * (1 - k[:, None]) + np.clip(skin * 1.12, 0, 1) * k[:, None]
+                # the socket above the lid a little lighter too: the brow's shadow sinks a stylised eye into a hollow
+                cc = e + np.array([sg * 0.03, 0.12, 0.08])
+                d = np.linalg.norm((V - cc) * np.array([0.75, 1.6, 1.4]), axis=1)
+                k = np.clip(1 - d / 0.2, 0, 1) ** 1.3 * 0.3 * (V[:, 2] > e[2] - 0.15) * (self.headw > 0.5)
+                C = C * (1 - k[:, None]) + np.clip(skin * 1.1, 0, 1) * k[:, None]
         red = np.array([0.85, 0.45, 0.4])
         C = C * (1 - 0.1 * cheek[:, None]) + red * skin * 1.4 * 0.1 * cheek[:, None]
-        # brows: an arc over each eye
-        for sd in ('L', 'R'):
+        # brows: an arc over each eye (unless paint_face paints them into the skin map)
+        for sd in (() if getattr(self, 'brow_tex', False) else ('L', 'R')):
             e = J['eye.' + sd]['head']
             dx = (V[:, 0] - e[0]); sgn = 1 if sd == 'L' else -1
             u = dx * sgn                                   # out from the nose
             yc = e[1] + 0.27 + 0.04 * np.clip(u / 0.25, -1, 1) - 0.09 * np.clip((u - 0.2) / 0.25, 0, 1) ** 2
             thick = 0.065 * np.clip(1 - (u + 0.05) / 0.6, 0.35, 1)
             inb = (u > -0.27) & (u < 0.55) & (V[:, 2] > e[2] - 0.4) & (np.abs(V[:, 1] - yc) < thick)
-            k = np.clip(1 - np.abs(V[:, 1] - yc) / thick, 0, 1) * np.clip((u + 0.27) / 0.08, 0, 1) * np.clip((0.55 - u) / 0.12, 0, 1)
+            paint = sty and s.get('brow_paint', False)
+            if paint:
+                # the stylised brow painted into the skin, a stroke with a solid core and feathered edges (a
+                # raised strip reads as a stuck-on piece): inner end level with the arch's start, the peak two
+                # thirds out, the tail dropping past the eye's outer corner and thinning to a point
+                tt = np.clip((u + 0.22) / 0.72, 0, 1)
+                yc = e[1] + 0.285 + 0.014 * np.sin(np.clip(tt / 0.55, 0, 1) * math.pi / 2) - 0.08 * np.clip((tt - 0.6) / 0.4, 0, 1) ** 1.6
+                thick = float(s.get('brow_thickness', 1.0)) * 0.042 * (1 - 0.72 * tt ** 1.3) + 0.006
+                inb = (u > -0.24) & (u < 0.52) & (V[:, 2] > e[2] - 0.4)
+                k = np.clip((thick - np.abs(V[:, 1] - yc)) / (0.6 * thick) + 0.4, 0, 1)
+                k = k * np.clip((u + 0.24) / 0.05, 0, 1) * np.clip((0.52 - u) / 0.1, 0, 1)
+            else:
+                k = np.clip(1 - np.abs(V[:, 1] - yc) / thick, 0, 1) * np.clip((u + 0.27) / 0.08, 0, 1) * np.clip((0.55 - u) / 0.12, 0, 1)
             k = k * k * (3 - 2 * k)                       # a soft edge, as hairs thin out
-            k = k * inb * float(s.get('brow_strength', 0.3 if sty else 0.15))
+            k = k * inb * float(s.get('brow_strength', 0.85 if paint else (0.3 if sty else 0.15)))
             C = C * (1 - k[:, None]) + brow * k[:, None]
         # stubble or a beard shadow
         b = s.get('beard')
@@ -2071,6 +2196,66 @@ class Figure:
         C = C.copy(); C[idx] = sk * (1 - k[:, None]) + tgt * k[:, None]
         return C
 
+    def paint_face(self, M):
+        """the stylised look's brows painted into the skin map M (a linear multiplier of the vertex colours, texel
+        rows top down): a clean stroke over each eye with a full rounded inner end, the arch's peak two thirds
+        out and the tail thinning to a point past the eye's outer corner, its edge feathered over a few texels.
+        Painted at the map's resolution, not the mesh's, so its edge is smooth; a brow modelled as a raised
+        strip reads as a piece stuck on, a painted one as part of the face"""
+        s = self.spec; J = self.J; V = self.V
+        H, W = M.shape[:2]
+        skin = lin(hexc(s.get('skin', '#c69076')))
+        brow = lin(hexc(s.get('brows', (s.get('hair') or {}).get('color', '#3a2a20'))))
+        ratio = np.clip(brow / np.maximum(skin, 1e-3), 0.05, 1.5)
+        strength = float(s.get('brow_strength', 1.0)); kth = float(s.get('brow_thickness', 1.0))
+        Tb = self.T[self.body_keep]; U = self.Tuv[self.body_keep]
+        def mask(P, sd):
+            e = J['eye.' + sd]['head']; sg = 1 if sd == 'L' else -1
+            u = (P[:, 0] - e[0]) * sg                                      # out from the nose
+            tt = np.clip((u + 0.2) / 0.7, 0, 1)
+            yc = e[1] + 0.25 + 0.045 * np.sin(np.clip(tt / 0.62, 0, 1) * math.pi / 2) - 0.1 * np.clip((tt - 0.62) / 0.38, 0, 1) ** 1.4
+            half = kth * (0.05 * (1 - 0.8 * tt ** 1.5) + 0.005)           # half its height: full inside, a point at the tail
+            dy = np.abs(P[:, 1] - yc) / half
+            # the inner end rounded: an ellipse closing the stroke, not a square cut
+            u0 = -0.2; r = 1.3 * kth * 0.038
+            din = np.hypot((u - u0 - r) / r, (P[:, 1] - yc) / half)
+            k = np.where(u < u0 + r, np.clip((1 - din) / 0.35, 0, 1), np.clip((1 - dy) / 0.35, 0, 1))
+            k = k * np.clip((0.52 - u) / 0.03, 0, 1) * (P[:, 2] > e[2] - 0.4)
+            # hair strokes: fine lines slanting up and out from the inner end, flatter along the tail; they
+            # break the edge up and keep the stroke from reading as a marker line
+            ang = 1.1 - 0.8 * tt
+            ph = (u * np.sin(ang) - (P[:, 1] - yc) * np.cos(ang)) / 0.011
+            jit = np.sin(u * 53.0 + 1.3) * np.sin(P[:, 1] * 71.0) + 0.6 * np.sin(u * 131.0 - P[:, 1] * 97.0)
+            hs = 0.5 + 0.5 * np.sin(2 * math.pi * ph + 2.4 * jit)
+            k = k * (0.9 + 0.1 * hs) * np.clip(0.55 + 0.45 * hs + 2.5 * (1 - dy), 0, 1)
+            k = k * k * (3 - 2 * k)
+            return k
+        # the triangles near either brow
+        C3 = self.V[Tb].mean(1)
+        near = np.zeros(len(Tb), bool)
+        for sd in ('L', 'R'):
+            e = J['eye.' + sd]['head']
+            near |= (np.abs(C3[:, 0] - e[0]) < 0.6) & (np.abs(C3[:, 1] - e[1] - 0.25) < 0.2) & (C3[:, 2] > e[2] - 0.45)
+        K = np.zeros((H, W))
+        for t in np.nonzero(near)[0]:
+            uv = U[t]; px = uv[:, 0] * W; py = (1 - uv[:, 1]) * H
+            x0, x1 = int(max(0, np.floor(px.min()))), int(min(W - 1, np.ceil(px.max())))
+            y0, y1 = int(max(0, np.floor(py.min()))), int(min(H - 1, np.ceil(py.max())))
+            if x1 < x0 or y1 < y0: continue
+            gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+            A = np.array([[px[1] - px[0], px[2] - px[0]], [py[1] - py[0], py[2] - py[0]]])
+            if abs(np.linalg.det(A)) < 1e-9: continue
+            bb = np.linalg.solve(A, np.stack([gx.ravel() - px[0], gy.ravel() - py[0]]))
+            b1, b2 = bb; b0 = 1 - b1 - b2
+            ins = (b0 > -0.02) & (b1 > -0.02) & (b2 > -0.02)
+            if not ins.any(): continue
+            P = self.V[Tb[t]]; Q = b0[ins, None] * P[0] + b1[ins, None] * P[1] + b2[ins, None] * P[2]
+            k = np.maximum(mask(Q, 'L'), mask(Q, 'R'))
+            yy = gy.ravel()[ins].astype(int); xx = gx.ravel()[ins].astype(int)
+            K[yy, xx] = np.maximum(K[yy, xx], k)
+        K = K * strength
+        return M * (1 - K[..., None]) + M * ratio * K[..., None]
+
     def skin_detail(self):
         """the fine detail of one of MakeHuman's CC0 skin textures (pores, the creases of the lids and lips, the
         mottling of real skin) as a map to multiply the painted skin colours by: the texture over its own
@@ -2090,6 +2275,22 @@ class Figure:
         from io import BytesIO
         im = Image.open(BytesIO(bytes(X[f'{name}:png']))).convert('RGB')
         a = lin(np.asarray(im).astype(np.float64) / 255.0)
+        if s.get('look') == 'stylised':
+            # the stylised look's skin: the real skin's pigment (the warmth of the nose, cheeks, ears and lips, the
+            # mottling across a face) with its pores and fine creases blurred away. A flat even colour on a face
+            # reads as a mannequin, real pores on a smooth sculpt as a mask; a blurred real albedo on a mid-stylised
+            # shape is what viewers rate most appealing and least eerie (Zell et al. 2015)
+            w = im.width
+            sm = lin(np.asarray(im.filter(ImageFilter.GaussianBlur(w * 0.006))).astype(np.float64) / 255.0)
+            big = lin(np.asarray(im.filter(ImageFilter.GaussianBlur(w * 0.05))).astype(np.float64) / 255.0)
+            d = (sm + 0.01) / (big + 0.01)                        # hue and tone variation about the local mean
+            d = 1 + (np.clip(d, 0.78, 1.22) - 1) * float(s.get('skin_pigment', 0.55))
+            if self.Tuv is not None and getattr(self, 'brow_tex', False):
+                big2 = [np.asarray(Image.fromarray(d[..., c].astype(np.float32), 'F').resize((2 * w, 2 * im.height), Image.BILINEAR)) for c in range(3)]
+                d = self.paint_face(np.stack(big2, 2).astype(np.float64))
+            out = np.clip(d / 1.6, 0, 1) ** (1 / 2.2)
+            img = Image.fromarray((out * 255).astype(np.uint8), 'RGB')
+            b = BytesIO(); img.save(b, 'PNG', optimize=True); return b.getvalue()
         bl = lin(np.asarray(im.filter(ImageFilter.GaussianBlur(10))).astype(np.float64) / 255.0)
         L = lambda x: x @ np.array([0.3, 0.59, 0.11])
         d = (L(a) + 0.01) / (L(bl) + 0.01)                        # brightness detail only: the hue stays the spec's
@@ -2180,7 +2381,8 @@ class Figure:
                 # a frock coat's skirts: below the waist the coat hangs as a cone to the knee over the legs
                 if d.get('skirt'):
                     self.skirt({'color': d['color'], 'kind': d['kind'], 'ring': False, 'top': d['hem'] + 0.25, 'length': d['skirt'],
-                                'flare': 0.32, 'ease': 0.24, 'open': float(d.get('open', 0.25)), 'name': 'coatskirt'})
+                                'flare': 0.32, 'ease': 0.24, 'open': float(d.get('open', 0.25)), 'name': 'coatskirt', 'over': t})
+                if d.get('buttons', 4 if t == 'frockcoat' else 0): self.buttons(t, int(d.get('buttons', 4)), d.get('button_color'))
             elif t in ('trousers', 'jeans', 'chinos', 'shorts'):
                 d = {'trousers': dict(kind='cloth:wool'), 'chinos': dict(kind='cloth:cotton'), 'jeans': dict(kind='cloth:denim'), 'shorts': dict(length=0.42, kind='cloth:cotton')}[t]
                 d.update(g); self.bottoms(d)
@@ -2191,19 +2393,24 @@ class Figure:
         if s.get('hair'): self.hair(s['hair'])
         if (s.get('beard') or {}).get('style') in ('short', 'full'): self.beard(s['beard'])
         bc = s.get('brows', (s.get('hair') or {}).get('color', '#3a2a20'))
-        if s.get('look') == 'stylised': self.brows_sculpt(bc)
+        # the stylised look paints its brows into the skin map (paint_face) where the skin maps and the UV map
+        # are there; without them it models them (brows_sculpt)
+        self.brow_tex = (s.get('look') == 'stylised' and s.get('brow_paint', True) and self.Tuv is not None
+                         and float(s.get('skin_detail', 1.0)) > 0 and any(k.startswith('skin/') for k in proxies()))
+        if self.brow_tex: pass
+        elif s.get('look') == 'stylised' and not s.get('brow_paint', False): self.brows_sculpt(bc)
         elif not self.proxy('eyebrows/' + s.get('brow_style', 'eyebrow001'), bc, rough=0.85, name='brows') and s.get('brow_geo', True): self.brows()
         # the body last: what is left of it after the clothes took their regions
         Tb = self.T[self.body_keep]
         Cs = self.scalp(self.skin_colors())
-        detail = None if s.get('look') == 'stylised' else self.skin_detail()
+        detail = self.skin_detail()
         if detail is not None and self.Tuv is not None:
             # one vertex per (body vertex, uv) pair: the UV map's seams split the mesh
             Ub = self.Tuv[self.body_keep].reshape(-1, 2); vb = Tb.reshape(-1)
             key = np.stack([vb, np.round(Ub[:, 0] * 2e5), np.round(Ub[:, 1] * 2e5)], 1).astype(np.int64)
             uk, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
             vi = vb[first]
-            self.parts.insert(0, dict(name='body', kind='skin', color='#ffffff', rough=0.6, V=self.V[vi], T=inv.reshape(-1, 3), W=self.W[vi], C=Cs[vi],
+            self.parts.insert(0, dict(name='body', kind='skin:smooth' if s.get('look') == 'stylised' else 'skin', color='#ffffff', rough=0.6, V=self.V[vi], T=inv.reshape(-1, 3), W=self.W[vi], C=Cs[vi],
                                       UV=Ub[first], png=detail, factor=1.6))
         else:
             used = np.unique(Tb); rm = -np.ones(len(self.V), np.int64); rm[used] = np.arange(len(used))
@@ -2233,7 +2440,7 @@ def eye_texture(color, stylised=False):
         al = np.broadcast_to(np.array(lin(hexc('#efebe6'))), al.shape).copy()
         for cx, cy in ((182.5, 74.7), (76.5, 179.8)):
             dx, dy = X - cx, Y - cy; r = np.hypot(dx, dy); ang = np.arctan2(dy, dx)
-            R = 38.0; rp = 14.5
+            R = 41.0; rp = 14.0          # the iris filling most of the opening: white showing round it reads as a stare
             t = np.clip((r - rp) / (R - rp), 0, 1)
             fib = 0.5 + 0.5 * np.sin(ang * 31 + 1.3 * np.sin(ang * 7))
             # "below" on the eyeball's texture: the iris centre's v runs toward the lower lid along -y here,
@@ -2248,7 +2455,7 @@ def eye_texture(color, stylised=False):
             al = al * (1 - pp) + 0.006 * pp
             # the catchlight: the window of light every animated eye carries, up and to one side of the pupil,
             # with a small second one below; painted, so it is there in every light (an eye without it reads dead)
-            for ox, oy, rr, a_ in ((-0.34, 0.36, 0.19, 0.92), (0.3, -0.38, 0.07, 0.45)):
+            for ox, oy, rr, a_ in ((-0.3, 0.32, 0.13, 0.8), (0.3, -0.38, 0.05, 0.3)):
                 d = np.hypot(X - (cx + ox * R), Y - (cy + oy * R))
                 k = (np.clip((rr * R + 1.0 - d) / 2.0, 0, 1) * a_)[..., None]
                 al = al * (1 - k) + np.array(lin(hexc('#fbf8f2'))) * k
