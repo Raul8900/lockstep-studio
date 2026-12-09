@@ -116,11 +116,11 @@ figure:
 - **Hands on props.** Place a held prop from the finger joints (between the first and third finger),
   then check a close still that the fingers wrap it and nothing passes through. Curl the fingers to the
   prop's size (a cup about 8 cm across takes about two thirds of a fist; a full fist sinks the fingertips
-  into it) and check from above too: from the front, fingers wrapped round a cup look laid across it.
-- **Hair and beards as soft masses of locks**: broad rounded locks with narrow soft partings and fine
-  strands running with them. Lines that cross a lock, or ridges of even depth, read as carved wood. Hold a thing by the part
+  into it) and check from above too: from the front, fingers wrapped round a cup look laid across it. Hold a thing by the part
   a hand can close on (a hat by its crown, against the palm, the fingers round it): resting on the
   fingertips it reads as balanced, not held.
+- **Hair and beards as soft masses of locks**: broad rounded locks with narrow soft partings and fine
+  strands running with them. Lines that cross a lock, or ridges of even depth, read as carved wood.
 - **A portrait beside a character** is dimmed to sit in the scene, so it never outshines the person.
 
 The code-built figure below is for crowds and small background people, where a light figure is enough.
