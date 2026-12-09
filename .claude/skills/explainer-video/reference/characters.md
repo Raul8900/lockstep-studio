@@ -75,6 +75,20 @@ skeleton and skin weights are right; clothes are cut from the body, so nothing p
 Set `"look": "stylised"` in every spec. What makes a stylised person appealing, not a toy or a game
 figure:
 
+- **A stylised face base.** A real face smoothed never stops reading uncanny, however it is tuned; draw
+  the head the other way round. Set `"face_base": {"model": "male"|"female"}` and the builder moves the
+  MakeHuman head onto a stylised base head (Quaternius's Universal Base Characters, CC0, packed into
+  `engine/human/ubc.npz` by `prepare_ubc.py`), while MakeHuman keeps the rig, eyes, mouth, expressions and
+  clothes, so talking, blinking and smiling work as before. `"amount"` below 1 (about 0.8) keeps some of the
+  MakeHuman face, for an older face the base would make young. Fit the kit's sculpted masses with it:
+  `"hair": {"mesh": "SimpleParted"|"Long"|"Buzzed"|"Buns"|"BuzzedFemale"}` (with `"scale"` for fuller hair),
+  `"brow_mesh": "male"|"female"`, and `"beard": {"mesh": "Beard"}` for a short trimmed beard (a long full
+  beard is better built: `"style": "full"` with the lips showing). What carries over to any base or kit:
+  weld a kit's meshes before smoothing them (seams crack open otherwise); brows and beards ride the face's
+  own bones (brows lift, the jaw opens under the beard); a heroic brow dips at its inner end and reads as a
+  frown, so lift the inner end; when one surface is drawn onto another, only where both face the same way
+  (the inside of the lips drawn out shows as a dark hole when the mouth opens); lashes ride the lid they grow
+  from; paint the scalp under a hair mesh only in a tight band, or silver hair gets a grey halo.
 - **Adult proportions.** Eyes only a little larger, a simpler nose and mouth, a real jaw and chin, the
   head at its true size. A big round head with low-set features reads as a child.
 - **Hair and beards as sculpted masses**, matt, a few soft locks, never strands or stripes, never shiny.

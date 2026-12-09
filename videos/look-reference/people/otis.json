@@ -1,65 +1,75 @@
 {
-    "sex": 1.0,
-    "age": 50,
-    "muscle": 0.4,
-    "weight": 0.6,
-    "height": 0.55,
-    "race": {
-        "caucasian": 1.0
-    },
-    "skin": "#d8a487",
-    "lips": "#b06f63",
-    "eyes": "brown",
-    "brows": "#241a14",
-    "hair": {
-        "style": "short01",
-        "color": "#3a2a20",
-        "volume": 1.7,
-        "ears": "over",
-        "lift": 0.3,
-        "recede": 0.0,
-        "side": 0.16
-    },
-    "beard": {
-        "style": "full",
-        "color": "#2b1e17",
-        "length": 1.0,
-        "volume": 1.0,
-        "moustache": 1.4,
-        "lips": false,
-        "taper": 0.6
-    },
-    "outfit": [
-        {
-            "type": "shirt",
-            "color": "#e9e5dc",
-            "collar_stand": 0.34
-        },
-        {
-            "type": "frockcoat",
-            "color": "#1c1d21",
-            "neck": "v",
-            "v_depth": 1.9,
-            "lapel_color": "#2c2d33"
-        },
-        {
-            "type": "trousers",
-            "color": "#46433e"
-        },
-        {
-            "type": "boots",
-            "color": "#141414"
-        }
-    ],
-    "look": "stylised",
-    "face_smooth": 0.65,
-    "face": {
-        "nose/nose-scale-vert-decr": 0.0,
-        "nose/nose-scale-depth-decr": 0.0,
-        "nose/nose-scale-horiz-decr": 0.35,
-        "eyes/l-eye-scale-incr": 1.0,
-        "eyes/r-eye-scale-incr": 1.0
-    },
-    "brow_thickness": 1.45,
-    "brow_strength": 1.0
+ "sex": 1.0,
+ "age": 50,
+ "muscle": 0.4,
+ "weight": 0.6,
+ "height": 0.55,
+ "race": {
+  "caucasian": 1.0
+ },
+ "skin": "#d8a487",
+ "lips": "#b06f63",
+ "eyes": "brown",
+ "brows": "#241a14",
+ "hair": {
+  "mesh": "SimpleParted",
+  "color": "#3a2a20",
+  "scale": [
+   1.12,
+   1.04,
+   1.1
+  ]
+ },
+ "beard": {
+  "style": "full",
+  "color": "#2b1e17",
+  "length": 1.0,
+  "volume": 0.9,
+  "moustache": 1.2,
+  "lips": true,
+  "taper": 0.6
+ },
+ "outfit": [
+  {
+   "type": "shirt",
+   "color": "#e9e5dc",
+   "collar_stand": 0.34
+  },
+  {
+   "type": "frockcoat",
+   "color": "#1c1d21",
+   "neck": "v",
+   "v_depth": 1.9,
+   "lapel_color": "#2c2d33"
+  },
+  {
+   "type": "trousers",
+   "color": "#46433e"
+  },
+  {
+   "type": "boots",
+   "color": "#141414"
+  }
+ ],
+ "look": "stylised",
+ "face_smooth": 0.65,
+ "face": {
+  "nose/nose-scale-vert-decr": 0.0,
+  "nose/nose-scale-depth-decr": 0.0,
+  "nose/nose-scale-horiz-decr": 0.35,
+  "eyes/l-eye-scale-incr": 1.0,
+  "eyes/r-eye-scale-incr": 1.0
+ },
+ "brow_thickness": 1.45,
+ "brow_strength": 1.0,
+ "face_base": {
+  "model": "male",
+  "amount": 1.0,
+  "smooth": 18
+ },
+ "brow_mesh": {
+  "model": "male",
+  "thin": 0.85,
+  "flat": 0.7
+ }
 }

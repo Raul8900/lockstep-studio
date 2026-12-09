@@ -1,35 +1,41 @@
 {
-    "sex": 0.0,
-    "age": 29,
-    "muscle": 0.4,
-    "weight": 0.45,
-    "height": 0.5,
-    "race": {
-        "caucasian": 1.0
-    },
-    "skin": "#e2b294",
-    "lips": "#c47a6c",
-    "brows": "#4a3628",
-    "hair": {
-        "style": "bob01",
-        "color": "#3a2417",
-        "length": 1.9
-    },
-    "outfit": [
-        {
-            "type": "tshirt",
-            "color": "#b5683f"
-        },
-        {
-            "type": "jeans",
-            "color": "#4a6488"
-        },
-        {
-            "type": "sneakers",
-            "color": "#bdb8ae",
-            "accent": "#2c3e5a"
-        }
-    ],
-    "eyes": "hazel",
-    "look": "stylised"
+ "sex": 0.0,
+ "age": 29,
+ "muscle": 0.4,
+ "weight": 0.45,
+ "height": 0.5,
+ "race": {
+  "caucasian": 1.0
+ },
+ "skin": "#e2b294",
+ "lips": "#c47a6c",
+ "brows": "#4a3628",
+ "hair": {
+  "mesh": "Long",
+  "color": "#3a2417"
+ },
+ "outfit": [
+  {
+   "type": "tshirt",
+   "color": "#b5683f"
+  },
+  {
+   "type": "jeans",
+   "color": "#4a6488"
+  },
+  {
+   "type": "sneakers",
+   "color": "#bdb8ae",
+   "accent": "#2c3e5a"
+  }
+ ],
+ "eyes": "hazel",
+ "look": "stylised",
+ "face_base": {
+  "model": "female",
+  "amount": 1.0,
+  "smooth": 18
+ },
+ "brow_mesh": "female",
+ "expression": "grin"
 }

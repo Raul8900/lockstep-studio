@@ -30,9 +30,14 @@ A spec (all optional):
            strand-card proxies), or "short"|"crop"|"bob"|"long"|"bun"|"bald" (shells built here), "color": "#2b211b",
            "volume": 1.0, "lift": 0.0, "side": side thickness, "recede": 0..1 (a receding hairline),
            "pole": [x, y, z] (where the parting swirls from), "ears": "clear"|"covered"},
+           or {"mesh": "SimpleParted"|"Long"|"Buzzed"|"Buns"|"BuzzedFemale", "color", "scale": [x, y, z], "smooth": 4}
+           (a sculpted hair mesh from the stylised base kit, ubc.npz),
+  "face_base": {"model": "male"|"female", "amount": 1.0, "smooth": 10} (the head moved onto a stylised base head;
+           see face_base.py), "brow_mesh": "male"|"female" or {"model", "thin", "flat", "lift_inner"},
   "brow_style": "eyebrow001".."eyebrow012",
   "beard": {"style": "stubble"|"short"|"full", "color": "#2b211b", "length": 1.0, "volume": 1.0, "cheek": 1.0,
-            "moustache": 1.0 (stylised: the moustache's weight), "lips": true (stylised full beard: keep the lips clear)},
+            "moustache": 1.0 (stylised: the moustache's weight), "lips": true (stylised full beard: keep the lips clear)}
+            or {"mesh": "Beard", "color", "scale", "drop"} (the base kit's trimmed beard),
            # full: cheeks, jaw, chin and throat hanging as a mass, the lips hidden, with a moustache
   "outfit": [ {"type": "tshirt"|"shirt"|"sweater"|"hoodie"|"jacket"|"coat"|"frockcoat"|"trousers"|"jeans"|"chinos"|"shorts"|"skirt"
                        |"shoes"|"sneakers"|"boots",
@@ -410,6 +415,8 @@ class Figure:
         for k, wgt in pr.items():
             add_target(self.V, 'expression/units/caucasian/' + k, float(wgt))
         if spec.get('look') == 'stylised': self.V = stylise(self.V, spec)
+        self.base = None
+        if spec.get('face_base'): self.V = self.V + self.face_base(spec)
         self.F = [list(f) for f in m['faces']]
         self.groups = list(m['face_groups'])
         self.bones = skeleton(self.V)
@@ -442,6 +449,47 @@ class Figure:
         self.body_keep = np.ones(len(self.T), bool)
         self.J = {b['name']: b for b in self.bones}
         self._regions()
+
+    def face_base(self, spec):
+        """the head moved onto a stylised base head (face_base.py): the offsets are worked out on the
+        neutral face, so the expression already on the mesh rides on top of the new form"""
+        if HERE not in sys.path: sys.path.insert(0, HERE)
+        import face_base as fb
+        o = spec['face_base']; o = {'model': o} if isinstance(o, str) else o
+        if fb.ubc() is None:
+            print('  (face_base: engine/human/ubc.npz is missing; run prepare_ubc.py)', file=sys.stderr); return 0
+        m = mh(); names = [b[0] for b in m['meta']['bones']]
+        V0 = macro_shape(spec)
+        if spec.get('look') == 'stylised': V0 = stylise(V0, spec)
+        J = {b['name']: b for b in skeleton(V0)}
+        eyes = np.array([J['eye.L']['head'], J['eye.R']['head']])
+        d = np.linalg.norm(eyes[0] - eyes[1])
+        mouth_y = (J['oris01']['tail'][1] - eyes[:, 1].mean()) / d
+        W = vertex_weights()
+        hw = W[:, [i for i, n in enumerate(names) if HEAD_BONES(n)]].sum(1)
+        T = tri_faces([f for f, g in zip(m['faces'], m['face_groups']) if g == 'body'])
+        used = np.zeros(len(V0), bool); used[np.unique(T)] = True
+        mask = np.clip((hw - 0.15) / 0.55, 0, 1) ** 1.5 * used          # the head, fading down the neck
+        model = o.get('model', 'male' if float(spec.get('sex', 0.5)) >= 0.5 else 'female')
+        self.base = fb.Base(model, V0, eyes, used & (hw > 0.05), mouth_y)
+        self.base_amount = float(o.get('amount', 1.0))
+        # the teeth, tongue and lashes go with the skin round them (the eyeballs stay: the lids are held round them)
+        hg = [g for g in set(m['face_groups']) if g in ('helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue') or 'eyelashes' in g]
+        helpers = np.unique(tri_faces([f for f, g in zip(m['faces'], m['face_groups']) if g in hg]))
+        lashes = np.unique(tri_faces([f for f, g in zip(m['faces'], m['face_groups']) if 'eyelashes' in g]))
+        helpers = np.setdiff1d(helpers, lashes)
+        a = self.base_amount
+        D = self.base.displacement(V0, T, mask, neighbours(T, len(V0)), eyes, helpers, amount=a, smooth=int(o.get('smooth', 10)),
+                                   hold=bool(o.get('hold', False)), reach=float(o.get('reach', 0.35)), lashes=lashes)
+        # the eyeballs (and the joints that place them) moved whole to where the base has its eyes, at its size
+        for side, k in (('l', 0), ('r', 1)):
+            idx = np.unique(tri_faces([f for f, g in zip(m['faces'], m['face_groups']) if g in (f'helper-{side}-eye', f'joint-{side}-eye')]))
+            hv = np.unique(tri_faces([f for f, g in zip(m['faces'], m['face_groups']) if g == f'helper-{side}-eye']))
+            P = V0[hv]; A = np.c_[2 * P, np.ones(len(P))]; c = np.linalg.lstsq(A, (P ** 2).sum(1), rcond=None)[0]
+            c0, r0 = c[:3], np.sqrt(c[3] + c[:3] @ c[:3])
+            c1 = c0 + a * (self.base.eyes[k] - c0); k_ = 1 + a * (self.base.eye_r[k] * float(o.get('eye_scale', 1.0)) / r0 - 1)
+            D[idx] = c1 + (V0[idx] - c0) * k_ - V0[idx]
+        return D
 
     def repose(self, out):
         """bring the arms down from MakeHuman's A-pose (about 45 degrees out) to `out` (radians from hanging
@@ -2136,7 +2184,7 @@ class Figure:
         red = np.array([0.85, 0.45, 0.4])
         C = C * (1 - 0.1 * cheek[:, None]) + red * skin * 1.4 * 0.1 * cheek[:, None]
         # brows: an arc over each eye (unless paint_face paints them into the skin map)
-        for sd in (() if getattr(self, 'brow_tex', False) else ('L', 'R')):
+        for sd in (() if getattr(self, 'brow_tex', False) or self.spec.get('brow_mesh') else ('L', 'R')):
             e = J['eye.' + sd]['head']
             dx = (V[:, 0] - e[0]); sgn = 1 if sd == 'L' else -1
             u = dx * sgn                                   # out from the nose
@@ -2214,10 +2262,105 @@ class Figure:
                                W=np.array(Wv), UV=np.array(UV), png=tint_png(g('png'), color, gain), alpha=0.35, double=True))
         return True
 
+    def fit_base(self):
+        """the stylised base this head was moved onto; a figure built without one still gets a fit (with
+        none of the base's form applied), so the base's hair meshes can be worn on MakeHuman's own head"""
+        if self.base is None:
+            if HERE not in sys.path: sys.path.insert(0, HERE)
+            import face_base as fb
+            if fb.ubc() is None: return None
+            J = self.J; eyes = np.array([J['eye.L']['head'], J['eye.R']['head']]); d = np.linalg.norm(eyes[0] - eyes[1])
+            used = np.zeros(len(self.V), bool); used[self.bodyv()] = True
+            model = 'male' if float(self.spec.get('sex', 0.5)) >= 0.5 else 'female'
+            self.base = fb.Base(model, self.V, eyes, used & (self.headw > 0.05), (J['oris01']['tail'][1] - eyes[:, 1].mean()) / d)
+            self.base_amount = 0.0
+        return self.base
+
+    def mesh_hair(self, asset, color, o=None, kind='hair:mesh', name='hair', clear=0.03):
+        """one of the base kit's sculpted hair, beard or brow meshes, made on the base's head, carried onto this
+        one; smoothed (the kit's meshes are low and lean on a normal map we do not use), held just off the skin,
+        coloured darker at the roots and in its grooves, and bound to the head. o: 'scale' [x, y, z] grows the
+        mass about the head's centre (fuller or longer hair), 'drop' lengthens what hangs below the mouth"""
+        import face_base as fb
+        o = o or {}; base = self.fit_base(); U = fb.ubc()
+        if base is None or f'{asset}_V' not in U:
+            print(f'  (no base mesh {asset})', file=sys.stderr); return False
+        X = U[f'{asset}_V'].astype(np.float64); T = U[f'{asset}_T'].astype(np.int64)
+        P = base.carry(X, self.base_amount)
+        # one level of midpoint subdivision, then a volume-keeping smoothing: round locks, not facets
+        e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), axis=1)
+        ue, inv = np.unique(e, axis=0, return_inverse=True); inv = inv.reshape(-1)
+        n0 = len(P); mid = n0 + inv; P = np.concatenate([P, (P[ue[:, 0]] + P[ue[:, 1]]) / 2]); nT = len(T)
+        m01, m12, m20 = mid[:nT], mid[nT:2 * nT], mid[2 * nT:]
+        T = np.concatenate([np.stack([T[:, 0], m01, m20], 1), np.stack([T[:, 1], m12, m01], 1), np.stack([T[:, 2], m20, m12], 1), np.stack([m01, m12, m20], 1)])
+        E = neighbours(T, len(P)); allv = np.ones(len(P), bool)
+        for _ in range(int(o.get('smooth', 4))):
+            P = laplace(P, E, allv, it=1, lam=0.5); P = laplace(P, E, allv, it=1, lam=-0.53)
+        C0 = self.headC
+        if o.get('scale') is not None: P = C0 + (P - C0) * np.asarray(o['scale'], float)
+        if o.get('thin') is not None:      # a lighter brow: narrower top to bottom about its own middle line
+            for sg in (1, -1):
+                sd = P[:, 0] * sg > 0; c = P[sd].mean(0); P[sd, 1] = c[1] + (P[sd, 1] - c[1]) * float(o['thin'])
+        if o.get('lift_inner'):            # a friendlier brow: the inner end raised (a heroic brow dips toward the nose)
+            for sg in (1, -1):
+                sd = P[:, 0] * sg > 0; ax = np.abs(P[sd, 0]); t = (ax - ax.min()) / max(np.ptp(ax), 1e-6)
+                P[np.where(sd)[0], 1] += float(o['lift_inner']) * (1 - t).clip(0, 1) ** 1.5
+        if o.get('drop'):
+            my = self.J['oris01']['tail'][1]; below = np.clip((my - P[:, 1]) / 0.3, 0, None)
+            P[:, 1] -= float(o['drop']) * np.minimum(below, 1) * (my - P[:, 1]).clip(0)
+        # held off the skin: anything closer than `clear` (or under it) moved out along the skin's normal
+        from scipy.spatial import cKDTree
+        sk = np.where((self.headw + self.neckw > 0.2))[0]; sk = sk[np.isin(sk, self.bodyv())]
+        dist, j = cKDTree(self.V[sk]).query(P); nrm = self.N[sk][j]
+        sd = ((P - self.V[sk][j]) * nrm).sum(1)
+        push = np.where(dist < 0.5, np.clip(clear - sd, 0, None), 0.0)
+        pf = push.copy()
+        for _ in range(6):
+            s_ = np.zeros(len(P)); np.add.at(s_, E[:, 0], pf[E[:, 1]]); deg = np.bincount(E[:, 0], minlength=len(P)).clip(1)
+            pf = np.maximum(push, 0.5 * pf + 0.5 * s_ / deg)
+        P = P + pf[:, None] * nrm
+        if o.get('flat') is not None:      # a lower relief: drawn in toward the skin it sits on (keeping the clearance)
+            dist, j = cKDTree(self.V[sk]).query(P); nrm = self.N[sk][j]; sd = ((P - self.V[sk][j]) * nrm).sum(1)
+            P = P - (np.clip(sd - clear, 0, None) * (1 - float(o['flat'])))[:, None] * nrm
+        # colour: darker at the roots and in the grooves between locks, a touch lighter on the crests
+        Nn = vnormals(P, T)
+        lp = np.zeros_like(P); np.add.at(lp, E[:, 0], P[E[:, 1]]); deg = np.bincount(E[:, 0], minlength=len(P)).clip(1)
+        el = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1).mean()
+        cav = ((lp / deg[:, None] - P) * Nn).sum(1) / el
+        dist2, j2 = cKDTree(self.V[sk]).query(P)
+        root = np.clip(dist2 / float(o.get('root_depth', 0.25)), 0, 1) ** 0.7
+        k = np.clip(1 - float(o.get('groove', 1.4)) * cav, 0.55, 1.12) * (0.72 + 0.28 * root)
+        Cc = np.clip(np.array(hexc(color))[None] * k[:, None], 0, 1)
+        Wh = np.zeros((len(P), len(self.bones)))
+        if o.get('follow'):
+            # brows and beards ride the face's own bones (brows lift, the jaw opens), weighted like the skin under them
+            dk, jk = cKDTree(self.V[sk]).query(P, k=4); wk = 1 / (dk + 1e-4); wk /= wk.sum(1, keepdims=True)
+            Wh = (self.W[sk][jk] * wk[:, :, None]).sum(1)
+        else: Wh[:, self.bix['head']] = 1
+        self.parts.append(dict(name=name, kind=kind, color='#ffffff', rough=0.8, V=P, T=T, W=Wh, C=Cc, N=Nn, double=True))
+        self.mesh_hair_parts = getattr(self, 'mesh_hair_parts', []) + [(P, T, color, name)]
+        return True
+
+    def scalp_mesh(self, C):
+        """under a sculpted hair mesh the scalp takes the hair's colour (a little darker), fading out past the
+        mass's edge, so no skin shows through a gap and the hairline is soft"""
+        hm = [h for h in getattr(self, 'mesh_hair_parts', []) if h[3] == 'hair']
+        if not hm: return C
+        import face_base as fb
+        from scipy.spatial import cKDTree
+        P, T, color, _ = hm[0]
+        S = fb.surface_points(P, T, 2)
+        idx = np.where(self.headw + self.neckw > 0.3)[0]
+        d = cKDTree(S).query(self.V[idx])[0]
+        hc = np.array(hexc(color))
+        w = np.clip(1 - (d - 0.03) / 0.07, 0, 1) ** 1.5     # tight to the mass: a wide band reads as a grey halo
+        C = C.copy(); C[idx] = C[idx] * (1 - w[:, None]) + (hc * 0.8)[None] * w[:, None]
+        return C
+
     def scalp(self, C):
         """under a hair proxy the scalp takes the hair's colour, so the gaps between strands read as hair, not skin"""
         hp = [p for p in self.parts if p['name'] == 'hair' and p.get('png') is not None]
-        if not hp: return C
+        if not hp: return self.scalp_mesh(C)
         from PIL import Image
         from io import BytesIO
         from scipy.spatial import cKDTree
@@ -2480,14 +2623,24 @@ class Figure:
             elif t in ('shoes', 'sneakers', 'boots'):
                 d = dict(style={'boots': 'boot', 'sneakers': 'sneaker', 'shoes': 'shoe'}[t]); d.update(g); self.shoes(d)
         self.under_coat()
-        if s.get('hair'): self.hair(s['hair'])
-        if (s.get('beard') or {}).get('style') in ('short', 'full'): self.beard(s['beard'])
+        if s.get('hair'):
+            h = s['hair']
+            if h.get('mesh'): self.mesh_hair('Hair_' + h['mesh'], h.get('color', '#2b211b'), h)
+            else: self.hair(s['hair'])
+        b = s.get('beard') or {}
+        if b.get('mesh'): self.mesh_hair('Hair_' + b['mesh'], b.get('color', '#2b211b'), dict({'follow': True}, **b), kind='hair:mesh', name='beard', clear=0.02)
+        elif b.get('style') in ('short', 'full'): self.beard(s['beard'])
+        if s.get('brow_mesh'):
+            bm = s['brow_mesh']; bm = {'model': bm} if isinstance(bm, str) else bm
+            self.mesh_hair(bm.get('model', 'male') + '_brows', s.get('brows', '#3a2a20'), dict({'thin': 0.72, 'flat': 0.55, 'lift_inner': 0.05 if bm.get('model', 'male') == 'male' else 0.035, 'follow': True}, **bm, smooth=bm.get('smooth', 2), groove=0.6, root_depth=0.08),
+                           kind='hair:brow', name='brows', clear=0.012)
         bc = s.get('brows', (s.get('hair') or {}).get('color', '#3a2a20'))
         # the stylised look paints its brows into the skin map (paint_face) where the skin maps and the UV map
         # are there; without them it models them (brows_sculpt)
         self.brow_tex = (s.get('look') == 'stylised' and s.get('brow_paint', True) and self.Tuv is not None
                          and float(s.get('skin_detail', 1.0)) > 0 and any(k.startswith('skin/') for k in proxies()))
-        if self.brow_tex: pass
+        if s.get('brow_mesh'): self.brow_tex = False
+        elif self.brow_tex: pass
         elif s.get('look') == 'stylised' and not s.get('brow_paint', False): self.brows_sculpt(bc)
         elif not self.proxy('eyebrows/' + s.get('brow_style', 'eyebrow001'), bc, rough=0.85, name='brows') and s.get('brow_geo', True): self.brows()
         # the body last: what is left of it after the clothes took their regions

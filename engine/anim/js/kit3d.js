@@ -292,6 +292,14 @@ function kit3d(T, w, world) {
         'hair:beardfused': sculptHair(8, 22, 1.4, 1.0, 0.8),
         /* the stylised look's brows: one soft matt shape, no strands */
         'hair:brow': { roughness: 0.85, glsl: /* glsl */`rough = 0.85;` },
+        /* a sculpted hair mesh (the base kit's): the locks are in the shape and the grooves in its vertex colour;
+           only a fine strand grain is added, running down the head, and a soft sheen where the light grazes */
+        'hair:mesh': { roughness: 0.8, specularIntensity: 0.35, glsl: /* glsl */`
+          float g = fbm4(vec2(L.x * 900.0 + L.z * 900.0, L.y * 120.0)) - 0.5;
+          float fg = clamp(2.0 - length(fwidth(L)) * 900.0, 0.0, 1.0);
+          base *= 1.0 + 0.12 * g * fg; rough = 0.78; h = 0.00015 * g * fg;`, light: /* glsl */`
+          float sh = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 3.0);
+          outgoingLight += base * 0.05 * sh * length(outgoingLight);` },
         /* the stylised look's skin: smooth and warm, no pores, no sheen noise; a soft wrap of warm light into the
            shadow side (skin's own scatter) and a gentle rim, satin at most */
         'skin:smooth': { roughness: 0.66, glsl: /* glsl */`rough = 0.66;`, light: /* glsl */`

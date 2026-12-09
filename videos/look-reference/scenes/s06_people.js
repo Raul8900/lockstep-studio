@@ -34,13 +34,13 @@
   let cup = null;
   const world = world3d(async (T, w) => {
     const rig = await w.lightRig('studio-dark', {
-      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 2.8, rim: 6, env: 0.7, floor: '#16191e', floorRoughness: 0.95,
+      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 3.2, rim: 11, env: 0.7, floor: '#16191e', floorRoughness: 0.95,
       pool: { radius: 3.2, height: 5, intensity: 25 }, keyDir: [-4, 5, 4.5], rimDir: [4.5, 4, -4], area: 3, fogNear: 4.5, fogFar: 13,
     });
     rig.key.color.set('#fff0e2'); rig.rim.color.set('#c4d4ff');
     /* portrait light: a soft fill from the camera's side lifts the shadow side of the faces to about a third
        of the key, so a jaw or a nose never throws a black shadow */
-    const fill = new T.DirectionalLight('#f3efe8', 0.65); fill.position.set(3.5, 2.0, 6); w.scene.add(fill);
+    const fill = new T.DirectionalLight('#f3efe8', 0.55); fill.position.set(3.5, 2.0, 6); w.scene.add(fill);
     const sweep = new T.Color('#161b23'); rig.backdrop.material.uniforms.uBot.value.copy(sweep); w.scene.fog.color.copy(sweep);
     const names = ['person-a', 'person-b', 'person-c'];
     for (let i = 0; i < 3; i++) {

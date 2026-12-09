@@ -1,50 +1,52 @@
 {
-    "sex": 1.0,
-    "age": 62,
-    "muscle": 0.38,
-    "weight": 0.6,
-    "height": 0.5,
-    "race": {
-        "caucasian": 1.0
-    },
-    "skin": "#ddaa8f",
-    "lips": "#b5736a",
-    "brows": "#7d7f82",
-    "hair": {
-        "style": "short04",
-        "color": "#8a8c8f",
-        "gain": 0.85,
-        "recede": 0.45,
-        "seed": 7,
-        "volume": 1.15
-    },
-    "outfit": [
-        {
-            "type": "shirt",
-            "color": "#c3d2e0",
-            "hang": 0.3,
-            "hem": -0.05
-        },
-        {
-            "type": "sweater",
-            "color": "#2d3a55",
-            "neck": "v",
-            "v_depth": 1.5,
-            "fit": 0.1,
-            "hang": 0.9,
-            "sleeve_ease": 0.05
-        },
-        {
-            "type": "trousers",
-            "color": "#55565b"
-        },
-        {
-            "type": "shoes",
-            "color": "#3b2a20"
-        }
-    ],
-    "eyes": "brown",
-    "expression": "grin",
-    "look": "stylised",
-    "face_smooth": 0.6
+ "sex": 1.0,
+ "age": 62,
+ "muscle": 0.38,
+ "weight": 0.6,
+ "height": 0.5,
+ "race": {
+  "caucasian": 1.0
+ },
+ "skin": "#ddaa8f",
+ "lips": "#b5736a",
+ "brows": "#7d7f82",
+ "hair": {
+  "mesh": "SimpleParted",
+  "color": "#8a8c8f"
+ },
+ "outfit": [
+  {
+   "type": "shirt",
+   "color": "#c3d2e0",
+   "hang": 0.3,
+   "hem": -0.05
+  },
+  {
+   "type": "sweater",
+   "color": "#2d3a55",
+   "neck": "v",
+   "v_depth": 1.5,
+   "fit": 0.1,
+   "hang": 0.9,
+   "sleeve_ease": 0.05
+  },
+  {
+   "type": "trousers",
+   "color": "#55565b"
+  },
+  {
+   "type": "shoes",
+   "color": "#3b2a20"
+  }
+ ],
+ "eyes": "brown",
+ "expression": "grin",
+ "look": "stylised",
+ "face_smooth": 0.6,
+ "face_base": {
+  "model": "male",
+  "amount": 0.8,
+  "smooth": 18
+ },
+ "brow_mesh": "male"
 }
