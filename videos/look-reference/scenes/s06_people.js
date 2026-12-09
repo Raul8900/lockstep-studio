@@ -21,7 +21,7 @@
      B is mid-sentence with one hand open, C laughs along with his weight on his right leg */
   const POSE = [
     { hips: { shift: 0.025, tilt: 0.05, turn: 0.05 }, side: -0.04, lean: 0.02, head: { yaw: 0.35, pitch: 0.04, roll: 0.06 },
-      arm: { l: { elbow: 0.12, curl: 0.45, out: 0.13, fwd: -0.06 }, r: { down: 0.92, fwd: 0.2, out: 0.06, elbow: 1.0, curl: 0.8, thumb: 0.7 } },
+      arm: { l: { elbow: 0.12, curl: 0.45, out: 0.13, fwd: -0.06 }, r: { down: 0.95, fwd: 0.12, out: 0.05, elbow: 1.3, curl: 0.8, thumb: 0.7, palm: [1, 0, -0.15], wrist: -0.6 } },
       leg: { l: { out: 0.01 }, r: { fwd: 0.06, out: 0.06, knee: 0.16, splay: 0.22 } } },
     { hips: { shift: -0.02, tilt: -0.04 }, side: 0.03, lean: 0.05, twist: -0.08, head: { yaw: 0.3, pitch: 0.02, roll: -0.03 },
       arm: { l: { elbow: 0.1, curl: 0.5, out: 0.09 }, r: { down: 1, fwd: 0.22, out: 0.2, elbow: 0.75, palm: [0.35, 1, 0.1], curl: 0.38, thumb: 0.2 } },
@@ -34,10 +34,10 @@
   let cup = null;
   const world = world3d(async (T, w) => {
     const rig = await w.lightRig('studio-dark', {
-      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 3.2, rim: 11, env: 0.7, floor: '#16191e', floorRoughness: 0.95,
-      pool: { radius: 3.2, height: 5, intensity: 25 }, keyDir: [-4, 5, 4.5], rimDir: [4.5, 4, -4], area: 3, fogNear: 4.5, fogFar: 13,
+      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 3.2, rim: 7, env: 0.7, floor: '#16191e', floorRoughness: 0.95,
+      pool: { radius: 3.2, height: 5, intensity: 25 }, keyDir: [-2.6, 6, 6], rimDir: [2.6, 4, -7], area: 3, fogNear: 4.5, fogFar: 13,
     });
-    rig.key.color.set('#fff0e2'); rig.rim.color.set('#c4d4ff');
+    rig.key.color.set('#fff0e2'); rig.rim.color.set('#dde4f5');
     /* portrait light: a soft fill from the camera's side lifts the shadow side of the faces to about a third
        of the key, so a jaw or a nose never throws a black shadow */
     const fill = new T.DirectionalLight('#f3efe8', 0.55); fill.position.set(3.5, 2.0, 6); w.scene.add(fill);
@@ -65,12 +65,15 @@
       const k = Math.floor((t - T0) / 0.5);
       for (let i = 0; i < 3; i++) { P[i].set(POSE[i]); P[i].object.visible = !(k >= 0 && k <= 5) || k % 3 === i; }
       cup.visible = P[0].object.visible;
-      /* the cup sits in the palm of A's right hand */
-      const m = P[0].model; m.root.updateMatrixWorld(true);
-      const pos = (n) => new T.Vector3().setFromMatrixPosition(m.bone(n).matrixWorld);
-      const wr = pos('wristR'), f3 = pos('finger3-1R'), f1 = pos('finger1-1R'), f5 = pos('finger5-1R');
-      const fd = f3.clone().sub(wr).normalize(), palm = new T.Vector3().crossVectors(f1.clone().sub(f5), fd).normalize();
-      cup.position.copy(f3).lerp(wr, 0.22).addScaledVector(palm, 0.054);    // against the palm, the fingers wrapped round its side (the curl closes on a cup this wide)
+      /* the cup in A's right hand: its side against her palm, upright as far as the hand allows, and her fingers
+         and thumb closed round it until each touches the sleeve (grasp: no finger floats off it or sinks in) */
+      const hp = P[0].palm('r'), up = new T.Vector3(0, 1, 0);
+      const ax = up.clone().addScaledVector(hp.normal, -up.dot(hp.normal)).normalize();
+      const R0 = 0.0335, R1 = 0.0445, HH = 0.065, gy = -0.012;           // the sleeve's outside, bottom to top; the hand at the sleeve
+      const rg = R0 + (R1 - R0) * (gy + HH) / (2 * HH);
+      cup.position.copy(hp.center).addScaledVector(hp.normal, rg + 0.001).addScaledVector(ax, -gy);
+      cup.quaternion.setFromUnitVectors(up, ax);
+      P[0].grasp('r', P[0].sdf.cylinder(cup.position.clone(), ax, R0, R1, HH));
       /* close-ups: B talking with his hand open, then A's cup */
       const hb = P[1].model; hb.root.updateMatrixWorld(true);
       const h = new T.Vector3().setFromMatrixPosition(hb.bone('finger3-1R').matrixWorld);

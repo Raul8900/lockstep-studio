@@ -33,8 +33,10 @@
  "look": "stylised",
  "face_base": {
   "model": "female",
-  "amount": 1.0,
-  "smooth": 18
+  "amount": 0.8,
+  "smooth": 80,
+  "relax": 40,
+  "nose": 0.15
  },
  "brow_mesh": "female",
  "expression": "grin"

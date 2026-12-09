@@ -1,7 +1,7 @@
 {
  "sex": 1.0,
  "age": 50,
- "muscle": 0.4,
+ "muscle": 0.25,
  "weight": 0.6,
  "height": 0.55,
  "race": {
@@ -18,22 +18,34 @@
    1.12,
    1.04,
    1.1
-  ]
+  ],
+  "under": {
+   "mesh": "Long",
+   "trim": 0.6,
+   "front": 0.2,
+   "scale": [
+    1.08,
+    1.0,
+    1.06
+   ],
+   "tuck": 1.0,
+   "color": "#30231a"
+  }
  },
  "beard": {
   "style": "full",
   "color": "#2b1e17",
-  "length": 1.0,
-  "volume": 0.9,
+  "length": 1.35,
+  "volume": 1.15,
   "moustache": 1.2,
   "lips": true,
-  "taper": 0.6
+  "taper": 0.35
  },
  "outfit": [
   {
    "type": "shirt",
    "color": "#e9e5dc",
-   "collar_stand": 0.34
+   "collar_stand": 0.2
   },
   {
    "type": "frockcoat",
@@ -64,7 +76,7 @@
  "brow_strength": 1.0,
  "face_base": {
   "model": "male",
-  "amount": 1.0,
+  "amount": 0.75,
   "smooth": 18
  },
  "brow_mesh": {

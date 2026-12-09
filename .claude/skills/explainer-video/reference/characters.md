@@ -139,7 +139,12 @@ figure:
   prop's size (a cup about 8 cm across takes about two thirds of a fist; a full fist sinks the fingertips
   into it) and check from above too: from the front, fingers wrapped round a cup look laid across it. Hold a thing by the part
   a hand can close on (a hat by its crown, against the palm, the fingers round it): resting on the
-  fingertips it reads as balanced, not held.
+  fingertips it reads as balanced, not held. In a scene, the person's `palm(side)` gives the palm's
+  centre, normal and finger direction in the world: seat the prop against the palm along the normal, then
+  `grasp(side, sdf)` closes each finger and the thumb until it touches the prop's surface (`person.sdf`
+  has shapes such as `cylinder` for a cup or a hat's crown), so the fingers wrap any size of prop without
+  passing through it. Turn the palm so the camera sees the fingers round the prop, not the back of the hand
+  or the palm edge-on; a hat hangs from its crown at the side, brim down, palm turned out.
 - **Hair and beards as soft masses of locks**: broad rounded locks with narrow soft partings and fine
   strands running with them. Lines that cross a lock, or ridges of even depth, read as carved wood.
   Paint the hairline into the skin's texture as a soft graded edge in the hair's colour (stronger for
@@ -149,6 +154,30 @@ figure:
   big enough to cover the upper lip and meet the beard, so no strip of chin or lip shows between them.
   For a likeness, match the hair's overall shape first (swept back and full over the ears, or hanging
   to the jaw): the wrong silhouette hides every right feature.
+- **Clean faces close up.** A face that reads well at full size can still fail in a close-up on a
+  few small marks, and each one reads as a flaw: anything floating off the skin (a kit brow mesh carries
+  its own lashes, which float off another head's lids as dark flaps: keep only the brow), a pale line
+  where a smoothed or filled area meets a held one (ease every hold over a centimetre or more and relax
+  the change itself, never stop it on a few millimetres), and a hollow under the eye (fill it outward to
+  the level of the cheek; a hollow lit from above throws a crescent that reads as tired or ill). Give
+  every eye a solid dark lash line: a thin strip held close to the lid's edge, thick at the outer corner
+  and fading at the inner, with a painted line under it. A painted line alone tucks into the lid's margin
+  and the eye reads dead; a strip standing off the lid, or running past the corner on a man, reads as
+  eyeliner. A female base face needs more smoothing than a male one (its small forms print as lumps round
+  the mouth and the nose): smooth the base's displacement further and relax the face a little more. A
+  long thin nose with a pinched tip is the commonest reason a stylised face reads as uncanny: shorten it
+  and round its tip and wings (the builder's `face_base.nose`).
+- **Beards that grow, not strap on.** A full moustache fills the whole upper lip, from just under the
+  nose to the mouth's line, and the beard starts just under the lower lip; bare skin between any of them
+  reads as a beard strapped on. A long beard is shaded as soft clumps at low contrast; fine strands at
+  full contrast over a long mass read as carved wood grain. Match a portrait's beard in breadth and
+  length (wider than the jaw if the portrait's is), since a beard is most of a bearded likeness.
+- **Clean cloth and hair edges.** Where an outer layer cuts an inner one, drop the islands the cut
+  leaves (a few triangles standing on edge read as pale shards along a neckline or a cuff), and move a
+  solid collar's two faces together (pulled apart, its back face stands out past its edge as a strip). A
+  hair layer cut short is cut, not squashed (a lock's end flattened level stands out as a thin fin), and
+  its cut edge tucks under the layer over it. Silver or grey hair only shades the skin at its edge; tinted
+  toward the hair, the edge reads as a cold halo.
 - **A portrait beside a character** is dimmed to sit in the scene, so it never outshines the person.
 
 The code-built figure below is for crowds and small background people, where a light figure is enough.

@@ -213,13 +213,18 @@ function kit3d(T, w, world) {
          head: {yaw, pitch, roll}  neck and head
          hips: {shift, tilt, turn} weight on one leg: shift moves the pelvis sideways (metres), tilt drops
                                     the free hip, turn rotates the pelvis
-         arm: {l, r}: {down, fwd, out, twist, elbow, wrist, wristSide, curl, thumb}
+         arm: {l, r}: {down, fwd, out, twist, elbow, wrist, wristSide, curl, thumb, palm}
                                     down/fwd/out: where the upper arm points, in the chest's frame (unit-free,
                                     normalised; default {down: 1, out: 0.12, fwd: 0.04}); elbow bends the forearm
-                                    forward; curl closes the fingers (0 open, 1 fist)
+                                    forward; curl closes the fingers (0 open, 1 fist); palm [x, y, z]: where the
+                                    palm faces, in the chest's frame (+x the figure's left, +z forward)
          leg: {l, r}: {fwd, out, knee, toe}  fwd/out swing the thigh; knee bends; the foot stays flat on the
                                     floor unless toe (lifts the heel)
-       The lower foot is kept on the floor. */
+       The lower foot is kept on the floor.
+       Holding a prop (after p.set): p.palm(side) -> {center, normal, fingers, across, wrist} in world space;
+       seat the prop against the palm along normal, then p.grasp(side, sdf, {only, thumb}) closes each finger
+       and the thumb until it touches the prop's surface (sdf: world point -> signed distance; p.sdf.cylinder(
+       centre, axis, r0, r1, height) for a cup or a hat's crown), so the fingers wrap it and never pass through. */
     async person(name, o = {}) {
       const m = await w.model(name, { at: o.at, turn: o.turn, shadows: true });
       /* three.js drops '.' from node names (foot.L → footL): names here are written as MakeHuman's */
@@ -288,8 +293,10 @@ function kit3d(T, w, world) {
         /* the stylised look's hair as one fused sculpted mass: its locks are in the shape, the strands are
            cut a little deeper than on a cap so the mass reads as hair, not clay */
         'hair:fused': sculptHair(16, 44, 1, 1.0, 0.85),
-        /* a fused beard (its u runs three turns to the turn: its locks span a small angle from their combing point) */
-        'hair:beardfused': sculptHair(8, 22, 1.4, 1.0, 0.8),
+        /* a fused beard (its u runs three turns to the turn: its locks span a small angle from their combing point):
+           soft wandering clumps at low contrast; fine strands at full contrast over a long hanging beard read as
+           the grain of carved wood */
+        'hair:beardfused': sculptHair(6, 15, 2.2, 0.6, 0.45),
         /* the stylised look's brows: one soft matt shape, no strands */
         'hair:brow': { roughness: 0.85, glsl: /* glsl */`rough = 0.85;` },
         /* a sculpted hair mesh (the base kit's): the locks are in the shape and the grooves in its vertex colour;
@@ -458,6 +465,71 @@ function kit3d(T, w, world) {
           root.position.y += feetY - Math.min(yL, yR);
           m.root.updateMatrixWorld(true);
           return p;
+        },
+        /* where a hand is (after set): the palm's centre on its skin, the palm's normal (out of the palm), the
+           fingers' direction and the knuckles' line (index to little), all in world space */
+        palm(side) {
+          const S = side === 'l' ? 'L' : 'R', P3 = (n) => new T.Vector3().setFromMatrixPosition(B(n).matrixWorld);
+          m.root.updateMatrixWorld(true);
+          const wr = P3('wrist.' + S), k2 = P3('finger2-1.' + S), k5 = P3('finger5-1.' + S), k3 = P3('finger3-1.' + S);
+          const fd = k3.clone().sub(wr).normalize(), lat = k2.clone().sub(k5).normalize();
+          const n = (S === 'L' ? new T.Vector3().crossVectors(fd, lat) : new T.Vector3().crossVectors(lat, fd)).normalize();
+          const c = k2.clone().lerp(k5, 0.5).lerp(wr, 0.4).addScaledVector(n, 0.012);
+          return { center: c, normal: n, fingers: fd, across: lat, wrist: wr };
+        },
+        /* close a hand round a prop: sdf(p) is the prop's signed distance (metres, world space, < 0 inside).
+           Each finger's three joints close together (the knuckle and the middle joint most); a phalanx that
+           touches the surface stops the joints before it and the ones after it keep closing, so the finger
+           wraps the shape as a real one does. A finger that touches nothing closes to a loose curl.
+           o: skin (finger radius, metres), only (finger numbers), thumb (false leaves it as posed) */
+        grasp(side, sdf, o = {}) {
+          const S = side === 'l' ? 'L' : 'R', P3 = (n) => new T.Vector3().setFromMatrixPosition(B(n).matrixWorld);
+          const skin = o.skin != null ? o.skin : 0.0085, step = 0.02, out = {};
+          m.root.updateMatrixWorld(true);
+          for (let fi = 1; fi <= 5; fi++) {
+            if (o.only && !o.only.includes(fi)) continue;
+            if (fi === 1 && o.thumb === false) continue;
+            const thumb = fi === 1, ns = [1, 2, 3].map((k) => `finger${fi}-${k}.${S}`);
+            const axes = ns.map((fn, j) => new T.Vector3().crossVectors(j < 2 ? dirOf(fn, ns[j + 1]) : dirOf(ns[1], fn), PALM[S]).normalize());
+            const rate = thumb ? [0.7, 0.9, 1.0] : [1.0, 1.0, 0.7], lim = thumb ? [0.9, 1.1, 1.2] : [1.5, 1.7, 1.2];
+            const tipLen = R(ns[2]).distanceTo(R(ns[1])) * 0.85, a = [0, 0, 0], live = [true, true, true];
+            const pose = () => { ns.forEach((fn, j) => B(fn).quaternion.copy(Q(axes[j], a[j]))); B(ns[0]).updateMatrixWorld(true); };
+            const segs = () => {
+              const j0 = P3(ns[0]), j1 = P3(ns[1]), j2 = P3(ns[2]), tip = j2.clone().add(j2.clone().sub(j1).normalize().multiplyScalar(tipLen));
+              return [[j0.clone().lerp(j1, 0.5), j1], [j1.clone().lerp(j2, 0.5), j2], [j2.clone().lerp(tip, 0.5), tip]];
+            };
+            const touch = () => segs().map((q) => Math.min(...q.map(sdf)) <= skin);
+            const was = ns.map((fn) => B(fn).quaternion.clone());
+            pose();
+            /* the open finger already in the prop: open the knuckle back a little (a hand spread round a wide shape) */
+            for (let k = 1; k <= 8 && touch().some(Boolean); k++) { a[0] = -0.05 * k; pose(); }
+            if (touch().some(Boolean)) {        // still in it: leave the finger as posed
+              ns.forEach((fn, j) => B(fn).quaternion.copy(was[j])); B(ns[0]).updateMatrixWorld(true); out[fi] = 'inside'; continue;
+            }
+            for (let it = 0; it < 200 && live.some(Boolean); it++) {
+              const prev = a.slice();
+              for (let j = 0; j < 3; j++) if (live[j]) a[j] = Math.min(lim[j], a[j] + step * rate[j]);
+              pose();
+              const t = touch(), k = t.lastIndexOf(true);
+              if (k >= 0) {                     // that phalanx is on the surface: hold every joint up to it
+                for (let j = 0; j <= k; j++) { a[j] = prev[j]; live[j] = false; }
+                pose();
+              }
+              for (let j = 0; j < 3; j++) if (a[j] >= lim[j]) live[j] = false;
+            }
+            out[fi] = a.map((x) => +x.toFixed(2));
+          }
+          m.root.updateMatrixWorld(true);
+          return out;
+        },
+      };
+      /* signed distances for props a hand closes on (world space): an upright or tilted cylinder whose radius
+         may change along it (r0 at the -h end, r1 at the +h end), and a flat ring (a brim) */
+      p.sdf = {
+        cylinder(c, axis, r0, r1, h) {
+          const ax = axis.clone().normalize(), d = new T.Vector3();
+          return (q) => { d.copy(q).sub(c); const y = d.dot(ax), rr = Math.sqrt(Math.max(0, d.lengthSq() - y * y)), r = r0 + (r1 - r0) * Math.min(1, Math.max(0, (y + h) / (2 * h)));
+            const dr = rr - r, dy = Math.abs(y) - h; return dr > 0 && dy > 0 ? Math.hypot(dr, dy) : Math.max(dr, dy); };
         },
       };
       p.set({});

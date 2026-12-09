@@ -17,7 +17,7 @@
   ];
   /* the turnaround: standing easy, the hat held low at his side */
   const REST = { hips: { shift: 0.015, tilt: 0.03 }, head: { yaw: 0.05 },
-    arm: { l: { elbow: 0.12, curl: 0.45, out: 0.1 }, r: { elbow: 0.15, curl: 0.75, out: 0.12, thumb: 0.5 } },
+    arm: { l: { elbow: 0.12, curl: 0.45, out: 0.1 }, r: { elbow: 0.05, curl: 0.75, out: 0.2, fwd: -0.02, thumb: 0.5, palm: [-1, 0, 0] } },
     leg: { r: { fwd: 0.03, out: 0.05, knee: 0.08, splay: 0.15 } } };
   /* the hero: weight back on his left leg, chest open to the crowd, the hat swept up and out in his right
      hand, the left hand open at his side; head turned to the crowd and lifted a little */
@@ -29,33 +29,42 @@
   let P, hat, board;
   const world = world3d(async (T, w) => {
     const rig = await w.lightRig('studio-dark', {
-      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 3.4, rim: 15, env: 0.5, floor: '#14171c', floorRoughness: 0.95,
-      pool: { radius: 2.2, height: 5, intensity: 25 }, keyDir: [-4, 5, 4.5], rimDir: [4.5, 4, -4], area: 3, fogNear: 4, fogFar: 12,
+      glow: [0.3, 0.16, -1], glowSize: 0.3, glowColor: '#2c3441', key: 3.4, rim: 7, env: 0.5, floor: '#14171c', floorRoughness: 0.95,
+      pool: { radius: 2.2, height: 5, intensity: 25 }, keyDir: [-2.6, 6, 6], rimDir: [2.6, 4, -7], area: 3, fogNear: 4, fogFar: 12,
     });
-    rig.key.color.set('#ffeedd'); rig.rim.color.set('#c0d0ff');           // a cool rim, so the dark coat's edge separates from the dark ground
+    rig.key.color.set('#ffeedd'); rig.rim.color.set('#dde4f5');           // a cool rim, so the dark coat's edge separates from the dark ground
     /* portrait fill from the camera's side: the shadow side of the face and the black coat at about a third
        of the key, so the coat reads as cloth with folds, not a hole */
     const fill = new T.DirectionalLight('#f3efe8', 0.7); fill.position.set(-1.5, 2.0, 6); w.scene.add(fill);
     /* a seamless sweep: the floor fades into the same colour the backdrop starts from */
     const sweep = new T.Color('#161b23'); rig.backdrop.material.uniforms.uBot.value.copy(sweep); w.scene.fog.color.copy(sweep);
     P = await w.person('otis', { at: [0, 0, 0], turn: 0 });
-    /* the top hat: a tall crown a little wider at the top, a band, a brim curled up at the sides, black felt
-       (silk plush, matt with a soft sheen) */
-    const felt = w.surface({ color: '#151518', roughness: 0.62 });
-    const bandM = w.surface({ color: '#0b0b0d', roughness: 0.8 });
+    /* the top hat (an 1850s stovepipe, from the portrait's era): one turned profile, so the crown, its rounded
+       top edge, the fillet into the brim and the brim's rolled lip read as one felt shape. The crown waists a
+       little and flares to the top, the brim curls up at the sides and dips front and back, the whole hat a
+       little oval (longer front to back); a darker band; the inside lined. Matt felt: a soft sheen only */
+    const felt = w.surface({ color: '#1b1b20', roughness: 0.72 });
+    const bandM = w.surface({ color: '#0d0d10', roughness: 0.85 });
+    const lining = w.surface({ color: '#3a2a22', roughness: 0.9 });
+    const prof = [[0, 0.181], [0.04, 0.1805], [0.068, 0.179], [0.0795, 0.1765], [0.0838, 0.172], [0.0842, 0.165], [0.0815, 0.135],
+      [0.0782, 0.095], [0.0778, 0.06], [0.0785, 0.03], [0.0795, 0.017], [0.0835, 0.0115], [0.095, 0.0095], [0.118, 0.0088],
+      [0.134, 0.0082], [0.1405, 0.0068], [0.1428, 0.0042], [0.1415, 0.0012], [0.135, 0.0], [0.11, 0.0006], [0.084, 0.0012], [0.0765, 0.002]]
+      .map(([r, y]) => new T.Vector2(r, y));
+    const inner = [[0.0765, 0.002], [0.0752, 0.02], [0.0752, 0.168], [0.05, 0.1695], [0, 0.17]].map(([r, y]) => new T.Vector2(r, y));
+    const shape = (g) => {
+      const pa = g.attributes.position;
+      for (let i = 0; i < pa.count; i++) {
+        const x = pa.getX(i), z = pa.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), e = Math.max(0, (r - 0.1) / 0.043);
+        pa.setY(i, pa.getY(i) + e * e * (0.024 * Math.cos(a) ** 2 - 0.007 * Math.sin(a) ** 2));
+        pa.setZ(i, z * (r > 0.09 ? 0.88 + 0.06 * Math.max(0, 1 - (r - 0.09) / 0.05) : 0.94));
+      }
+      g.computeVertexNormals(); return g;
+    };
     hat = new T.Group();
-    const crown = new T.Mesh(new T.CylinderGeometry(0.083, 0.078, 0.17, 48, 1, false), felt); crown.position.y = 0.095; hat.add(crown);
-    const band = new T.Mesh(new T.CylinderGeometry(0.0795, 0.0795, 0.03, 48, 1, true), bandM); band.position.y = 0.027; hat.add(band);
-    /* the brim: a ring whose outer edge curls up at the sides, down a little front and back */
-    const bg = new T.RingGeometry(0.078, 0.14, 64, 3); bg.rotateX(-Math.PI / 2);
-    const pa = bg.attributes.position;
-    for (let i = 0; i < pa.count; i++) {
-      const x = pa.getX(i), z = pa.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), e = Math.max(0, (r - 0.1) / 0.04);
-      pa.setY(i, e * e * (0.022 * Math.cos(a) ** 2 - 0.006 * Math.sin(a) ** 2));
-      pa.setZ(i, z * 0.88);                                    // oval, longer front to back
-    }
-    bg.computeVertexNormals();
-    const brim = new T.Mesh(bg, felt); brim.position.y = 0.012; hat.add(brim);
+    hat.add(new T.Mesh(shape(new T.LatheGeometry(prof, 96)), felt));
+    hat.add(new T.Mesh(shape(new T.LatheGeometry(inner, 96)), lining));
+    const bg = new T.CylinderGeometry(0.0801, 0.0794, 0.026, 96, 1, true); bg.translate(0, 0.0255, 0);
+    hat.add(new T.Mesh(shape(bg), bandM));
     /* the hat casts no shadow: raised beside his chest, its shadow would be a black oval on the black coat */
     hat.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.material.side = T.DoubleSide; } });
     w.scene.add(hat);
@@ -79,33 +88,20 @@
       P.set(pose);
       const m = P.model; m.root.updateMatrixWorld(true);
       const pos = (n) => new T.Vector3().setFromMatrixPosition(m.bone(n).matrixWorld);
-      /* the hat held by its brim in the right hand: crown down (its opening toward the leg) when held low,
-         crown up when raised */
-      const wr = pos('wristR'), f3 = pos('finger3-1R'), f1 = pos('finger1-1R'), f5 = pos('finger5-1R');
-      /* the grip: halfway between the thumb's tip and the middle fingertip */
-      const grip = pos('finger1-3R').add(pos('finger3-3R')).multiplyScalar(0.5);
-      const fd = f3.clone().sub(wr).normalize(), palm = new T.Vector3().crossVectors(f1.clone().sub(f5), fd).normalize();
-      if (turn) {
-        /* held low by the edge of its brim, the crown turned out from the leg: the hat's centre is a brim's
-           width on from the fingertips, its brim in the fingers, nothing passing through the hand */
-        const ax = palm.clone().negate();
-        const along = fd.clone().addScaledVector(ax, -fd.dot(ax)).normalize();
-        /* the brim's plane runs between the thumb's tip and the fingertips (pinched), its edge 3 cm into the grip */
-        hat.position.copy(grip).addScaledVector(along, 0.128).addScaledVector(ax, -0.012);
-        hat.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), ax);
-      } else {
-        /* held by the near edge of the brim between thumb and fingers: the hat's centre a brim's width out
-           past the fingers, its crown tipped a little away from him */
-        const outw = new T.Vector3(fd.x, 0, fd.z).normalize();
-        /* raised by its crown: the side of the crown in the palm, the fingers closing round it, the hat
-           upright (a hat balanced on the fingertips or floating by its brim reads as not held) */
-        const k3 = pos('finger3-1R'), t3 = pos('finger3-3R');
-        const pc = wr.clone().lerp(k3, 0.75);
-        const bend = t3.clone().sub(k3); const pn = bend.addScaledVector(fd, -bend.dot(fd)).normalize();
-        const up = new T.Vector3(0, 1, 0);
-        hat.position.copy(pc).addScaledVector(pn, 0.083 + 0.018); hat.position.y -= 0.085;
-        hat.quaternion.setFromUnitVectors(up, new T.Vector3(pn.x * 0.12, 1, pn.z * 0.12).normalize());
-      }
+      /* the hat held by its crown in his right hand: the crown's side against the palm, its axis across the
+         palm (the knuckles' line, crown top on the thumb's side) and upright as far as the hand allows, then
+         his fingers closed round it until each touches the felt */
+      const hp = P.palm('r');
+      const up = new T.Vector3(0, 1, 0);
+      /* low at his side the crown hangs along the knuckles' line (top down, the lined opening up); raised, it is
+         tipped halfway to upright */
+      const ax = (turn ? hp.across.clone() : hp.across.clone().lerp(up, 0.5)).normalize();
+      ax.addScaledVector(hp.normal, -ax.dot(hp.normal)).normalize();
+      const gy = turn ? 0.13 : 0.11, rc = 0.0815;                       // where on the crown the hand is; the crown's radius there
+      hat.position.copy(hp.center).addScaledVector(hp.normal, rc + 0.002).addScaledVector(ax, -gy);
+      hat.quaternion.setFromUnitVectors(up, ax);
+      const cc = hat.position.clone().addScaledVector(ax, 0.095);
+      P.grasp('r', P.sdf.cylinder(cc, ax, 0.0785, 0.084, 0.078));
       /* the face close: three-quarter from the key light's side, so the near cheek is the lit one */
       const hd = pos('head'), f = pose.head.yaw || 0, a = f - 0.3, e = hd.y + 0.05;
       const cx = hd.x + Math.sin(f) * 0.06, cz = hd.z + Math.cos(f) * 0.06;
