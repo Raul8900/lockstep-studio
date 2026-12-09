@@ -10,28 +10,24 @@
     "skin": "#d8a487",
     "lips": "#b06f63",
     "eyes": "brown",
-    "brows": "#2f251f",
+    "brows": "#241a14",
     "hair": {
-        "style": "short02",
-        "color": "#35271f",
-        "recede": 0.3,
-        "lift": 0.36,
-        "side": 0.36,
-        "volume": 0.95,
-        "pole": [
-            0.9,
-            0.9,
-            -0.4
-        ],
-        "ears": "over"
+        "style": "short01",
+        "color": "#3a2a20",
+        "volume": 1.7,
+        "ears": "over",
+        "lift": 0.3,
+        "recede": 0.0,
+        "side": 0.16
     },
     "beard": {
         "style": "full",
         "color": "#2b1e17",
-        "length": 1.2,
-        "volume": 1.7,
+        "length": 1.0,
+        "volume": 1.0,
         "moustache": 1.4,
-        "lips": false
+        "lips": false,
+        "taper": 0.6
     },
     "outfit": [
         {
@@ -56,5 +52,14 @@
         }
     ],
     "look": "stylised",
-    "face_smooth": 0.65
+    "face_smooth": 0.65,
+    "face": {
+        "nose/nose-scale-vert-decr": 0.0,
+        "nose/nose-scale-depth-decr": 0.0,
+        "nose/nose-scale-horiz-decr": 0.35,
+        "eyes/l-eye-scale-incr": 1.0,
+        "eyes/r-eye-scale-incr": 1.0
+    },
+    "brow_thickness": 1.45,
+    "brow_strength": 1.0
 }

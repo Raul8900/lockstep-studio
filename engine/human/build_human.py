@@ -161,7 +161,8 @@ STYLISED_FACE = {
     # an adult's proportions kept (a child's big cranium and short midface on an adult body reads as a child):
     # no bags under the eyes, the eyes a little more open
     'chin/chin-height-incr': 0.15,
-    'eyes/l-eye-bag-decr': 1.0, 'eyes/r-eye-bag-decr': 1.0, 'eyes/l-eye-height2-incr': 0.4, 'eyes/r-eye-height2-incr': 0.4,
+    'eyes/l-eye-bag-decr': 1.0, 'eyes/r-eye-bag-decr': 1.0, 'eyes/l-eye-bag-in': 0.6, 'eyes/r-eye-bag-in': 0.6,
+    'eyes/l-eye-bag-height-decr': 0.5, 'eyes/r-eye-bag-height-decr': 0.5, 'eyes/l-eye-height2-incr': 0.4, 'eyes/r-eye-height2-incr': 0.4,
     # the upper lid lifted off the iris and the fold above it shallower: a lid resting low over the iris reads as
     # sleepy or cross, a deep socket as gaunt (both make a smooth face look uncanny)
     'expression/units/caucasian/eye-left-opened-up': 0.42, 'expression/units/caucasian/eye-right-opened-up': 0.42,
@@ -397,7 +398,7 @@ class Figure:
                    'laugh': {'mouth-corner-puller': 1.0, 'mouth-elevation': 0.3, 'mouth-upward-retraction': 0.25, 'mouth-parling': 0.3,
                              'eye-left-slit': 0.6, 'eye-right-slit': 0.6, 'eyebrows-left-extern-up': 0.25, 'eyebrows-right-extern-up': 0.25},
                    # talking: the jaw dropped a little, the lips parted, a little warmth at the corners
-                   'talk': {'mouth-parling': 0.55, 'mouth-open': 0.3, 'mouth-corner-puller': 0.3, 'mouth-elevation': 0.1, 'eye-left-slit': 0.15, 'eye-right-slit': 0.15},
+                   'talk': {'mouth-parling': 0.55, 'mouth-open': 0.3, 'mouth-upward-retraction': 0.3, 'mouth-corner-puller': 0.3, 'mouth-elevation': 0.1, 'eye-left-slit': 0.15, 'eye-right-slit': 0.15},
                    # a broad smile: corners up and back, the cheeks lifted, the lips just parted
                    'grin': {'mouth-corner-puller': 0.95, 'mouth-elevation': 0.3, 'mouth-parling': 0.2, 'mouth-upward-retraction': 0.15,
                             'eye-left-slit': 0.45, 'eye-right-slit': 0.45},
@@ -636,7 +637,7 @@ class Figure:
         return A, Tl, np.concatenate(src), bset
 
     def garment(self, name, kind, color, field, offset, rough=0.85, smooth=12, hide=True, rim=0.05, extra_off=None,
-                shape=None, taper=None, clear=True, double=False, gap_k=0.7, min_off=0.008, post_smooth=0, hem_smooth=None):
+                shape=None, taper=None, clear=True, double=False, gap_k=0.7, min_off=0.008, post_smooth=0, hem_smooth=None, region_smooth=None):
         """a garment (or hair, or brows) over the region field > 0: laid on the dress form, offset by its
         thickness (+ extra_off(P)), smoothed with its cut edges held, shaped (shape(P, A)), kept clear of the
         body, with a turned hem; the body under it removed"""
@@ -662,6 +663,14 @@ class Figure:
         if smooth: P = laplace(P, ed, ~bset, it=smooth, lam=0.5)
         if shape is not None: P = shape(P, A)
         if post_smooth: P = laplace(P, ed, ~bset, it=post_smooth, lam=0.5)     # the shaped cloth evened out
+        if region_smooth is not None:
+            # cloth spanning a hollow or a point of the body it would never follow (the fork of the legs, the
+            # point of the bust): smoothed further there, with a soft edge to the region
+            wfn, it = region_smooth; wr = wfn(P, A) * (~bset)
+            for _ in range(int(it)):
+                q = np.zeros_like(P); np.add.at(q, ed[:, 0], P[ed[:, 1]])
+                dg = np.bincount(ed[:, 0], minlength=len(P)).astype(np.float64); dg[dg == 0] = 1
+                P = P + (0.5 * wr)[:, None] * (q / dg[:, None] - P)
         if clear: P = self.clear(P, np.maximum(off * gap_k, min_off))
         # the cut edges run smooth (a hem is a clean line, not the zigzag of the triangles it crosses)
         for L in boundary_loops(Tl):
@@ -821,8 +830,13 @@ class Figure:
             if tor.sum() > 50:
                 P = P.copy(); P[tor] = self.drape(P[tor], neckY - float(o.get('drape_top', 0.7)), hug=float(o.get('hug', 0.0)), hang=hang)
             return P
+        def bust(P, A):
+            # the points of the chest: cloth stretches across them, it never shows a nipple
+            br = sum(A['W'][:, self.bix[n]] for n in ('breast.L', 'breast.R') if n in self.bix)
+            return np.clip(np.asarray(br) * 3, 0, 1) * (A['arm'] < 0.3)
         A = self.garment(o.get('name', 'top'), kind, color, f, off, rough=o.get('rough', 0.88), extra_off=extra,
-                         smooth=int(o.get('smooth', 40)), shape=shape, rim=float(o.get('rim', 0.05)), post_smooth=int(o.get('post_smooth', 6)))
+                         smooth=int(o.get('smooth', 40)), shape=shape, rim=float(o.get('rim', 0.05)), post_smooth=int(o.get('post_smooth', 6)),
+                         region_smooth=(bust, int(o.get('bust_smooth', 40))))
         if neck == 'collar': self.collar(o, color, kind)
         if neck == 'v' and o.get('lapels'): self.lapels(o, color, kind)
         if neck in ('crew', 'v') and self.spec.get('look') == 'stylised' and o.get('rib', True):
@@ -1046,7 +1060,16 @@ class Figure:
                 sel = xs & (A['leg'] > 0.3) & (A['tLeg'] > 0.3)
                 P = self.tube(P, sel, [J['upperleg01.' + sd]['head'], J['lowerleg01.' + sd]['head'], J['foot.' + sd]['head']], 0.5, 0.42, ease, taper=0.15, amount=straight)
             return P
-        return self.garment(o.get('name', 'trousers'), kind, color, f, off, rough=o.get('rough', 0.9), smooth=int(o.get('smooth', 24)), shape=shape, double=True)
+        # the fork of the legs: cloth bridges it in a soft fold, not drawn up into it (the body's groin under
+        # trousers reads as anatomy)
+        bv = self.bodyv(); mb = np.zeros(len(V), bool); mb[bv] = True
+        cz = (np.abs(V[:, 0]) < 0.06) & mb & (self.headw < 0.1) & (V[:, 1] < self.hipY + 0.5)
+        cy = V[cz, 1].min() if cz.any() else self.hipY - 0.85
+        def fork(P, A):
+            wy = np.clip(1 - np.abs(P[:, 1] - (cy - 0.05)) / 0.45, 0, 1); wx = np.clip(1 - np.abs(P[:, 0]) / 0.45, 0, 1)
+            return np.clip(1.6 * wy * wx, 0, 1)
+        return self.garment(o.get('name', 'trousers'), kind, color, f, off, rough=o.get('rough', 0.9), smooth=int(o.get('smooth', 24)), shape=shape, double=True,
+                            region_smooth=(fork, int(o.get('fork_smooth', 60))))
 
     def under_coat(self):
         """under an outer layer (a jacket, a coat, a sweater over a shirt), the inner layer is cut away wherever
@@ -1250,16 +1273,24 @@ class Figure:
             fb = self.bix['foot.' + sd]
             margin = 0.06 if sty and style != 'sneaker' else 0.1
             heel_h = {'sneaker': 0.0, 'shoe': 0.1, 'boot': 0.14}[style] if sty else 0.0
+            made = sty                                    # a made shoe: an upper on a sole of its own
+            # the foot measured at each station along it, then evened out heel to toe: each toe and knuckle of
+            # the foot read straight into the upper's section leaves ridges and lumps (a melted look)
+            Z = z0 + (z1 - z0) * np.arange(n + 1) / n; MX = []; MW = []; MT = []
+            for z in Z:
+                sl = F[np.abs(F[:, 2] - z) < 0.18]
+                if len(sl) < 3: sl = F[np.argsort(np.abs(F[:, 2] - z))[:12]]
+                MX.append((sl[:, 0].max() + sl[:, 0].min()) / 2); MW.append((sl[:, 0].max() - sl[:, 0].min()) / 2); MT.append(sl[:, 1].max())
+            MX, MW, MT = (np.array(a_) for a_ in (MX, MW, MT))
+            if made:
+                for _ in range(int(o.get('shoe_smooth', 10))):
+                    for a_ in (MX, MW, MT): a_[1:-1] = 0.25 * a_[:-2] + 0.5 * a_[1:-1] + 0.25 * a_[2:]
             def ring_at(cx, yc, w, hh, z, ex=0.55, ey=(0.4, 0.8)):
                 th = 2 * np.pi * np.arange(m) / m; c, s_ = np.cos(th), np.sin(th)
                 return np.stack([cx + w * np.sign(c) * np.abs(c) ** ex, yc + hh * np.sign(s_) * np.abs(s_) ** np.where(s_ < 0, ey[0], ey[1]), np.full(m, z)], 1)
             for i in range(n + 1):
                 u = i / n; z = z0 + (z1 - z0) * u
-                sl = F[np.abs(F[:, 2] - z) < 0.18]
-                if len(sl) < 3: sl = F[np.argsort(np.abs(F[:, 2] - z))[:12]]
-                cx = (sl[:, 0].max() + sl[:, 0].min()) / 2
-                w = (sl[:, 0].max() - sl[:, 0].min()) / 2 + margin
-                top = sl[:, 1].max() + 0.1
+                cx = MX[i]; w = MW[i] + margin; top = MT[i] + 0.1
                 if style == 'boot': top = max(top, ank[1] + 0.9 * np.clip((0.55 - u) / 0.25, 0, 1))
                 else:
                     collar = ank[1] - (0.3 if style == 'sneaker' else 0.45)
@@ -1269,7 +1300,7 @@ class Figure:
                 et = np.clip(np.sin(np.pi * u) ** 0.25, 0, 1)
                 yb = ground - sole_t * (1.0 if u > 0.02 else 0.9)
                 toe = np.clip((u - 0.72) / 0.28, 0, 1)
-                if sty and style != 'sneaker':
+                if made:
                     # a made shoe, not a sock: the upper sits on a sole of its own (a slab a little wider than
                     # the upper, a block heel, the arch lifted between heel and tread, the toe springing up off
                     # the ground) and narrows and lowers to its toe
@@ -1278,9 +1309,14 @@ class Figure:
                     sb = ys                                             # heel and tread both on the ground
                     # between them the arch lifts off it: the heel reads as a block of its own
                     arch = heel_h * 0.5 * np.clip((0.12 - abs(u - 0.37)) / 0.05, 0, 1) if heel_h else 0.0
-                    yb = ys + 0.075
+                    yb = ys + (0.15 if style == 'sneaker' else 0.075)
                     yt = yb + (top - yb) * (1 - 0.58 * toe ** 1.3) * et + 0.02
-                    w = w * (0.22 + 0.78 * e) if u > 0.5 else w * (0.5 + 0.5 * e)
+                    if style == 'sneaker':
+                        # a sneaker: a rounder, fuller toe box and a cushioned sole that rolls up at the toe
+                        yt = yb + (top - yb) * (1 - 0.45 * toe ** 1.4) * et + 0.03
+                        w = w * (0.42 + 0.58 * e) if u > 0.5 else w * (0.55 + 0.45 * e)
+                    else:
+                        w = w * (0.22 + 0.78 * e) if u > 0.5 else w * (0.5 + 0.5 * e)
                     yc = (yt + yb) / 2; hh = (yt - yb) / 2
                     rows.append(ring_at(cx, yc, w, hh, z, ey=(0.25, 0.8)))
                     sw = w + 0.025 * (0.6 + 0.4 * et); sbot = sb + arch
@@ -1312,6 +1348,15 @@ class Figure:
             if srows:
                 Ps, Ts = loft(srows)
                 Cu = np.tile(color, (len(P), 1)); Cs_ = np.tile(sole, (len(Ps), 1))
+                if style == 'sneaker':
+                    # lace bars across the instep, and a side stripe in the accent colour
+                    zz = (P[:, 2] - z0) / (z1 - z0); xx = np.abs(P[:, 0] - P[:, 0].mean())
+                    yy = (P[:, 1] - P[:, 1].min()) / (np.ptp(P[:, 1]) + 1e-9)
+                    bar = (yy > 0.62) & (zz > 0.42) & (zz < 0.78) & (xx < 0.2) & (np.sin(zz * 2 * np.pi * 7) > 0.55)
+                    Cu[bar] = laces * 0.9
+                    if accent:
+                        st = (np.abs(yy - 0.32) < 0.14) & (zz > 0.25) & (zz < 0.72) & (xx > 0.26)
+                        Cu[st] = hexc(accent)
                 Tt = np.concatenate([Tt, Ts + len(P)]); P = np.concatenate([P, Ps]); C = np.concatenate([Cu, Cs_])
                 W = np.zeros((len(P), len(self.bones)), np.float32); W[:, fb] = 1
                 k = sum(len(v) for v in allV)
@@ -1374,6 +1419,7 @@ class Figure:
         f = V[:, 1] - yline
         f = np.minimum(f, (self.headw + self.neckw - 0.4) * 4)
         f = np.minimum(f, V[:, 1] - (eyeY - 1.3))
+        self.hair_field = (f, color)                      # for paint_face's hairline: inside the hair where > 0
         # the ears stay clear (unless the style is worn over them)
         for sg in ((1, -1) if o.get('ears', 'clear') == 'clear' else ()):
             band = (self.headw > 0.5) & (np.abs(V[:, 1] - (eyeY - 0.2)) < 0.3) & (np.abs(V[:, 2] - C[2]) < 0.5) & (V[:, 0] * sg > 0)
@@ -1615,8 +1661,14 @@ class Figure:
         cl = np.concatenate([sp[0] for sp in specs]); cw = np.concatenate([sp[2] for sp in specs])
         _, j = cKDTree(cl).query(P)
         hc = np.array(hexc(color))
-        part = dict(name=name, kind=kind, color='#ffffff', rough=0.8, V=P, T=T, W=cw[j].astype(np.float32), C=np.tile(hc, (len(P), 1)))
-        part['N'] = vnormals(P, T)
+        Nv = vnormals(P, T)
+        # the underside of the hair (the eave of a fringe over the brow, the ends over the neck) a shade lighter:
+        # it faces away from the key light, and at the hair's own value it goes near black, a hard dark line
+        # round the face
+        dn = np.clip((-Nv[:, 1] - 0.2) / 0.6, 0, 1)
+        Cv = np.clip(np.tile(hc, (len(P), 1)) * (1 + float(self.spec.get('hair_underside', 0.45)) * dn[:, None]), 0, 1)
+        part = dict(name=name, kind=kind, color='#ffffff', rough=0.8, V=P, T=T, W=cw[j].astype(np.float32), C=Cv)
+        part['N'] = Nv
         flow_uv(part, C, pole)
         self.parts.append(part)
         return part
@@ -1753,7 +1805,7 @@ class Figure:
             P1 = np.stack([C[0] + np.sin(aj) * rr, yj, C[2] + np.cos(aj) * rr], 1)
             # the hanging part: straight down off the chin, drawing in a little toward the bottom (rounded, square-ish)
             m = 22; u = np.linspace(0, 1, m + 1)[1:]
-            ah = aj[-1] * (1 - 0.35 * u ** 1.3)
+            ah = aj[-1] * (1 - float(o.get('taper', 0.35)) * u ** 1.3)     # how far the hanging mass draws in: a spade or a block
             rh = rr[-1] * (1 - 0.1 * u ** 2) + 0.06 * vol * np.sin(u * math.pi * 0.8)
             yh = chinY - 0.05 + (y_end - (chinY - 0.05)) * u * (1 - 0.12 * (1 - math.cos(a)) * 2) 
             P2 = np.stack([C[0] + np.sin(ah) * rh, yh, C[2] + np.cos(ah) * rh], 1)
@@ -2072,10 +2124,10 @@ class Figure:
         if sty:
             # no dark ring under the eyes: the lower lid's hollow takes a little light skin (tired eyes read as unwell)
             for sd, sg in (('L', 1), ('R', -1)):
-                e = J['eye.' + sd]['head']; cc = e + np.array([sg * 0.02, -0.17, 0.1])
-                d = np.linalg.norm((V - cc) * np.array([0.8, 1.8, 1.4]), axis=1)
-                k = np.clip(1 - d / 0.2, 0, 1) ** 1.2 * 0.45 * (V[:, 2] > e[2] - 0.1) * (self.headw > 0.5)
-                C = C * (1 - k[:, None]) + np.clip(skin * 1.12, 0, 1) * k[:, None]
+                e = J['eye.' + sd]['head']; cc = e + np.array([sg * 0.02, -0.19, 0.1])
+                d = np.linalg.norm((V - cc) * np.array([0.75, 1.6, 1.3]), axis=1)
+                k = np.clip(1 - d / 0.25, 0, 1) ** 1.1 * float(s.get('undereye', 0.7)) * (V[:, 2] > e[2] - 0.12) * (self.headw > 0.5)
+                C = C * (1 - k[:, None]) + np.clip(skin * 1.16, 0, 1) * k[:, None]
                 # the socket above the lid a little lighter too: the brow's shadow sinks a stylised eye into a hollow
                 cc = e + np.array([sg * 0.03, 0.12, 0.08])
                 d = np.linalg.norm((V - cc) * np.array([0.75, 1.6, 1.4]), axis=1)
@@ -2207,35 +2259,56 @@ class Figure:
         skin = lin(hexc(s.get('skin', '#c69076')))
         brow = lin(hexc(s.get('brows', (s.get('hair') or {}).get('color', '#3a2a20'))))
         ratio = np.clip(brow / np.maximum(skin, 1e-3), 0.05, 1.5)
-        strength = float(s.get('brow_strength', 1.0)); kth = float(s.get('brow_thickness', 1.0))
+        strength = float(s.get('brow_strength', 0.88)); kth = float(s.get('brow_thickness', 1.0))
         Tb = self.T[self.body_keep]; U = self.Tuv[self.body_keep]
         def mask(P, sd):
             e = J['eye.' + sd]['head']; sg = 1 if sd == 'L' else -1
             u = (P[:, 0] - e[0]) * sg                                      # out from the nose
-            tt = np.clip((u + 0.2) / 0.7, 0, 1)
-            yc = e[1] + 0.25 + 0.045 * np.sin(np.clip(tt / 0.62, 0, 1) * math.pi / 2) - 0.1 * np.clip((tt - 0.62) / 0.38, 0, 1) ** 1.4
-            half = kth * (0.05 * (1 - 0.8 * tt ** 1.5) + 0.005)           # half its height: full inside, a point at the tail
+            tt = np.clip((u + 0.18) / 0.72, 0, 1)
+            # low over the eye (a brow set high reads as surprise, a wide bare lid as a doll's), the arch two thirds
+            # out, the tail dropping past the eye's corner
+            yc = e[1] + float(s.get('brow_height', 0.215)) + 0.04 * np.sin(np.clip(tt / 0.62, 0, 1) * math.pi / 2) - 0.09 * np.clip((tt - 0.62) / 0.38, 0, 1) ** 1.4
+            # half its height: fullest a quarter of the way out, thinning steadily to a point at the tail (an even
+            # band reads as a strip of tape)
+            half = kth * 0.064 * (0.8 + 0.2 * np.sin(np.clip(tt / 0.25, 0, 1) * math.pi / 2)) * (1 - 0.92 * tt ** 1.2) + 0.003
             dy = np.abs(P[:, 1] - yc) / half
             # the inner end rounded: an ellipse closing the stroke, not a square cut
-            u0 = -0.2; r = 1.3 * kth * 0.038
+            u0 = -0.18; r = kth * 0.04
             din = np.hypot((u - u0 - r) / r, (P[:, 1] - yc) / half)
-            k = np.where(u < u0 + r, np.clip((1 - din) / 0.35, 0, 1), np.clip((1 - dy) / 0.35, 0, 1))
-            k = k * np.clip((0.52 - u) / 0.03, 0, 1) * (P[:, 2] > e[2] - 0.4)
+            k = np.where(u < u0 + r, np.clip((1 - din) / 0.45, 0, 1), np.clip((1 - dy) / 0.45, 0, 1))
+            # the tail fades to nothing rather than stopping, and the inner end is lighter (its hairs stand up and
+            # are sparser): a brow drawn at one weight end to end reads as marker
+            k = k * np.clip((0.54 - u) / 0.16, 0, 1) * (0.6 + 0.4 * np.clip((u - u0) / 0.14, 0, 1)) * (P[:, 2] > e[2] - 0.4)
             # hair strokes: fine lines slanting up and out from the inner end, flatter along the tail; they
             # break the edge up and keep the stroke from reading as a marker line
             ang = 1.1 - 0.8 * tt
             ph = (u * np.sin(ang) - (P[:, 1] - yc) * np.cos(ang)) / 0.011
             jit = np.sin(u * 53.0 + 1.3) * np.sin(P[:, 1] * 71.0) + 0.6 * np.sin(u * 131.0 - P[:, 1] * 97.0)
             hs = 0.5 + 0.5 * np.sin(2 * math.pi * ph + 2.4 * jit)
-            k = k * (0.9 + 0.1 * hs) * np.clip(0.55 + 0.45 * hs + 2.5 * (1 - dy), 0, 1)
+            k = k * (0.93 + 0.07 * hs) * np.clip(0.7 + 0.3 * hs + 2.5 * (1 - dy), 0, 1)
             k = k * k * (3 - 2 * k)
             return k
-        # the triangles near either brow
+        # the hairline: the skin just outside the hair's edge shaded toward the hair over about a centimetre, its
+        # edge broken by the tips of fine hairs, so the hair grows out of the scalp rather than sitting on it as a
+        # cap with a ruled edge. Dark hair tints the skin toward its colour; fair or grey hair only shades it a
+        # little (a light head of hair never turns the temples ashen)
+        hf = getattr(self, 'hair_field', None)
+        if hf is not None:
+            fv, hcol = hf; hcl = lin(hexc(hcol))
+            lum = lambda c: float(np.dot(np.asarray(c, float), [0.2126, 0.7152, 0.0722]))
+            dark = lum(hcl) < lum(skin)
+            hratio = np.clip(0.3 + 0.7 * hcl / np.maximum(skin, 1e-3), 0.05, 1.5) if dark else np.full(3, 0.85)
+            hstr = float((s.get('hair') or {}).get('hairline_paint', 0.7 if dark else 0.45))
+        KH = np.zeros((H, W))
+        # the triangles near either brow, and those along the hairline
         C3 = self.V[Tb].mean(1)
         near = np.zeros(len(Tb), bool)
         for sd in ('L', 'R'):
             e = J['eye.' + sd]['head']
             near |= (np.abs(C3[:, 0] - e[0]) < 0.6) & (np.abs(C3[:, 1] - e[1] - 0.25) < 0.2) & (C3[:, 2] > e[2] - 0.45)
+        brow_tri = near.copy()
+        if hf is not None:
+            near |= (fv[Tb].max(1) > -0.3) & (fv[Tb].min(1) < 0.3) & (self.headw[Tb].mean(1) > 0.3)
         K = np.zeros((H, W))
         for t in np.nonzero(near)[0]:
             uv = U[t]; px = uv[:, 0] * W; py = (1 - uv[:, 1]) * H
@@ -2250,11 +2323,24 @@ class Figure:
             ins = (b0 > -0.02) & (b1 > -0.02) & (b2 > -0.02)
             if not ins.any(): continue
             P = self.V[Tb[t]]; Q = b0[ins, None] * P[0] + b1[ins, None] * P[1] + b2[ins, None] * P[2]
-            k = np.maximum(mask(Q, 'L'), mask(Q, 'R'))
             yy = gy.ravel()[ins].astype(int); xx = gx.ravel()[ins].astype(int)
-            K[yy, xx] = np.maximum(K[yy, xx], k)
+            if brow_tri[t]:
+                k = np.maximum(mask(Q, 'L'), mask(Q, 'R'))
+                K[yy, xx] = np.maximum(K[yy, xx], k)
+            if hf is not None:
+                fq = b0[ins] * fv[Tb[t][0]] + b1[ins] * fv[Tb[t][1]] + b2[ins] * fv[Tb[t][2]]
+                # fine hair tips: the edge pushed in and out a few millimetres along the line
+                q = Q - self.headC
+                az = np.arctan2(q[:, 0], q[:, 2])
+                br = 0.5 + 0.5 * np.sin(az * 9.0 + 1.5 * np.sin(az * 4.0))
+                kh = np.clip((fq + 0.2 + 0.04 * br) / 0.22, 0, 1); kh = kh * kh * (3 - 2 * kh)
+                KH[yy, xx] = np.maximum(KH[yy, xx], kh)
         K = K * strength
-        return M * (1 - K[..., None]) + M * ratio * K[..., None]
+        out = M * (1 - K[..., None]) + M * ratio * K[..., None]
+        if hf is not None:
+            KH = KH * hstr
+            out = out * (1 - KH[..., None]) + out * hratio * KH[..., None]
+        return out
 
     def skin_detail(self):
         """the fine detail of one of MakeHuman's CC0 skin textures (pores, the creases of the lids and lips, the
@@ -2330,7 +2416,7 @@ class Figure:
         self.parts.append(dict(name='mouth', kind='mouth', color='#3b1a18', rough=0.9, V=P, T=np.array(T), W=self.W[near][j], double=True))
 
     def lashes(self, color):
-        if self.spec.get('look') == 'stylised': return self.lash_line('#2a1c16')
+        if self.spec.get('look') == 'stylised': return self.lash_line('#35261e')
         if self.proxy('eyelashes/' + self.spec.get('lash_style', 'eyelashes01'), color, rough=0.9, name='lashes'): return
         m = mh(); out_v = []; out_t = []; out_w = []
         for g in ('helper-l-eyelashes-1', 'helper-l-eyelashes-2', 'helper-r-eyelashes-1', 'helper-r-eyelashes-2'):
@@ -2357,6 +2443,10 @@ class Figure:
             bv = self.bodyv(); lid = bv[self.headw[bv] > 0.5]
             d, _ = cKDTree(self.V[lid]).query(Pl); root = d <= np.percentile(d, 40)     # the row along the lid
             _, j = cKDTree(Pl[root]).query(Pl); Pl = Pl + 0.5 * (Pl[root][j] - Pl)
+            # and drawn in at the corners, so the line ends inside the eye's opening and not as a flick past it
+            for sd in ('L', 'R'):
+                e = np.asarray(self.J['eye.' + sd]['head']); on = np.sign(Pl[:, 0]) == np.sign(e[0])
+                Pl[on, 0] = e[0] + (Pl[on, 0] - e[0]) * float(self.spec.get('lash_span', 0.93))
             self.parts.append(dict(name='lashes', kind='hair', color=color, rough=0.9, V=Pl, T=np.concatenate(out_t), W=np.concatenate(out_w), double=True))
 
     def build(self):
@@ -2381,7 +2471,7 @@ class Figure:
                 # a frock coat's skirts: below the waist the coat hangs as a cone to the knee over the legs
                 if d.get('skirt'):
                     self.skirt({'color': d['color'], 'kind': d['kind'], 'ring': False, 'top': d['hem'] + 0.25, 'length': d['skirt'],
-                                'flare': 0.32, 'ease': 0.24, 'open': float(d.get('open', 0.25)), 'name': 'coatskirt', 'over': t})
+                                'flare': float(d.get('skirt_flare', 0.2)), 'ease': float(d.get('skirt_ease', 0.12)), 'clear': 0.12, 'open': float(d.get('open', 0.25)), 'name': 'coatskirt', 'over': t})
                 if d.get('buttons', 4 if t == 'frockcoat' else 0): self.buttons(t, int(d.get('buttons', 4)), d.get('button_color'))
             elif t in ('trousers', 'jeans', 'chinos', 'shorts'):
                 d = {'trousers': dict(kind='cloth:wool'), 'chinos': dict(kind='cloth:cotton'), 'jeans': dict(kind='cloth:denim'), 'shorts': dict(length=0.42, kind='cloth:cotton')}[t]

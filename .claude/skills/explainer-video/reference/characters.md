@@ -102,13 +102,20 @@ figure:
   resolution, not the mesh's (a brow painted per vertex has a jagged edge): full and rounded at the inner
   end, the arch two thirds out, the tail thinning to a point, about one eye-height above the lid, with a
   faint breakup of fine hairs at the edge. A brow that is a thin even stripe set high reads as make-up.
+  Fade a brow's tail into the skin rather than ending it at a hard tip, and match its weight to the
+  reference (a heavy dark brow on a man who has one: a pale thin brow makes a strong face young and soft).
 - **Clothes with real edges and a cut.** Collars and lapels are solid with thickness (never single
   sheets that show their backs), a neckline has a rolled band. A shoe is a made thing: an upper on a
   sole a little wider than it, a block heel with the arch lifted, the toe springing off the ground; a
   rounded loft round the foot reads as a clog. A tailored coat is fitted to its waist with the skirts
   flaring from there (the skirts start under the bodice's hem all the way round, following it where it
   dips at the back, so the seam shows no gap and no ledge), buttons down its closing edge, its sleeves end open over the shirt cuff, and it is open enough at the chest to
-  show the lapels and the shirt. A layer under a coat never comes out through it.
+  show the lapels and the shirt. A layer under a coat never comes out through it. Cloth bridges the
+  body's hollows instead of following them: between the legs at the fork, under and between the bust,
+  so knit tops and trousers never shade the body's shape through them. A coat's skirts hang close and
+  nearly straight (a little ease, a small flare): a wide cone reads as a lampshade, a step out at the
+  seam as a shelf. A shoe's cross-sections run smoothly toe to heel (smooth each measured station with
+  its neighbours), and a sneaker is made too: a thick sole, laces and a stripe on the upper.
 - **One clear value step per figure** (top, trousers, shoes not all the same value), and an expression
   that fits the line: talking shows the mouth open, a smile reaches the eyes. An open mouth is dark inside,
   with teeth and a tongue (the builder adds them from the mesh's helpers); lips parted over bare skin read as
@@ -121,6 +128,13 @@ figure:
   fingertips it reads as balanced, not held.
 - **Hair and beards as soft masses of locks**: broad rounded locks with narrow soft partings and fine
   strands running with them. Lines that cross a lock, or ridges of even depth, read as carved wood.
+  Paint the hairline into the skin's texture as a soft graded edge in the hair's colour (stronger for
+  dark hair), so the hair grows from the scalp instead of sitting on it as a cap with a hard rim; and
+  light the underside of the locks a little, so a fringe casts no black line on the forehead. A full
+  beard grows from the cheek line and draws in below the chin (a spade, not a block); the moustache is
+  big enough to cover the upper lip and meet the beard, so no strip of chin or lip shows between them.
+  For a likeness, match the hair's overall shape first (swept back and full over the ears, or hanging
+  to the jaw): the wrong silhouette hides every right feature.
 - **A portrait beside a character** is dimmed to sit in the scene, so it never outshines the person.
 
 The code-built figure below is for crowds and small background people, where a light figure is enough.
