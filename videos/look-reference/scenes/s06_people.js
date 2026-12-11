@@ -30,6 +30,22 @@
       arm: { l: { down: 0.95, fwd: 0.1, out: 0.12, elbow: 0.7, curl: 0.55, palm: [-1, 0, -0.6] }, r: { elbow: 0.12, curl: 0.5, out: 0.08 } },
       leg: { l: { fwd: 0.05, out: 0.06, knee: 0.14, splay: 0.2 }, r: { out: 0.03 } } },
   ];
+  /* flat (style.json characters: 'flat'): the three drawn in 2D by flat.js (people/flat/person-x.json), stood
+     in the same set as cut-outs. Heads turn to a world angle (look), so A and C watch B, who talks to A. In
+     flat.js's terms the 'l' arm is the figure's right */
+  const FLAT = STYLE.characters === 'flat';
+  const LOOK = [0.95, -0.85, -1.0];
+  const FACE = [0.5, -0.3, -0.55];                                     // the flat bodies: B turned a little to A
+  const POSE_F = [
+    { shift: 0.02, tilt: 4, head: { roll: 5 }, face: { smile: 0.35 },
+      arms: { l: { a: 12, e: 128, hand: 'cup', w: -10, front: true }, r: { a: 8, e: 10 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
+    { shift: -0.015, tilt: -3, head: { roll: -3 }, face: { brow: 0.4 },
+      arms: { l: { a: 22, e: -82, hand: 'open', w: -20, fan: 18 }, r: { a: 8, e: 10 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
+    { shift: -0.02, tilt: -4, head: { roll: 6, pitch: -6 }, face: { smile: 1, squint: 0.4, brow: 0.3 },
+      arms: { l: { a: 14, e: 70, hand: 'relax', front: true }, r: { a: 10, e: 18, hand: 'pocket' } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
+  ];
+  const FIG = [];
+  const flatOne = (i, t) => ({ fig: FIG[i], at: [AT[i][0], AT[i][1]], face: FACE[i], look: LOOK[i], pose: POSE_F[i], t, still: true });
   const P = [];
   let cup = null;
   const world = world3d(async (T, w) => {
@@ -43,6 +59,23 @@
     const fill = new T.DirectionalLight('#f3efe8', 0.55); fill.position.set(3.5, 2.0, 6); w.scene.add(fill);
     const sweep = new T.Color('#161b23'); rig.backdrop.material.uniforms.uBot.value.copy(sweep); w.scene.fog.color.copy(sweep);
     const names = ['person-a', 'person-b', 'person-c'];
+    if (FLAT) {
+      for (let i = 0; i < 3; i++) FIG[i] = await flatPerson(names[i]);
+      FIG[1].say(flatSay('So the brake catches the rail', 18.45));
+      return () => {
+        for (let i = 0; i < 3; i++) {                                     // the close portraits, on each flat head
+          const e = FIG[i].height('eyes'), f = LOOK[i], a = f + (i === 2 ? -0.3 : 0.3);
+          SHOTS[3 + i] = { from: [AT[i][0] + Math.sin(a) * 1.35, e + 0.02, AT[i][1] + Math.cos(a) * 1.35], to: [AT[i][0], e - 0.09, AT[i][1]], fov: 30 };
+        }
+        SHOTS[1] = Object.assign({}, full(1), { to: [AT[1][0] - 0.22, 0.95, AT[1][1]] });   // room for his open hand
+        SHOTS[6] = { from: [0.1, 1.35, 6.5], to: [0.08, 1.12, -0.1], fov: 31 };   // the flat three are drawn a little wider: room at the edges
+        const eb = FIG[1].height('eyes');                                 // B mid-sentence: his face and his open hand
+        SHOTS[7] = { from: [AT[1][0] - 0.35, eb - 0.15, AT[1][1] + 2.2], to: [AT[1][0] - 0.2, eb - 0.3, AT[1][1]], fov: 32 };
+        const g = { from: [AT[0][0] + 0.45, 1.3, AT[0][1] + 0.7], to: [AT[0][0], 1.1, AT[0][1]] };   // A's cup, framed on her hand
+        const c = flatPoint(FIG[0], flatOne(0, 19.25), g, 'hand.l');
+        SHOTS[8] = { from: [c[0] + 0.2, c[1] + 0.18, c[2] + 1.0], to: [c[0] + 0.03, c[1] + 0.06, c[2]], fov: 26 };
+      };
+    }
     for (let i = 0; i < 3; i++) {
       P[i] = await w.person(names[i], { at: [AT[i][0], 0, AT[i][1]], turn: AT[i][2] });
       P[i].set(POSE[i]);
@@ -95,6 +128,10 @@
 
   addScene('people', function (ctx, t) {
     const k = Math.min(SHOTS.length - 1, Math.max(0, Math.floor((t - T0) / 0.5)));
-    view3d(ctx, world, t, () => SHOTS[k], { motion: 'still' });
+    const v = view3d(ctx, world, t, () => SHOTS[k], { motion: 'still' });
+    if (FLAT && v && FIG.length === 3) {                                  // a portrait shows its one person
+      const who = k <= 5 ? [k % 3] : k === 7 ? [1] : [0, 1, 2];        // B's talking close is his alone: A would stand in front of his hand
+      flatStage(ctx, v, who.map((i) => flatOne(i, t)), { lookY: SHOTS[k].to[1] });
+    }
   });
 });

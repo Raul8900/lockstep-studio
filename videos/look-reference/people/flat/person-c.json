@@ -1,0 +1,15 @@
+{
+ "about": "C: an older man, silver hair combed back, a navy sweater over a white shirt collar, grey trousers; laughing",
+ "build": "m", "height": 1.75,
+ "skin": "#f0c8ac", "lips": "#c47e70", "blush": 0.3,
+ "eyes": { "iris": "#5a4230", "lash": 0.3 },
+ "brows": { "color": "#b6b9be", "thick": 1.2, "arch": 0.15 },
+ "hair": { "style": "short-back", "color": "#cfd2d6" },
+ "lines": 1,
+ "expression": { "smile": 0.85 },
+ "outfit": {
+  "top": { "type": "sweater", "color": "#33456e", "collar": "#f3f3ef" },
+  "bottom": { "type": "trousers", "color": "#5d6068" },
+  "shoes": { "color": "#4a3226", "sole": "#2e2019" }
+ }
+}

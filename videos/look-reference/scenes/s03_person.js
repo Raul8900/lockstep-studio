@@ -26,6 +26,16 @@
     arm: { r: { down: -0.7, out: 0.75, fwd: 0.3, elbow: 0.45, curl: 0.8, thumb: 0.8 },
            l: { down: 1, out: 0.3, fwd: 0.12, elbow: 0.25, curl: 0.3, palm: [0.3, -0.2, 1] } },
     leg: { l: { out: 0.02 }, r: { fwd: 0.05, out: 0.09, knee: 0.1, splay: 0.3 } } };
+  /* flat (style.json characters: 'flat'): Otis drawn in 2D by flat.js (people/flat/otis.json) and stood in
+     the same lit set as a cut-out; the 3D figure and hat are not built. Poses in flat.js's terms: the 'l' arm
+     is his right; the hat is in his right hand in both */
+  const FLAT = STYLE.characters === 'flat';
+  const REST_F = { shift: 0.015, tilt: 2, arms: { l: { a: 8, e: 6, hand: 'hat' }, r: { a: 6, e: 10 } },
+    legs: { l: { x: -0.07 }, r: { x: 0.08, splay: 0.3 } } };
+  const HERO_F = { shift: 0.02, tilt: 4, head: { roll: 4, pitch: -4 }, face: { smile: 0.5, brow: 0.6 },
+    arms: { l: { a: 100, e: -58, hand: 'hat' }, r: { a: 24, e: 22, hand: 'open', fan: 60 } },
+    legs: { l: { x: -0.09 }, r: { x: 0.08, splay: 0.35 } } };
+  let OF = null;
   let P, hat, board;
   const world = world3d(async (T, w) => {
     const rig = await w.lightRig('studio-dark', {
@@ -38,11 +48,13 @@
     const fill = new T.DirectionalLight('#f3efe8', 0.7); fill.position.set(-1.5, 2.0, 6); w.scene.add(fill);
     /* a seamless sweep: the floor fades into the same colour the backdrop starts from */
     const sweep = new T.Color('#161b23'); rig.backdrop.material.uniforms.uBot.value.copy(sweep); w.scene.fog.color.copy(sweep);
-    P = await w.person('otis', { at: [0, 0, 0], turn: 0 });
+    if (FLAT) OF = (await flatPerson('otis')).say(flatSay('All safe, gentlemen', 8.05));
+    else P = await w.person('otis', { at: [0, 0, 0], turn: 0 });
     /* the top hat (an 1850s stovepipe, from the portrait's era): one turned profile, so the crown, its rounded
        top edge, the fillet into the brim and the brim's rolled lip read as one felt shape. The crown waists a
        little and flares to the top, the brim curls up at the sides and dips front and back, the whole hat a
        little oval (longer front to back); a darker band; the inside lined. Matt felt: a soft sheen only */
+    if (!FLAT) {
     const felt = w.surface({ color: '#1b1b20', roughness: 0.72 });
     const bandM = w.surface({ color: '#0d0d10', roughness: 0.85 });
     const lining = w.surface({ color: '#3a2a22', roughness: 0.9 });
@@ -68,6 +80,7 @@
     /* the hat casts no shadow: raised beside his chest, its shadow would be a black oval on the black coat */
     hat.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.material.side = T.DoubleSide; } });
     w.scene.add(hat);
+    }
     /* the engraving on a board on a stand, turned toward the camera */
     board = new T.Group(); w.add(board);
     const pic = await w.picture('otis-portrait', { width: 0.5, frame: '#2a2622', lit: true });
@@ -78,12 +91,17 @@
     const post = new T.Mesh(new T.CylinderGeometry(0.018, 0.022, 1.2, 16), wood); post.position.set(0, 0.6, -0.05); post.castShadow = true; board.add(post);
     const foot = new T.Mesh(new T.CylinderGeometry(0.15, 0.17, 0.03, 40), wood); foot.position.set(0, 0.015, -0.05); foot.castShadow = foot.receiveShadow = true; board.add(foot);
     board.position.set(0.72, 0, -0.35); board.rotation.y = -0.3;
-    w.contact([P.object], { size: [1.4, 1.4], height: 0.5, darkness: 1.3, blur: 2.5, opacity: 0.75, static: false });
+    if (!FLAT) w.contact([P.object], { size: [1.4, 1.4], height: 0.5, darkness: 1.3, blur: 2.5, opacity: 0.75, static: false });
     w.contact([board], { size: [0.7, 0.7], height: 0.4, darkness: 1.2, opacity: 0.7 });
     return (t) => {
       const lt = t - 6;
       const turn = lt < 2.0;
       board.visible = !turn;
+      if (FLAT) {                                                  // the face close, on the flat head's eyes
+        const e = OF.height('eyes'), a = 0.05 - 0.3;
+        TURN[3] = { from: [Math.sin(a) * 1.45, e + 0.02, Math.cos(a) * 1.45], to: [0, e - 0.1, 0], fov: 30 };
+        return;
+      }
       const pose = turn ? REST : HEROPOSE;
       P.set(pose);
       const m = P.model; m.root.updateMatrixWorld(true);
@@ -111,6 +129,10 @@
 
   addScene('person', function (ctx, t) {
     const lt = t - 6, k = lt < 0.5 ? 0 : lt < 1.0 ? 1 : lt < 1.5 ? 2 : lt < 2.0 ? 3 : -1;
-    view3d(ctx, world, t, () => (k < 0 ? HERO : TURN[k]), { motion: 'still' });     // read when the frame is drawn: the face close is set by the world's frame
+    const v = view3d(ctx, world, t, () => (k < 0 ? HERO : TURN[k]), { motion: 'still' });     // read when the frame is drawn: the face close is set by the world's frame
+    if (FLAT && v && OF) {
+      const cam = k < 0 ? HERO : TURN[k];
+      flatStage(ctx, v, [{ fig: OF, at: [0, 0], face: 0, look: k < 0 ? 0.4 : 0.05, pose: k < 0 ? HERO_F : REST_F, t, still: true }], { lookY: cam.to[1] });
+    }
   });
 });

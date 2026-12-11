@@ -20,9 +20,9 @@ reviewer. A stiff, toy-like figure is a quality failure to fix, never a reason t
 A mechanism beat can still be the mechanism alone: people go where they serve the story, and when
 they do, they are built.
 
-## Two routes to a good character
+## Three routes to a good character
 
-Pick per video, from what the story needs and what exists. Both are allowed; neither is a fallback.
+Pick per video, from what the story needs and what exists. All three are allowed; none is a fallback.
 
 1. **Built in code** (the default): the engine's person builder for anyone seen up close, or a jointed figure in the video's `components.js` for crowds (both below). Full
    control over the person's look, period clothing and every pose, so it can be modelled from their
@@ -34,6 +34,10 @@ Pick per video, from what the story needs and what exists. Both are allowed; nei
    itself is the point (a gymnast's turn, a sprint, a fall). Its clothes and face must fit the story;
    a modern mannequin in an 1854 scene does not. Never an AI-generated figure, never a model ripped
    from a game or bought from a store.
+3. **Flat 2D, drawn in code** (`engine/anim/js/flat.js`, style.json `"characters": "flat"`): the
+   way explainer channels draw people (simple shapes, flat colour, one shade tone, no outlines),
+   stood in the lit 3D set as cut-outs. Faces never go uncanny and they still talk, blink and
+   smile. See "Flat 2D characters" below.
 
 The real portrait, their object, a silhouette and a close-up of hands are **additions alongside the
 character**, for the shots where they say more (the portrait to prove who it was, the object in the
@@ -272,3 +276,41 @@ visible and lit, not hidden by another figure, a prop, the platform or the capti
 ground and not sliding between stills; size right against the props; the action's key pose
 readable. These stills go to the reviewer like every other 3D still and are scored on the appeal
 checks plus C1 and C2 (qa.md, "Appeal").
+
+## Flat 2D characters (flat.js)
+
+Tested Dec 2026 on look-reference's 14 character stills against the 3D people. Two fresh reviews
+found the flat faces clearly better (none uncanny; the 3D faces were), and the bodies weaker
+(stiffer turnarounds, hands and props). Use it where faces matter most; the 3D route stays.
+
+- **Switch:** `"characters": "flat"` in style.json (default `"3d"`). A scene keeps both paths: with
+  flat it skips building the 3D person and props, calls `view3d` as usual, then
+  `flatStage(ctx, view, people, { lookY })` on top. Try it without editing style.json:
+  `render.js <video> still --style other.json 12.5s`.
+- **A person is data:** `people/flat/<name>.json` (build, height, skin, eyes, brows, hair style
+  and colour, beard, outfit top/bottom/shoes, props). Hair and beards are named styles in flat.js
+  (FLAT_HAIR, FLAT_BEARD); a new style is a list of blobs and a hairline, not new code.
+- **Placing:** each person is `{ fig, at: [x, z], face, look, pose, t, still }`. `face` is where the
+  body faces and `look` where the head faces (world angles, radians, like rotation.y); the turn
+  for the camera is worked out, and a head turned more than ~35 degrees past the body takes the
+  body with it. Point heads at whoever is speaking.
+- **Poses are angles in degrees.** Arms are named by screen side ('l' is the figure's right arm):
+  `a` out from straight down, `e` elbow bend (negative bends the forearm outward and up, for a
+  raised hat or an open talking hand out to the side), `hand` relax/open/point/fist/cup/hat/pocket.
+- **Talking:** `fig.say(words)` with the narration's word timings, or `flatSay(text, t0)` for a
+  line of its own; the mouth follows the letters. Pick a still's time inside a word with an open
+  vowel, not on an "o", which reads as shock.
+- **Lessons from the review** (keep them, they are general):
+  - Shoulder joints sit inside the torso outline facing the camera, or every arm grows a ball.
+  - The far arm is drawn behind the body; one that reaches across it (a cup at the chest) needs
+    `front: true`. Give a prop to the hand that faces the camera, or it vanishes behind the body.
+  - A talking hand goes out to the side at chest or waist height, fingers together, never a
+    splayed claw on the belly.
+  - One thin shade crescent per shape; a wide one reads as a slab on the jaw.
+  - Cuffs are thin bands past the sleeve, never a ball bigger than the hand.
+  - A beard starts at the jaw and the moustache is small, or the mouth can't be seen talking.
+  - Frame from the flat figure itself (`fig.height('eyes')`, `flatPoint(fig, p, cam, 'hand.l')`):
+    face closes about 1.35 m away at fov 30, and keep every hand and head inside the frame.
+- **Still weak:** the body in three-quarter and profile is the front drawing turned (lapels
+  narrow, nothing more), hands gripping props are approximate, and hair is a smooth helmet with
+  few strands. A side view of a coated figure is best avoided until that is better.

@@ -3,7 +3,7 @@
    render.js — deterministic frame renderer.
 
      node engine/render.js <video-dir> meta
-     node engine/render.js <video-dir> still [--safe] [--out dir] <frame|12.5s> ...
+     node engine/render.js <video-dir> still [--safe] [--out dir] [--style f.json] <frame|12.5s> ...
      node engine/render.js <video-dir> scan
      node engine/render.js <video-dir> lint [--step N]
      node engine/render.js <video-dir> look [--out f.jpg]
@@ -71,7 +71,7 @@ const TIERS = ['draft', 'cpu-final', 'gpu-final'];
 if (process.env.LOCKSTEP_TIER && !TIERS.includes(process.env.LOCKSTEP_TIER)) { console.error(`--tier must be one of ${TIERS.join(', ')}`); process.exit(1); }
 let _tierSaid = false;
 if (!projArg || !mode) {
-  console.log('usage: node engine/render.js <video-dir> meta | still [--safe] [--out dir] <frame|12.5s>... | scan | lint | look | transitions | bench <frame>... | video [--workers N] [--from s] [--to s] | preview');
+  console.log('usage: node engine/render.js <video-dir> meta | still [--safe] [--out dir] [--style f.json] <frame|12.5s>... | scan | lint | look | transitions | bench <frame>... | video [--workers N] [--from s] [--to s] | preview');
   process.exit(1);
 }
 const PROJECT = path.resolve(projArg);
@@ -292,6 +292,7 @@ async function still(args) {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--safe') continue;
     if (args[i] === '--out') { outDir = path.resolve(args[++i]); continue; }
+    if (args[i] === '--style') { STYLE_OVERRIDE = path.resolve(args[++i]); continue; }   // try another look (or characters: 'flat') without editing style.json
     specs.push(args[i]);
   }
   if (!specs.length) { console.error('still: give at least one frame number or time, e.g. 12.5s'); process.exit(1); }

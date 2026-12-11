@@ -57,6 +57,7 @@ const STYLE = {
     key: '#FFD23F', boxText: null, boxRadius: 14, gap: 0.2, pop: 0.05 },
   shape: { radius: 18, stroke: 2.5, panelAlpha: 0.85, strokeAlpha: 0.5, shadow: null, line: 'clean' },
   transition: { duration: 0.35, default: 'cut' },
+  characters: '3d',                                         // '3d' (engine/human people) or 'flat' (flat.js, drawn in 2D)
 };
 const _h2 = (n) => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, '0');
 function mixToHex(h1, h2, t) { const A = hexRGB(h1), B = hexRGB(h2); return '#' + _h2(lerp(A[0], B[0], t)) + _h2(lerp(A[1], B[1], t)) + _h2(lerp(A[2], B[2], t)); }
@@ -87,6 +88,7 @@ function applyStyle(s) {
   COL.onAccent = P.onAccent || (luminance(COL.amber) > 0.35 ? '#111111' : '#FFFFFF');
   syncRoles();
   for (const k of ['post', 'grade', 'captions', 'shape', 'transition']) if (s[k]) Object.assign(STYLE[k], s[k]);
+  if (s.characters) STYLE.characters = s.characters;
   const f = s.fonts || {};
   if (f.display) F.disp = f.display; if (f.body) F.ui = f.body; if (f.mono) F.mono = f.mono;
 }
