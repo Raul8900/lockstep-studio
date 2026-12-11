@@ -311,6 +311,29 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
   - A beard starts at the jaw and the moustache is small, or the mouth can't be seen talking.
   - Frame from the flat figure itself (`fig.height('eyes')`, `flatPoint(fig, p, cam, 'hand.l')`):
     face closes about 1.35 m away at fov 30, and keep every hand and head inside the frame.
-- **Still weak:** the body in three-quarter and profile is the front drawing turned (lapels
-  narrow, nothing more), hands gripping props are approximate, and hair is a smooth helmet with
-  few strands. A side view of a coated figure is best avoided until that is better.
+- **Drawing lessons from nine review rounds** (an original young cast: three adults, three kids):
+  - **Face outline:** one smooth hull round the head blobs (many points, several smoothing passes),
+    never the blobs' own tangent edges, which show as corners on the jaw and cheek.
+  - **Features on a turned head** use a smaller yaw than the skull, so a three-quarter face never
+    slides off its own outline. The far eye stays (smaller, same shape, at least about two thirds
+    the near eye's width) and is clamped inside the outline; nothing skin-coloured is drawn over the
+    eyes after them.
+  - **The nose** in three-quarter is one short line from the bridge round the tip to the shadow side;
+    in profile it breaks the face's outline. Grow the profile line in with the turn rather than
+    fading it in, which leaves a ghost.
+  - **Back of the skull:** add a nape blob behind and below the crown, so the head is round in
+    profile and the hair tapers into the neck; a flat vertical edge reads as a box. Long front locks
+    sit a little behind the cheek in depth, so the profile shows the face, not a curtain.
+  - **Hands:** a palm with four short fingers side by side and a separate thumb, or a mitten with a
+    thumb at small sizes; a cup is held with the thumb in front and the fingertips just showing at
+    its far edge. Never a palm circle with splayed fingers, never a hand resting on the belly.
+  - **Arms and shoulders:** a raised arm lifts its shoulder; a long sleeve gets a darker rim where it
+    lies against the body, so arm and torso read as two shapes; a back collar sits behind the neck.
+  - **Feet:** the far foot is set a little higher up the floor and drawn the same shoe a step
+    darker, never wider or a different grey.
+  - **Weight:** give each person their own rest pose (a hip shift, one knee soft, arms unequal),
+    never the same symmetric A-pose; a dress skirt is drawn after the torso.
+- **Still weak** after nine rounds (a fresh reviewer still scores most stills 3 of 5): head shape
+  (a shield jaw rather than a round skull and chin), true profiles, hair as smooth bezier clumps
+  rather than blob outlines, arms as even tubes, and stiff bodies. Avoid side views and hands close
+  to camera until these pass.

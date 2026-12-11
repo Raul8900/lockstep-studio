@@ -1,0 +1,65 @@
+{
+ "about": "Zoe: a woman in her mid twenties, a honey-blonde high ponytail and swept fringe, a coral hoodie, charcoal joggers, white trainers",
+ "build": "f",
+ "height": 1.68,
+ "skin": "#f7d6c0",
+ "lips": "#de7f73",
+ "blush": 0.6,
+ "eyes": {
+  "iris": "#4f6f8f",
+  "lash": 1,
+  "size": 1.05
+ },
+ "brows": {
+  "color": "#8a6238",
+  "thick": 0.85,
+  "arch": 0.35
+ },
+ "hair": {
+  "style": "ponytail",
+  "color": "#c9995a",
+  "tieColor": "#e0665a"
+ },
+ "expression": {
+  "smile": 0.45
+ },
+ "outfit": {
+  "top": {
+   "type": "hoodie",
+   "color": "#ee7c6b"
+  },
+  "bottom": {
+   "type": "joggers",
+   "color": "#3a3c50"
+  },
+  "shoes": {
+   "color": "#f4f1ec",
+   "sole": "#d4ccc1",
+   "accent": "#ee7c6b",
+   "style": "trainer"
+  }
+ },
+ "pose": {
+  "tilt": -3,
+  "shift": -0.01,
+  "legs": {
+   "l": {
+    "x": -0.09,
+    "splay": 0.4
+   },
+   "r": {
+    "x": 0.035
+   }
+  },
+  "arms": {
+   "l": {
+    "a": 13,
+    "e": 14
+   },
+   "r": {
+    "a": 11,
+    "e": 8
+   }
+  }
+ }
+}

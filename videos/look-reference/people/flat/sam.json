@@ -1,0 +1,64 @@
+{
+ "about": "Sam: a man about thirty, a dark brown crop pushed up at the front, a navy bomber over a white tee, sand chinos, white trainers",
+ "build": "m",
+ "height": 1.8,
+ "skin": "#f2cbb0",
+ "lips": "#c97a6c",
+ "blush": 0.3,
+ "eyes": {
+  "iris": "#5a3f2c",
+  "lash": 0.35,
+  "size": 0.95
+ },
+ "brows": {
+  "color": "#2f221b",
+  "thick": 1.15,
+  "arch": 0.15
+ },
+ "hair": {
+  "style": "crop",
+  "color": "#3b2a21"
+ },
+ "expression": {
+  "smile": 0.3
+ },
+ "outfit": {
+  "top": {
+   "type": "jacket",
+   "color": "#2e4766",
+   "inner": "#f4f1ea",
+   "rib": "#223650"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#cbb595"
+  },
+  "shoes": {
+   "color": "#f2eee7",
+   "sole": "#d3cabe",
+   "style": "trainer"
+  }
+ },
+ "pose": {
+  "tilt": -2.5,
+  "shift": -0.008,
+  "legs": {
+   "l": {
+    "x": -0.095
+   },
+   "r": {
+    "x": 0.05
+   }
+  },
+  "arms": {
+   "l": {
+    "a": 12,
+    "e": 10
+   },
+   "r": {
+    "a": 11,
+    "e": 7
+   }
+  }
+ }
+}

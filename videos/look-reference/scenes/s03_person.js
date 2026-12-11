@@ -26,15 +26,15 @@
     arm: { r: { down: -0.7, out: 0.75, fwd: 0.3, elbow: 0.45, curl: 0.8, thumb: 0.8 },
            l: { down: 1, out: 0.3, fwd: 0.12, elbow: 0.25, curl: 0.3, palm: [0.3, -0.2, 1] } },
     leg: { l: { out: 0.02 }, r: { fwd: 0.05, out: 0.09, knee: 0.1, splay: 0.3 } } };
-  /* flat (style.json characters: 'flat'): Otis drawn in 2D by flat.js (people/flat/otis.json) and stood in
-     the same lit set as a cut-out; the 3D figure and hat are not built. Poses in flat.js's terms: the 'l' arm
-     is his right; the hat is in his right hand in both */
+  /* flat (style.json characters: 'flat'): the cast's presenter, Sam (people/flat/sam.json), drawn in 2D by
+     flat.js and stood in the same lit set as a cut-out, presenting the engraving on the board; the 3D figure
+     and hat are not built. Poses in flat.js's terms: the 'l' arm is his right, the 'r' arm points to the board */
   const FLAT = STYLE.characters === 'flat';
-  const REST_F = { shift: 0.015, tilt: 2, arms: { l: { a: 8, e: 6, hand: 'hat' }, r: { a: 6, e: 10 } },
-    legs: { l: { x: -0.07 }, r: { x: 0.08, splay: 0.3 } } };
-  const HERO_F = { shift: 0.02, tilt: 4, head: { roll: 4, pitch: -4 }, face: { smile: 0.5, brow: 0.6 },
-    arms: { l: { a: 100, e: -58, hand: 'hat' }, r: { a: 24, e: 22, hand: 'open', fan: 60 } },
-    legs: { l: { x: -0.09 }, r: { x: 0.08, splay: 0.35 } } };
+  const REST_F = { shift: 0.018, tilt: 6, arms: { l: { a: 13, e: 26 }, r: { a: 11, e: 7 } },
+    legs: { l: { x: -0.035 }, r: { x: 0.095, splay: 0.4 } } };
+  const HERO_F = { shift: -0.02, tilt: -3, head: { roll: -3, pitch: -2 }, face: { smile: 0.55, brow: 0.5 },
+    arms: { r: { a: 48, e: -72, hand: 'point' }, l: { a: 12, e: 12 } },
+    legs: { l: { x: -0.08, splay: 0.3 }, r: { x: 0.08 } } };
   let OF = null;
   let P, hat, board;
   const world = world3d(async (T, w) => {
@@ -48,7 +48,7 @@
     const fill = new T.DirectionalLight('#f3efe8', 0.7); fill.position.set(-1.5, 2.0, 6); w.scene.add(fill);
     /* a seamless sweep: the floor fades into the same colour the backdrop starts from */
     const sweep = new T.Color('#161b23'); rig.backdrop.material.uniforms.uBot.value.copy(sweep); w.scene.fog.color.copy(sweep);
-    if (FLAT) OF = (await flatPerson('otis')).say(flatSay('All safe, gentlemen', 8.05));
+    if (FLAT) OF = (await flatPerson('sam')).say(flatSay('This is the man who made lifts safe', 8.05));
     else P = await w.person('otis', { at: [0, 0, 0], turn: 0 });
     /* the top hat (an 1850s stovepipe, from the portrait's era): one turned profile, so the crown, its rounded
        top edge, the fillet into the brim and the brim's rolled lip read as one felt shape. The crown waists a
@@ -132,7 +132,7 @@
     const v = view3d(ctx, world, t, () => (k < 0 ? HERO : TURN[k]), { motion: 'still' });     // read when the frame is drawn: the face close is set by the world's frame
     if (FLAT && v && OF) {
       const cam = k < 0 ? HERO : TURN[k];
-      flatStage(ctx, v, [{ fig: OF, at: [0, 0], face: 0, look: k < 0 ? 0.4 : 0.05, pose: k < 0 ? HERO_F : REST_F, t, still: true }], { lookY: cam.to[1] });
+      flatStage(ctx, v, [{ fig: OF, at: [0, 0], face: 0, look: k < 0 ? 0.8 : 0.05, pose: k < 0 ? HERO_F : REST_F, t, still: true }], { lookY: cam.to[1] });
     }
   });
 });

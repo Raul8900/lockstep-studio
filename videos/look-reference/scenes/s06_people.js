@@ -30,7 +30,8 @@
       arm: { l: { down: 0.95, fwd: 0.1, out: 0.12, elbow: 0.7, curl: 0.55, palm: [-1, 0, -0.6] }, r: { elbow: 0.12, curl: 0.5, out: 0.08 } },
       leg: { l: { fwd: 0.05, out: 0.06, knee: 0.14, splay: 0.2 }, r: { out: 0.03 } } },
   ];
-  /* flat (style.json characters: 'flat'): the three drawn in 2D by flat.js (people/flat/person-x.json), stood
+  /* flat (style.json characters: 'flat'): three of the cast, Maya, Sam and Zoe, drawn in 2D by flat.js
+     (people/flat/<name>.json), stood
      in the same set as cut-outs. Heads turn to a world angle (look), so A and C watch B, who talks to A. In
      flat.js's terms the 'l' arm is the figure's right */
   const FLAT = STYLE.characters === 'flat';
@@ -38,11 +39,11 @@
   const FACE = [0.5, -0.3, -0.55];                                     // the flat bodies: B turned a little to A
   const POSE_F = [
     { shift: 0.02, tilt: 4, head: { roll: 5 }, face: { smile: 0.35 },
-      arms: { l: { a: 12, e: 128, hand: 'cup', w: -10, front: true }, r: { a: 8, e: 10 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
-    { shift: -0.015, tilt: -3, head: { roll: -3 }, face: { brow: 0.4 },
-      arms: { l: { a: 22, e: -82, hand: 'open', w: -20, fan: 18 }, r: { a: 8, e: 10 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
+      arms: { l: { a: 12, e: 128, hand: 'cup', w: -10, front: true }, r: { a: 12, e: 22 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
+    { shift: -0.015, tilt: -3, head: { roll: -3 }, face: { brow: 0.4, smile: 0.5 },
+      arms: { l: { a: 22, e: -48, hand: 'open', w: -12, fan: 55, front: true }, r: { a: 11, e: 8 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
     { shift: -0.02, tilt: -4, head: { roll: 6, pitch: -6 }, face: { smile: 1, squint: 0.4, brow: 0.3 },
-      arms: { l: { a: 14, e: 70, hand: 'relax', front: true }, r: { a: 10, e: 18, hand: 'pocket' } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
+      arms: { l: { a: 14, e: 70, hand: 'relax', front: true }, r: { a: 11, e: 9 } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
   ];
   const FIG = [];
   const flatOne = (i, t) => ({ fig: FIG[i], at: [AT[i][0], AT[i][1]], face: FACE[i], look: LOOK[i], pose: POSE_F[i], t, still: true });
@@ -60,7 +61,8 @@
     const sweep = new T.Color('#161b23'); rig.backdrop.material.uniforms.uBot.value.copy(sweep); w.scene.fog.color.copy(sweep);
     const names = ['person-a', 'person-b', 'person-c'];
     if (FLAT) {
-      for (let i = 0; i < 3; i++) FIG[i] = await flatPerson(names[i]);
+      const cast = ['maya', 'sam', 'zoe'];
+      for (let i = 0; i < 3; i++) FIG[i] = await flatPerson(cast[i]);
       FIG[1].say(flatSay('So the brake catches the rail', 18.45));
       return () => {
         for (let i = 0; i < 3; i++) {                                     // the close portraits, on each flat head
@@ -68,12 +70,13 @@
           SHOTS[3 + i] = { from: [AT[i][0] + Math.sin(a) * 1.35, e + 0.02, AT[i][1] + Math.cos(a) * 1.35], to: [AT[i][0], e - 0.09, AT[i][1]], fov: 30 };
         }
         SHOTS[1] = Object.assign({}, full(1), { to: [AT[1][0] - 0.22, 0.95, AT[1][1]] });   // room for his open hand
-        SHOTS[6] = { from: [0.1, 1.35, 6.5], to: [0.08, 1.12, -0.1], fov: 31 };   // the flat three are drawn a little wider: room at the edges
+        SHOTS[6] = { from: [0.1, 1.2, 5.8], to: [0.08, 0.98, -0.1], fov: 30 };   // the three filling the frame, a little room at the edges
         const eb = FIG[1].height('eyes');                                 // B mid-sentence: his face and his open hand
-        SHOTS[7] = { from: [AT[1][0] - 0.35, eb - 0.15, AT[1][1] + 2.2], to: [AT[1][0] - 0.2, eb - 0.3, AT[1][1]], fov: 32 };
+        SHOTS[7] = { from: [AT[1][0] - 0.3, eb - 0.15, AT[1][1] + 2.4], to: [AT[1][0] - 0.12, eb - 0.28, AT[1][1]], fov: 32 };
         const g = { from: [AT[0][0] + 0.45, 1.3, AT[0][1] + 0.7], to: [AT[0][0], 1.1, AT[0][1]] };   // A's cup, framed on her hand
         const c = flatPoint(FIG[0], flatOne(0, 19.25), g, 'hand.l');
-        SHOTS[8] = { from: [c[0] + 0.2, c[1] + 0.18, c[2] + 1.0], to: [c[0] + 0.03, c[1] + 0.06, c[2]], fov: 26 };
+        const ea = FIG[0].height('eyes'), my = c[1] * 0.4 + ea * 0.6;          // her cup and her whole face together
+        SHOTS[8] = { from: [c[0] + 0.1, my + 0.06, c[2] + 1.9], to: [c[0] - 0.02, my, c[2]], fov: 28 };
       };
     }
     for (let i = 0; i < 3; i++) {
