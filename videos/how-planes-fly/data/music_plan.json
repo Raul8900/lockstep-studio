@@ -1,0 +1,142 @@
+{
+ "palette": "wonder",
+ "key": "A minor",
+ "bpm": 87.0,
+ "motif": {
+  "steps": [
+   0,
+   2,
+   4,
+   2
+  ],
+  "beats": [
+   0.0,
+   1.0,
+   1.5,
+   2.5
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 7.03,
+   "mood": "drone",
+   "bpm": 85.3,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "i",
+    "bVI"
+   ]
+  },
+  {
+   "id": "myth",
+   "t0": 7.03,
+   "t1": 12.847,
+   "mood": "light",
+   "bpm": 82.5,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "bVII"
+   ]
+  },
+  {
+   "id": "race",
+   "t0": 12.847,
+   "t1": 17.46,
+   "mood": "mystery",
+   "bpm": 91.0,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "bVI"
+   ]
+  },
+  {
+   "id": "numbers",
+   "t0": 17.46,
+   "t1": 25.09,
+   "mood": "tense",
+   "bpm": 86.5,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "bII",
+    "i"
+   ]
+  },
+  {
+   "id": "turning",
+   "t0": 25.09,
+   "t1": 30.784,
+   "mood": "mechanical",
+   "bpm": 84.3,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "i"
+   ]
+  },
+  {
+   "id": "pressure",
+   "t0": 30.784,
+   "t1": 37.461,
+   "mood": "wonder",
+   "bpm": 89.9,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "bVI",
+    "bIII"
+   ]
+  },
+  {
+   "id": "faster",
+   "t0": 37.461,
+   "t1": 42.615,
+   "mood": "build",
+   "bpm": 81.5,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "iv",
+    "bVI"
+   ]
+  },
+  {
+   "id": "push",
+   "t0": 42.615,
+   "t1": 51.193,
+   "mood": "bright",
+   "bpm": 83.9,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "bVI",
+    "bIII",
+    "bVII"
+   ]
+  },
+  {
+   "id": "loop",
+   "t0": 51.193,
+   "t1": 55.008,
+   "mood": "finale",
+   "bpm": 94.4,
+   "key": "A minor",
+   "palette": "wonder",
+   "chords": [
+    "bVI",
+    "I"
+   ]
+  }
+ ]
+}

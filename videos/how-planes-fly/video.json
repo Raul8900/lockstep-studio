@@ -1,0 +1,18 @@
+{
+  "title": "The textbook answer for how planes fly is wrong",
+  "output": "how_planes_fly_vertical",
+  "max_seconds": 75,
+  "music": { "palette": "wonder", "key": "auto", "bpm": 87, "seed": 0, "rel_db": -15 },
+  "chapters": [
+    { "id": "hook",     "name": "THE SMOKE",    "mood": "drone" },
+    { "id": "myth",     "name": "THE MYTH",     "mood": "light" },
+    { "id": "race",     "name": "THE RACE",     "mood": "mystery" },
+    { "id": "numbers",  "name": "THE NUMBERS",  "mood": "tense" },
+    { "id": "turning",  "name": "TURNING",      "mood": "mechanical" },
+    { "id": "pressure", "name": "PRESSURE",     "mood": "wonder" },
+    { "id": "faster",   "name": "THE WINNER",   "mood": "build" },
+    { "id": "push",     "name": "THE PUSH",     "mood": "bright" },
+    { "id": "loop",     "name": "LOOP",         "mood": "finale" }
+  ],
+  "lint": { "ignore": [ { "rule": "hex-colour", "file": "components.js", "why": "real materials of the tunnel, chalkboard, aircraft and apron; overlays use roles" } ] }
+}

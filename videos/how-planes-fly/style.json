@@ -1,0 +1,10 @@
+{
+  "name": "wind-tunnel-dark",
+  "about": "A dark graphite-blue wind tunnel where smoke and pressure glow; the top pulse amber, the bottom pulse cyan; matt wing; white captions with amber key words.",
+  "palette": { "accent": "#FFB547", "data": "#5FD4FF", "subject": "#6F9BFF", "alert": "#FF6A55", "good": "#7CE0A0", "ink": "#F4F1EA" },
+  "grade": { "contrast": 1.06, "saturate": 1.0, "brightness": 1.0 },
+  "captions": { "key": "#FFB547", "size": 72 },
+  "fonts": { "display": "Inter Display" },
+  "post": { "bloom": 0.16, "vignette": 0.5 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

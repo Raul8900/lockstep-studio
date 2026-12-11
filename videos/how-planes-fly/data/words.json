@@ -1,0 +1,1330 @@
+[
+{
+"w": "In",
+"t0": 0.245,
+"t1": 0.345,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "twenty",
+"t0": 0.395,
+"t1": 0.645,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "twelve,",
+"t0": 0.695,
+"t1": 1.245,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "a",
+"t0": 1.37,
+"t1": 1.42,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "Cambridge",
+"t0": 1.495,
+"t1": 1.97,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "engineer",
+"t0": 1.995,
+"t1": 2.445,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "showed",
+"t0": 2.52,
+"t1": 2.77,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "smoke",
+"t0": 2.845,
+"t1": 3.17,
+"beat": "hook",
+"take": 0,
+"cls": "k"
+},
+{
+"w": "flowing",
+"t0": 3.245,
+"t1": 3.545,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "over",
+"t0": 3.57,
+"t1": 3.745,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "a",
+"t0": 3.77,
+"t1": 3.82,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "wing,",
+"t0": 3.87,
+"t1": 4.395,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "and",
+"t0": 4.52,
+"t1": 4.595,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "broke",
+"t0": 4.645,
+"t1": 4.845,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "the",
+"t0": 4.87,
+"t1": 4.97,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "answer",
+"t0": 5.02,
+"t1": 5.37,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "most",
+"t0": 5.445,
+"t1": 5.645,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "of",
+"t0": 5.67,
+"t1": 5.72,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "us",
+"t0": 5.745,
+"t1": 5.92,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "learned",
+"t0": 5.995,
+"t1": 6.245,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "in",
+"t0": 6.295,
+"t1": 6.395,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "school.",
+"t0": 6.445,
+"t1": 7.045,
+"beat": "hook",
+"take": 0,
+"cls": "k"
+},
+{
+"w": "It",
+"t0": 7.53,
+"t1": 7.655,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "says",
+"t0": 7.705,
+"t1": 7.955,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "air",
+"t0": 8.03,
+"t1": 8.23,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "over",
+"t0": 8.28,
+"t1": 8.455,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 8.48,
+"t1": 8.53,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "curved",
+"t0": 8.58,
+"t1": 8.855,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "top",
+"t0": 8.905,
+"t1": 9.18,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "has",
+"t0": 9.205,
+"t1": 9.355,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "farther",
+"t0": 9.405,
+"t1": 9.68,
+"beat": "myth",
+"take": 1,
+"cls": "k"
+},
+{
+"w": "to",
+"t0": 9.73,
+"t1": 9.78,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "go,",
+"t0": 9.83,
+"t1": 10.28,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "so",
+"t0": 10.455,
+"t1": 10.58,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "it",
+"t0": 10.63,
+"t1": 10.68,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "hurries",
+"t0": 10.73,
+"t1": 11.055,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "to",
+"t0": 11.105,
+"t1": 11.155,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "meet",
+"t0": 11.205,
+"t1": 11.355,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 11.38,
+"t1": 11.455,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "air",
+"t0": 11.53,
+"t1": 11.73,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "below",
+"t0": 11.78,
+"t1": 12.08,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "at",
+"t0": 12.105,
+"t1": 12.155,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 12.18,
+"t1": 12.23,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "back.",
+"t0": 12.28,
+"t1": 12.805,
+"beat": "myth",
+"take": 1,
+"cls": null
+},
+{
+"w": "But",
+"t0": 13.3466,
+"t1": 13.4466,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "the",
+"t0": 13.4716,
+"t1": 13.5466,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "smoke",
+"t0": 13.6216,
+"t1": 13.8716,
+"beat": "race",
+"take": 2,
+"cls": "k"
+},
+{
+"w": "on",
+"t0": 13.8966,
+"t1": 14.0216,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "top",
+"t0": 14.0716,
+"t1": 14.2966,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "doesn't",
+"t0": 14.3466,
+"t1": 14.5716,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "wait.",
+"t0": 14.6216,
+"t1": 15.0716,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "It",
+"t0": 15.3216,
+"t1": 15.4216,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "reaches",
+"t0": 15.4716,
+"t1": 15.7716,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "the",
+"t0": 15.7966,
+"t1": 15.8466,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "back",
+"t0": 15.8966,
+"t1": 16.1216,
+"beat": "race",
+"take": 2,
+"cls": null
+},
+{
+"w": "first.",
+"t0": 16.1716,
+"t1": 16.7216,
+"beat": "race",
+"take": 2,
+"cls": "k"
+},
+{
+"w": "And",
+"t0": 17.96,
+"t1": 18.06,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "a",
+"t0": 18.085,
+"t1": 18.11,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "Cessna's",
+"t0": 18.16,
+"t1": 18.535,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "wing",
+"t0": 18.61,
+"t1": 18.91,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "is",
+"t0": 18.96,
+"t1": 19.06,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "barely",
+"t0": 19.135,
+"t1": 19.435,
+"beat": "numbers",
+"take": 3,
+"cls": "k"
+},
+{
+"w": "longer",
+"t0": 19.485,
+"t1": 19.735,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "on",
+"t0": 19.76,
+"t1": 19.835,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "top.",
+"t0": 19.885,
+"t1": 20.385,
+"beat": "numbers",
+"take": 3,
+"cls": null
+},
+{
+"w": "By",
+"t0": 20.82,
+"t1": 20.97,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "that",
+"t0": 21.02,
+"t1": 21.17,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "rule,",
+"t0": 21.22,
+"t1": 21.645,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "it",
+"t0": 21.77,
+"t1": 21.82,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "would",
+"t0": 21.845,
+"t1": 21.92,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "need",
+"t0": 21.97,
+"t1": 22.145,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "seven",
+"t0": 22.22,
+"t1": 22.495,
+"beat": "numbers",
+"take": 4,
+"cls": "k"
+},
+{
+"w": "hundred",
+"t0": 22.545,
+"t1": 22.745,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "kilometres",
+"t0": 22.795,
+"t1": 23.345,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "an",
+"t0": 23.395,
+"t1": 23.47,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "hour",
+"t0": 23.545,
+"t1": 23.82,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "just",
+"t0": 23.895,
+"t1": 24.12,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "to",
+"t0": 24.145,
+"t1": 24.195,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "stay",
+"t0": 24.245,
+"t1": 24.47,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "up.",
+"t0": 24.52,
+"t1": 24.945,
+"beat": "numbers",
+"take": 4,
+"cls": null
+},
+{
+"w": "What",
+"t0": 25.5905,
+"t1": 25.7405,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "really",
+"t0": 25.7905,
+"t1": 26.0155,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "holds",
+"t0": 26.0655,
+"t1": 26.2905,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "it",
+"t0": 26.3155,
+"t1": 26.3655,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "up:",
+"t0": 26.3905,
+"t1": 26.8155,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "the",
+"t0": 27.0155,
+"t1": 27.0905,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "wing",
+"t0": 27.1655,
+"t1": 27.3405,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "is",
+"t0": 27.3905,
+"t1": 27.4905,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "tilted",
+"t0": 27.5655,
+"t1": 27.9905,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "and",
+"t0": 28.0405,
+"t1": 28.1155,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "curved,",
+"t0": 28.1905,
+"t1": 28.7155,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "so",
+"t0": 28.8405,
+"t1": 28.9405,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "it",
+"t0": 28.9655,
+"t1": 29.0155,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "bends",
+"t0": 29.0655,
+"t1": 29.3155,
+"beat": "turning",
+"take": 5,
+"cls": "k"
+},
+{
+"w": "the",
+"t0": 29.3405,
+"t1": 29.4405,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "air",
+"t0": 29.4905,
+"t1": 29.6405,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "downward.",
+"t0": 29.6905,
+"t1": 30.4155,
+"beat": "turning",
+"take": 5,
+"cls": null
+},
+{
+"w": "Air",
+"t0": 31.2843,
+"t1": 31.4593,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "only",
+"t0": 31.5093,
+"t1": 31.7593,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "follows",
+"t0": 31.8093,
+"t1": 32.1593,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "that",
+"t0": 32.2093,
+"t1": 32.3593,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "curve",
+"t0": 32.4093,
+"t1": 32.9093,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "if",
+"t0": 33.0093,
+"t1": 33.0843,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 33.1093,
+"t1": 33.1593,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "pressure",
+"t0": 33.2093,
+"t1": 33.5093,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "on",
+"t0": 33.5343,
+"t1": 33.6343,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "top",
+"t0": 33.6843,
+"t1": 33.9093,
+"beat": "pressure",
+"take": 6,
+"cls": null
+},
+{
+"w": "drops.",
+"t0": 33.9593,
+"t1": 34.6343,
+"beat": "pressure",
+"take": 6,
+"cls": "k"
+},
+{
+"w": "Less",
+"t0": 35.1598,
+"t1": 35.3348,
+"beat": "pressure",
+"take": 7,
+"cls": "k"
+},
+{
+"w": "pressure",
+"t0": 35.3848,
+"t1": 35.6848,
+"beat": "pressure",
+"take": 7,
+"cls": null
+},
+{
+"w": "above,",
+"t0": 35.7098,
+"t1": 36.0598,
+"beat": "pressure",
+"take": 7,
+"cls": null
+},
+{
+"w": "more",
+"t0": 36.1348,
+"t1": 36.2848,
+"beat": "pressure",
+"take": 7,
+"cls": null
+},
+{
+"w": "below.",
+"t0": 36.3098,
+"t1": 36.9098,
+"beat": "pressure",
+"take": 7,
+"cls": null
+},
+{
+"w": "That",
+"t0": 37.9608,
+"t1": 38.0858,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "low",
+"t0": 38.1358,
+"t1": 38.3108,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "pressure",
+"t0": 38.3608,
+"t1": 38.7608,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "also",
+"t0": 38.8358,
+"t1": 39.1358,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "pulls",
+"t0": 39.1858,
+"t1": 39.4608,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "the",
+"t0": 39.4858,
+"t1": 39.5358,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "top",
+"t0": 39.5858,
+"t1": 39.8108,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "air",
+"t0": 39.8608,
+"t1": 40.0108,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "faster.",
+"t0": 40.0608,
+"t1": 40.8108,
+"beat": "faster",
+"take": 8,
+"cls": "k"
+},
+{
+"w": "That's",
+"t0": 41.0108,
+"t1": 41.2608,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "why",
+"t0": 41.3108,
+"t1": 41.4358,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "it",
+"t0": 41.4608,
+"t1": 41.5108,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "wins",
+"t0": 41.5608,
+"t1": 41.7858,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "the",
+"t0": 41.8108,
+"t1": 41.8608,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "race.",
+"t0": 41.9108,
+"t1": 42.5108,
+"beat": "faster",
+"take": 8,
+"cls": null
+},
+{
+"w": "Push",
+"t0": 43.1154,
+"t1": 43.3154,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "air",
+"t0": 43.3654,
+"t1": 43.5154,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "down,",
+"t0": 43.5654,
+"t1": 43.9654,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "and",
+"t0": 44.0654,
+"t1": 44.1404,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "the",
+"t0": 44.1654,
+"t1": 44.2404,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "air",
+"t0": 44.3154,
+"t1": 44.4904,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "pushes",
+"t0": 44.5404,
+"t1": 44.8154,
+"beat": "push",
+"take": 9,
+"cls": "k"
+},
+{
+"w": "the",
+"t0": 44.8404,
+"t1": 44.8904,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "wing",
+"t0": 44.9404,
+"t1": 45.0654,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "up.",
+"t0": 45.0904,
+"t1": 45.4904,
+"beat": "push",
+"take": 9,
+"cls": null
+},
+{
+"w": "On",
+"t0": 45.9783,
+"t1": 46.0782,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "an",
+"t0": 46.1033,
+"t1": 46.1532,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "A",
+"t0": 46.1782,
+"t1": 46.2283,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "three-eighty",
+"t0": 46.3282,
+"t1": 46.7782,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "at",
+"t0": 46.8282,
+"t1": 46.8783,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "takeoff,",
+"t0": 46.9282,
+"t1": 47.6782,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "that's",
+"t0": 47.8032,
+"t1": 48.0033,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "six",
+"t0": 48.0782,
+"t1": 48.2533,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "hundred",
+"t0": 48.3032,
+"t1": 48.6033,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "and",
+"t0": 48.6283,
+"t1": 48.7032,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "eighty",
+"t0": 48.7533,
+"t1": 48.9783,
+"beat": "push",
+"take": 10,
+"cls": "k"
+},
+{
+"w": "kilograms",
+"t0": 49.0282,
+"t1": 49.5282,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "on",
+"t0": 49.5532,
+"t1": 49.6532,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "every",
+"t0": 49.7283,
+"t1": 49.9783,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "square",
+"t0": 50.0282,
+"t1": 50.3032,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "metre.",
+"t0": 50.3533,
+"t1": 50.9032,
+"beat": "push",
+"take": 10,
+"cls": null
+},
+{
+"w": "So",
+"t0": 51.6927,
+"t1": 51.7927,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "when",
+"t0": 51.8177,
+"t1": 51.9427,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "someone",
+"t0": 51.9927,
+"t1": 52.2427,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "says",
+"t0": 52.2927,
+"t1": 52.4927,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "the",
+"t0": 52.5177,
+"t1": 52.6177,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "air",
+"t0": 52.6927,
+"t1": 52.8927,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "has",
+"t0": 52.9427,
+"t1": 53.0927,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "to",
+"t0": 53.1427,
+"t1": 53.1927,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "catch",
+"t0": 53.2427,
+"t1": 53.4677,
+"beat": "loop",
+"take": 11,
+"cls": "k"
+},
+{
+"w": "up,",
+"t0": 53.4927,
+"t1": 53.8177,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "remember",
+"t0": 53.9427,
+"t1": 54.2677,
+"beat": "loop",
+"take": 11,
+"cls": null
+},
+{
+"w": "that",
+"t0": 54.3177,
+"t1": 54.7677,
+"beat": "loop",
+"take": 11,
+"cls": null
+}
+]

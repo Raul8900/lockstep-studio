@@ -1,0 +1,820 @@
+{
+ "total": 1650,
+ "dur": 55.008,
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "style": {
+  "name": "wind-tunnel-dark",
+  "mode": "dark",
+  "fonts": {
+   "disp": "Inter Display",
+   "ui": "Inter",
+   "mono": "JetBrains Mono"
+  },
+  "grade": {
+   "contrast": 1.06,
+   "saturate": 1,
+   "brightness": 1,
+   "sepia": 0,
+   "tint": null,
+   "tintAmount": 0
+  },
+  "post": {
+   "bloom": 0.16,
+   "vignette": 0.5,
+   "scrim": 0.3,
+   "scrimColor": "#000000",
+   "dither": 0.01
+  },
+  "palette": {
+   "bg": "#0B0D12",
+   "ink": "#F4F1EA",
+   "subject": "#6F9BFF",
+   "accent": "#FFB547",
+   "data": "#5FD4FF",
+   "alert": "#FF6A55",
+   "good": "#7CE0A0"
+  },
+  "captions": {
+   "size": 72,
+   "weight": 800,
+   "family": "Inter Display",
+   "y": 1265,
+   "lineH": 80,
+   "maxW": 820,
+   "highlight": "color",
+   "case": "none",
+   "key": "#FFB547"
+  },
+  "transition": {
+   "duration": 0.3,
+   "default": "cut"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "name": "THE SMOKE",
+   "t0": 0,
+   "t1": 7.03,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "myth",
+   "name": "THE MYTH",
+   "t0": 7.03,
+   "t1": 12.847,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "race",
+   "name": "THE RACE",
+   "t0": 12.847,
+   "t1": 17.46,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "numbers",
+   "name": "THE NUMBERS",
+   "t0": 17.46,
+   "t1": 25.09,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "turning",
+   "name": "TURNING",
+   "t0": 25.09,
+   "t1": 30.784,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "pressure",
+   "name": "PRESSURE",
+   "t0": 30.784,
+   "t1": 37.461,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "faster",
+   "name": "THE WINNER",
+   "t0": 37.461,
+   "t1": 42.615,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "push",
+   "name": "THE PUSH",
+   "t0": 42.615,
+   "t1": 51.193,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "loop",
+   "name": "LOOP",
+   "t0": 51.193,
+   "t1": 55.008,
+   "trans": {
+    "type": "cut"
+   }
+  }
+ ],
+ "media": [],
+ "worlds": 4,
+ "sfx": [
+  {
+   "t": 0,
+   "type": "swell",
+   "gain": 0.45
+  },
+  {
+   "t": 2.645,
+   "type": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "t": 6.445,
+   "type": "tick",
+   "gain": 0.5
+  },
+  {
+   "t": 7.53,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 8.58,
+   "type": "tick",
+   "gain": 0.35
+  },
+  {
+   "t": 11.405,
+   "type": "chime",
+   "gain": 0.45
+  },
+  {
+   "t": 13.347,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 16.172,
+   "type": "impact",
+   "gain": 0.7
+  },
+  {
+   "t": 16.472,
+   "type": "riser",
+   "gain": 0.25
+  },
+  {
+   "t": 17.76,
+   "type": "whoosh",
+   "gain": 0.25
+  },
+  {
+   "t": 19.135,
+   "type": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 20.97,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 22.22,
+   "type": "riser",
+   "gain": 0.5
+  },
+  {
+   "t": 24.145,
+   "type": "impact",
+   "gain": 0.6
+  },
+  {
+   "t": 25.59,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 27.566,
+   "type": "tick",
+   "gain": 0.4
+  },
+  {
+   "t": 29.066,
+   "type": "swell",
+   "gain": 0.4
+  },
+  {
+   "t": 33.959,
+   "type": "swell",
+   "gain": 0.5
+  },
+  {
+   "t": 35.16,
+   "type": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 36.135,
+   "type": "tick",
+   "gain": 0.45
+  },
+  {
+   "t": 36.61,
+   "type": "riser",
+   "gain": 0.35
+  },
+  {
+   "t": 37.21,
+   "type": "impact",
+   "gain": 0.55
+  },
+  {
+   "t": 39.186,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 41.561,
+   "type": "chime",
+   "gain": 0.55
+  },
+  {
+   "t": 43.565,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 45.09,
+   "type": "impact",
+   "gain": 0.55
+  },
+  {
+   "t": 46.028,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 47.878,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 48.078,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 48.278,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 48.478,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 48.678,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 48.878,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 49.078,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 49.278,
+   "type": "tick",
+   "gain": 0.3
+  },
+  {
+   "t": 49.728,
+   "type": "tick",
+   "gain": 0.4
+  },
+  {
+   "t": 51.693,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 53.243,
+   "type": "tick",
+   "gain": 0.4
+  }
+ ],
+ "caps": [
+  {
+   "text": "In twenty twelve,",
+   "show0": 0.185,
+   "show1": 1.31,
+   "t0": 0.245,
+   "t1": 1.245,
+   "lines": 1,
+   "width": 611.79609375
+  },
+  {
+   "text": "a Cambridge engineer",
+   "show0": 1.31,
+   "show1": 2.46,
+   "t0": 1.37,
+   "t1": 2.445,
+   "lines": 1,
+   "width": 792.99140625
+  },
+  {
+   "text": "showed smoke",
+   "show0": 2.46,
+   "show1": 3.185,
+   "t0": 2.52,
+   "t1": 3.17,
+   "lines": 1,
+   "width": 531.952734375
+  },
+  {
+   "text": "flowing over a wing,",
+   "show0": 3.185,
+   "show1": 4.46,
+   "t0": 3.245,
+   "t1": 4.395,
+   "lines": 1,
+   "width": 722.928515625
+  },
+  {
+   "text": "and broke the answer",
+   "show0": 4.46,
+   "show1": 5.385000000000001,
+   "t0": 4.52,
+   "t1": 5.37,
+   "lines": 1,
+   "width": 796.440234375
+  },
+  {
+   "text": "most of us learned",
+   "show0": 5.385000000000001,
+   "show1": 6.235,
+   "t0": 5.445,
+   "t1": 6.245,
+   "lines": 1,
+   "width": 695.682421875
+  },
+  {
+   "text": "in school.",
+   "show0": 6.235,
+   "show1": 7.470000000000001,
+   "t0": 6.295,
+   "t1": 7.045,
+   "lines": 1,
+   "width": 325.339453125
+  },
+  {
+   "text": "It says air over",
+   "show0": 7.470000000000001,
+   "show1": 8.42,
+   "t0": 7.53,
+   "t1": 8.455,
+   "lines": 1,
+   "width": 552.174609375
+  },
+  {
+   "text": "the curved top",
+   "show0": 8.42,
+   "show1": 9.145,
+   "t0": 8.48,
+   "t1": 9.18,
+   "lines": 1,
+   "width": 537.89765625
+  },
+  {
+   "text": "has farther to go,",
+   "show0": 9.145,
+   "show1": 10.395,
+   "t0": 9.205,
+   "t1": 10.28,
+   "lines": 1,
+   "width": 626.846484375
+  },
+  {
+   "text": "so it hurries",
+   "show0": 10.395,
+   "show1": 11.045,
+   "t0": 10.455,
+   "t1": 11.055,
+   "lines": 1,
+   "width": 444.2765625
+  },
+  {
+   "text": "to meet the air below",
+   "show0": 11.045,
+   "show1": 12.045,
+   "t0": 11.105,
+   "t1": 12.08,
+   "lines": 1,
+   "width": 797.3578125
+  },
+  {
+   "text": "at the back.",
+   "show0": 12.045,
+   "show1": 13.2866,
+   "t0": 12.105,
+   "t1": 12.805,
+   "lines": 1,
+   "width": 420.96796875
+  },
+  {
+   "text": "But the smoke",
+   "show0": 13.2866,
+   "show1": 13.836599999999999,
+   "t0": 13.3466,
+   "t1": 13.8716,
+   "lines": 1,
+   "width": 529.565625
+  },
+  {
+   "text": "on top doesn't wait.",
+   "show0": 13.836599999999999,
+   "show1": 15.2616,
+   "t0": 13.8966,
+   "t1": 15.0716,
+   "lines": 1,
+   "width": 712.487109375
+  },
+  {
+   "text": "It reaches the back",
+   "show0": 15.2616,
+   "show1": 16.111600000000003,
+   "t0": 15.3216,
+   "t1": 16.1216,
+   "lines": 1,
+   "width": 710.799609375
+  },
+  {
+   "text": "first.",
+   "show0": 16.111600000000003,
+   "show1": 17.0616,
+   "t0": 16.1716,
+   "t1": 16.7216,
+   "lines": 1,
+   "width": 143.47265625
+  },
+  {
+   "text": "And a Cessna's wing",
+   "show0": 17.900000000000002,
+   "show1": 18.900000000000002,
+   "t0": 17.96,
+   "t1": 18.91,
+   "lines": 1,
+   "width": 766.065234375
+  },
+  {
+   "text": "is barely longer",
+   "show0": 18.900000000000002,
+   "show1": 19.700000000000003,
+   "t0": 18.96,
+   "t1": 19.735,
+   "lines": 1,
+   "width": 563.28046875
+  },
+  {
+   "text": "on top.",
+   "show0": 19.700000000000003,
+   "show1": 20.76,
+   "t0": 19.76,
+   "t1": 20.385,
+   "lines": 1,
+   "width": 236.464453125
+  },
+  {
+   "text": "By that rule,",
+   "show0": 20.76,
+   "show1": 21.71,
+   "t0": 20.82,
+   "t1": 21.645,
+   "lines": 1,
+   "width": 431.86640625
+  },
+  {
+   "text": "it would need",
+   "show0": 21.71,
+   "show1": 22.16,
+   "t0": 21.77,
+   "t1": 22.145,
+   "lines": 1,
+   "width": 497.88984375
+  },
+  {
+   "text": "seven hundred",
+   "show0": 22.16,
+   "show1": 22.735000000000003,
+   "t0": 22.22,
+   "t1": 22.745,
+   "lines": 1,
+   "width": 526.151953125
+  },
+  {
+   "text": "kilometres an hour",
+   "show0": 22.735000000000003,
+   "show1": 23.835,
+   "t0": 22.795,
+   "t1": 23.82,
+   "lines": 1,
+   "width": 677.39765625
+  },
+  {
+   "text": "just to stay up.",
+   "show0": 23.835,
+   "show1": 25.285,
+   "t0": 23.895,
+   "t1": 24.945,
+   "lines": 1,
+   "width": 544.334765625
+  },
+  {
+   "text": "What really",
+   "show0": 25.5305,
+   "show1": 26.0055,
+   "t0": 25.5905,
+   "t1": 26.0155,
+   "lines": 1,
+   "width": 411.753515625
+  },
+  {
+   "text": "holds it up:",
+   "show0": 26.0055,
+   "show1": 26.9555,
+   "t0": 26.0655,
+   "t1": 26.8155,
+   "lines": 1,
+   "width": 394.284375
+  },
+  {
+   "text": "the wing is tilted",
+   "show0": 26.9555,
+   "show1": 27.980500000000003,
+   "t0": 27.0155,
+   "t1": 27.9905,
+   "lines": 1,
+   "width": 624.420703125
+  },
+  {
+   "text": "and curved,",
+   "show0": 27.980500000000003,
+   "show1": 28.7805,
+   "t0": 28.0405,
+   "t1": 28.7155,
+   "lines": 1,
+   "width": 402.858984375
+  },
+  {
+   "text": "so it bends",
+   "show0": 28.7805,
+   "show1": 29.2805,
+   "t0": 28.8405,
+   "t1": 29.3155,
+   "lines": 1,
+   "width": 412.10859375
+  },
+  {
+   "text": "the air downward.",
+   "show0": 29.2805,
+   "show1": 30.7555,
+   "t0": 29.3405,
+   "t1": 30.4155,
+   "lines": 1,
+   "width": 635.6671875
+  },
+  {
+   "text": "Air only follows",
+   "show0": 31.224300000000003,
+   "show1": 32.1493,
+   "t0": 31.2843,
+   "t1": 32.1593,
+   "lines": 1,
+   "width": 568.659375
+  },
+  {
+   "text": "that curve",
+   "show0": 32.1493,
+   "show1": 32.9493,
+   "t0": 32.2093,
+   "t1": 32.9093,
+   "lines": 1,
+   "width": 371.358984375
+  },
+  {
+   "text": "if the pressure",
+   "show0": 32.9493,
+   "show1": 33.4743,
+   "t0": 33.0093,
+   "t1": 33.5093,
+   "lines": 1,
+   "width": 535.50703125
+  },
+  {
+   "text": "on top drops.",
+   "show0": 33.4743,
+   "show1": 35.099799999999995,
+   "t0": 33.5343,
+   "t1": 34.6343,
+   "lines": 1,
+   "width": 470.04609375
+  },
+  {
+   "text": "Less pressure above,",
+   "show0": 35.099799999999995,
+   "show1": 36.074799999999996,
+   "t0": 35.1598,
+   "t1": 36.0598,
+   "lines": 1,
+   "width": 742.22578125
+  },
+  {
+   "text": "more below.",
+   "show0": 36.074799999999996,
+   "show1": 37.2498,
+   "t0": 36.1348,
+   "t1": 36.9098,
+   "lines": 1,
+   "width": 419.698828125
+  },
+  {
+   "text": "That low pressure",
+   "show0": 37.9008,
+   "show1": 38.7758,
+   "t0": 37.9608,
+   "t1": 38.7608,
+   "lines": 1,
+   "width": 655.81171875
+  },
+  {
+   "text": "also pulls",
+   "show0": 38.7758,
+   "show1": 39.425799999999995,
+   "t0": 38.8358,
+   "t1": 39.4608,
+   "lines": 1,
+   "width": 340.878515625
+  },
+  {
+   "text": "the top air faster.",
+   "show0": 39.425799999999995,
+   "show1": 40.9508,
+   "t0": 39.4858,
+   "t1": 40.8108,
+   "lines": 1,
+   "width": 627.830859375
+  },
+  {
+   "text": "That's why",
+   "show0": 40.9508,
+   "show1": 41.4008,
+   "t0": 41.0108,
+   "t1": 41.4358,
+   "lines": 1,
+   "width": 395.757421875
+  },
+  {
+   "text": "it wins the race.",
+   "show0": 41.4008,
+   "show1": 43.0554,
+   "t0": 41.4608,
+   "t1": 42.5108,
+   "lines": 1,
+   "width": 580.862109375
+  },
+  {
+   "text": "Push air down,",
+   "show0": 43.0554,
+   "show1": 44.005399999999995,
+   "t0": 43.1154,
+   "t1": 43.9654,
+   "lines": 1,
+   "width": 521.3390625
+  },
+  {
+   "text": "and the air pushes",
+   "show0": 44.005399999999995,
+   "show1": 44.7804,
+   "t0": 44.0654,
+   "t1": 44.8154,
+   "lines": 1,
+   "width": 685.979296875
+  },
+  {
+   "text": "the wing up.",
+   "show0": 44.7804,
+   "show1": 45.918299999999995,
+   "t0": 44.8404,
+   "t1": 45.4904,
+   "lines": 1,
+   "width": 438.8625
+  },
+  {
+   "text": "On an A three-eighty",
+   "show0": 45.918299999999995,
+   "show1": 46.7682,
+   "t0": 45.9783,
+   "t1": 46.7782,
+   "lines": 1,
+   "width": 774.924609375
+  },
+  {
+   "text": "at takeoff,",
+   "show0": 46.7682,
+   "show1": 47.743199999999995,
+   "t0": 46.8282,
+   "t1": 47.6782,
+   "lines": 1,
+   "width": 350.476171875
+  },
+  {
+   "text": "that's six hundred",
+   "show0": 47.743199999999995,
+   "show1": 48.5683,
+   "t0": 47.8032,
+   "t1": 48.6033,
+   "lines": 1,
+   "width": 653.98359375
+  },
+  {
+   "text": "and eighty kilograms",
+   "show0": 48.5683,
+   "show1": 49.493199999999995,
+   "t0": 48.6283,
+   "t1": 49.5282,
+   "lines": 1,
+   "width": 756.14765625
+  },
+  {
+   "text": "on every square metre.",
+   "show0": 49.493199999999995,
+   "show1": 51.2432,
+   "t0": 49.5532,
+   "t1": 50.9032,
+   "lines": 2,
+   "width": 475.843359375
+  },
+  {
+   "text": "So when someone says",
+   "show0": 51.6327,
+   "show1": 52.457699999999996,
+   "t0": 51.6927,
+   "t1": 52.4927,
+   "lines": 2,
+   "width": 508.081640625
+  },
+  {
+   "text": "the air has to",
+   "show0": 52.457699999999996,
+   "show1": 53.1827,
+   "t0": 52.5177,
+   "t1": 53.1927,
+   "lines": 1,
+   "width": 502.041796875
+  },
+  {
+   "text": "catch up,",
+   "show0": 53.1827,
+   "show1": 53.8827,
+   "t0": 53.2427,
+   "t1": 53.8177,
+   "lines": 1,
+   "width": 317.640234375
+  },
+  {
+   "text": "remember that",
+   "show0": 53.8827,
+   "show1": 55.1077,
+   "t0": 53.9427,
+   "t1": 54.7677,
+   "lines": 1,
+   "width": 530.405859375
+  }
+ ]
+}

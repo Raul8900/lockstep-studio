@@ -1,0 +1,86 @@
+1
+00:00:00,195 --> 00:00:04,460
+In twenty twelve, a Cambridge engineer
+showed smoke flowing over a wing,
+
+2
+00:00:04,470 --> 00:00:07,345
+and broke the answer most
+of us learned in school.
+
+3
+00:00:07,480 --> 00:00:11,045
+It says air over the curved top
+has farther to go, so it hurries
+
+4
+00:00:11,055 --> 00:00:13,105
+to meet the air below at the back.
+
+5
+00:00:13,297 --> 00:00:15,262
+But the smoke on top doesn't wait.
+
+6
+00:00:15,272 --> 00:00:17,022
+It reaches the back first.
+
+7
+00:00:17,910 --> 00:00:20,685
+And a Cessna's wing is
+barely longer on top.
+
+8
+00:00:20,770 --> 00:00:23,835
+By that rule, it would need
+seven hundred kilometres an hour
+
+9
+00:00:23,845 --> 00:00:25,245
+just to stay up.
+
+10
+00:00:25,540 --> 00:00:29,280
+What really holds it up: the wing
+is tilted and curved, so it bends
+
+11
+00:00:29,290 --> 00:00:30,716
+the air downward.
+
+12
+00:00:31,234 --> 00:00:34,934
+Air only follows that curve
+if the pressure on top drops.
+
+13
+00:00:35,110 --> 00:00:37,210
+Less pressure above, more below.
+
+14
+00:00:37,911 --> 00:00:40,951
+That low pressure also
+pulls the top air faster.
+
+15
+00:00:40,961 --> 00:00:42,811
+That's why it wins the race.
+
+16
+00:00:43,065 --> 00:00:45,790
+Push air down, and the
+air pushes the wing up.
+
+17
+00:00:45,928 --> 00:00:49,493
+On an A three-eighty at takeoff,
+that's six hundred and eighty kilograms
+
+18
+00:00:49,503 --> 00:00:51,203
+on every square metre.
+
+19
+00:00:51,643 --> 00:00:55,068
+So when someone says the air
+has to catch up, remember that

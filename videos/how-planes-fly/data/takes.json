@@ -1,0 +1,173 @@
+{
+ "meta": {
+  "voice": "af_heart",
+  "speed": 1.12,
+  "sample_rate": 24000,
+  "duration": 55.008,
+  "speech_end": 54.7677,
+  "word_count": 166
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "The smoke",
+   "t0": 0.245,
+   "t1": 7.045,
+   "speed": 1.12
+  },
+  {
+   "id": "myth",
+   "title": "The myth",
+   "t0": 7.53,
+   "t1": 12.805,
+   "speed": 1.12
+  },
+  {
+   "id": "race",
+   "title": "The race",
+   "t0": 13.3466,
+   "t1": 16.7216,
+   "speed": 1.12
+  },
+  {
+   "id": "numbers",
+   "title": "The numbers fail",
+   "t0": 17.96,
+   "t1": 24.945,
+   "speed": 1.12
+  },
+  {
+   "id": "turning",
+   "title": "Turning the air",
+   "t0": 25.5905,
+   "t1": 30.4155,
+   "speed": 1.04
+  },
+  {
+   "id": "pressure",
+   "title": "Pressure",
+   "t0": 31.2843,
+   "t1": 36.9098,
+   "speed": 1.04
+  },
+  {
+   "id": "faster",
+   "title": "Why the top air wins",
+   "t0": 37.9608,
+   "t1": 42.5108,
+   "speed": 1.04
+  },
+  {
+   "id": "push",
+   "title": "Push and scale",
+   "t0": 43.1154,
+   "t1": 50.9032,
+   "speed": 1.12
+  },
+  {
+   "id": "loop",
+   "title": "Loop",
+   "t0": 51.6927,
+   "t1": 54.7677,
+   "speed": 1.12
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "In twenty twelve, a Cambridge engineer showed smoke flowing over a wing, and broke the answer most of us learned in school.",
+   "t0": 0.245,
+   "t1": 7.045,
+   "pause_after": 0.35
+  },
+  {
+   "take": 1,
+   "beat": "myth",
+   "text": "It says air over the curved top has farther to go, so it hurries to meet the air below at the back.",
+   "t0": 7.53,
+   "t1": 12.805,
+   "pause_after": 0.4
+  },
+  {
+   "take": 2,
+   "beat": "race",
+   "text": "But the smoke on top doesn't wait. It reaches the back first.",
+   "t0": 13.3466,
+   "t1": 16.7216,
+   "pause_after": 1.1
+  },
+  {
+   "take": 3,
+   "beat": "numbers",
+   "text": "And a Cessna's wing is barely longer on top.",
+   "t0": 17.96,
+   "t1": 20.385,
+   "pause_after": 0.3
+  },
+  {
+   "take": 4,
+   "beat": "numbers",
+   "text": "By that rule, it would need seven hundred kilometres an hour just to stay up.",
+   "t0": 20.82,
+   "t1": 24.945,
+   "pause_after": 0.5
+  },
+  {
+   "take": 5,
+   "beat": "turning",
+   "text": "What really holds it up: the wing is tilted and curved, so it bends the air downward.",
+   "t0": 25.5905,
+   "t1": 30.4155,
+   "pause_after": 0.7
+  },
+  {
+   "take": 6,
+   "beat": "pressure",
+   "text": "Air only follows that curve if the pressure on top drops.",
+   "t0": 31.2843,
+   "t1": 34.6343,
+   "pause_after": 0.35
+  },
+  {
+   "take": 7,
+   "beat": "pressure",
+   "text": "Less pressure above, more below.",
+   "t0": 35.1598,
+   "t1": 36.9098,
+   "pause_after": 0.9
+  },
+  {
+   "take": 8,
+   "beat": "faster",
+   "text": "That low pressure also pulls the top air faster. That's why it wins the race.",
+   "t0": 37.9608,
+   "t1": 42.5108,
+   "pause_after": 0.45
+  },
+  {
+   "take": 9,
+   "beat": "push",
+   "text": "Push air down, and the air pushes the wing up.",
+   "t0": 43.1154,
+   "t1": 45.4904,
+   "pause_after": 0.35
+  },
+  {
+   "take": 10,
+   "beat": "push",
+   "text": "On an A three-eighty at takeoff, that's six hundred and eighty kilograms on every square metre.",
+   "t0": 45.9783,
+   "t1": 50.9032,
+   "pause_after": 0.6
+  },
+  {
+   "take": 11,
+   "beat": "loop",
+   "text": "So when someone says the air has to catch up, remember that",
+   "t0": 51.6927,
+   "t1": 54.7677,
+   "pause_after": 0.0
+  }
+ ]
+}

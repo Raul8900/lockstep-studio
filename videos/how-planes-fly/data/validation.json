@@ -1,0 +1,99 @@
+{
+ "file": {
+  "path": "dist/how_planes_fly_vertical.mp4",
+  "size_mb": 44.6,
+  "container": "QuickTime / MOV",
+  "duration_s": 55.0,
+  "overall_bitrate_mbps": 6.48,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 1650,
+  "bitrate_mbps": 6.21,
+  "color": "bt709/bt709/bt709 tv"
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 268,
+  "duration_s": 54.933
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [
+  [
+   7.03333,
+   7.46667
+  ],
+  [
+   16.9,
+   17.4333
+  ],
+  [
+   17.4667,
+   17.9333
+  ],
+  [
+   20.0333,
+   20.7667
+  ],
+  [
+   30.8,
+   31.2333
+  ]
+ ],
+ "encode_fidelity": {
+  "ssim_all": 0.994759,
+  "psnr_avg_db": 50.038377
+ },
+ "loudness": {
+  "integrated_lufs": -14.0,
+  "range_lu": 2.3,
+  "true_peak_dbtp": -3.7
+ },
+ "sync": {
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "wer_percent": 2.41,
+  "errors": 4,
+  "words": 166,
+  "diffs": [
+   "['twenty -> two thousand']",
+   "['an -> \u2205', '\u2205 -> hundred']"
+  ]
+ },
+ "caption_timing_crosscheck": {
+  "matched_words": 159,
+  "median_offset_ms": -105,
+  "mean_abs_dev_ms": 82,
+  "p95_abs_dev_ms": 196,
+  "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"
+ },
+ "captions": {
+  "phrases": 54,
+  "two_line": 2,
+  "max_width_px": 797,
+  "x_extent": [
+   141,
+   939
+  ],
+  "y_extent": [
+   1185,
+   1345
+  ],
+  "min_on_screen_s": 0.45,
+  "max_words": 5
+ }
+}
