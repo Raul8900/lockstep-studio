@@ -311,7 +311,7 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
   - A beard starts at the jaw and the moustache is small, or the mouth can't be seen talking.
   - Frame from the flat figure itself (`fig.height('eyes')`, `flatPoint(fig, p, cam, 'hand.l')`):
     face closes about 1.35 m away at fov 30, and keep every hand and head inside the frame.
-- **Drawing lessons from nine review rounds** (an original young cast: three adults, three kids):
+- **Drawing lessons from nine review rounds** on the earlier blob figure (still general):
   - **Face outline:** one smooth hull round the head blobs (many points, several smoothing passes),
     never the blobs' own tangent edges, which show as corners on the jaw and cheek.
   - **Features on a turned head** use a smaller yaw than the skull, so a three-quarter face never
@@ -333,7 +333,31 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     darker, never wider or a different grey.
   - **Weight:** give each person their own rest pose (a hip shift, one knee soft, arms unequal),
     never the same symmetric A-pose; a dress skirt is drawn after the torso.
-- **Still weak** after nine rounds (a fresh reviewer still scores most stills 3 of 5): head shape
-  (a shield jaw rather than a round skull and chin), true profiles, hair as smooth bezier clumps
-  rather than blob outlines, arms as even tubes, and stiff bodies. Avoid side views and hands close
-  to camera until these pass.
+- **The toon design** (`"design": "toon"` in a person's json, drawn by toon.js; same interface as
+  the blob figure): one smooth convex 3D head turned by yaw and pitch, with the features placed on
+  its surface, and tapered limbs with rounded joints. Five fresh reviews took it from no passing
+  still to 4 of 14 (the rest 3 of 5), past the blob cast; use it for new people. Its lessons:
+  - **Cast:** adults with a clear silhouette each (hair shape, build, one strong outfit colour),
+    head about 0.23 of the height; light skin unless the story needs otherwise.
+  - **Head turn:** the head cheats to the camera, at most a three-quarter view (about 0.8 rad of
+    yaw) even when the body is in profile; a true profile hides the face behind the hair.
+  - **Far eye and brow** are pulled in so they stay inside the face outline at any turn; an eye is
+    an iris with a dark pupil and two highlights, the iris a warm mid colour (brown, hazel, green),
+    never a flat dark disc.
+  - **Hair:** the hairline is a table of heights round the head, interpolated linearly and
+    smoothed, never a curve that overshoots; on the side turned away it rises behind the face, the
+    fringe stays clear of the brows, and the hair casts a soft shadow on the forehead. Ears are
+    hidden under long hair and bobs.
+  - **Neck and neckline:** the neck is one flat shade below the face, with only a small jaw shadow
+    at the top. The neckline opening is centred on the neck and filled as its own shape (a skin
+    ellipse and a rectangle in one path cancel each other out), and any collar or hood behind the
+    neck is drawn before the neck.
+  - **Hands:** four finger capsules side by side and a thumb filled as a separate shape, posed
+    (open, relaxed, point, fist); a cuff is a darker band inside the sleeve, never a ball.
+  - **Shoes:** a front view is a rounded dome with a sole strip, a side view a longer toe; the far
+    shoe is a shade darker, and a walk keeps the feet under the hips.
+  - **Staging:** a gesture stays clear of the person beside it, at chest or waist height; check
+    every still where two people stand close for a hand landing on the other.
+- **Still weak** after five toon rounds (a fresh reviewer scores most stills 3 of 5): hands at
+  close range, a soft jaw, arm joins at the shoulder and elbow, and the far arm in a profile. Keep
+  hands small in the frame and avoid full profiles until these pass.

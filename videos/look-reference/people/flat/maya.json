@@ -1,64 +1,19 @@
 {
- "about": "Maya: a woman in her late twenties, long wavy chestnut hair with a side part, a mustard sweater, dark trousers, white trainers",
+ "about": "Maya: a woman in her late twenties, long dark-brown hair parted to one side, a mustard sweater, blue jeans, white sneakers",
+ "design": "toon",
  "build": "f",
  "height": 1.66,
- "skin": "#f6d3bb",
- "lips": "#d9786c",
- "blush": 0.6,
- "eyes": {
-  "iris": "#6b4a2e",
-  "lash": 1,
-  "size": 1.05
- },
- "brows": {
-  "color": "#4a2e21",
-  "thick": 0.9,
-  "arch": 0.45
- },
- "hair": {
-  "style": "long-wavy",
-  "color": "#5e3a27",
-  "overEars": true
- },
- "expression": {
-  "smile": 0.4
- },
+ "skin": "#f7d6c2",
+ "lips": "#d47a72",
+ "eyes": { "iris": "#94603a" },
+ "brows": { "color": "#3a261e" },
+ "hair": { "style": "long", "color": "#4a2f25" },
+ "expression": { "smile": 0.5 },
  "outfit": {
-  "top": {
-   "type": "sweater",
-   "color": "#e3a43c"
-  },
-  "bottom": {
-   "type": "trousers",
-   "color": "#2f3d58"
-  },
-  "shoes": {
-   "color": "#f1ece4",
-   "sole": "#d1c8bc",
-   "style": "trainer"
-  }
+  "top": { "type": "sweater", "color": "#e3a63e" },
+  "bottom": { "type": "jeans", "color": "#3f5f8c" },
+  "shoes": { "color": "#f4f2ee", "sole": "#cfc8be" }
  },
- "pose": {
-  "tilt": 4,
-  "shift": 0.012,
-  "legs": {
-   "l": {
-    "x": -0.03
-   },
-   "r": {
-    "x": 0.095,
-    "splay": 0.45
-   }
-  },
-  "arms": {
-   "l": {
-    "a": 11,
-    "e": 8
-   },
-   "r": {
-    "a": 14,
-    "e": 16
-   }
-  }
- }
+ "props": { "cup": { "color": "#f2ede4", "sleeve": "#9a6a45" } },
+ "pose": { "shift": -0.01, "tilt": -3, "legs": { "l": { "x": -0.045 }, "r": { "x": 0.035 } }, "arms": { "l": { "a": 13, "e": 14 }, "r": { "a": 15, "e": 8 } } }
 }

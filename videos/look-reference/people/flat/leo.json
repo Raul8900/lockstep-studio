@@ -1,67 +1,19 @@
 {
- "about": "Leo: a man in his late twenties, brown curls on top, round glasses, a sage shirt with the sleeves rolled, jeans, brown shoes",
+ "about": "Leo: a man in his late twenties, brown curls on top, round glasses, a sage button shirt, dark trousers, brown shoes",
+ "design": "toon",
  "build": "m",
  "height": 1.77,
- "skin": "#f3ceb3",
- "lips": "#cc7c6e",
- "blush": 0.35,
- "eyes": {
-  "iris": "#476a4f",
-  "lash": 0.35,
-  "size": 0.95
- },
- "brows": {
-  "color": "#4a3020",
-  "thick": 1.05,
-  "arch": 0.25
- },
- "hair": {
-  "style": "curly-top",
-  "color": "#6b4530"
- },
- "glasses": {
-  "color": "#2b2422",
-  "shape": "round"
- },
- "expression": {
-  "smile": 0.35
- },
+ "skin": "#f3cfb6",
+ "lips": "#c47567",
+ "eyes": { "iris": "#6a7f50" },
+ "brows": { "color": "#4a3020" },
+ "hair": { "style": "curly", "color": "#6a4430" },
+ "glasses": { "color": "#2b2422" },
+ "expression": { "smile": 0.4 },
  "outfit": {
-  "top": {
-   "type": "shirt",
-   "color": "#6f9a7c",
-   "rolled": true
-  },
-  "bottom": {
-   "type": "jeans",
-   "color": "#40598a"
-  },
-  "shoes": {
-   "color": "#7a4a2c",
-   "sole": "#4b2f1f",
-   "style": "loafer"
-  }
+  "top": { "type": "shirt", "color": "#6f9a7c" },
+  "bottom": { "type": "trousers", "color": "#3a3f4e" },
+  "shoes": { "color": "#7a4a2c", "sole": "#4b2f1f" }
  },
- "pose": {
-  "tilt": 2.5,
-  "shift": 0.008,
-  "legs": {
-   "l": {
-    "x": -0.05
-   },
-   "r": {
-    "x": 0.09
-   }
-  },
-  "arms": {
-   "l": {
-    "a": 11,
-    "e": 7
-   },
-   "r": {
-    "a": 13,
-    "e": 13
-   }
-  }
- }
+ "pose": { "shift": -0.006, "tilt": -2, "legs": { "l": { "x": -0.045 }, "r": { "x": 0.04 } }, "arms": { "l": { "a": 14, "e": 9 }, "r": { "a": 13, "e": 12 } } }
 }

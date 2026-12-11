@@ -41,7 +41,7 @@
     { shift: 0.02, tilt: 4, head: { roll: 5 }, face: { smile: 0.35 },
       arms: { l: { a: 12, e: 128, hand: 'cup', w: -10, front: true }, r: { a: 12, e: 22 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
     { shift: -0.015, tilt: -3, head: { roll: -3 }, face: { brow: 0.4, smile: 0.5 },
-      arms: { l: { a: 22, e: -48, hand: 'open', w: -12, fan: 55, front: true }, r: { a: 11, e: 8 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
+      arms: { l: { a: 14, e: 100, hand: 'open', w: -20, fan: 55, front: true }, r: { a: 11, e: 8 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
     { shift: -0.02, tilt: -4, head: { roll: 6, pitch: -6 }, face: { smile: 1, squint: 0.4, brow: 0.3 },
       arms: { l: { a: 14, e: 70, hand: 'relax', front: true }, r: { a: 11, e: 9 } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
   ];

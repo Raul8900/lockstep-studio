@@ -388,7 +388,8 @@ function _surfZ(hb, x, y) {
 async function flatPerson(name) {
   const r = await fetch(`project/people/flat/${name}.json`);
   if (!r.ok) throw new Error(`flat person '${name}': people/flat/${name}.json not found`);
-  return new FlatFigure(await r.json(), name);
+  const sp = await r.json();
+  return sp.design === 'toon' && typeof ToonFigure !== 'undefined' ? new ToonFigure(sp, name) : new FlatFigure(sp, name);
 }
 
 /* builds: m (a man), f (a woman), k (a child, about 8). Units are the figure's height H.
