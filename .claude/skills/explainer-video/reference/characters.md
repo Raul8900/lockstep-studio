@@ -370,13 +370,21 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     in the middle), narrowing as it turns away, with staggered lengths (middle furthest, little
     shortest and lower) and fanning down; the thumb goes round the far side with its tip peeking
     out, opposing them. Fingers that lie against each other are one shape with fine creases between
-    them; a rim round each finger, or the object showing between them, reads as stripes. Equal
-    straight fingers with tips in a line read as a comb.
+    them; a rim round each finger, or the object showing between them, reads as stripes. Keep
+    them touching right to blunt, rounded tips: fingers tapered to points, with the object showing
+    between the tips, read as the teeth of a comb. Equal straight fingers with tips in a line read
+    as a comb too.
   - **An open hand resting on the body:** a rounded palm (wrist about 70% of its width), fingers
     together and softly curved (one shape, fine creases between them, not a rimmed fan), the thumb
     short and lying close along the index finger, not a peg out to the side. Put it where it rests (the navel, not the
     sternum) with the fingers pointing down and in; a splayed hand at chest height reads as a
-    handshake.
+    handshake. Give it a soft shadow on the body straight below it (blurred, the cloth's own shade,
+    about the hand's size): with no contact it hovers or reaches.
+  - **A pointing hand:** the fist is a rounded box narrowing to the wrist, never a ball; the index
+    finger runs straight out of its top knuckle in two segments; the three curled fingers show as a
+    stepped front of rounded knuckles below it, one shape with fine creases; the thumb is solid,
+    with its own shaded edge, and short, lying along the side from the wrist to the curled middle
+    finger. A round palm with bumps and a long thumb across it reads as a blob.
   - **A bent arm keeps its elbow at the body's side:** for a hand on the belly or a held cup the
     upper arm hangs down the side (swung a little back for the belly, a little forward for a cup)
     with its own edge from below the shoulder to the elbow, so both parts of the arm show, and the
@@ -424,7 +432,10 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     chest behind it.
   - **Resting arms hang close:** the hand sits by the thigh, its angle out taken from the build
     (broad shoulders over narrow hips hang in a little), the elbow a little bent. Never give a
-    cast member a default pose with the arms held out; that is an A-pose mannequin.
+    cast member a default pose with the arms held out; that is an A-pose mannequin. Let part of a
+    small bend show face on (the elbow a touch out, the forearm angled in toward the front of the
+    thigh): a bend that only comes toward the camera vanishes and the arm reads as a locked tube.
+    Never bend both arms the same: a mirrored stance reads as a mannequin.
   - **Bends:** a small bend brings the forearm forward, not across (across, the hand tucks behind
     the hem); a big bend turns it in across the body. Bent hard (a cup, a hand at the chest or
     belly), draw the upper arm and the forearm as two limbs, the forearm laid over with its own
@@ -433,10 +444,11 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     arm against its leg in the body's plane, smaller seen face on, with the elbow bending as it
     swings forward. A figure that is not a still breathes: the shoulders lift a little and the
     arms drift.
-- **Still weak** after ten toon rounds (a fresh reviewer passes 3 of 14 stills, hands 5 of 10,
-  arms 4 of 10): hands at close range (the pointing fist reads as a blob, the cup grip is still
-  sometimes called a comb), resting elbows locked straight in a symmetric stance, a weak walk
-  swing, a soft jaw, a circle showing at the shoulder
+- **Still weak** after eleven toon rounds (two fresh reviewers pass 2 of 14 stills, hands 5 of
+  10, arms 3 to 4 of 10): the cup grip (reviewers still call it stripes), a bent arm laid across
+  the chest still read as a sling, resting elbows still sometimes called locked, stances with no
+  hip shift or waist, a weak walk swing, a
+  stepped hairline where a bob meets the cheek, a far blush showing off the face, a soft jaw, a circle showing at the shoulder
   of a bent arm, the shoulder sitting high in a profile, the back swing of a walk hidden behind the
   body, and the far arm in a profile; a
   jacket in full profile (no lapel shape left), small notches where a fringe meets the side hair,

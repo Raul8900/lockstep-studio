@@ -407,7 +407,7 @@ class ToonFigure {
     /* at rest the arm hangs close, the hand by the thigh: its angle out comes from the figure's own build (broad
        shoulders over narrow hips hang in a little), so it never stands out from the body in an A */
     const H = this.H, B = this.B, shX = B.shW * H - B.arm * H * 0.62, a0 = Math.max(-8, Math.min(5, Math.atan2(B.hipW * H + 0.016 * H - shX, 0.243 * H) * 180 / Math.PI + 2));
-    const ap = Object.assign({ a: a0, e: 18, f: 5 }, given || {});   // the elbow a little bent: never a straight tube
+    const ap = Object.assign({ a: a0, e: 18 + 8 * Math.sin(this.seed * 3.1 + sg * 1.4), f: 5 }, given || {});   // the elbow a little bent: never a straight tube, and never the same on both sides (a mirrored stance reads as a mannequin)
     if (rig.gait && ap.hand !== 'pocket' && !(given && given.e > 40)) {
       /* the swing is in the body's own plane beside the hip: seen near face on it is smaller (it only foreshortens),
          side on it is full, so the back arm shows behind the body */
@@ -427,8 +427,12 @@ class ToonFigure {
     if (!st.still && !rig.gait) q[1] -= 0.0025 * H * (0.5 + 0.5 * Math.sin(st.t * 2 * Math.PI / 3.8 + this.seed));   // a breath lifts the shoulders
     /* a small bend (a resting or swinging arm) brings the forearm forward, not across: across, the hand would tuck
        in behind the hem. A big one (a hand at the chest, a cup) turns it in across the body */
-    const kIn = ap.walkFz ? 0.15 : ap.e < 0 ? 1 : lerp(0.25, 1, clamp((ap.e - 30) / 30) ** 2);   // (a forearm swung out, e < 0, as in a point, stays in the body's plane)
-    const a1 = _rad(ap.a), a2 = _rad(ap.a - ap.e * kIn), f1 = _rad(ap.f || 0);
+    const kIn = ap.walkFz ? 0.15 : ap.e < 0 ? 1 : lerp(0.55, 1, clamp((ap.e - 30) / 30) ** 2);   // (a forearm swung out, e < 0, as in a point, stays in the body's plane)
+    /* a resting arm is never a straight tube: with a small bend the elbow sits a touch out and the forearm angles in
+       toward the front of the thigh, so the bend shows face on (a bend that only came toward the camera would vanish)
+       and the hand stays by the thigh, not tucked behind the hem */
+    const soft = !ap.walkFz && ap.e > 0 && ap.e <= 40 ? ap.e * 0.36 * (1 - clamp((ap.e - 30) / 10)) : 0;
+    const a1 = _rad(ap.a + soft), a2 = _rad(ap.a + soft - ap.e * kIn), f1 = _rad(ap.f || 0);
     const L1 = 0.125 * H, L2 = 0.118 * H;
     /* the upper arm: out to the side in the body's plane, swung forward by f */
     const E = [q[0] + sg * Math.sin(a1) * Math.cos(f1) * L1, q[1] + Math.cos(a1) * Math.cos(f1) * L1, q[2] + Math.sin(f1) * L1];
@@ -549,6 +553,13 @@ class ToonFigure {
       }
     };
     body();
+    if (ap.hand === 'open' && ap.front && over && ap.e > 60) {
+      /* a hand laid on the body casts a soft shadow onto it just under the fingers and the heel of the hand, so it
+         reads as resting there, not hovering or reaching (with no contact the same hand reads as a handshake) */
+      const hs = B.hand * H, hd = dir + _rad(ap.w || 0) * sg, ux = Math.cos(hd), uy = Math.sin(hd), cx0 = wr[0] + ux * hs * 0.5, cy0 = wr[1] + uy * hs * 0.5 + 0.006 * H;   // (straight down from the hand: the key light is above)
+      ctx.save(); torsoClip(); ctx.filter = `blur(${(0.004 * H).toFixed(1)}px)`; ctx.globalAlpha *= 0.5; ctx.fillStyle = _fsh(base, 0.32);
+      ctx.beginPath(); _ell(ctx, cx0, cy0, hs * 0.5, hs * 0.24, hd); ctx.fill(); ctx.restore();
+    }
     if (ap.hand === 'cup') this._prop(ctx, st, 'cup', wr, dir, sg, 'back');      // the cup over the sleeve, under the fingers
     if (ap.hand !== 'pocket') this._hand(ctx, st, ap, wr, dir, sg, far);
   }
@@ -565,11 +576,25 @@ class ToonFigure {
       _cap(ctx, x0, y0, x0 + th * Math.sin(ang) * L + th * curl * hs, y0 + Math.cos(ang) * L, hs * 0.088, hs * 0.08); } };
     const thumb = (x1, y1) => _cel(ctx, () => _cap(ctx, th * hs * 0.2, hs * 0.3, th * x1 * hs, y1 * hs, hs * 0.1, hs * 0.08), skin, L, sh);
     if (kind === 'point') {
-      /* the index finger straight out, the other three curled into a row of knuckles, the thumb over them */
-      _cel(ctx, () => { _ell(ctx, 0, hs * 0.38, hs * 0.29, hs * 0.29);
-        for (let k = 1; k < 4; k++) { const u = (k - 1.5) / 1.5; _ell(ctx, th * u * hs * 0.19, hs * 0.66, hs * 0.095, hs * 0.1); }
-        _cap(ctx, -th * hs * 0.19, hs * 0.5, -th * hs * 0.2, hs * 1.14, hs * 0.092, hs * 0.08); }, skin, L, sh);
-      thumb(0.02, 0.6);
+      /* a pointing hand, the classic cartoon one: a fist that is a rounded box (not a ball) narrowing to the wrist, the
+         index finger straight out from its top knuckle, the three curled fingers as a stepped front of rounded
+         knuckles below it with fine creases between them (one shape, not separate rimmed bumps), and a short thumb
+         lying along the side from the wrist to the curled middle finger, its tip just under the index */
+      const u = -th, hull = [];
+      for (const [x, y, r] of [[u * 0.13, 0.06, 0.07], [-u * 0.12, 0.06, 0.07], [u * 0.17, 0.5, 0.07], [-u * 0.19, 0.46, 0.08]])
+        for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * Math.PI; hull.push([(x + Math.cos(a) * r) * hs, (y + Math.sin(a) * r) * hs]); }
+      const hp = _hull(hull).reverse(), K = [0, 1, 2].map((k) => ({ x: u * (0.05 - 0.115 * k) * hs, r: hs * [0.078, 0.075, 0.066][k], y1: hs * [0.74, 0.72, 0.66][k] }));
+      _cel(ctx, () => { ctx.moveTo(hp[0][0], hp[0][1]); for (const q of hp) ctx.lineTo(q[0], q[1]); ctx.closePath();
+        for (const k of K) _cap(ctx, k.x, hs * 0.46, k.x, k.y1, k.r, k.r * 0.96);
+        _cap(ctx, u * hs * 0.155, hs * 0.48, u * hs * 0.15, hs * 0.86, hs * 0.088, hs * 0.08); _cap(ctx, u * hs * 0.15, hs * 0.86, u * hs * 0.14, hs * 1.16, hs * 0.08, hs * 0.066); }, skin, L, sh);
+      ctx.save(); ctx.strokeStyle = sh; ctx.lineWidth = hs * 0.016; ctx.lineCap = 'round'; ctx.globalAlpha *= 0.85;
+      for (let k = 0; k < 3; k++) {                                  // the creases: under the index, then between the curled fingers
+        const xa = k === 0 ? u * hs * 0.085 : (K[k - 1].x + K[k].x) / 2, y1 = k === 0 ? hs * 0.78 : K[k].y1 - hs * 0.02;
+        ctx.beginPath(); ctx.moveTo(xa, hs * 0.56); ctx.lineTo(xa, y1); ctx.stroke(); }
+      ctx.restore();
+      _cel(ctx, () => _cap(ctx, u * hs * 0.13, hs * 0.2, u * hs * 0.0, hs * 0.62, hs * 0.08, hs * 0.064), skin, [L[0] * 1.6, L[1] * 1.6], sh);   // a solid thumb with its own shaded edge (a faint one reads as a ghost outline)
+      ctx.save(); ctx.strokeStyle = sh; ctx.lineWidth = hs * 0.016; ctx.lineCap = 'round'; ctx.globalAlpha *= 0.8;   // the thumb's lower edge, so it lies on the fist
+      ctx.beginPath(); ctx.moveTo(-u * hs * 0.0, hs * 0.26); ctx.quadraticCurveTo(-u * hs * 0.06, hs * 0.5, -u * hs * 0.04, hs * 0.64); ctx.stroke(); ctx.restore();
     } else if (kind === 'open') {
       /* the back of an open hand (resting on the belly, a gesture): a palm longer than wide that narrows to the
          wrist, jointed fingers that fan a little apart, each with its own edge near the tips (fused at the base, as
@@ -659,10 +684,10 @@ class ToonFigure {
          furthest, the little finger is shorter and tucked under, and the tips are round, not pointed */
       const sk = _fsh(skin, 0.16), gap = hs * 0.128, Lh = st.L(0.003), rfB = hs * 0.074;
       const arcs = [0, 1, 2, 3].map((k) => {
-        const reach = [-0.06, 0.3, 0.12, -0.34][k], wk = [1, 1.05, 0.97, 0.84][k], y = cy - hh * 0.04 + k * gap + (k === 3 ? -hs * 0.01 : 0);
+        const reach = [-0.02, 0.24, 0.1, -0.24][k], wk = [1, 1.05, 0.97, 0.84][k], y = cy - hh * 0.04 + k * gap + (k === 3 ? -hs * 0.01 : 0);
         const x0 = cx + sg * r1 * 1.02, x2 = cx - sg * r1 * reach, xm = lerp(x0, x2, 0.55), bow = hs * 0.04 + k * hs * 0.004, rf = rfB * wk;
         const q = (t) => { const ye = y + bow * 0.3 + (k - 1) * hs * 0.03, yc = y + bow * 1.5 + (k - 1) * hs * 0.012; return [lerp(lerp(x0, xm, t), lerp(xm, x2, t), t), lerp(lerp(y, yc, t), lerp(yc, ye, t), t)]; };
-        return { q, rf: (t) => rf * lerp(1, 0.66, Math.pow(t, 1.3)) };   // narrowing as each turns away round the cup
+        return { q, rf: (t) => rf * lerp(1, 0.9, Math.pow(t, 1.3)) };   // only a little narrower at the tip: the fingers stay touching to blunt, rounded ends (tapered to points, with the cup showing between the tips, they read as the teeth of a comb)
       });
       _cel(ctx, () => { _ell(ctx, cx + sg * r1 * 1.12, cy + hs * 0.16, hs * 0.2, hs * 0.3);   // the back of the hand at the cup's side
         for (const A of arcs) for (let i = 0; i < 6; i++) { const a = A.q(i / 6), b = A.q((i + 1) / 6); _cap(ctx, a[0], a[1], b[0], b[1], A.rf(i / 6), A.rf((i + 1) / 6)); } }, skin, Lh, sk);
