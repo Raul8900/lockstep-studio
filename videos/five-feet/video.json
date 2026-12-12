@@ -1,0 +1,59 @@
+{
+  "title": "Five Feet at a Time",
+  "output": "five_feet",
+  "max_seconds": 50,
+  "lead": 0.16,
+  "numerals": {
+    "nineteen ninety-nine": "1999",
+    "six": "6",
+    "five": "5",
+    "twenty-three": "23",
+    "twenty-nine hundred": "2,900"
+  },
+  "chapters": [
+    {
+      "id": "walk",
+      "mood": "mystery"
+    },
+    {
+      "id": "beach",
+      "mood": "tense"
+    },
+    {
+      "id": "lift",
+      "mood": "wonder"
+    },
+    {
+      "id": "step",
+      "mood": "calm",
+      "music_db": -9
+    },
+    {
+      "id": "again",
+      "mood": "mechanical"
+    },
+    {
+      "id": "real",
+      "mood": "wonder",
+      "music_db": -3
+    },
+    {
+      "id": "home",
+      "mood": "finale",
+      "lead": 0.05
+    }
+  ],
+  "music": {
+    "engine": "score",
+    "palette": "cinematic",
+    "key": "D major",
+    "bpm": 82,
+    "seed": 3,
+    "rel_db": -14
+  },
+  "mix": {
+    "sfx_db": 1.8,
+    "duck_sfx_db": -3,
+    "duck_music_db": -6
+  }
+}

@@ -1,162 +1,100 @@
-# lockstep-studio
+# Lockstep Studio
 
-Turn a topic into a finished vertical short — a story animated in code with three.js, with real
-photographs and archive film as evidence, a voiceover, licensed music, sound design and word-synced
-captions — on one machine, with no paid services.
+Direct and render an original narrated short in a local repository. The output is a 1080 × 1920 H.264/AAC MP4 at 30 fps, with synchronized captions, an SRT file and review material. Draw in Canvas, three.js or a fragment shader, combine licensed media and time the action to the recorded voice. The essential creative choice is what the viewer gets to discover.
 
-- **Output:** 1080 × 1920 (9:16), 30 fps, H.264 + AAC MP4, −14 LUFS, ready for Instagram Reels and
-  YouTube Shorts, plus subtitles, sources, media credits and a QA report.
-- **Real pictures, free and licensed:** `lockstep find` searches Wikimedia Commons, NASA, the Art
-  Institute of Chicago, the Cleveland Museum of Art, Openverse, the Internet Archive, Poly Haven,
-  Khronos and ambientCG at once (Pexels and Pixabay too, with free keys) and tiles the candidates
-  into one numbered sheet; music comes from Kevin MacLeod's Incompetech catalogue (CC BY 4.0). Every file taken is credited with its source and licence; non-commercial
-  and no-derivatives licences are refused. When two pictures are equally right, the agent chooses by
-  fixed tests and notes the choice.
-- **Animation built in code:** worlds, objects and mechanisms are made with three.js — shapes,
-  materials, light, text and particles posed from the narration's clock — nothing downloaded or
-  AI-generated for the animation. Real photographs and film come in only as evidence (the real
-  person, place or event). The camera keeps moving; overlays are few: a number that counts, a
-  ring, a pointer, a circle, a stamp, a name.
-- **Story first, paced per scene:** scripts follow what was learned from a frame-by-frame study of
-  five successful science and history shorts — a mystery in the first line, a protagonist,
-  escalation, a payoff that calls back to the start. The setup is brisk; the explanation and the
-  real footage get time and held moments, without making the video longer.
-- **The narration is the clock:** the voice is recorded first (Kokoro, only its two best-graded
-  voices); every cut, camera move, overlay, sound and caption is timed from the moment a word is
-  spoken.
-- **Made to be driven by Claude Code:** the repository carries a skill that holds the whole
-  production process. You ask for a video; it researches, writes the story, finds the pictures,
-  records, animates, mixes, renders and checks it.
+## Use with an agent
 
-The reference production, [`videos/tacoma-narrows/`](videos/tacoma-narrows/), is a 65-second story
-of the 1940 Tacoma Narrows Bridge collapse: the bridge, the shores and the wind built in code, a
-chase camera riding the bouncing deck, a cross-section showing why it twisted, the real 1940 film
-of the collapse as proof, and Kevin MacLeod's "Impending Boom" under it. Its brief records what its
-review asked to change (the real film needed more time). An earlier, photo-led production,
-[`videos/penicillin-accident/`](videos/penicillin-accident/), tells penicillin's discovery over
-archive photographs with a 3D bacterium that bursts.
+Open this checkout in a coding agent that can edit files and run commands. Give it [the production skill](.claude/skills/explainer-video/SKILL.md). [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) and the [repository skill entry](.agents/skills/explainer-video/SKILL.md) all lead there. Hosts without automatic discovery can follow a direct request.
 
-## Make a video
+> Read `.claude/skills/explainer-video/SKILL.md` and make an original short for someone who has never thought about how a zipper works. Give me a moment I can pause and check. Choose the visual treatment. Build and review the film and give me the files.
 
-See [PROMPTING.md](PROMPTING.md) for a request template and examples.
+The agent writes the project and directs the edit. The CLI synthesizes narration, renders the scene code, mixes audio and checks the results. This repository needs no particular language model or orchestration service. See [prompt examples](PROMPTING.md) for narrower requests and revision work.
 
-Open the repository in Claude Code (terminal, desktop, or claude.ai/code) and ask:
+## Try a finished example
 
-> Make a short about how the Titanic's sister ship survived a torpedo.
+| Project | What to study | Check after building |
+|---|---|---|
+| [The Wheel That Isn't There](videos/pearl-organ/) | Eight straight paths become a rolling ring. A shared phase drives the light, the beads and the melody. | `node videos/pearl-organ/verify_motion.js` |
+| [Five Feet at a Time](videos/five-feet/) | A coastal print, a hydraulic close-up and an archival photograph tell one event at different scales. | `python videos/five-feet/verify_step.py` |
+| [Which Moon Is Brighter?](videos/moonpress/) | The viewer makes a prediction and tests it in the same frame. | `python videos/moonpress/verify_gray.py` |
 
-The `explainer-video` skill takes it from there: research, the story and a shot plan in a creative
-brief, the media for every shot, the look, script, voice, scenes and characters, a self-review of
-key stills, sound, render and QA, without stopping to ask. Useful things to add: length, audience, tone, the moments that need
-time, pictures you want used. To revise: "make the hook punchier", "hold the real footage longer",
-"use a different photo for the lab".
+The first and third examples need no outside media. For `five-feet` run `media five-feet restore` once to fetch the [National Park Service photograph](https://npgallery.nps.gov/AssetDetail/DAC4B209-1DD8-B71B-0B8AACD1FFE5E12D) if absent. Other historical projects have their own credits and availability. The proof checks apply to these specific demonstrations.
 
-The finished files land in `videos/<slug>/dist/` and `videos/<slug>/docs/` — including
-`docs/credits.md`, the credit lines to paste into the video's description.
+### Windows PowerShell
 
-To watch it take shape: `bin/lockstep preview <slug>` serves the video at http://localhost:4173
-with the narration — scrub through scenes, words and sound cues, step frame by frame — and reloads
-itself whenever a scene or the look is saved.
+Run from the repository root. The launcher uses Git Bash from a standard Git for Windows installation.
 
-## Setup
-
-Needs Python 3.10+, Node 18+ with Playwright and Chromium, FFmpeg, and network access to PyPI,
-GitHub release downloads and the media sources.
-
-```bash
-bin/lockstep setup --with-asr
+```powershell
+.\lockstep.cmd doctor
+.\lockstep.cmd voice pearl-organ
+.\lockstep.cmd draft pearl-organ --clean
+.\lockstep.cmd draft pearl-organ --fps 15
+.\lockstep.cmd build pearl-organ --preset medium --crf 15
 ```
 
-```bash
+### Bash
+
+```sh
 bin/lockstep doctor
+bin/lockstep voice pearl-organ
+bin/lockstep draft pearl-organ --clean
+bin/lockstep draft pearl-organ --fps 15
+bin/lockstep build pearl-organ --preset medium --crf 15
 ```
 
-Optional free keys for modern stock photos and footage: `PEXELS_API_KEY` (pexels.com/api) and
-`PIXABAY_API_KEY` (pixabay.com/api/docs), in the environment or in `~/.config/lockstep/keys.json`.
+Open `videos/pearl-organ/dist/pearl_organ.mp4`. Look in `out/` for both drafts, the review sheets, and strips around each reveal. Use `bin/lockstep help` or `.\lockstep.cmd help` for all commands.
 
-## Commands
+## Setup for a new machine
 
-```
-bin/lockstep new <slug> ["Title"]           scaffold videos/<slug>/ from the template
-bin/lockstep brief <video>                  is the story, world and shot plan written? (voice and build need it)
-bin/lockstep sources                        the media sources and which need a key
-bin/lockstep find <video> <kind> "<query>"  search them all: photo, video, model, hdri, texture, music -> numbered sheet
-bin/lockstep take <video> last <n> --as x   download candidate n into media/, with its credit and licence
-bin/lockstep media <video> [restore|credits|add …]   list, re-download, write credits, add your own file
-bin/lockstep cutout <video> <name>          cut the subject of a photo out of its background
-bin/lockstep look <video>                   every picture through the video's grade, with captions
-bin/lockstep voice <video>                  record the narration, extract word timings
-bin/lockstep check-voice <video>            transcribe it back and compare with the script
-bin/lockstep words <video> [beat]           every spoken word with its time
-bin/lockstep pacing <video>                 each beat's length, words a minute and held time
-bin/lockstep captions <video>               check (or --draft) the caption chunking
-bin/lockstep lint <video>                   check the scenes: cues, media and licences, where text lands
-bin/lockstep still|sheet|scan <video>       review frames while designing
-bin/lockstep preview <video>                play and scrub in a browser with sound; reloads on every save
-bin/lockstep transitions <video>            scene transitions: built-ins and 223 GPU shaders
-bin/lockstep build <video>                  everything from scenes to validated MP4, docs, credits and verdict
-bin/lockstep help                           the full list
-```
+1. Install Python 3.10 or later, Node 18 or later, FFmpeg with ffprobe, Bash and curl. Use a Python virtual environment. On Windows, make sure `python` points at that environment.
+2. From the repository root run `npm install --no-save playwright` and `npx playwright install chromium`. An existing compatible installation can be used. The renderer probes for GPU acceleration and supports software WebGL.
+3. Run `bin/lockstep setup --with-asr` or `.\lockstep.cmd setup --with-asr`. This installs Python dependencies and downloads the voice files, a sound bank and optional recognition models. Omit `--with-asr` if necessary. Check each missing item from `doctor`. The display, body and mono fonts are bundled.
+4. Run `selftest` through the launcher to build the bundled Moon short, check the encoded file and run strict lint. Use `selftest --keep` to inspect the temporary project.
 
-## Layout
+Speech synthesis uses the English voices installed in the Kokoro pack. `voice V list` lists them. `audition V beat_id am_michael af_bella` records one take per candidate under `out/auditions/` without changing production files. Use a voice that suits the story. Optional transcription uses Whisper and Zipformer. FluidSynth with the sound bank enables the instrumental score. Install the CLI on PATH, set `LOCKSTEP_FLUIDSYNTH` to the executable, or put a portable build with its libraries in `models/fluidsynth/bin/`. Set `LOCKSTEP_SOUNDFONT` to use another bank. Dragonfly Hall is optional. The mixer can use the built-in Pedalboard reverb. The synthesized fallback and cue-only mode also work without it. Check `data/audio_stats.json` for the path used.
 
-```
-bin/lockstep                 command-line entry point
-engine/                      renderer (media, 3D, overlays), voice, score and mix, encode, media sourcing, QA
-templates/video/             starter project copied by `lockstep new` (a 17-second NASA example)
-templates/creative_brief.md  the blank brief every new video starts from
-assets/                      open-licence fonts (33 families) and icons (2,359)
-videos/<slug>/               one folder per video (brief, script, scenes, media credits, data, docs)
-.claude/skills/explainer-video/   the production process Claude follows
-scripts/setup.sh  selftest.sh
+Set `LOCKSTEP_PYTHON` to a Python executable, `LOCKSTEP_MODELS` to a shared model directory, `NODE_PATH` for a shared Playwright installation, or `LOCKSTEP_CHROMIUM` to a specific browser executable if needed. Lower `LOCKSTEP_WORKERS` for limited VRAM. Render time and disk use depend on scene complexity. Compressed intermediate frames can still occupy several gigabytes.
+
+## Start an original film
+
+Use `new my-film "Title"`. It creates a blank project. `new my-film "Title" --example` copies the runnable Moon example instead. Keep film-specific work in `videos/my-film/`. For projects elsewhere, pass the path in place of the slug.
+
+1. Write `docs/sources.md`, `docs/creative_brief.md`, `style.json` and `script.py`. The brief connects each beat to a visible action and what it should let the viewer infer. Check `brief` and `style-check`.
+2. Run `voice`, `words` and `pacing`. Run `captions my-film --draft` once, edit phrase boundaries, then `captions my-film`. A script change requires a fresh voice and a phrase check.
+3. Write `components.js` and `scenes/sNN_id.js`. Register the moment of discovery with `reviewAt`. Run `meta`, `still` and `lint`, then inspect a silent and a mixed `draft`. Fix the weakest moment before the master.
+4. Run `build`. It checks direction, style, captions and code, scans, renders, mixes, encodes, validates and reports. Review the actual result. Record changes and limits in `docs/report_notes.md`, then run `report`.
+5. Deliver the MP4, subtitles, credits, source notes and project. Publishing is a separate decision.
+
+The files in `out/`, `audio/`, shared `models/`, external media and final MP4s are local. Keep the authored sources, `media/credits.json`, useful measured records and small previews with a project. Historical files may refer to an earlier build. Re-record and rebuild on a new checkout. Existing prose briefs remain supported.
+
+## Compare a few seconds before committing to a cut
+
+Record the voice and check the captions first. Save one staging, change the actual scene, then save another staging under a different name. Use the same interval measured from the start of the film.
+
+```sh
+bin/lockstep shot pearl-organ follow 9.55s 13.7s --clean --fps 30
+# Edit the scene before recording the second version.
+bin/lockstep shot pearl-organ fixed 9.55s 13.7s --clean --fps 30
+bin/lockstep compare pearl-organ follow fixed --at 10.2 10.93 11.55 12.87 13.28
 ```
 
-## What is and is not in git
+This writes a silent side-by-side movie and matching frame pairs under `out/shots/`. Without `--clean` the two source clips also include captions and their own premaster sound. The source in the repository already uses the fixed camera. [Review guidance](.claude/skills/explainer-video/reference/qa.md) covers the comparison and full-film checks.
 
-Models, media files, rendered frames, audio stems and finished MP4s are ignored. Everything needed
-to rebuild a video is committed — including `media/credits.json`, which says exactly where every
-picture, clip and model came from:
+## Verification
 
-```bash
-bin/lockstep media tacoma-narrows restore
-```
-
-```bash
-bin/lockstep voice tacoma-narrows
-```
-
-```bash
-bin/lockstep build tacoma-narrows
-```
-
-Rebuilds are deterministic: the same script gives the same audio and timings, and the same scenes
-and media give the same frames.
-
-## Limits
-
-- English narration only, with Kokoro's two best voices (`af_heart`, `af_bella`).
-- Pictures are only as good as the free archives. Old history is rich (public-domain photographs,
-  paintings, film); modern subjects need Pexels and Pixabay keys; some exact pictures (a famous
-  photograph still in copyright) do not exist under a usable licence — the agent tells that line
-  another way and says so in the report.
-- 3D is rendered in software: about 0.2–0.4 s a frame; a full build of a minute takes 15–20 minutes.
-- Music is chosen from each track's description, tempo and length: the agent cannot listen to it.
-  Listen to the mix yourself; ask for another track by mood if it is wrong.
-- Taste is checked by the agent looking at its own frames, not by an audience. Watch each video
-  yourself before publishing; the brief's retrospective is where feedback goes.
-- Facts are only as good as the research step. Read `docs/sources.md`.
+Run `python -m unittest discover -s tests` after setup and run `selftest` after engine changes. For a stereo timing test, `python tests/roundtrip_audio.py` builds a disposable short with two imported sounds and locates the waveforms in the encoded AAC. `verdict V` reports the last technical checks. New validation records include hashes for the local film, voice file and timeline. Changing these invalidates the old pass. `review V final` regenerates the frame sheets. Model word boundaries are estimates, mobile overlays are approximations and a clean encode cannot establish audience retention. Inspect the film and listen to the mix.
 
 ## Third-party components
 
-Stored in `assets/` (see `assets/README.md`): 33 type families from Google Fonts via Fontsource
+The `assets/` directory includes 33 type families from Google Fonts via Fontsource
 (SIL Open Font License, two under Apache 2.0) and Lucide icons (ISC), each with its licence file.
 
-In `engine/anim/vendor/`: three.js r187 (MIT) with its glTF and HDR loaders; gl-transitions (MIT),
+The `engine/anim/vendor/` directory includes three.js r187 (MIT) with its glTF and HDR loaders and gl-transitions (MIT),
 223 shader transitions, each with its author in `gl-transitions/transitions.json`.
 
-Downloaded when first needed, not stored here: Kokoro-82M and `kokoro-onnx` (Apache-2.0 / MIT),
+Additional downloads include Kokoro-82M and `kokoro-onnx` (Apache-2.0 / MIT),
 `misaki` (Apache-2.0), sherpa-onnx with Whisper small.en and a Zipformer model (optional QA), the
 IS-Net background-removal model (`lockstep cutout`, via rembg's release, Apache-2.0). Media are
 downloaded per video from their sources under their own licences and credited in that video's
 `media/credits.json` — music included (Incompetech tracks, CC BY 4.0, credited in the video's
-`docs/credits.md`). FFmpeg, Chromium and Playwright are used as installed tools. Sound effects, and
-the score when a video uses no track, are generated by this code and are original.
+`docs/credits.md`). FFmpeg, Chromium and Playwright are used as installed tools. The built-in effects and composed scores originate in this code. Recordings placed with `sfx(..., 'sample', ...)` retain their own media credits.

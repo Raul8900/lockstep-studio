@@ -1,0 +1,7 @@
+# Evidence and interpretation
+
+- The [National Park Service history of the move](https://www.nps.gov/caha/learn/historyculture/movingthelighthouse.htm) documents loss of beach, the six-foot lift of the lighthouse, steel tracks, roller dollies, the southwest move of 2,900 feet and the keeper's quarters arriving earlier. The distance is along the route. The ocean wasn't that far from the destination.
+- [The park's relocation FAQ](https://www.nps.gov/caha/learn/historyculture/themovefaqs.htm) gives June 17 through July 9, 1999, 23 days and a cycle of roughly five feet per hydraulic stroke followed by retraction and repositioning.
+- [The June 24 photograph and rights record](https://npgallery.nps.gov/AssetDetail/DAC4B209-1DD8-B71B-0B8AACD1FFE5E12D) come from the U.S. National Park Service. The record grants public-domain use. The portrait is a crop, presented as a photograph. The full source JPEG has SHA-256 `7f2abae67555ff889a950a4631df231ef09802fad5c4d22cbc2569871df54b3a`. The media importer resizes large photographs.
+
+The opening imagines the question. The shore, machinery and house scenes are illustrations. Distance, time, viewpoints, weather, colours and relative sizes are compressed for clarity. One moving assembly stands in for a support system with multiple jacks and rollers. The drawing omits shoring and intermediate construction. A window glowing at dusk is an imagined detail. The film explains relative motion.

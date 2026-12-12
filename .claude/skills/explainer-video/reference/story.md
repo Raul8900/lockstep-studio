@@ -1,193 +1,59 @@
-# The story and the script
+# Find the shot that makes the story yours
 
-Five successful science and history shorts were studied frame by frame and line by line (53–101
-seconds each; tens of millions of views between them). None of them is a lecture. Each one tells
-a story, fast, and every sentence has a picture. This file is what they do, as rules you can
-follow; reference/shots.md is how they look.
+## Start from the viewer's mistaken picture
 
-## What the references do
+Finish these sentences privately. “At first it looks like … If you watch this one part … Now the same image means …” If the subject is a true story, try “They needed … They tried … That made one thing worse … Here is what finally changed.” For instructions, show a frustrating failure and the difference a person can reproduce. Use the shape that fits.
 
-- **They open on a specific fact, a dated event or a claim that sounds wrong**, in the first
-  sentence, with the picture already showing it: a number that seems impossible, a famous thing in
-  a year, a person in trouble. No greeting, no title, no "did you know", no question.
-- **They have a protagonist.** A named person, an object, an animal, or the viewer ("you are
-  standing in…"). The facts happen *to* someone. When it is a person, they are on screen as a
-  character who acts out the line, and a real person also in their portrait (reference/characters.md).
-- **They escalate.** Every 8–15 seconds the stakes rise or the story turns: "but there was a
-  problem", "and it gets stranger", "that's when…". A video that only adds facts flattens out.
-- **They end on a payoff that calls back to the first line** — the mystery answered, the number
-  explained, the twist that reframes the start. Then the last line loops straight back into the
-  first (reference/shorts.md, "The loop ending"); a hard stop on the payoff number is the fallback.
-  No summary, no "so in conclusion", no call to like and subscribe.
-- **They move fast through what is easy and slow down for what matters.** Setup lines (who,
-  when, where, a number) run at 200–220 spoken words a minute with pauses of 0.1–0.3 s. The
-  explanation goes a step at a time, each step seen before the next is said. When the real thing
-  appears — the footage, the reveal — the voice stops for a second or two and lets it play. There
-  is never a dead picture: a held moment is one where the picture is doing something worth watching.
-- **Their sentences are short and concrete.** 5–14 words; one idea each; nouns you can photograph;
-  numbers said the way people say them ("almost four centimetres", not "3.78 cm").
+Generate alternatives that change the **experience**. For a piece on a clever lock, one opening may be a cutaway of the tumblers, another a tiny scrape on the wrong key, another an audio puzzle with a missing click. Changing the adjectives on the same wide shot is one idea. Pick by asking which version is truthful, feasible with available assets, and gives people something to do with their eyes. Reject a familiar angle if it hides the interesting bit.
 
-## Shapes that work
+Check the nearest in-repo film before committing. If replacing the nouns would turn one into the other, rethink the shot. A viewer might follow one loose thread through the whole journey, hear a disagreement between two sounds, or discover an unmarked detail in a record. Use the physical behaviour of the subject to decide the composition and rhythm. Examples in `videos/` demonstrate techniques. Their colour schemes, props, opening lines and structures belong to those stories.
 
-Choose the one that fits the material you found in research; the angle usually decides it.
+The first frame should already contain the subject and an unfinished action, discrepancy or specific stake. Try removing the introductory sentence. If the opening gets clearer, cut it. A question works when viewers can meaningfully guess. A date earns its space when a change in time matters. Avoid empty promises of a surprise.
 
-| Shape | How it runs | Fits |
-|---|---|---|
-| **The accident** | Someone ordinary → something goes wrong or strange → they notice → it changes everything → the twist (it nearly didn't; they were ignored; it backfired) | discoveries, inventions, history |
-| **"You"** | Put the viewer inside the situation, present tense → what happens to your body / your money / your city, second by second → the moment it turns → what saves you or doesn't | biology, survival, disasters, physics of the everyday |
-| **The case** | A mystery object or event → the obvious explanation (wrong) → the clue → the real explanation → it gets stranger → the answer, and why it matters | mysteries, "why does X", how-it-works with a surprise |
-| **The countdown** | A scale, step by step, each bigger or stranger than the last → the last one breaks the pattern | scales, rankings, timelines, "what if" |
-| **Then and now** | A picture of the past → what people believed → the person who doubted it → the proof → the present day, calling back to the first picture | history of science, places, technology |
+## Write the sentence the image needs
 
-Explanations of mechanisms still fit: the mechanism is the middle of the story, told as a
-sequence of physical events that happen to the protagonist ("the mould leaks a chemical; the
-bacteria try to build their walls; the walls fail; they burst"), never as a list of properties.
+Start with the proof. Work back to the minimum setup that makes it interpretable. A mechanism can be its own protagonist. If there are people, give them a decision and a consequence. Cut catalogues of names, setup trivia, generic superlatives, redundant labels and moral summaries.
 
-## Holding the payoff back
-
-A viewer stays to find out what happens. A script that explains the answer before the moment it
-pays off has nothing left to watch for.
-
-- **Set up the stake before the solution.** Show what could go wrong, and what people believed or
-  feared, before the thing that fixes it appears. The problem gets its own beat, with a picture of
-  it going wrong.
-- **Withhold the outcome until the demonstration shows it.** "They drove forty loaded trucks onto
-  the bridge." and the picture answers, not "They proved the bridge could hold forty trucks." Tell
-  the viewer what is about to be tested, never how it ends.
-- **The explanation comes after the payoff, as the answer to "how?"**: once the viewer has seen
-  the surprising result, the mechanism beat explains it, slowed down. Promise it in a few words
-  ("Here's the trick.") so they wait for it.
-- **Each beat leaves a question open** that the next answers; the last open question is answered
-  by the payoff, and the loop line opens the first again.
-- **Check it:** read the script and mark where the viewer first learns the outcome. If it is
-  before the beat that shows it, move it.
-
-## Hooks
-
-Write three; keep the one whose picture and line both land inside two seconds and open a question
-the video answers. The breakout Shorts all opened on a concrete fact or a dated event about a
-famous thing (reference/shorts.md): prefer those two.
-
-- **The dated event:** "In 1900, Chicago made its river flow backwards."
-
-- **The claim that sounds wrong:** "The Moon is slowly running away from us."
-- **The impossible number:** "Your body makes about two million red blood cells every second."
-- **"You":** "You have about fifteen seconds before you pass out."
-- **The object:** "This rusty box on the Moon is still in use." (the picture: the box)
-- **The person in trouble:** "In 1970, three astronauts heard a bang, two hundred thousand miles from home."
-
-Avoid: any question ("Have you ever wondered…?"), a definition, the topic's name alone, a line that
-opens mid-thought ("But…", "Despite…"), an abstract analogy, a slow establishing shot, a promise
-("In this video…").
-
-## Pacing: the time goes where the attention is
-
-A short is short, but it must never feel rushed. The pace is decided **per beat**, not once for
-the whole video: fix the total length first, then share it out by what each beat has to do. A beat
-that needs the viewer's attention gets more time; it is paid for by tightening the setup, **not by
-making the video longer**.
-
-| Beat | Time on screen | How it is paced |
-|---|---|---|
-| Setup: who, when, where, a number | 3–6 s | brisk: one line, one picture; cut the words that only repeat the picture |
-| The mechanism or explanation | the time it takes to understand: 15–20 s for a mechanism of several steps, never under 10 s | one step per sentence, each step seen happening before the next is said; a slightly slower voice (`"speed": 1.0–1.05` on the beat); the decisive moment replayed slowed in close-up; a held moment at its peak (reference/shots.md, "Showing a mechanism") |
-| Real footage or a real photograph used as proof | footage 4–8 s, a photograph 2.5 s or more | one line introduces it, then the voice stops for 1–2 s while it plays; the clip runs its whole action (the deck falls, the rocket clears the tower), never cut off mid-movement |
-| The twist or reveal | 4–8 s | a 0.5–1 s pause before the line; the picture changes on the word, then holds a moment |
-| The payoff and the loop line | 5–8 s | the payoff, then the loop line running straight into the cut back to the first frame, no hold (`TAIL` ≈ 0.15). Only with a number ending: the last line, then 1.5–2.5 s of the final picture still moving |
-
-- **Held moments.** Two to four times in a minute, the narration pauses (1–2.5 s) while the picture
-  carries the story: the real footage playing, the wall cracking at the peak of the mechanism, the
-  reveal landing. The music comes up under it by itself (the mix ducks only under speech). This is
-  not dead air: dead air is a still picture with nothing to look at.
-- **Pay for it in the setup.** Every held second comes out of a beat that does not need it: a date
-  said with its picture, a transition sentence ("and that's when things got strange") cut.
-- **Explanations are not compressed.** If the mechanism does not fit in its time, cut a fact from
-  elsewhere; never cram the explanation into fewer seconds or a faster voice. If the setup is
-  already lean and it still does not fit, the video runs longer: a clear 65 s beats a rushed 55 s.
-- **Count the steps.** List the mechanism's steps in the brief (what moves, what it does to the
-  next part). Each step needs about 3–4 s on screen with its sentence, plus the slowed replay of
-  the decisive one and a held moment: that sum is the beat's length.
-- **How:** a longer pause after a take in `script.py` — `("This is the real film from that
-  morning.", 1.8)` — holds the picture after the line; `{p:1.2}` holds inside a take; `"speed":
-  1.0` on a beat slows that beat's voice only.
-- **Check:** `lockstep voice` (and `lockstep pacing <slug>` at any time) prints every beat's length,
-  words a minute and held time; compare it with the brief's Pacing plan. `lockstep lint` warns
-  (`pacing`) when real footage is on screen under 4 s or talked over from start to end, or a real
-  photograph is on screen under 2 s.
-
-What went wrong before, so it does not again: in the Tacoma Narrows test the real 1940 film of the
-twisting bridge was on screen for 2.3 s with narration over all of it, and no beat held at all; it
-should have had about 6 s with a 1.5 s held moment, paid for by two seconds out of the hook and two
-out of the "ribbon" setup — the same total length.
-
-## Writing the script
-
-- One sentence, one picture. Read the script against the shot plan: a sentence with no picture is
-  cut or rewritten until it has one.
-- Lead with the concrete: "Fleming came back from holiday to a sink of dirty dishes" beats
-  "Penicillin was discovered by accident".
-- One number per beat. Four figures in a row is where viewers swipe away.
-- Say numbers once, rounded, with a comparison when it helps ("as long as your fingernail grows in
-  a month").
-- Turns are signposted in a few words: "But.", "Then.", "And it gets worse.", "Here's the thing."
-  — once per turn, never as filler.
-- Every claim traces to `docs/sources.md`. Simplify, never falsify: if a metaphor breaks, the
-  script says so in five words.
-- The outcome is held back until it is shown ("Holding the payoff back").
-- The last line runs into the first. Read them aloud as one sentence.
-
-### Length and pace
-
-| Target length | Spoken words (with 4–6 s of held moments) |
+| Habit to catch | More useful direction |
 |---|---|
-| 30 s | 85–95 |
-| 45 s | 130–145 |
-| 60 s | 175–195 |
-| 90 s | 265–290 |
+| “Here's how this amazing device works.” | Start with two identical motions. Only one makes a sound. “Which one touched the floor?” |
+| “The energy increases.” | Leave a fine mark at the old peak. On the next swing, cross it. “This time it goes higher.” |
+| “Then everything changed.” | Let the music break off a beat early. Let the viewer find the missing piece before naming it. |
+| A surprise with no explanation | Replay the initial event with a single new cue that lets the viewer verify the cause. |
 
-`SPEED` 1.1–1.2 in `script.py` gives about 200 words a minute while speaking with the best voice
-(`af_heart`); a beat can set its own (`"speed": 1.0` for the explanation). Pauses after takes:
-0.15–0.35 s between sentences; 0.5–1 s before a reveal; 1–2.5 s where the picture should be watched
-(Pacing, above). `lockstep voice` prints each beat's length, words a minute and held time
-(`lockstep pacing <slug>` again later); `docs/production_report.md` measures the whole.
+Write the line and the visible change together in the brief. Keep the most informative noun and verb. If a fact arrives only in a postscript, move it to the frame it qualifies. Give numbers context. Check each displayed figure as a still, including during animation.
 
-### `script.py`
+## Record and measure
+
+Use `script.py` in the project. These are examples, not a fixed beat count.
 
 ```python
-VOICE = "af_heart"   # or "af_bella" — the only voices offered: the rest sound synthetic
-SPEED = 1.15
+VOICE = "af_heart"     # af_bella is a brighter alternative
+SPEED = 1.04
+LEAD_IN = 0.08
+TAIL = 0.35
 BEATS = [
-    {"id": "hook", "title": "The accident", "takes": [
-        ("In 1928, a scientist came back from holiday to a sink full of dirty dishes.", 0.25),
+    {"id": "listen", "title": "The missing click", "takes": [
+        ("Count the clicks.", 1.15),
+        ("Did the last one sound different?", 0.3),
     ]},
-    {"id": "burst", "title": "How it kills", "speed": 1.0, "takes": [   # the explanation: a little slower
-        ("The bacteria keep building their walls.", 0.3),
-        ("Penicillin jams the builders.", 0.3),
-        ("The wall cracks, and the cell bursts.", 1.6),                 # held: the burst plays on its own
+    {"id": "answer", "title": "Contact", "speed": 0.98, "takes": [
+        ("Watch the gap. {p:0.45} The last key stops just short.", 0.4),
     ]},
-    ...
 ]
-HIGHLIGHT = {"mould": "k", "dishes": "k"}   # the key word of a sentence, in the caption's key colour
+HIGHLIGHT = {"gap": "k"}
 ```
 
-- A beat is a stretch of the story with its own scene file; a take is one or two sentences the
-  voice records in one pass (natural prosody needs whole sentences). A beat's optional `"speed"`
-  (0.9–1.3) overrides `SPEED` for that beat.
-- `{p:0.3}` inside a take forces a pause; `[word](/IPA/)` fixes a pronunciation.
-- `HIGHLIGHT`: one key word per sentence at most — the word the sentence is about.
-- After any change: `lockstep voice <slug>` then `lockstep captions <slug>`.
+- Use seconds of silence after a take to give an action room. Inside one take `{p:0.45}` sets a minimum gap between words. Pronunciation override syntax is `[display](/IPA/)`. Spell unfamiliar numbers as spoken. Test multiword names. Keep takes within 510 phoneme tokens.
+- Start with conversational delivery. Choose speeds in 0.9–1.3 and use a beat override for a change of intention. Repetition of very short takes can create unnatural resets. Try joining two if the voice loses the thought. Audition lines with different punctuation or an alternate voice before choosing one. Check what is actually heard.
+- Budget duration from the action first. Estimate using the first recorded take's measured pace, then use `voice` and `pacing`. For a hard limit set `max_seconds` in video.json. Pay for a longer demonstration by removing a weaker fact. Do not compress every pause just to fit.
+- The next scene starts before the next beat's first word by the configured lead. A long gap at the end of a take is a chance to hold an image, hear ambience or show cause and effect. Do not cut past an identifying word unless the overlap is deliberate.
+- Captions can spoil a reveal before the speaker gets to it. Break the phrase at the discovery when timing matters. Keep articles with their nouns and numbers with units. Re-open the resulting frames after editing.
 
-### Captions
+### A legible date or measurement
 
-Two to four words a phrase, cut where a speaker would breathe; a number stays with its unit; a
-name stays whole. `lockstep captions <slug> --draft` drafts them; edit by hand.
+Keep `caption_phrases.json` faithful to the spoken words. To show compact digits on screen and in subtitles, add a table to `video.json`. For instance, `"numerals": {"nineteen ninety-nine": "1999", "twenty-nine hundred": "2,900"}`. The key uses lowercase English and the same hyphens as the script. Keep the whole number in one phrase. A key applies to every matching occurrence. The checker compares the digit string with the spoken form and rejects mismatches. Check the actual exported cues, especially when the same words can mean a year or an amount.
 
-## The brief
+## Ending
 
-`docs/creative_brief.md` holds the decisions, in this order: audience and promise; five candidate
-angles and the one kept; the story with its beats; three hooks and the one kept; the world and the
-hero (reference/shots.md); the shot plan with the media search for every shot; the pacing (each
-beat's seconds and pace, the held moments, and which setup beats pay for them); the look; sound and
-voice; what would make it fail. Under "World and hero", name every person on screen, what they look like
-and wear, and what they do on which line; under "Story", where the outcome is held back and the beat that shows it; under
-"Pacing", the mechanism's steps and the seconds each gets. `lockstep brief <slug>` checks that every section is written.
+Try stopping exactly when the viewer can explain the opening. Preserve enough time to absorb the evidence. A return to the first composition can make replay satisfying even with a complete last sentence. For a continuous loop check the last and first frames, position, velocity, caption, music decay and lead-in together. For a hard ending let the last sound resolve. A silent hold needs a reason.

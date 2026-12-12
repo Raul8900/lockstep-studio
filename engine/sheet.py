@@ -5,7 +5,10 @@
 import glob, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
-fs = sorted(glob.glob(sys.argv[1]))
+source = Path(sys.argv[1])
+fs = sorted(source.glob("*.jpg")) if source.is_dir() else sorted(glob.glob(sys.argv[1]))
+if not fs:
+    sys.exit("No stills found at " + sys.argv[1])
 out = sys.argv[2]
 cols = int(sys.argv[3]) if len(sys.argv) > 3 else 6
 tw = int(sys.argv[4]) if len(sys.argv) > 4 else 360

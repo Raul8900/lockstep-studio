@@ -11,6 +11,7 @@
 
 kind: photo (photographs, paintings, prints, maps, illustrations), video, model (3D), hdri, texture,
 music (tracks to score the video: video.json "music": {"track": "<name>"}).
+Local audio clips placed on scene cues can use add --kind sound.
 
 `find` searches every source that holds that kind at once and tiles the candidates into one numbered
 sheet, out/find/<search>.jpg, with each one's source, licence and size; out/find/<search>.json keeps
@@ -712,14 +713,19 @@ def add(video, src, as_name, licence, author="", page="", title="", kind=None):
     if not as_name or not licence:
         sys.exit('add needs --as <name> and --licence "<licence>" (for example CC0, "CC BY 4.0", "Public domain")')
     lic, ok, credit, sa = licence_info(licence)
+    remote = bool(re.match(r"https?://", src))
+    if not remote and licence.strip().lower() == "provided with permission":
+        lic, ok, credit, sa = "Provided with permission", True, False, False
     if not ok:
         sys.exit(f"licence {licence!r} is not one a video can use (non-commercial or no-derivatives)")
     name = re.sub(r"[^a-z0-9_-]+", "-", as_name.lower()).strip("-")
     media = video / "media"; media.mkdir(parents=True, exist_ok=True)
     ext = Path(urllib.parse.urlparse(src).path).suffix.lower()
     kind = kind or EXT_KIND.get(ext)
+    if not name or not ext or name == "credits" and ext == ".json":
+        sys.exit("Choose a media name and a source file with an extension.")
     if not kind:
-        sys.exit(f"cannot tell what kind of media {src} is: give --kind photo|video|model|hdri|texture")
+        sys.exit(f"cannot tell what kind of media {src} is: give --kind photo|video|model|hdri|texture|music|sound")
     dest = media / (name + ext)
     if re.match(r"https?://", src):
         dest.write_bytes(get(src, binary=True, timeout=600)); page = page or src
@@ -732,7 +738,7 @@ def add(video, src, as_name, licence, author="", page="", title="", kind=None):
     elif kind == "video":
         info.update(probe(dest))
     cr = load_credits(video)
-    cr[name] = {"file": str(dest.relative_to(media)), "kind": kind, "source": "added", "id": src, "title": title or name, "author": author,
+    cr[name] = {"file": str(dest.relative_to(media)), "kind": kind, "source": "added", "id": src if remote else Path(src).name, "title": title or name, "author": author,
                 "licence": lic, "licence_url": "", "page": page, "download": src if re.match(r"https?://", src) else None,
                 "credit_required": credit, "taken": datetime.date.today().isoformat(), **info}
     json.dump(cr, open(credits_path(video), "w"), indent=1, ensure_ascii=False)
@@ -830,14 +836,22 @@ def restore(video):
 
 def write_credits(video):
     cr = load_credits(video)
-    lines = ["# Media credits", "", "Paste the lines marked *credit required* into the video's description.", ""]
+    lines = ["# Media credits", ""]
+    if not cr:
+        note = "No external assets are listed in `media/credits.json`."
+        if (video / "docs/sources.md").is_file():
+            note += " See [sources](sources.md) for the evidence behind the film."
+        lines.append(note)
+    elif any(e.get("credit_required") for e in cr.values()):
+        lines.extend(["Include the lines marked *credit required* in the published description.", ""])
     for name, e in sorted(cr.items()):
         tag = " — *credit required*" if e.get("credit_required") else ""
         who = f" by {e['author']}" if e.get("author") else ""
-        lines.append(f"- **{name}**: “{e['title']}”{who}, {e['licence']}"
-                     f"{(' (' + e['licence_url'] + ')') if e.get('licence_url') else ''}, {e['page']}{tag}")
+        page = ", " + e["page"] if e.get("page") else ""
+        lines.append(f"- **{name}** · “{e['title']}”{who}, {e['licence']}"
+                     f"{(' (' + e['licence_url'] + ')') if e.get('licence_url') else ''}{page}{tag}")
     (video / "docs").mkdir(exist_ok=True)
-    (video / "docs/credits.md").write_text("\n".join(lines) + "\n")
+    (video / "docs/credits.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     print(f"docs/credits.md: {len(cr)} item(s), {sum(1 for e in cr.values() if e.get('credit_required'))} need a credit line")
 
 

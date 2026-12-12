@@ -20,7 +20,7 @@
       { at: 0, draw: (ctx, t) => view3d(ctx, world, t, camPath(t, [[beatOf('twist').t0 - 0.5, { from: [12.5, 4.4, 0], to: [-2, 2.1, 0], fov: 36 }], [c.as, { from: [11.2, 4.1, 0], to: [-2, 2.0, 0], fov: 38 }]], { ease: E.lin })) },
       { at: c.as - 0.3, cut: 'flash', draw: (ctx, t) => {
         view3d(ctx, section, t, camPath(t, [[c.as - 0.3, { from: [6.6, 2.1, 0.6], to: [0, 1.75, 0], fov: 40 }], [c.faster, { from: [5.6, 2.4, -1.2], to: [0, 1.7, 0], fov: 40 }]], { ease: E.lin }));
-        ringGauge(ctx, CX, 470, 150, tw(t, c.every - 0.2, c.lose, E.in2) * 0.95, { p: tw(t, c.every - 0.3, c.every + 0.4, E.lin), color: 'accent', label: 'energy in', show: (k) => numText(Math.round(k * 100), { suffix: '%' }), ticks: 40 });
+        ringGauge(ctx, CX, 470, 150, tw(t, c.every - 0.2, c.lose, E.in2) * 0.95, { p: tw(t, c.every - 0.3, c.every + 0.4, E.lin), color: 'accent', label: 'energy in', ticks: 40 });
       } },
       { at: c.faster + 0.5, cut: 'flash', draw: (ctx, t) => view3d(ctx, world, t, camPath(t, [[c.faster + 0.5, { from: [7.4, 3.4, 4.8], to: [4, 2.1, 0], fov: 40 }], [c.end, { from: [6.4, 3.0, 4.2], to: [4, 2.1, 0], fov: 38 }]]), { shake: null }) },
     ], { end: c.end });

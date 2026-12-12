@@ -14,12 +14,15 @@ from pathlib import Path
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import project_dir  # noqa: E402
+from caption_numbers import format_words, number_map
+from common import load_config, project_dir  # noqa: E402
 
 ROOT = project_dir()
+numbers = number_map(load_config(ROOT))
 words = json.load(open(ROOT / "data/words.json"))
 phrases = json.load(open(ROOT / "caption_phrases.json"))
 MAX_LINE, MAX_CHARS = 42, 74
+duration = json.load(open(ROOT / "data/takes.json"))["meta"]["duration"]
 
 
 def clean(w):
@@ -37,7 +40,7 @@ for ph in phrases:
     n = len(ph.split())
     ws = words[wi:wi + n]
     assert [clean(x["w"]) for x in ws] == [clean(p) for p in ph.split()], ph
-    items.append({"text": " ".join(pretty(x["w"]) for x in ws), "t0": ws[0]["t0"], "t1": ws[-1]["t1"], "take": ws[0]["take"],
+    items.append({"text": " ".join(format_words([pretty(x["w"]) for x in ws], numbers)), "t0": ws[0]["t0"], "t1": ws[-1]["t1"], "take": ws[0]["take"],
                   "end_sentence": bool(re.search(r"[.!?]$", ws[-1]["w"]))})
     wi += n
 assert wi == len(words)
@@ -84,6 +87,7 @@ for i, c in enumerate(cues):
     if i + 1 < len(cues):
         end = min(end, cues[i + 1]["t0"] - 0.06)
     end = max(end, start + 0.7) if i + 1 == len(cues) or cues[i + 1]["t0"] - start > 0.8 else end
+    end = min(duration, end)
     out.append(f"{i + 1}\n{ts(start)} --> {ts(end)}\n{wrap(c['text'])}\n")
 (ROOT / "dist").mkdir(exist_ok=True)
 (ROOT / "dist/subtitles.srt").write_text("\n".join(out), encoding="utf-8")

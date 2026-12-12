@@ -1,4 +1,4 @@
-"""Record the narration and extract exact word timings.
+"""Record the narration and extract word timing estimates.
 
   python3 engine/tts/synth.py <video-dir> [voice] [speed]
   python3 engine/tts/synth.py <video-dir> list            (print the available voices)
@@ -6,13 +6,14 @@
 Pipeline
   text --misaki G2P--> phonemes per word --Kokoro ONNX--> audio + frames per phoneme
 Each duration frame is exactly 600 samples at 24 kHz, so word boundaries are
-read straight from the acoustic model rather than estimated.
+derived from the model. Audible onsets can differ.
 
 Outputs
   audio/narration_24k.wav     mono narration, takes joined with scripted pauses
   data/words.json             [{w, t0, t1, beat, take, cls}]
   data/takes.json             per-take and per-beat timing
 """
+from functools import lru_cache
 import json
 import os
 import re
@@ -36,7 +37,7 @@ from misaki import en, espeak  # noqa: E402
 from kokoro_onnx.config import get_vocab  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import MODELS, load_script, need, project_dir  # noqa: E402
+from common import MODELS, load_config, load_script, need, project_dir, voice_signature  # noqa: E402
 
 ROOT = project_dir()
 S = load_script(ROOT)
@@ -48,12 +49,17 @@ sess = ort.InferenceSession(str(MODELS / "kokoro-v1.0-dur.onnx"),
                             providers=["CPUExecutionProvider"])
 voices = np.load(MODELS / "voices-v1.0.bin")
 VOCAB = get_vocab()
-g2p = en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
+
+
+@lru_cache(maxsize=2)
+def phonemizer(british):
+    return en.G2P(trf=False, british=british, fallback=espeak.EspeakFallback(british=british))
+
 
 PAUSE_RE = re.compile(r"\{p:([0-9.]+)\}")
 
 
-def phonemize(text):
+def phonemize(text, british=False):
     """Return (token ids, per-id word index, words, pause requests).
 
     words: [{"text": display word, "ids": [index into token ids]}]
@@ -67,7 +73,7 @@ def phonemize(text):
         if i + 1 < len(parts):
             pauses.append(float(parts[i + 1]))
     clean = " ".join(s for s in segments if s)
-    _, mtokens = g2p(clean)
+    _, mtokens = phonemizer(british)(clean)
 
     ids, words = [], []
     cur = None
@@ -94,7 +100,7 @@ def phonemize(text):
     # Map each pause marker to the last word of the segment preceding it.
     pause_after, count = [], 0
     for seg, p in zip(segments, pauses):
-        _, seg_tokens = g2p(seg)
+        _, seg_tokens = phonemizer(british)(seg)
         n = 0
         open_word = False
         for t in seg_tokens:
@@ -110,8 +116,12 @@ def phonemize(text):
 
 
 def synth_take(text, voice, speed):
-    ids, words, pause_after = phonemize(text)
-    assert 0 < len(ids) <= 510, f"take too long: {len(ids)} tokens"
+    ids, words, pause_after = phonemize(text, british=voice.startswith('b'))
+    if not words or not ids or len(ids) > 510:
+        sys.exit(f"Use a spoken take of 1–510 phoneme tokens (got {len(ids)}): {text[:80]}")
+    for word in words:
+        if not word["ids"]:
+            sys.exit(f"No pronunciation for {word['text']!r}. Spell it out or supply an IPA override.")
     style = voices[voice][len(ids) - 1].astype(np.float32)
     audio, dur = sess.run(None, {
         "tokens": np.array([[0, *ids, 0]], dtype=np.int64),
@@ -174,12 +184,37 @@ def enforce_pauses(audio, words, pause_after):
     return audio, words
 
 
-# The voices worth using: Kokoro's own quality grades (VOICES.md of hexgrad/Kokoro-82M). Everything
-# else is C+ or lower and is the "robotic" sound to avoid.
-BEST = {
-    "af_heart": ("A", "American English, female: warm, expressive, the most natural — the default"),
-    "af_bella": ("A-", "American English, female: brighter and more energetic"),
-}
+# Discover the English voices actually in the installed pack. Keep the language
+# consistent with the English text processor, cue matching and optional recognizer.
+ENGLISH = sorted(v for v in voices.files if re.fullmatch(r"[ab][fm]_[a-z0-9_]+", v))
+
+
+def check_voice(name):
+    if name not in ENGLISH:
+        sys.exit(f"Unknown English voice {name!r}. Installed: {', '.join(ENGLISH)}")
+
+
+def audition(beat_id, names):
+    """Compare the same take without changing the production voice or clock."""
+    beat = next((b for b in S.BEATS if b["id"] == beat_id), None)
+    if not beat or not beat["takes"]:
+        sys.exit("audition needs a beat id with a take from script.py")
+    speed = float(beat.get("speed", getattr(S, "SPEED", 1.15)))
+    if not 0.9 <= speed <= 1.3:
+        sys.exit("Choose a speed from 0.9 to 1.3")
+    names = names or list(dict.fromkeys([getattr(S, "VOICE", "af_heart"), "am_michael", "af_bella"]))
+    for name in names:
+        check_voice(name)
+    dest = ROOT / "out/auditions"
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        audio, words, pauses = synth_take(beat["takes"][0][0].replace("*", ""), name, speed)
+        audio, words = enforce_pauses(audio, words, pauses)
+        head, tail = trim_bounds(audio, words)
+        clip = fade(audio[head:tail])
+        path = dest / f"{S.BEATS.index(beat) + 1:02d}_{name}.wav"
+        sf.write(path, clip * (.89 / max(float(np.max(np.abs(clip))), 1e-8)), SR, subtype="PCM_16")
+        print(f"{len(clip) / SR:.2f}s  {path}")
 
 
 def clean_word(text):
@@ -189,23 +224,21 @@ def clean_word(text):
 def main():
     voice = sys.argv[2] if len(sys.argv) > 2 else getattr(S, "VOICE", "af_heart")
     if voice == "list":
-        speed = 1.0
-    else:
-        speed = float(sys.argv[3]) if len(sys.argv) > 3 else getattr(S, "SPEED", 1.15)
-    out_tag = ""
-    if voice == "list":
-        print("Voices this pipeline uses (the best Kokoro has, by its authors' own grades):")
-        for v, (grade, desc) in BEST.items():
-            print(f"  {v:<10} {grade:<3} {desc}")
-        print("The other Kokoro voices are graded C+ or lower and sound synthetic; they are not offered.")
+        for prefix, region in (("a", "American English"), ("b", "British English")):
+            print(region, ", ".join(v for v in ENGLISH if v.startswith(prefix)))
         return
-    if voice not in BEST:
-        sys.exit(f"voice {voice!r} is not one of the best voices ({', '.join(BEST)}): the others are graded B- or lower by "
-                 "Kokoro's authors and sound noticeably synthetic. `lockstep voice <video> list` shows the choice.")
+    if voice == "audition":
+        if len(sys.argv) < 4:
+            sys.exit("usage: lockstep audition <video> <beat_id> [voice ...]")
+        return audition(sys.argv[3], sys.argv[4:])
+    check_voice(voice)
+    speed = float(sys.argv[3]) if len(sys.argv) > 3 else getattr(S, "SPEED", 1.15)
+    out_tag = ""
     if not 0.9 <= speed <= 1.3:
         sys.exit(f"speed {speed}: keep it between 0.9 and 1.3 (1.1-1.2 gives the 190-210 words a minute short-form narration runs at)")
     ids = [b["id"] for b in S.BEATS]
-    assert len(ids) == len(set(ids)), "beat ids in script.py must be unique"
+    if not ids or len(ids) != len(set(ids)):
+        sys.exit("script.py needs at least one beat, with unique ids")
 
     pieces = [np.zeros(int(getattr(S, "LEAD_IN", 0.30) * SR), np.float32)]
     cursor = len(pieces[0])
@@ -256,7 +289,7 @@ def main():
     (ROOT / "audio").mkdir(exist_ok=True)
     (ROOT / "data").mkdir(exist_ok=True)
     sf.write(ROOT / f"audio/narration_24k{out_tag}.wav", narration, SR, subtype="PCM_16")
-    meta = {"voice": voice, "speed": speed, "sample_rate": SR,
+    meta = {"voice_signature": voice_signature(S), "voice": voice, "speed": speed, "sample_rate": SR,
             "duration": round(len(narration) / SR, 3),
             "speech_end": all_words[-1]["t1"], "word_count": len(all_words)}
     json.dump(all_words, open(ROOT / f"data/words{out_tag}.json", "w"), ensure_ascii=False, indent=0)
@@ -265,9 +298,8 @@ def main():
     from pacing import table
     try:
         print(json.dumps(meta))
-        print(table(beats, all_words, meta["duration"]))
-        print("  Check it against the brief's Pacing plan: the beats that carry the story (the mechanism, the real")
-        print("  footage, the reveal) are the long ones, with held time; setup beats are short. (lockstep pacing)")
+        print(table(beats, all_words, meta["duration"], speed, load_config(ROOT)))
+        print("  Compare the spoken beats and pauses against the shot plan.")
         sys.stdout.flush()
     except BrokenPipeError:            # piped into `head`: the files are written; the rest of the report is not wanted
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())

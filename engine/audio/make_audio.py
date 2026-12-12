@@ -1,6 +1,6 @@
 """Score, sound design and final mix.
 
-The music is one of three things (video.json "music"):
+The music is optional. Choose "none" for a cue-only mix or use one of three sources (video.json "music"):
   - a licensed track from the video's media/ ({"track": "<name>", "start": seconds}, taken with
     `lockstep find <video> music "…"`);
   - the composed score (the default, "engine": "score"): written for this video by score.py from
@@ -8,7 +8,7 @@ The music is one of three things (video.json "music"):
     played through real instrument samples. Its plan is saved to data/music_plan.json;
   - the oscillator score ("engine": "synth"), also the fallback when FluidSynth or a SoundFont
     is missing.
-Sound effects are always synthesised.
+Effects may be synthesised or drawn from credited audio recordings.
 
   python3 engine/audio/make_audio.py <video-dir>
 
@@ -20,8 +20,8 @@ Outputs
   audio/music.wav  audio/sfx.wav  audio/voice.wav      (48 kHz stemmed)
   audio/mix_premaster.wav                               (sum, before loudness normalisation)
 
-The synthesised score and the effects use no samples: every sound is generated from oscillators
-and noise below. A licensed track is levelled against the voice (music.rel_db, -9 dB by default),
+The oscillator score and built-in effects use oscillators and noise. A sample cue can play
+part of a recording in media/ with its original dynamics. A licensed track is levelled against the voice (music.rel_db, -9 dB by default),
 faded in and out, looped with a crossfade if it is shorter than the video, and ducked under speech.
 """
 import json
@@ -29,6 +29,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+from mix_tools import apply_music_levels, loop_track, recorded_cue
 import soundfile as sf
 from scipy import signal
 from scipy.ndimage import minimum_filter1d
@@ -140,8 +141,8 @@ def reverb(x, ir, wet):
 MUSIC = CFG.get("music", {})                 # video.json: {"track": "name", "start": 0} or {"engine": "score", ...} or {"engine": "synth", "bpm": 100, ...}
 TRACK = MUSIC.get("track")
 ENGINE = "track" if TRACK else MUSIC.get("engine", "score")
-if ENGINE not in ("track", "score", "synth"):
-    sys.exit(f"video.json music.engine = {ENGINE!r}: choose score or synth (or give a track)")
+if ENGINE not in ("track", "score", "synth", "none"):
+    sys.exit(f"video.json music.engine = {ENGINE!r}: choose score, synth or none (or give a track)")
 TRANSPOSE = float(MUSIC.get("transpose", 0))  # semitones; moves the whole score (-5 .. +6 is a sensible range)
 
 
@@ -321,6 +322,56 @@ def build_music():
 def sfx_event(e):
     typ, g, pitch, dur = e["type"], e.get("gain", 1.0), e.get("pitch", 1.0), e.get("dur", None)
     p = ((sum(map(ord, typ)) * 31 + int(round(e["t"] * 10)) * 17) % 100 / 100 - 0.5) * 0.5   # small deterministic pan
+    if "pan" in e:
+        p = float(np.clip(e["pan"], -1, 1))
+    if typ == "sample":
+        try:
+            return recorded_cue(ROOT, e, SR, DUR)
+        except ValueError as exc:
+            sys.exit(f"Recording at {e['t']:.3f}s: {exc}")
+    if typ == "surf":
+        # Low rolling water, a narrower breaking lip and a long return of foam.
+        d = float(e.get("dur", 4.8))
+        if not .4 <= d <= 20:
+            sys.exit("surf: dur must be 0.4 to 20 seconds")
+        n = round(SR * d)
+        z = np.linspace(0, 1, n)
+        foam = np.maximum(np.sin(np.pi * z ** .54), 0) ** 1.65
+        water = butter(noise(n), [72, 410], "band") * np.sin(np.pi * z) ** 1.6
+        lip = butter(noise(n), [330, 1650], "band") * np.exp(-((z - .27) / .13) ** 2)
+        side = butter(noise(n), [780, 5200], "band") * foam
+        y = water * 1.6 + lip * .5 + butter(noise(n), [440, 6300], "band") * foam * .32
+        y *= np.minimum(1., z * 40)
+        return pan(y, p) + np.stack([side, -side], axis=1) * .105, .145 * g, .04
+    if typ == "motor":
+        # Synchronous hum, geared whine and a little friction under load.
+        d = float(e.get("dur", .84))
+        if not (.08 <= d <= 10 and .25 <= pitch <= 4):
+            sys.exit("motor: dur must be 0.08 to 10 seconds and pitch 0.25 to 4")
+        n = round(SR * d)
+        z = np.linspace(0, 1, n)
+        speed = np.minimum(1., np.minimum(z * 6, (1 - z) * 4))
+        speed = speed ** 2 * (3 - 2 * speed)
+        shaft = 43 * pitch * (.48 + speed * .52) * (1 + .009 * np.sin(8 * np.pi * z))
+        y = (.57 * sine(2 * shaft, n) + .31 * sine(3 * shaft, n) +
+             .12 * sine(11 * shaft, n) + .06 * sine(13 * shaft, n))
+        y += butter(noise(n), [330, 3500], "band") * (.26 + .11 * sine(shaft, n))
+        return pan(y * speed, p), .097 * g, .12
+    if typ == "tine":
+        # Struck bar with a soft mallet transient. The inharmonic modes lose energy
+        # faster than the fundamental. Drive note and animation from the same event.
+        note = float(e.get("note", 72))
+        length = float(e.get("dur", 1.35))
+        if not 24 <= note <= 100 or not 0.04 <= length <= 8:
+            sys.exit("tine: use a MIDI note from 24 to 100 and dur from 0.04 to 8 seconds")
+        t = t_axis(round(length * SR))
+        hz = 440 * 2 ** ((note - 69) / 12)
+        y = sum(a * np.sin(2 * np.pi * hz * ratio * t) * np.exp(-decay * t / length)
+                for ratio, a, decay in [(1, 1, 5), (2.005, .21, 10), (3.98, .1, 17), (5.43, .065, 34)]
+                if hz * ratio < SR * .45)
+        y += .075 * butter(noise(len(t)), 3600) * np.exp(-260 * t)
+        y *= np.minimum(1, t / .002) * np.minimum(1, (length - t) / .02)
+        return pan(y, p), .27 * g, .26
     if typ == "tick":
         n = int(0.05 * SR)
         y = sine(1900 * pitch, n) * env_ar(n, 0.001, 0.012, 4)
@@ -540,12 +591,7 @@ def load_track():
     x = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).astype(np.float64)
     if len(x) < SR:
         sys.exit(f"media/{e['file']}: less than a second of audio after start = {start}")
-    while len(x) < N:                                # loop with a 1.5 s crossfade
-        xf = int(1.5 * SR)
-        ramp = np.linspace(0, 1, xf)[:, None]
-        head = x[:xf] * ramp + x[-xf:] * (1 - ramp)
-        x = np.concatenate([x[:-xf], head, x[xf:]])
-    return x[:N]
+    return loop_track(x, N, SR)
 
 
 def speech_spans(envl, thr=0.012, gap=0.25):
@@ -583,15 +629,19 @@ def main():
     voice, envl = build_voice()
     global SCENES
     engine = ENGINE
+    fallback = None
     if engine == "score":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import score
         ok, why = score.available()
         if not ok:
             print(f"music: composed score unavailable ({why}); using the synthesised score")
+            fallback = why
             engine = "synth"
-    print("music ..." + {"track": f" (track: {TRACK})", "score": " (composed score)", "synth": " (synthesised score)"}[engine])
-    if engine == "track":
+    print("music ..." + {"none": " (cues only)", "track": f" (track: {TRACK})", "score": " (composed score)", "synth": " (synthesised score)"}[engine])
+    if engine == "none":
+        music = np.zeros((N, 2))
+    elif engine == "track":
         music = load_track()
     elif engine == "score":
         moods = {c["id"]: c.get("mood") for c in CFG.get("chapters", [])}
@@ -609,23 +659,26 @@ def main():
     # fades: music eases in under the first word and rings out with the end card
     fade = np.ones(N)
     soft = engine != "synth"
-    fi = int((0.8 if soft else 0.35) * SR)
+    fi = min(N, int((0.8 if soft else 0.35) * SR))
     fade[:fi] = np.linspace(0.0 if soft else 0.25, 1, fi)
-    fo = int(1.6 * SR)
+    fo = min(N, int(1.6 * SR))
     fade[-fo:] *= np.linspace(1, 0, fo) ** 1.5
     music *= fade[:, None]
-    sfx[-int(0.5 * SR):] *= np.linspace(1, 0, int(0.5 * SR))[:, None]
+    end = min(N, int(0.15 * SR))
+    sfx[-end:] *= np.linspace(1, 0, end)[:, None]
 
     mixcfg = CFG.get("mix", {})                    # optional overrides in video.json
     music_lvl, sfx_lvl = db(mixcfg.get("music_db", -4.0)), db(mixcfg.get("sfx_db", -0.5))
     duck_db = mixcfg.get("duck_music_db", -8.5)
-    if engine != "synth":                          # a mastered track or the composed score: set its level against the voice
+    if engine in ("track", "score"):                          # a mastered track or the composed score: set its level against the voice
         def rms(y):                                # the score is measured above 150 Hz, so its low end does not hide the mids
             return np.sqrt(((butter(y, 150, "high", 2) if engine == "score" else y) ** 2).mean() + 1e-12)
         loud = music[np.abs(music).max(axis=1) > 1e-3]
         target = rms(voice[envl > 0.012]) * db(float(MUSIC.get("rel_db", -9.0 if engine == "track" else -10.0)))
         music_lvl = target / max(1e-9, rms(loud if len(loud) else music))
         duck_db = mixcfg.get("duck_music_db", -7.5)
+    if engine != "none":
+        apply_music_levels(music, SR, TL["scenes"], CFG.get("chapters", []))
     music_d = music * music_lvl * duck_curve(envl, duck_db)[:, None]
     sfx_d = sfx * sfx_lvl * duck_curve(envl, mixcfg.get("duck_sfx_db", -3.5))[:, None]
     mix = voice + music_d + sfx_d
@@ -638,11 +691,15 @@ def main():
 
     def rms_db(x, mask=None):
         y = x if mask is None else x[mask]
-        return 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-12)
+        return 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-12) if y.size else -240.0
 
     speaking = envl > 0.012
     stats = {
         "duration_s": round(N / SR, 3),
+        "music_engine": engine,
+        "music_fallback": fallback,
+        "synth_bpm": BPM if engine == "synth" else None,
+        "synth_kit": KIT_NAME if engine == "synth" and KIT_NAME in KITS else ("synth" if engine == "synth" else None),
         "voice_rms_while_speaking_db": round(rms_db(voice, speaking), 1),
         "music_rms_while_speaking_db": round(rms_db(music_d, speaking), 1),
         "sfx_rms_while_speaking_db": round(rms_db(sfx_d, speaking), 1),
@@ -651,7 +708,14 @@ def main():
         "premaster_peak_db": round(20 * np.log10(np.abs(mix).max()), 2),
         "sfx_cues": len(TL["sfx"]),
     }
-    stats["speech_to_bed_ratio_db"] = round(stats["voice_rms_while_speaking_db"] - stats["bed_rms_while_speaking_db"], 1)
+    samples = [e["name"] for e in TL["sfx"] if e["type"] == "sample"]
+    if samples:
+        stats["recorded_cues"] = len(samples)
+        stats["recordings"] = sorted(set(samples))
+    # A silent effects/music bus has no finite speech-to-bed ratio.
+    bed = stats["bed_rms_while_speaking_db"]
+    stats["speech_to_bed_ratio_db"] = (round(stats["voice_rms_while_speaking_db"] - bed, 1)
+                                       if bed > -240 and speaking.any() else None)
     json.dump(stats, open(ROOT / "data/audio_stats.json", "w"), indent=1)
     print(json.dumps(stats, indent=1))
 

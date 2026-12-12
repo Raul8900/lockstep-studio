@@ -9,6 +9,26 @@ narration's clock, a cross-section in the wind, and the real 1940 film shown who
 `videos/penicillin-accident/scenes/s03_burst.js` builds a mechanism in code (a bacterium whose wall
 of bricks cracks and bursts).
 
+## Minimal scene with no external media
+
+```js
+(window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
+  const hit = at('touch', 'click');
+  const start = sceneStart('touch');
+  reviewAt(hit, 'Contact');
+  sfx(hit, 'tine', 0.6, { note: 72 });
+  addScene('touch', (ctx, t) => {
+    const y = lerp(420, 900, tw(t, start, hit, E.in2));
+    ctx.fillStyle = COL.ink;
+    ctx.fillRect(220, 950, 640, 12);
+    ctx.fillStyle = COL.accent;
+    ctx.beginPath(); ctx.arc(CX, y, 50, 0, TAU); ctx.fill();
+  });
+});
+```
+
+Register `reviewAt(seconds, label)` during setup. Pick a time inside the piece, such as the reveal or the instant of contact. The review sheet samples it from the encoded cut. During `draft --clean` the renderer hides default captions and omits audio. For a custom text layer that duplicates narration, skip that layer when `window.CLEAN_PICTURE` is true.
+
 ## Anatomy
 
 ```js
@@ -41,7 +61,7 @@ of bricks cracks and bursts).
 ## Time
 
 - `t` is seconds from the start of the video — the same clock as the word timings.
-- A scene **starts 0.5 s before its beat's first word** (the first at 0) and ends where the next
+- `sceneStart(id)` is the measured first word minus the chapter or video `lead` (0.12 s in new projects, 0.5 s if absent, first scene always starts at 0). The scene starts there and ends where the next
   begins. During a transition both scenes are drawn, each with the real `t`: have the frame full
   and already moving at the scene's first instant.
 - `beatOf('id')` → `{ id, title, t0, t1 }`; `DATA.words` → `[{ w, t0, t1, beat, take, cls }]`;
@@ -252,6 +272,30 @@ Cost: about 1.2 s a sample in software, so a 12-sample frame at cpu-final is ~15
 that, and the same command runs there: the render finds the GPU itself and renders at gpu-final, with
 nothing to set (render.js, "One place to start Chromium").
 
+## Draw a full-frame material with WebGL2
+
+Use `shaderLayer` for an original texture, an optical effect or geometry defined by an equation. Create the program once in setup. Here a wave travels out from a contact point. Replace `ripple` with the matching beat id.
+
+```js
+(window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
+  const paintWave = shaderLayer(`#version 300 es
+precision highp float;
+uniform vec2 resolution;
+uniform float phase;
+out vec4 frag;
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * resolution) / resolution.x;
+  float d = abs(length(p) - phase);
+  float crest = 1.0 - smoothstep(0.001, 0.006, d);
+  frag = vec4(mix(vec3(0.025,0.09,0.14),vec3(0.8,0.95,0.87),crest),1.0);
+}`);
+  const onset = sceneStart('ripple');
+  addScene('ripple', (ctx, t) => paintWave(ctx, {phase: 0.06 + (t - onset) * 0.25}));
+});
+```
+
+`resolution` is supplied as `vec2(1080, 1920)`. Fragment coordinates start at the lower left. Pass every other active uniform on every draw as a finite float or an array of two to four finite numbers matching a vector. Programs share one opaque canvas. Draw labels or additional layers afterwards. Do the anti-aliasing in the shader and calculate the state directly from time. For a working material, shared sound clock and geometry test, read `videos/pearl-organ/components.js` and `verify_motion.js`. For Canvas comparisons, study `videos/moonpress/` and the photo match in `videos/five-feet/`.
+
 ## Overlays (`overlays.js`)
 
 Drawn over a picture, film or 3D, with a soft shadow that reads on anything; each builds in with
@@ -259,8 +303,8 @@ Drawn over a picture, film or 3D, with a soft shadow that reads on anything; eac
 
 | | |
 |---|---|
-| `bigNumber(ctx, value, x, y, o)` | a number that counts up from `o.from` and pops in: `prefix`, `suffix`, `decimals`, `sep: false` (years), `label` (a line under it), `size` (230), `color`, `count: false`, `t` + `hit` (a punch when it lands) |
-| `ringGauge(ctx, cx, cy, r, share, o)` | a ring filling to `share` (0..1) with ticks; `show(k)` → the text inside (default a percentage), `label`, `color`, `ticks` |
+| `bigNumber(ctx, value, x, y, o)` | a value shown whole on entry: `prefix`, `suffix`, `decimals`, `sep: false` (years), `label` (a line under it), `size` (230), `color`, `count: true` only for genuine running totals, `t` + `hit` (a punch when it lands) |
+| `ringGauge(ctx, cx, cy, r, share, o)` | a ring filling to `share` (0..1) with ticks; `show(k)` → the text inside (blank by default, `percent: true` only for sourced shares), `label`, `color`, `ticks` |
 | `pointer(ctx, tx, ty, lx, ly, label, o)` | a label on a dark plate with a leader to a point of the picture: `color`, `size`, `plate: false`, `t` (the dot breathes) |
 | `circleIt(ctx, x, y, rx, ry, o)` | a hand-drawn ring drawing itself round something: `color` (alert), `lw`, `seed` |
 | `arrowTo(ctx, x0, y0, x1, y1, o)` | a hand-drawn curved arrow: `bend`, `color`, `lw` |
@@ -282,7 +326,7 @@ Drawn over a picture, film or 3D, with a soft shadow that reads on anything; eac
   fy, zoom, dx, dy, rot }, fn)`, `roughLine`/`roughCircle`/`highlighter`, `icon(ctx, name, …)`
   (Lucide; `lockstep icons <word>`), `fitSize`, `bigWord`.
 - **Colour roles**: `COL.subject`, `COL.accent`, `COL.data`, `COL.alert`, `COL.good`, `COL.ink`
-  (and `rgba(COL.x, a)`, `mixHex`). The style decides what they are; `lint` warns on typed colours
+  (and `rgba(COL.x, a)`, `mixHex`). Use `STYLE.inks` for additional named material colours in `style.json`. `lint` warns on typed colours
   except black, white and greys.
 - **Constants**: `W = 1080`, `H = 1920`, `FPS = 30`, `CX = 540`, `TAU`, `SAFE = { l: 70, r: 1010,
   t: 270, b: 1470 }`. Fonts: `F.disp` (numbers, names, stamps), `F.ui`, `F.mono`; `fontCSS(weight,
@@ -306,7 +350,7 @@ the scene arrives; without one, the style's default (`cut` unless `style.json` s
 `sfx(time, type, gain = 1, { pan, pitch })` in setup code, on the same cue as the picture. Types:
 `whoosh` (camera moves, cuts), `impact`/`thump` (a reveal, a number landing), `riser`/`swell`
 (into a twist), `stamp`, `pop`, `blip`, `tick`/`count`, `chime`, `zip`, `slide`, `lock`, `deny`,
-`fire`, `splash`, `rip`, `flip`, `slice`, `data`, `boot`, `call`, `stall` (reference/audio.md).
+`sample` (recorded sound by credit name, see [audio.md](audio.md)), `tine` (MIDI note), `surf`, `motor`, `fire`, `splash`, `rip`, `flip`, `slice`, `data`, `boot`, `call`, `stall` (reference/audio.md).
 
 ## Performance
 

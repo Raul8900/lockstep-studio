@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import need, project_dir  # noqa: E402
+from common import load_config, need, project_dir  # noqa: E402
 
 ROOT = project_dir()
 only = sys.argv[2] if len(sys.argv) > 2 else None
@@ -27,10 +27,12 @@ def clean(w):
 
 if only and only not in [b["id"] for b in doc["beats"]]:
     sys.exit(f"no beat {only!r}; beats: " + ", ".join(b["id"] for b in doc["beats"]))
-for b in doc["beats"]:
+cfg = load_config(ROOT)
+from pacing import scene_starts
+for b, start in zip(doc["beats"], scene_starts(doc["beats"], cfg)):
     if only and b["id"] != only:
         continue
-    print(f"\n{b['id']}   {b['t0']:.2f} -> {b['t1']:.2f} s   (scene starts at {max(0, b['t0'] - 0.5):.2f})")
+    print(f"\n{b['id']}   {b['t0']:.2f} -> {b['t1']:.2f} s   (scene starts at {start:.2f})")
     seen = defaultdict(int)
     for tk in [t for t in doc["takes"] if t["beat"] == b["id"]]:
         cells = []

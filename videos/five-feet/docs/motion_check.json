@@ -1,0 +1,10 @@
+{
+  "frames": 194,
+  "start_frame": 551,
+  "extended_frame": 620,
+  "reset_frame": 744,
+  "support_travel_px": 254.0,
+  "shoe_travel_px": 254.0,
+  "max_shoe_drift_during_push_px": 1.0,
+  "max_support_drift_during_reset_px": 0.0
+}

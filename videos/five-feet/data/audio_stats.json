@@ -1,0 +1,15 @@
+{
+ "duration_s": 41.902,
+ "music_engine": "score",
+ "music_fallback": null,
+ "synth_bpm": null,
+ "synth_kit": null,
+ "voice_rms_while_speaking_db": -15.4,
+ "music_rms_while_speaking_db": -37.4,
+ "sfx_rms_while_speaking_db": -32.9,
+ "bed_rms_while_speaking_db": -31.6,
+ "music_rms_in_pauses_db": -34.7,
+ "premaster_peak_db": -1.5,
+ "sfx_cues": 33,
+ "speech_to_bed_ratio_db": 16.2
+}

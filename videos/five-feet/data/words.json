@@ -1,0 +1,706 @@
+[
+{
+"w": "How",
+"t0": 0.1572,
+"t1": 0.2572,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "do",
+"t0": 0.2822,
+"t1": 0.3572,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "you",
+"t0": 0.3822,
+"t1": 0.4572,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "walk",
+"t0": 0.5072,
+"t1": 0.7322,
+"beat": "walk",
+"take": 0,
+"cls": "k"
+},
+{
+"w": "a",
+"t0": 0.7572,
+"t1": 0.8072,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "lighthouse",
+"t0": 0.8572,
+"t1": 1.4072,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "away",
+"t0": 1.4572,
+"t1": 1.7072,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "from",
+"t0": 1.7572,
+"t1": 1.8572,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "the",
+"t0": 1.8822,
+"t1": 1.9822,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "ocean?",
+"t0": 2.0572,
+"t1": 2.7822,
+"beat": "walk",
+"take": 0,
+"cls": null
+},
+{
+"w": "At",
+"t0": 3.4292,
+"t1": 3.5542,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "Cape",
+"t0": 3.6042,
+"t1": 3.8042,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "Hatteras,",
+"t0": 3.8542,
+"t1": 4.6542,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 4.7792,
+"t1": 4.8792,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "Atlantic",
+"t0": 4.9292,
+"t1": 5.4292,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "was",
+"t0": 5.4792,
+"t1": 5.6042,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "eating",
+"t0": 5.6792,
+"t1": 5.9292,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "away",
+"t0": 5.9792,
+"t1": 6.2042,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 6.2542,
+"t1": 6.3042,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "beach.",
+"t0": 6.3792,
+"t1": 7.0542,
+"beat": "beach",
+"take": 1,
+"cls": null
+},
+{
+"w": "In",
+"t0": 7.5521,
+"t1": 7.6271,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "nineteen",
+"t0": 7.6771,
+"t1": 8.0771,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "ninety-nine,",
+"t0": 8.1271,
+"t1": 9.0021,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "a",
+"t0": 9.1521,
+"t1": 9.2021,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "crew",
+"t0": 9.2771,
+"t1": 9.5271,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "lifted",
+"t0": 9.6021,
+"t1": 9.9021,
+"beat": "lift",
+"take": 2,
+"cls": "k"
+},
+{
+"w": "the",
+"t0": 9.9271,
+"t1": 10.0271,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "entire",
+"t0": 10.0771,
+"t1": 10.5521,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "tower",
+"t0": 10.6271,
+"t1": 10.9771,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "six",
+"t0": 11.0521,
+"t1": 11.3021,
+"beat": "lift",
+"take": 2,
+"cls": null
+},
+{
+"w": "feet.",
+"t0": 11.3771,
+"t1": 11.9521,
+"beat": "lift",
+"take": 2,
+"cls": "k"
+},
+{
+"w": "That",
+"t0": 12.6236,
+"t1": 12.7986,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "left",
+"t0": 12.8486,
+"t1": 13.0736,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "room",
+"t0": 13.1236,
+"t1": 13.3736,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "for",
+"t0": 13.4236,
+"t1": 13.4986,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "steel",
+"t0": 13.5486,
+"t1": 13.8486,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "tracks",
+"t0": 13.8986,
+"t1": 14.2486,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "and",
+"t0": 14.2986,
+"t1": 14.3736,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "rollers.",
+"t0": 14.4236,
+"t1": 15.2736,
+"beat": "lift",
+"take": 3,
+"cls": null
+},
+{
+"w": "Watch",
+"t0": 15.9757,
+"t1": 16.2508,
+"beat": "step",
+"take": 4,
+"cls": null
+},
+{
+"w": "the",
+"t0": 16.3008,
+"t1": 16.3508,
+"beat": "step",
+"take": 4,
+"cls": null
+},
+{
+"w": "hydraulic",
+"t0": 16.4007,
+"t1": 16.9758,
+"beat": "step",
+"take": 4,
+"cls": null
+},
+{
+"w": "jack.",
+"t0": 17.0508,
+"t1": 17.7258,
+"beat": "step",
+"take": 4,
+"cls": "k"
+},
+{
+"w": "It",
+"t0": 18.3106,
+"t1": 18.4106,
+"beat": "step",
+"take": 5,
+"cls": null
+},
+{
+"w": "pushes",
+"t0": 18.4606,
+"t1": 18.7856,
+"beat": "step",
+"take": 5,
+"cls": null
+},
+{
+"w": "the",
+"t0": 18.8356,
+"t1": 18.9106,
+"beat": "step",
+"take": 5,
+"cls": null
+},
+{
+"w": "tower",
+"t0": 18.9856,
+"t1": 19.3356,
+"beat": "step",
+"take": 5,
+"cls": null
+},
+{
+"w": "about",
+"t0": 19.3606,
+"t1": 19.6106,
+"beat": "step",
+"take": 5,
+"cls": null
+},
+{
+"w": "five",
+"t0": 19.6856,
+"t1": 19.9856,
+"beat": "step",
+"take": 5,
+"cls": null
+},
+{
+"w": "feet.",
+"t0": 20.0606,
+"t1": 20.7106,
+"beat": "step",
+"take": 5,
+"cls": "k"
+},
+{
+"w": "Then",
+"t0": 21.368,
+"t1": 21.493,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 21.518,
+"t1": 21.568,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "tower",
+"t0": 21.618,
+"t1": 21.993,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "stays",
+"t0": 22.043,
+"t1": 22.368,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "put,",
+"t0": 22.443,
+"t1": 22.918,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "while",
+"t0": 23.238,
+"t1": 23.388,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 23.413,
+"t1": 23.488,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "jack",
+"t0": 23.563,
+"t1": 23.813,
+"beat": "step",
+"take": 6,
+"cls": "k"
+},
+{
+"w": "catches",
+"t0": 23.863,
+"t1": 24.238,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "up.",
+"t0": 24.288,
+"t1": 24.838,
+"beat": "step",
+"take": 6,
+"cls": null
+},
+{
+"w": "Push.",
+"t0": 25.5258,
+"t1": 25.7758,
+"beat": "again",
+"take": 7,
+"cls": null
+},
+{
+"w": "Catch",
+"t0": 26.4558,
+"t1": 26.6808,
+"beat": "again",
+"take": 7,
+"cls": null
+},
+{
+"w": "up.",
+"t0": 26.7308,
+"t1": 27.1808,
+"beat": "again",
+"take": 7,
+"cls": null
+},
+{
+"w": "Here",
+"t0": 28.973,
+"t1": 29.173,
+"beat": "real",
+"take": 8,
+"cls": null
+},
+{
+"w": "it",
+"t0": 29.223,
+"t1": 29.273,
+"beat": "real",
+"take": 8,
+"cls": null
+},
+{
+"w": "is,",
+"t0": 29.348,
+"t1": 29.498,
+"beat": "real",
+"take": 8,
+"cls": null
+},
+{
+"w": "mid-stride.",
+"t0": 29.573,
+"t1": 30.548,
+"beat": "real",
+"take": 8,
+"cls": null
+},
+{
+"w": "The",
+"t0": 31.531,
+"t1": 31.581,
+"beat": "real",
+"take": 9,
+"cls": null
+},
+{
+"w": "whole",
+"t0": 31.631,
+"t1": 31.806,
+"beat": "real",
+"take": 9,
+"cls": null
+},
+{
+"w": "trip",
+"t0": 31.856,
+"t1": 32.081,
+"beat": "real",
+"take": 9,
+"cls": null
+},
+{
+"w": "took",
+"t0": 32.131,
+"t1": 32.306,
+"beat": "real",
+"take": 9,
+"cls": null
+},
+{
+"w": "twenty-three",
+"t0": 32.381,
+"t1": 32.881,
+"beat": "real",
+"take": 9,
+"cls": null
+},
+{
+"w": "days.",
+"t0": 32.931,
+"t1": 33.656,
+"beat": "real",
+"take": 9,
+"cls": null
+},
+{
+"w": "And",
+"t0": 34.184,
+"t1": 34.309,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "when",
+"t0": 34.334,
+"t1": 34.434,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "it",
+"t0": 34.459,
+"t1": 34.509,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "got",
+"t0": 34.559,
+"t1": 34.759,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "there,",
+"t0": 34.809,
+"t1": 35.184,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "twenty-nine",
+"t0": 35.334,
+"t1": 35.834,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "hundred",
+"t0": 35.884,
+"t1": 36.259,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "feet",
+"t0": 36.334,
+"t1": 36.534,
+"beat": "home",
+"take": 10,
+"cls": "k"
+},
+{
+"w": "away?",
+"t0": 36.584,
+"t1": 37.309,
+"beat": "home",
+"take": 10,
+"cls": null
+},
+{
+"w": "The",
+"t0": 38.0621,
+"t1": 38.1121,
+"beat": "home",
+"take": 11,
+"cls": null
+},
+{
+"w": "keeper's",
+"t0": 38.1621,
+"t1": 38.5371,
+"beat": "home",
+"take": 11,
+"cls": null
+},
+{
+"w": "house",
+"t0": 38.5871,
+"t1": 38.8871,
+"beat": "home",
+"take": 11,
+"cls": null
+},
+{
+"w": "was",
+"t0": 38.9371,
+"t1": 39.1121,
+"beat": "home",
+"take": 11,
+"cls": null
+},
+{
+"w": "already",
+"t0": 39.2121,
+"t1": 39.6121,
+"beat": "home",
+"take": 11,
+"cls": null
+},
+{
+"w": "waiting.",
+"t0": 39.6871,
+"t1": 40.4121,
+"beat": "home",
+"take": 11,
+"cls": "k"
+}
+]

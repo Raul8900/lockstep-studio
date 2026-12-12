@@ -13,6 +13,13 @@ const DATA = { words: null, takes: null, beats: null, meta: null, dur: 0 };
 let VIDEO = { title: '', tag: '', chapters: [] };      // the video's video.json
 const SCENES = [];        // {id, name, t0, t1, draw(ctx,t), trans:{type,fx,fy}}
 let CAPS = [];
+// Optional landmarks for the edit review. Register during setup, never while drawing.
+const REVIEW = [];
+function reviewAt(t, label) {
+  if (!Number.isFinite(t) || t < 0 || t >= DATA.dur || typeof label !== 'string' || !label.trim())
+    throw new Error('reviewAt needs a time inside the piece and a label: ' + label + ' @ ' + t);
+  REVIEW.push({ t, label: label.trim() });
+}
 const SFX = [];           // sound cues collected from scenes: {t, type, gain, pan}
 const sfx = (t, type, gain = 1, extra = {}) => { SFX.push(Object.assign({ t: +t.toFixed(3), type, gain }, extra)); };
 
@@ -127,17 +134,41 @@ function initCaptionStyle() {          // after applyStyle
 }
 const capColor = (v, fallback) => (v ? (COL[v] || v) : fallback);
 
+// Optional verified digit labels. Preserve the entire spoken span and the
+// timed transcript. Match at whole-word boundaries inside this phrase only.
+function captionWords(raw, numbers) {
+  if (!numbers.length) return raw;
+  const out = [];
+  for (let i = 0; i < raw.length;) {
+    const item = numbers.find(([key]) => key.every((k, j) => raw[i+j] && cleanWord(raw[i+j].w) === k));
+    if (!item) { out.push(raw[i++]); continue; }
+    const [key, label] = item;
+    const run = raw.slice(i, i + key.length), a = run[0], b = run[run.length - 1];
+    const w = a.w.match(/^[^a-z0-9]*/i)[0] + label + b.w.match(/[^a-z0-9]*$/i)[0];
+    out.push({ ...a, w, t1: b.t1, cls: (run.find(x => x.cls) || a).cls });
+    i += key.length;
+  }
+  return out;
+}
+
 function buildCaptions(words, phrases) {
+  const numbers = Object.entries(VIDEO.numerals || {}).map(([k,v]) => [k.split(' '),v])
+    .sort((a,b) => b[0].length - a[0].length);
   const caps = []; let wi = 0;
   mctx.font = fontCSS(CAP.weight, CAP.size, CAP.family);
   /* captions.gap (em) widens the space between words, so the active word's pop never touches its neighbours */
   const space = mctx.measureText(' ').width * 1.5 + (STYLE.captions.gap || 0) * CAP.size;
   for (const ph of phrases) {
     const parts = ph.trim().split(/\s+/);
-    const ws = [];
+    const raw = [];
     for (const p of parts) {
       const w = words[wi++];
       if (!w || cleanWord(w.w) !== cleanWord(p)) throw new Error(`caption/word mismatch at "${p}" vs "${w && w.w}" (phrase "${ph}")`);
+      raw.push(w);
+    }
+    const display = captionWords(raw, numbers);
+    const ws = [];
+    for (const w of display) {
       let disp = w.w.replace(/[.,;:—…]+$/g, '');
       if (STYLE.captions.case === 'upper') disp = disp.toUpperCase();
       ws.push({ disp, t0: w.t0, t1: w.t1, cls: w.cls, take: w.take, wdt: mctx.measureText(disp).width });
@@ -160,7 +191,8 @@ function buildCaptions(words, phrases) {
       const lw = ln.reduce((s, w) => s + w.wdt, 0) + space * (ln.length - 1);
       ln.w = lw; scale = Math.min(scale, CAP.maxW / lw);
     }
-    caps.push({ lines, scale, space, t0: ws[0].t0, t1: ws[ws.length - 1].t1, take: ws[0].take, text: ph });
+    caps.push({ lines, scale, space, t0: ws[0].t0, t1: ws[ws.length - 1].t1, take: ws[0].take, beat: raw[0].beat,
+                text: numbers.length ? display.map(w => w.w).join(' ') : ph });
   }
   if (wi !== words.length) throw new Error(`caption phrases cover ${wi} of ${words.length} words`);
   for (let i = 0; i < caps.length; i++) {
@@ -168,19 +200,30 @@ function buildCaptions(words, phrases) {
     c.show0 = Math.max(c.t0 - 0.06, p ? Math.min(p.show1, c.t0) : 0);
     c.show1 = n && n.t0 - c.t1 < 0.62 ? n.t0 - 0.06 : c.t1 + 0.34;
     if (n) c.show1 = Math.min(c.show1, n.t0 - 0.06);
+    // Keep padding on the same shot. A real spoken prelap or overlap wins.
+    if (DATA.beats && c.beat) {
+      const index = DATA.beats.findIndex(b => b.id === c.beat);
+      const next = DATA.beats[index + 1];
+      const start = sceneStart(c.beat), end = next ? sceneStart(next.id) : DATA.dur;
+      if (c.t0 >= start) c.show0 = Math.max(start, c.show0);
+      if (c.t1 <= end) c.show1 = Math.min(end, c.show1);
+    }
   }
   for (let i = 1; i < caps.length; i++) caps[i].show0 = Math.max(caps[i].show0, caps[i - 1].show1);
   return caps;
 }
 
 function drawCaptions(ctx, t) {
+  if (window.CLEAN_PICTURE) return;
   let c = null;
   for (const k of CAPS) if (t >= k.show0 && t < k.show1) { c = k; break; }
   if (!c) return;
   const pop = E.outBackSoft(prog(t, c.show0, c.show0 + 0.14));
-  const alpha = prog(t, c.show0, c.show0 + 0.06) * (1 - prog(t, c.show1 - 0.05, c.show1)) * captionsShown(t);
+  // A direct phrase change keeps adjacent text legible on every frame.
+  const animate = STYLE.captions.animate;
+  const alpha = captionsShown(t) * (animate ? prog(t, c.show0, c.show0 + 0.06) * (1 - prog(t, c.show1 - 0.05, c.show1)) : 1);
   if (alpha <= 0) return;                                        // hidden (drawing at alpha 0 changes no pixel either)
-  const sc = c.scale * lerp(0.9, 1, pop);
+  const sc = c.scale * (animate ? lerp(0.9, 1, pop) : 1);
   const n = c.lines.length;
   ctx.save();
   ctx.translate(CAP.x, CAP.cy);
@@ -201,7 +244,7 @@ function drawCaptions(ctx, t) {
       const a = alpha * (state === 0 ? C.future : 1);
       const s = 1 + (C.pop == null ? 0.05 : C.pop) * k;
       ctx.save();
-      ctx.translate(x + w.wdt / 2, y - 5 * k);
+      ctx.translate(x + w.wdt / 2, y - (C.pop ? 5 * k : 0));
       ctx.scale(s, s);
       ctx.font = fontCSS(CAP.weight, CAP.size, CAP.family);
       ctx.globalAlpha = a;
@@ -295,6 +338,18 @@ function chapterName(id) {
 let TR = 0.84;       // transition length (s); style.json -> transition.duration
 function addScene(id, draw, trans = { type: STYLE.transition.default, params: STYLE.transition.params }) { SCENES.push({ id, draw, trans }); }
 
+// The historical default is a half-second pre-lap. A chapter can choose its own
+// lead, including zero for a cut directly on speech or a negative value for a lag.
+function sceneStart(id) {
+  const b = beatOf(id);
+  if (!b) throw new Error('unknown beat ' + id);
+  if (b === DATA.beats[0]) return 0;
+  if (window.LOOK_MODE || window.TRANS_MODE) return b.t0 - 0.5;
+  const chapter = (VIDEO.chapters || []).find((c) => c.id === id);
+  const lead = chapter && chapter.lead != null ? chapter.lead : (VIDEO.lead ?? 0.5);
+  if (!Number.isFinite(lead)) throw new Error('lead must be seconds for ' + id);
+  return +(b.t0 - lead).toFixed(3);
+}
 function finalizeScenes() {
   if (!SCENES.length) throw new Error('no scenes registered: every scenes/*.js must call addScene(beatId, draw, transition)');
   const missing = DATA.beats.filter((b) => !SCENES.some((s) => s.id === b.id)).map((b) => b.id);
@@ -303,7 +358,9 @@ function finalizeScenes() {
     const b = DATA.beats.find((x) => x.id === SCENES[i].id);
     if (!b) throw new Error('no beat for scene ' + SCENES[i].id);
     if (i > 0 && b.t0 <= DATA.beats.find((x) => x.id === SCENES[i - 1].id).t0) throw new Error('scenes are out of order: ' + SCENES[i - 1].id + ' is registered before ' + SCENES[i].id + ' (name the files s01_, s02_, ... in narration order)');
-    SCENES[i].t0 = i === 0 ? 0 : +(b.t0 - 0.5).toFixed(3);
+    SCENES[i].t0 = sceneStart(b.id);
+    if (SCENES[i].t0 >= DATA.dur || (i && SCENES[i].t0 <= SCENES[i - 1].t0))
+      throw new Error('empty or inverted cut at ' + b.id + ': adjust chapter lead in video.json');
     SCENES[i].beat = b;
   }
   for (let i = 0; i < SCENES.length; i++) SCENES[i].t1 = i < SCENES.length - 1 ? SCENES[i + 1].t0 : DATA.dur;
@@ -336,6 +393,9 @@ function renderScenes(ctx, t) {
   else if (i < SCENES.length - 1 && t > S.t1 - TR / 2) { A = S; B = SCENES[i + 1]; p = prog(t, S.t1 - TR / 2, S.t1 + TR / 2); }
   if (!A) { drawLayer(actx, S, t); ctx.drawImage(LAYER_A, 0, 0); return; }
 
+  if (B.trans && B.trans.type === 'cut') {
+    drawLayer(actx, S, t); ctx.drawImage(LAYER_A, 0, 0); return;
+  }
   drawLayer(actx, A, t); drawLayer(bctx, B, t);
   const tr = B.trans || { type: 'fade' };
   if (isGL(tr.type)) { drawGLTransition(ctx, LAYER_A, LAYER_B, p, tr); return; }     // shader transitions: gl.js
@@ -399,7 +459,7 @@ function drawSafeGuides(ctx) {
   ctx.save();
   ctx.fillStyle = 'rgba(255,60,90,0.22)';
   ctx.fillRect(0, 0, W, SAFE.t); ctx.fillRect(0, SAFE.b, W, H - SAFE.b);
-  ctx.fillRect(RIGHT_COL + 60, RIGHT_COL_Y, W - RIGHT_COL - 60, SAFE.b - RIGHT_COL_Y);
+  ctx.fillRect(RIGHT_COL, RIGHT_COL_Y, W - RIGHT_COL, SAFE.b - RIGHT_COL_Y);
   ctx.strokeStyle = 'rgba(80,255,160,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
   ctx.strokeRect(SAFE.l, SAFE.t, SAFE.r - SAFE.l, SAFE.b - SAFE.t);
   ctx.restore();

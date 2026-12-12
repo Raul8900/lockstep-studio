@@ -1,0 +1,172 @@
+{
+ "file": {
+  "path": "dist/moonpress_vertical.mp4",
+  "size_mb": 10.7,
+  "container": "QuickTime / MOV",
+  "duration_s": 28.133,
+  "overall_bitrate_mbps": 3.03,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 844,
+  "bitrate_mbps": 2.78,
+  "color": "bt709/bt709/bt709 tv",
+  "duration_s": 28.133333
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 243,
+  "duration_s": 28.133
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [
+  [
+   0.166667,
+   1.933333
+  ],
+  [
+   1.933333,
+   2.966667
+  ],
+  [
+   2.966667,
+   3.666667
+  ],
+  [
+   3.666667,
+   5.133333
+  ],
+  [
+   7.0,
+   7.633333
+  ],
+  [
+   7.633333,
+   8.333333
+  ],
+  [
+   8.333333,
+   9.733333
+  ],
+  [
+   9.733333,
+   10.233333
+  ],
+  [
+   10.233333,
+   11.0
+  ],
+  [
+   11.0,
+   12.0
+  ],
+  [
+   12.0,
+   12.533333
+  ],
+  [
+   14.266667,
+   14.8
+  ],
+  [
+   14.8,
+   15.433333
+  ],
+  [
+   15.433333,
+   16.533333
+  ],
+  [
+   16.533333,
+   18.066667
+  ],
+  [
+   18.333333,
+   18.733333
+  ],
+  [
+   18.733333,
+   19.566667
+  ],
+  [
+   21.066667,
+   21.533333
+  ],
+  [
+   21.533333,
+   22.433333
+  ],
+  [
+   22.8,
+   24.533333
+  ],
+  [
+   24.566667,
+   25.5
+  ],
+  [
+   27.066667,
+   28.0
+  ]
+ ],
+ "encode_fidelity": {
+  "ssim_all": 0.998484,
+  "psnr_avg_db": 54.211418
+ },
+ "loudness": {
+  "integrated_lufs": -14.0,
+  "range_lu": 2.2,
+  "true_peak_dbtp": -2.9
+ },
+ "sync": {
+  "stream_end_delta_ms": 0.0,
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "wer_percent": 0.0,
+  "errors": 0,
+  "words": 67,
+  "diffs": []
+ },
+ "caption_timing_crosscheck": {
+  "matched_words": 65,
+  "median_offset_ms": -100,
+  "mean_abs_dev_ms": 82,
+  "p95_abs_dev_ms": 200,
+  "note": "Transducer ASR vs. TTS-derived starts after removing their median difference."
+ },
+ "captions": {
+  "phrases": 18,
+  "two_line": 6,
+  "max_width_px": 676,
+  "x_extent": [
+   202,
+   878
+  ],
+  "y_extent": [
+   1282,
+   1442
+  ],
+  "min_size_px": 68,
+  "min_on_screen_s": 0.5,
+  "max_words": 5
+ },
+ "measured_inputs": {
+  "dist/moonpress_vertical.mp4": "da04c7b6d9d600fab29f08de2378086349385676ca4114f40fcb88f1856a0f97",
+  "data/timeline.json": "e505545751dd4fb1b7548b174fb7d43dca3c4fedcdfd26239135afadb4e853a0",
+  "audio/narration_24k.wav": "ea83ebfee52cc3b6fa707796cdaa0af90897d9d4381fb529d7d5d6ad1c4828af"
+ }
+}

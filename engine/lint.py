@@ -50,7 +50,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ENGINE, REPO, load_config, load_script, project_dir  # noqa: E402
+from common import ENGINE, REPO, load_config, load_script, project_dir, voice_signature  # noqa: E402
 
 ROOT = project_dir()
 ARGS = sys.argv[2:]
@@ -330,7 +330,7 @@ def check_static(sources, words):
         if rule == "hex-colour":
             vals = sorted({v for _, v in kept})
             msg = (f"{len(kept)} colour{'s' if len(kept) > 1 else ''} typed as values ({', '.join(vals[:4])}{', …' if len(vals) > 4 else ''}) "
-                   f"on line{'s' if len(lines) > 1 else ''} {at_lines}: use roles ({ROLES}) so the style decides")
+                   f"on line{'s' if len(lines) > 1 else ''} {at_lines}: use roles ({ROLES}) or named STYLE.inks for material colours in style.json")
         else:
             names = sorted({v for _, v in kept})
             msg = (f"{len(kept)} legacy colour name{'s' if len(kept) > 1 else ''} on line{'s' if len(lines) > 1 else ''} {at_lines}: "
@@ -347,6 +347,9 @@ def narration_differs():
         rec = json.load(open(ROOT / "data/takes.json"))
     except Exception as e:      # noqa: BLE001 — any failure here is the message
         return f"script.py or data/takes.json cannot be read ({type(e).__name__}: {e})"
+    sig = rec["meta"].get("voice_signature")
+    if sig and sig != voice_signature(script):
+        return "voice inputs in script.py changed (beats, pronunciation, timing, highlights or voice)"
     want = []
     for beat in script.BEATS:
         for text, pause in beat["takes"]:
@@ -420,7 +423,10 @@ def check_runtime(static_cue_errors):
     try:
         rt = json.loads(lines[-1])
     except (IndexError, json.JSONDecodeError):
-        add("error", "boot", (r.stderr.strip().splitlines() or ["render.js lint failed"])[-1])
+        lines = (r.stderr or r.stdout).strip().splitlines()
+        message = next((l.strip() for l in lines if "Error:" in l or "failed:" in l),
+                       next((l.strip() for l in lines if l.strip()), "render.js lint failed"))
+        add("error", "boot", message[:500])
         return
     if rt.get("boot_error"):
         msg = rt["boot_error"]
@@ -442,6 +448,15 @@ def check_runtime(static_cue_errors):
     for typ in sorted({c["type"] for c in rt["sfx"]} - set(SOUNDS) - reported):
         t = next(c["t"] for c in rt["sfx"] if c["type"] == typ)
         add("error", "sound", f"sound '{typ}' does not exist{suggest(typ, SOUNDS)} (sounds: {', '.join(SOUNDS)})", f"{mmss(t)} ({scene_at(t)})", t=t)
+
+    for cue in rt["sfx"]:
+        if cue.get("type") == "sample":
+            from audio.mix_tools import sample_spec
+            t = cue["t"]
+            try:
+                sample_spec(ROOT, cue)
+            except ValueError as exc:
+                add("error", "sound", str(exc), f"{mmss(t)} ({scene_at(t)})", t=t)
 
     check_pacing(rt.get("shown") or [], step_t, scene_at)
 
@@ -614,4 +629,5 @@ def main():
     sys.exit(1 if n_err or (STRICT and n_warn) else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()

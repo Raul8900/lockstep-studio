@@ -34,6 +34,7 @@
     };
   });
 
+  reviewAt(c.four + 0.4, 'Read the value');
   sfx(c.four - 0.05, 'impact', 0.55);
   sfx(c.tides - 0.1, 'swell', 0.45);
 

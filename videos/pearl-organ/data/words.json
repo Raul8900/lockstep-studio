@@ -1,0 +1,498 @@
+[
+{
+"w": "See",
+"t0": 0.2066,
+"t1": 0.3316,
+"beat": "wheel",
+"take": 0,
+"cls": null
+},
+{
+"w": "that",
+"t0": 0.3566,
+"t1": 0.4816,
+"beat": "wheel",
+"take": 0,
+"cls": null
+},
+{
+"w": "little",
+"t0": 0.5316,
+"t1": 0.7316,
+"beat": "wheel",
+"take": 0,
+"cls": null
+},
+{
+"w": "wheel",
+"t0": 0.7816,
+"t1": 1.1816,
+"beat": "wheel",
+"take": 0,
+"cls": "k"
+},
+{
+"w": "rolling",
+"t0": 1.2816,
+"t1": 1.6066,
+"beat": "wheel",
+"take": 0,
+"cls": null
+},
+{
+"w": "around",
+"t0": 1.6566,
+"t1": 1.9066,
+"beat": "wheel",
+"take": 0,
+"cls": null
+},
+{
+"w": "the",
+"t0": 1.9316,
+"t1": 1.9816,
+"beat": "wheel",
+"take": 0,
+"cls": null
+},
+{
+"w": "rim?",
+"t0": 2.0316,
+"t1": 2.5566,
+"beat": "wheel",
+"take": 0,
+"cls": null
+},
+{
+"w": "Keep",
+"t0": 3.247,
+"t1": 3.422,
+"beat": "one",
+"take": 1,
+"cls": null
+},
+{
+"w": "your",
+"t0": 3.447,
+"t1": 3.547,
+"beat": "one",
+"take": 1,
+"cls": null
+},
+{
+"w": "eye",
+"t0": 3.622,
+"t1": 3.847,
+"beat": "one",
+"take": 1,
+"cls": null
+},
+{
+"w": "on",
+"t0": 3.897,
+"t1": 3.972,
+"beat": "one",
+"take": 1,
+"cls": null
+},
+{
+"w": "the",
+"t0": 3.997,
+"t1": 4.047,
+"beat": "one",
+"take": 1,
+"cls": null
+},
+{
+"w": "red",
+"t0": 4.097,
+"t1": 4.297,
+"beat": "one",
+"take": 1,
+"cls": "k"
+},
+{
+"w": "pearl.",
+"t0": 4.347,
+"t1": 4.947,
+"beat": "one",
+"take": 1,
+"cls": null
+},
+{
+"w": "Straight",
+"t0": 5.7131,
+"t1": 5.9631,
+"beat": "line",
+"take": 2,
+"cls": null
+},
+{
+"w": "across.",
+"t0": 5.9881,
+"t1": 6.7631,
+"beat": "line",
+"take": 2,
+"cls": null
+},
+{
+"w": "And",
+"t0": 7.7197,
+"t1": 7.8447,
+"beat": "line",
+"take": 3,
+"cls": null
+},
+{
+"w": "straight",
+"t0": 7.8947,
+"t1": 8.1447,
+"beat": "line",
+"take": 3,
+"cls": null
+},
+{
+"w": "back.",
+"t0": 8.1947,
+"t1": 8.7947,
+"beat": "line",
+"take": 3,
+"cls": null
+},
+{
+"w": "Each",
+"t0": 9.6513,
+"t1": 9.8263,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "time",
+"t0": 9.8763,
+"t1": 10.0763,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "it",
+"t0": 10.1013,
+"t1": 10.1513,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "reaches",
+"t0": 10.2013,
+"t1": 10.5263,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "the",
+"t0": 10.5513,
+"t1": 10.6513,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "edge,",
+"t0": 10.7263,
+"t1": 11.1513,
+"beat": "line",
+"take": 4,
+"cls": "k"
+},
+{
+"w": "you",
+"t0": 11.3013,
+"t1": 11.3763,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "get",
+"t0": 11.4263,
+"t1": 11.5263,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "a",
+"t0": 11.5513,
+"t1": 11.5763,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "note.",
+"t0": 11.6263,
+"t1": 12.2263,
+"beat": "line",
+"take": 4,
+"cls": null
+},
+{
+"w": "Turn",
+"t0": 13.5067,
+"t1": 13.7317,
+"beat": "duet",
+"take": 5,
+"cls": null
+},
+{
+"w": "the",
+"t0": 13.7567,
+"t1": 13.8067,
+"beat": "duet",
+"take": 5,
+"cls": null
+},
+{
+"w": "next",
+"t0": 13.8317,
+"t1": 14.0567,
+"beat": "duet",
+"take": 5,
+"cls": null
+},
+{
+"w": "track",
+"t0": 14.0817,
+"t1": 14.4067,
+"beat": "duet",
+"take": 5,
+"cls": null
+},
+{
+"w": "just",
+"t0": 14.4817,
+"t1": 14.6567,
+"beat": "duet",
+"take": 5,
+"cls": null
+},
+{
+"w": "a",
+"t0": 14.6817,
+"t1": 14.7067,
+"beat": "duet",
+"take": 5,
+"cls": null
+},
+{
+"w": "little.",
+"t0": 14.7567,
+"t1": 15.2567,
+"beat": "duet",
+"take": 5,
+"cls": null
+},
+{
+"w": "Start",
+"t0": 15.8248,
+"t1": 15.9998,
+"beat": "duet",
+"take": 6,
+"cls": null
+},
+{
+"w": "its",
+"t0": 16.0248,
+"t1": 16.1248,
+"beat": "duet",
+"take": 6,
+"cls": null
+},
+{
+"w": "pearl",
+"t0": 16.1748,
+"t1": 16.4498,
+"beat": "duet",
+"take": 6,
+"cls": null
+},
+{
+"w": "one",
+"t0": 16.5248,
+"t1": 16.7248,
+"beat": "duet",
+"take": 6,
+"cls": null
+},
+{
+"w": "beat",
+"t0": 16.7748,
+"t1": 16.9248,
+"beat": "duet",
+"take": 6,
+"cls": "k"
+},
+{
+"w": "later.",
+"t0": 16.9748,
+"t1": 17.5248,
+"beat": "duet",
+"take": 6,
+"cls": null
+},
+{
+"w": "Now",
+"t0": 18.7861,
+"t1": 18.9611,
+"beat": "choir",
+"take": 7,
+"cls": null
+},
+{
+"w": "add",
+"t0": 19.0111,
+"t1": 19.1861,
+"beat": "choir",
+"take": 7,
+"cls": null
+},
+{
+"w": "six",
+"t0": 19.2361,
+"t1": 19.4361,
+"beat": "choir",
+"take": 7,
+"cls": null
+},
+{
+"w": "more.",
+"t0": 19.4861,
+"t1": 19.9861,
+"beat": "choir",
+"take": 7,
+"cls": null
+},
+{
+"w": "Take",
+"t0": 22.7123,
+"t1": 22.8873,
+"beat": "vanish",
+"take": 8,
+"cls": null
+},
+{
+"w": "away",
+"t0": 22.9123,
+"t1": 23.1122,
+"beat": "vanish",
+"take": 8,
+"cls": null
+},
+{
+"w": "the",
+"t0": 23.1373,
+"t1": 23.1872,
+"beat": "vanish",
+"take": 8,
+"cls": null
+},
+{
+"w": "tracks.",
+"t0": 23.2372,
+"t1": 23.9123,
+"beat": "vanish",
+"take": 8,
+"cls": null
+},
+{
+"w": "Can",
+"t0": 26.2352,
+"t1": 26.3352,
+"beat": "after",
+"take": 9,
+"cls": null
+},
+{
+"w": "you",
+"t0": 26.3602,
+"t1": 26.4352,
+"beat": "after",
+"take": 9,
+"cls": null
+},
+{
+"w": "still",
+"t0": 26.4852,
+"t1": 26.6852,
+"beat": "after",
+"take": 9,
+"cls": null
+},
+{
+"w": "see",
+"t0": 26.7352,
+"t1": 26.8852,
+"beat": "after",
+"take": 9,
+"cls": null
+},
+{
+"w": "eight",
+"t0": 26.9602,
+"t1": 27.1102,
+"beat": "after",
+"take": 9,
+"cls": "k"
+},
+{
+"w": "straight",
+"t0": 27.1602,
+"t1": 27.4102,
+"beat": "after",
+"take": 9,
+"cls": null
+},
+{
+"w": "lines?",
+"t0": 27.4602,
+"t1": 28.1352,
+"beat": "after",
+"take": 9,
+"cls": null
+},
+{
+"w": "Or",
+"t0": 28.9478,
+"t1": 29.0978,
+"beat": "after",
+"take": 10,
+"cls": null
+},
+{
+"w": "just",
+"t0": 29.1478,
+"t1": 29.3228,
+"beat": "after",
+"take": 10,
+"cls": null
+},
+{
+"w": "the",
+"t0": 29.3478,
+"t1": 29.3978,
+"beat": "after",
+"take": 10,
+"cls": null
+},
+{
+"w": "wheel?",
+"t0": 29.4478,
+"t1": 30.0728,
+"beat": "after",
+"take": 10,
+"cls": "k"
+}
+]

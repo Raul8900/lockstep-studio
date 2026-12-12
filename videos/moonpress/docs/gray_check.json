@@ -1,0 +1,74 @@
+{
+  "movie": "moonpress_vertical.mp4",
+  "frames": 844,
+  "regions_xywh": [
+    [
+      292,
+      694,
+      64,
+      64
+    ],
+    [
+      724,
+      694,
+      64,
+      64
+    ]
+  ],
+  "intended_rgb": [
+    148,
+    148,
+    148
+  ],
+  "first_decoded_medians_rgb": [
+    [
+      147.0,
+      147.0,
+      147.0
+    ],
+    [
+      147.0,
+      147.0,
+      147.0
+    ]
+  ],
+  "all_centers_rgb_min": [
+    147,
+    147,
+    147
+  ],
+  "all_centers_rgb_max": [
+    147,
+    147,
+    147
+  ],
+  "max_difference_between_channel_means": 0.0,
+  "max_difference_between_channel_medians": 0,
+  "match_frames_to_one_code_value": 844,
+  "joined_seconds": [
+    14.495,
+    18.267
+  ],
+  "joined_crop_xywh": [
+    292,
+    694,
+    496,
+    64
+  ],
+  "joined_frames": 114,
+  "joined_rgb_min": [
+    147,
+    147,
+    147
+  ],
+  "joined_rgb_max": [
+    147,
+    147,
+    147
+  ],
+  "joined_median_rgb": [
+    147.0,
+    147.0,
+    147.0
+  ]
+}

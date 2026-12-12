@@ -1,0 +1,112 @@
+{
+ "file": {
+  "path": "dist/five_feet.mp4",
+  "size_mb": 69.5,
+  "container": "QuickTime / MOV",
+  "duration_s": 41.9,
+  "overall_bitrate_mbps": 13.26,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 1257,
+  "bitrate_mbps": 13.0,
+  "color": "bt709/bt709/bt709 tv",
+  "duration_s": 41.9
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 256,
+  "duration_s": 41.9
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [
+  [
+   11.8,
+   12.3
+  ],
+  [
+   12.566667,
+   13.133333
+  ],
+  [
+   13.666667,
+   14.266667
+  ],
+  [
+   16.766667,
+   17.3
+  ],
+  [
+   17.3,
+   17.933333
+  ],
+  [
+   21.333333,
+   22.0
+  ],
+  [
+   22.0,
+   23.0
+  ]
+ ],
+ "encode_fidelity": {
+  "ssim_all": 0.990306,
+  "psnr_avg_db": 46.401836
+ },
+ "loudness": {
+  "integrated_lufs": -14.0,
+  "range_lu": 2.0,
+  "true_peak_dbtp": -2.6
+ },
+ "sync": {
+  "stream_end_delta_ms": 0.0,
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "wer_percent": 0.0,
+  "errors": 0,
+  "words": 93,
+  "diffs": []
+ },
+ "caption_timing_crosscheck": {
+  "matched_words": 85,
+  "median_offset_ms": -115,
+  "mean_abs_dev_ms": 82,
+  "p95_abs_dev_ms": 185,
+  "note": "Transducer ASR vs. TTS-derived starts after removing their median difference."
+ },
+ "captions": {
+  "phrases": 30,
+  "two_line": 4,
+  "max_width_px": 688,
+  "x_extent": [
+   196,
+   884
+  ],
+  "y_extent": [
+   1281,
+   1439
+  ],
+  "min_size_px": 68,
+  "min_on_screen_s": 0.6,
+  "max_words": 5
+ },
+ "measured_inputs": {
+  "dist/five_feet.mp4": "ce8eb0edc842fd6d50051c96c3182858b4c299e3d53f0bd1a78d2ef4b1c13383",
+  "data/timeline.json": "9180d36fde47bb097c06376a3b64f868e546c65211c24226582cc8219d30e274",
+  "audio/narration_24k.wav": "c223b3363845a5fe7ce067a45a74b706fca0c09730da7d27f6190490f2332cee"
+ }
+}

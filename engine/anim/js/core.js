@@ -11,7 +11,7 @@ const TAU = Math.PI * 2;
 /* Safe areas for Reels / Shorts interface overlays. Essential content stays inside SAFE and
    left of RIGHT_COL below RIGHT_COL_Y; captions live in CAP. */
 const SAFE = { l: 70, r: 1010, t: 270, b: 1470 };
-const RIGHT_COL = 890, RIGHT_COL_Y = 1000;
+const RIGHT_COL = 912, RIGHT_COL_Y = 900;
 const CONTENT = { x: 70, y: 372, w: 940, h: 838 };   // main diagram zone
 const CX = 540;
 
@@ -37,7 +37,7 @@ const ROLE_ALIAS = { ink: 'white', subject: 'cyan', accent: 'amber', data: 'viol
 function syncRoles() { for (const r in ROLE_ALIAS) COL[r] = COL[ROLE_ALIAS[r]]; if (!COL.onAccent) COL.onAccent = COL.bg0; }
 syncRoles();
 
-const F = { disp: 'Poppins', ui: 'Inter', mono: 'JetBrains Mono' };
+const F = { disp: 'Poppins', ui: 'DM Sans', mono: 'IBM Plex Mono' };
 /* CSS font shorthand with fallbacks, so a missing family degrades instead of dropping to a serif */
 const fontCSS = (weight, size, family) => `${weight} ${size}px "${family}", ${family === F.mono ? '"DejaVu Sans Mono", monospace' : '"Inter", "DejaVu Sans", sans-serif'}`;
 
@@ -47,14 +47,14 @@ const fontCSS = (weight, size, family) => `${weight} ${size}px "${family}", ${fa
    defaults are the short-form look the references share: big white bold captions, two or
    three words at a time, low in the frame, one key word in colour.                      */
 const STYLE = {
-  name: 'default', mode: 'dark',
+  name: 'default', mode: 'dark', inks: {},
   bg: '#0B0D12',                                            // seen only where no picture covers the frame
   post: { bloom: 0.35, vignette: 0.55, scrim: 0.3, scrimColor: '#000000', dither: 0.01 },
   /* the grade every photograph and film clip gets: CSS filter values, plus an optional tint */
   grade: { contrast: 1.06, saturate: 1.08, brightness: 1.0, sepia: 0, tint: null, tintAmount: 0 },
-  captions: { font: 'disp', weight: 800, size: 70, lineH: 80, maxW: 820, y: 1265, case: 'none', highlight: 'color',
+  captions: { font: 'disp', weight: 800, size: 70, lineH: 80, maxW: 690, y: 1265, case: 'none', highlight: 'color',
     future: 1, fill: '#FFFFFF', stroke: 'rgba(0,0,0,0.88)', strokeW: 9, shadow: 0.85, glow: false,
-    key: '#FFD23F', boxText: null, boxRadius: 14, gap: 0.2, pop: 0.05 },
+    key: '#FFD23F', boxText: null, boxRadius: 14, gap: 0.12, pop: 0.04, animate: false },
   shape: { radius: 18, stroke: 2.5, panelAlpha: 0.85, strokeAlpha: 0.5, shadow: null, line: 'clean' },
   transition: { duration: 0.35, default: 'cut' },
   characters: '3d',                                         // '3d' (engine/human people) or 'flat' (flat.js, drawn in 2D)
@@ -68,6 +68,7 @@ function luminance(hex) { const c = hexRGB(hex).map((v) => { v /= 255; return v 
 function applyStyle(s) {
   if (!s) return;
   const P = s.palette || {};
+  STYLE.inks = s.inks || {};
   if (s.name) STYLE.name = s.name;
   if (s.mode) STYLE.mode = s.mode;
   if (P.bg) STYLE.bg = Array.isArray(P.bg) ? P.bg[0] : P.bg;

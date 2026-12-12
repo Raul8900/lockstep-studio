@@ -1,0 +1,9 @@
+{
+  "title": "The Wheel That Isn't There",
+  "output": "pearl_organ",
+  "max_seconds": 40,
+  "lead": 0.12,
+  "chapters": [{"id": "one", "lead": 0.24}, {"id": "vanish", "lead": 0}],
+  "music": {"engine": "none"},
+  "mix": {"sfx_db": -1.5, "duck_sfx_db": -3.0}
+}

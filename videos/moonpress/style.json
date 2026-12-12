@@ -1,0 +1,48 @@
+{
+  "name": "gilt-night",
+  "about": "A brass astronomical dial with an enamel landscape, neutral gray disks and no grade.",
+  "palette": {
+    "bg": "#12142C",
+    "ink": "#FFFCF2",
+    "accent": "#FFCA70",
+    "subject": "#949494",
+    "data": "#D79259",
+    "alert": "#E86A51",
+    "good": "#71D6CD",
+    "dim": "#604867",
+    "faint": "#2D2747",
+    "panel": "#080C1C",
+    "panelHi": "#354878",
+    "line": "#A9684F",
+    "lineHi": "#F2AE69",
+    "onAccent": "#1A1A35"
+  },
+  "fonts": {
+    "display": "Fraunces",
+    "body": "DM Sans",
+    "mono": "IBM Plex Mono"
+  },
+  "captions": {
+    "font": "disp",
+    "size": 68,
+    "weight": 650,
+    "maxW": 690,
+    "y": 1362,
+    "key": "accent",
+    "fill": "ink",
+    "pop": 0,
+    "strokeW": 3,
+    "shadow": 0.5,
+    "gap": 0.06
+  },
+  "post": {
+    "bloom": 0,
+    "scrim": 0,
+    "vignette": 0,
+    "dither": 0
+  },
+  "transition": {
+    "default": "cut",
+    "duration": 0.25
+  }
+}

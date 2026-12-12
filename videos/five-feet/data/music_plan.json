@@ -1,0 +1,113 @@
+{
+ "palette": "cinematic",
+ "key": "D major",
+ "bpm": 82.0,
+ "motif": {
+  "steps": [
+   0,
+   1,
+   2,
+   4
+  ],
+  "beats": [
+   0.0,
+   0.5,
+   1.0,
+   2.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "walk",
+   "t0": 0.0,
+   "t1": 3.269,
+   "mood": "mystery",
+   "bpm": 73.4,
+   "key": "D major",
+   "palette": "cinematic",
+   "chords": [
+    "vi"
+   ]
+  },
+  {
+   "id": "beach",
+   "t0": 3.269,
+   "t1": 7.392,
+   "mood": "tense",
+   "bpm": 87.3,
+   "key": "D major",
+   "palette": "cinematic",
+   "chords": [
+    "vi",
+    "bVI"
+   ]
+  },
+  {
+   "id": "lift",
+   "t0": 7.392,
+   "t1": 15.816,
+   "mood": "wonder",
+   "bpm": 85.5,
+   "key": "D major",
+   "palette": "cinematic",
+   "chords": [
+    "Imaj7",
+    "II",
+    "IV"
+   ]
+  },
+  {
+   "id": "step",
+   "t0": 15.816,
+   "t1": 25.366,
+   "mood": "calm",
+   "bpm": 81.7,
+   "key": "D major",
+   "palette": "cinematic",
+   "chords": [
+    "I",
+    "V",
+    "vi"
+   ]
+  },
+  {
+   "id": "again",
+   "t0": 25.366,
+   "t1": 28.813,
+   "mood": "mechanical",
+   "bpm": 87.0,
+   "key": "D major",
+   "palette": "cinematic",
+   "chords": [
+    "I"
+   ]
+  },
+  {
+   "id": "real",
+   "t0": 28.813,
+   "t1": 34.134,
+   "mood": "wonder",
+   "bpm": 78.9,
+   "key": "D major",
+   "palette": "cinematic",
+   "chords": [
+    "Imaj7",
+    "II"
+   ]
+  },
+  {
+   "id": "home",
+   "t0": 34.134,
+   "t1": 41.902,
+   "mood": "finale",
+   "bpm": 85.0,
+   "key": "D major",
+   "palette": "cinematic",
+   "chords": [
+    "vi",
+    "IV",
+    "Iadd9"
+   ]
+  }
+ ]
+}

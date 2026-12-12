@@ -1,7 +1,7 @@
 'use strict';
 /* =====================================================================
    overlays.js — graphics drawn on top of a picture, a film clip or a 3D
-   world: a number that counts up, a ring that fills, a label pinned to
+   world: a factual number, a ring that fills, a label pinned to
    something in the picture, a hand-drawn circle or arrow, a spotlight, a
    stamp, a name tag.
 
@@ -42,15 +42,15 @@ function _shadow(ctx, k, fn, blur = 26) {
   ctx.restore();
 }
 
-/* One big number that counts up from o.from (0) as p goes 0 → 1, popping in as it starts.
+/* One big number. Keep facts stable during entry. count:true animates an actual running total.
    o: size (230; shrinks to fit maxW 920), color ('ink'), prefix, suffix, decimals, sep, label (a
-   line under it), labelColor, count (false: no count-up, just the value), t + hit (a punch when
+   line under it), labelColor, count (true for running totals), t + hit (a punch when
    it lands). Returns its box. */
 function bigNumber(ctx, value, x, y, o = {}) {
   const p = _op(o);
   if (p <= 0) return null;
-  const from = o.from || 0, v = o.count === false ? value : lerp(from, value, E.out3(clamp(p / 0.8)));
-  const str = numText(o.count === false ? value : (Math.abs(value) >= 100 ? Math.round(v) : v), Object.assign({ of: value }, o));
+  const from = o.from || 0, v = o.count !== true ? value : lerp(from, value, E.out3(clamp(p / 0.8)));
+  const str = numText(o.count !== true ? value : (Math.abs(value) >= 100 ? Math.round(v) : v), Object.assign({ of: value }, o));
   const weight = 900, family = F.disp;
   const size = Math.min(o.size || 230, fitSize(ctx, numText(value, o), o.maxW || 920, o.size || 230, weight, family));
   const pop = E.outBack(clamp(p / 0.25)), a = clamp(p / 0.12);
@@ -66,9 +66,9 @@ function bigNumber(ctx, value, x, y, o = {}) {
   return { x: x - w / 2, y: y - size * 0.5, w, h: size * (o.label ? 1.5 : 1) };
 }
 
-/* A ring that fills to a share (0..1) while a value counts up inside — a timer, a dose, a
+/* A ring that fills to a share (0..1) with an optional stable readout — a timer, a dose, a
    level. o: p, color ('accent'), thick (r × 0.14), show (the text inside: a function of the
-   share, e.g. (k) => numText(k * 0.3, { decimals: 1, suffix: ' s' }); default a percentage),
+   share, e.g. (k) => numText(k * 0.3, { decimals: 1, suffix: ' s' }); no number by default),
    label (under the ring), ticks (number of tick marks round it; 0 for none). Returns the tip. */
 function ringGauge(ctx, cx, cy, r, value, o = {}) {
   const p = _op(o);
@@ -90,10 +90,11 @@ function ringGauge(ctx, cx, cy, r, value, o = {}) {
     dot(ctx, tip[0], tip[1], th * 0.34, '#FFFFFF');
   }
   ctx.restore();
-  const str = o.show ? o.show(k) : numText(k * 100, { suffix: '%', decimals: 0 });
+  const amount = o.count === true ? k : clamp(value);
+  const str = o.show ? o.show(amount) : o.percent === true ? numText(amount * 100, { suffix: '%', decimals: 0 }) : '';
   const size = Math.min(o.size || r * 0.52, fitSize(ctx, o.show ? o.show(clamp(value)) : '100%', r * 1.45, o.size || r * 0.52, 900, F.disp));
-  _shadow(ctx, a, () => text(ctx, str, cx, cy + size * 0.36 - (o.label ? size * 0.16 : 0), { size, weight: 900, family: F.disp, color: COL.ink, align: 'center', alpha: a }));
-  if (o.label) _shadow(ctx, a, () => text(ctx, o.label, cx, cy + size * 0.36 + size * 0.42, { size: Math.round(size * 0.3), weight: 700, family: F.disp, color: COL.ink, align: 'center', alpha: clamp((p - 0.3) / 0.3) }));
+  if (str) _shadow(ctx, a, () => text(ctx, str, cx, cy + size * 0.36 - (o.label ? size * 0.16 : 0), { size, weight: 900, family: F.disp, color: COL.ink, align: 'center', alpha: a }));
+  if (o.label) _shadow(ctx, a, () => text(ctx, o.label, cx, cy + size * (str ? 0.78 : 0.12), { size: Math.round(size * 0.3), weight: 700, family: F.disp, color: COL.ink, align: 'center', alpha: clamp((p - 0.3) / 0.3) }));
   return tip;
 }
 

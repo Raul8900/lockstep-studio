@@ -52,6 +52,7 @@ try { ({ chromium } = require('playwright')); } catch (e1) {
 }
 
 const ENGINE = __dirname;
+const PYTHON = process.env.LOCKSTEP_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const ANIM = path.join(ENGINE, 'anim');
 const ASSETS = path.join(ENGINE, '..', 'assets');
 let STYLE_OVERRIDE = null;      // transitions --style file.json: preview a style other than the video's own
@@ -285,6 +286,67 @@ async function withPage(debugSafe, fn, special) {
 
 const parseFrame = (arg) => (/s$/.test(arg) ? Math.round(parseFloat(arg) * FPS) : parseInt(arg, 10));
 
+/* A disposable real-time cut. Never reuse or write out/frames. Frame numbers
+   stay on the production clock, including for source film and authored time cues. */
+async function draft(args) {
+  // The shot command shares this sampler. Its bounds are native frame
+  // numbers so a short test has the same clock as the eventual master.
+  const part = mode === 'shot';
+  let start = 0, stop, shot;
+  if (part) {
+    const [name, a, b] = args.splice(0, 3);
+    start = Number(a); stop = Number(b);
+    if (!/^[a-z][a-z0-9-]{0,31}$/.test(name || '') ||
+        !Number.isInteger(start) || !Number.isInteger(stop) || start < 0 || stop <= start)
+      throw new Error('Invalid shot. Use lockstep shot <video> <name> <start> <end>.');
+    shot = path.join(OUT, 'shots', name + '.mp4');
+  }
+  let fps = 10, clean = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--clean') clean = true;
+    else if (args[i] === '--fps') fps = Number(args[++i]);
+    else throw new Error('draft: expected --clean or --fps 10|15|30');
+  }
+  if (![10, 15, 30].includes(fps)) throw new Error('draft: use 10, 15 or 30 fps');
+  process.env.LOCKSTEP_TIER = 'draft';
+  fs.mkdirSync(OUT, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(OUT, 'draft-'));
+  const file = part ? shot : path.join(OUT, clean ? 'clean.mp4' : 'draft.mp4');
+  try {
+    await withPage(false, async (page) => {
+      const total = await page.evaluate((noText) => {
+        window.CLEAN_PICTURE = noText;
+        window.proofCanvas = makeCanvas(432, 768);
+        return window.TOTAL_FRAMES;
+      }, clean);
+      if (stop == null) stop = total;
+      if (stop > total) throw new Error('Shot ends past the last frame of this film');
+      for (let i = start, n = 0; i < stop; i += FPS / fps, n++) {
+        const data = await page.evaluate(async (frame) => {
+          await renderFrameReady(frame);
+          const c = window.proofCanvas, g = c.getContext('2d');
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(MAIN, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', 0.87).split(',')[1];
+        }, i);
+        fs.writeFileSync(path.join(dir, String(n).padStart(5, '0') + '.jpg'), Buffer.from(data, 'base64'));
+      }
+    });
+    const length = Math.ceil((stop - start) * fps / FPS) / fps;
+    const audio = clean ? ['-an'] : ['-ss', String(start / FPS), '-i', path.join(PROJECT, 'audio', 'mix_premaster.wav'),
+      '-af', 'apad,atrim=duration=' + length, '-c:a', 'aac', '-b:a', '160k'];
+    const tmp = path.join(dir, 'cut.mp4');
+    const result = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i',
+      path.join(dir, '%05d.jpg'), ...audio, '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+      '-preset', 'veryfast', '-crf', '19', '-movflags', '+faststart', tmp], { encoding: 'utf8' });
+    if (result.status !== 0) throw new Error(result.stderr || String(result.error));
+    fs.renameSync(tmp, file);
+    console.log('Review cut at ' + fps + ' fps, draft quality: ' + file);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function still(args) {
   const debugSafe = args.includes('--safe');
   let outDir = path.join(OUT, 'stills');
@@ -319,8 +381,8 @@ async function meta() {
       scenes: SCENES.map((s) => ({ id: s.id, name: chapterName(s.id), t0: s.t0, t1: s.t1, trans: s.trans })),
       media: [...MEDIA.values()].map((m) => ({ name: m.name, kind: m.kind.toLowerCase(), cutout: !!m.o.cutout, ...(m.kind === 'Video' ? { frames: m.frames } : {}) })),
       worlds: WORLDS.length,
-      sfx: SFX,
-      caps: CAPS.map((c) => ({ text: c.text, show0: c.show0, show1: c.show1, t0: c.t0, t1: c.t1, lines: c.lines.length, width: Math.max(...c.lines.map((l) => l.w)) * c.scale })),
+      sfx: SFX, review: REVIEW.slice().sort((a, b) => a.t - b.t),
+      caps: CAPS.map((c) => ({ text: c.text, show0: c.show0, show1: c.show1, t0: c.t0, t1: c.t1, lines: c.lines.length, size: Math.round(CAP.size * c.scale), width: Math.max(...c.lines.map((l) => l.w)) * c.scale })),
       ...(CAP_HIDE.length ? { caption_hidden: CAP_HIDE } : {}),          // stretches where the scene's own type says the words
     }));
     fs.writeFileSync(path.join(DATA, 'timeline.json'), JSON.stringify(info, null, 1));
@@ -351,9 +413,10 @@ async function look(args) {
   }, { look: true });
   const man = path.join(dir, 'manifest.json');
   fs.writeFileSync(man, JSON.stringify({ title: 'lockstep look', style: styleName, rows, crop: null, grid: [Math.min(4, rows.length), 300], unit: 'picture' }));
-  const r = spawnSync('python3', [path.join(ENGINE, 'gallery.py'), man, out], { stdio: 'inherit' });
+  const r = spawnSync(PYTHON, [path.join(ENGINE, 'gallery.py'), man, out], { stdio: 'inherit' });
   fs.rmSync(dir, { recursive: true, force: true });
-  if (r.status) process.exit(r.status);
+  if (r.error) throw r.error;
+  if (r.status !== 0) process.exit(r.status || 1);
 }
 
 /* preview [--port 4173] [--host 0.0.0.0]: serve preview.html, and tell open pages to reload whenever a
@@ -361,7 +424,7 @@ async function look(args) {
    listens on that machine only unless --host 0.0.0.0 (to open it on a phone on the same network); in a
    cloud session's container, which is isolated, on every interface so the app's preview can reach it. */
 async function preview(args) {
-  let port = 4173, host = process.env.CLAUDE_CODE_REMOTE === 'true' ? '0.0.0.0' : '127.0.0.1';
+  let port = 4173, host = '127.0.0.1';
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--port') port = parseInt(args[++i], 10);
     else if (args[i] === '--host') host = args[++i];
@@ -506,9 +569,10 @@ async function transitionSheet(args) {
   }, { transitions: true });
   const man = path.join(dir, 'manifest.json');
   fs.writeFileSync(man, JSON.stringify({ title: 'lockstep transitions', style: styleName, rows, crop: null }));
-  const r = spawnSync('python3', [path.join(ENGINE, 'gallery.py'), man, out], { stdio: 'inherit' });
+  const r = spawnSync(PYTHON, [path.join(ENGINE, 'gallery.py'), man, out], { stdio: 'inherit' });
   fs.rmSync(dir, { recursive: true, force: true });
-  if (r.status) process.exit(r.status);
+  if (r.error) throw r.error;
+  if (r.status !== 0) process.exit(r.status || 1);
 }
 
 async function bench(specs) {
@@ -525,12 +589,13 @@ async function bench(specs) {
 }
 
 async function video(args) {
-  const opts = { workers: 4, from: null, to: null };
+  const opts = { workers: Number(process.env.LOCKSTEP_WORKERS || 2), from: null, to: null };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--workers') opts.workers = parseInt(args[++i], 10);
     if (args[i] === '--from') opts.from = parseFloat(args[++i]);
     if (args[i] === '--to') opts.to = parseFloat(args[++i]);
   }
+  if (!Number.isInteger(opts.workers) || opts.workers < 1) throw new Error("workers must be a positive integer");
   fs.mkdirSync(FRAMES, { recursive: true });
   const server = await startServer(); const port = server.address().port;
   const browser = await launchBrowser();
@@ -569,6 +634,7 @@ async function video(args) {
 (async () => {
   if (mode === 'still') await still(rest);
   else if (mode === 'meta') await meta();
+  else if (mode === 'draft' || mode === 'shot') await draft(rest);
   else if (mode === 'look') await look(rest);
   else if (mode === 'preview') await preview(rest);
   else if (mode === 'scan') await scan();

@@ -1,0 +1,160 @@
+{
+ "meta": {
+  "voice_signature": "ebafe0fe81ec3e1ce4a11a5f338481e25b7a349b8f7c355d7e3cbc016ed0c631",
+  "voice": "am_michael",
+  "speed": 1.04,
+  "sample_rate": 24000,
+  "duration": 41.902,
+  "speech_end": 40.4121,
+  "word_count": 88
+ },
+ "beats": [
+  {
+   "id": "walk",
+   "title": "A walking tower",
+   "t0": 0.1572,
+   "t1": 2.7822,
+   "speed": 1.04
+  },
+  {
+   "id": "beach",
+   "title": "A disappearing beach",
+   "t0": 3.4292,
+   "t1": 7.0542,
+   "speed": 1.04
+  },
+  {
+   "id": "lift",
+   "title": "A gap underneath",
+   "t0": 7.5521,
+   "t1": 15.2736,
+   "speed": 1.04
+  },
+  {
+   "id": "step",
+   "title": "One stride",
+   "t0": 15.9757,
+   "t1": 24.838,
+   "speed": 0.98
+  },
+  {
+   "id": "again",
+   "title": "The walk",
+   "t0": 25.5258,
+   "t1": 27.1808,
+   "speed": 1.04
+  },
+  {
+   "id": "real",
+   "title": "A photograph from the move",
+   "t0": 28.973,
+   "t1": 33.656,
+   "speed": 1.04
+  },
+  {
+   "id": "home",
+   "title": "An unexpected neighbour",
+   "t0": 34.184,
+   "t1": 40.4121,
+   "speed": 0.98
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "walk",
+   "text": "How do you walk a lighthouse away from the ocean?",
+   "t0": 0.1572,
+   "t1": 2.7822,
+   "pause_after": 0.5
+  },
+  {
+   "take": 1,
+   "beat": "beach",
+   "text": "At Cape Hatteras, the Atlantic was eating away the beach.",
+   "t0": 3.4292,
+   "t1": 7.0542,
+   "pause_after": 0.32
+  },
+  {
+   "take": 2,
+   "beat": "lift",
+   "text": "In nineteen ninety-nine, a crew lifted the entire tower six feet.",
+   "t0": 7.5521,
+   "t1": 11.9521,
+   "pause_after": 0.52
+  },
+  {
+   "take": 3,
+   "beat": "lift",
+   "text": "That left room for steel tracks and rollers.",
+   "t0": 12.6236,
+   "t1": 15.2736,
+   "pause_after": 0.5
+  },
+  {
+   "take": 4,
+   "beat": "step",
+   "text": "Watch the hydraulic jack.",
+   "t0": 15.9757,
+   "t1": 17.7258,
+   "pause_after": 0.43
+  },
+  {
+   "take": 5,
+   "beat": "step",
+   "text": "It pushes the tower about five feet.",
+   "t0": 18.3106,
+   "t1": 20.7106,
+   "pause_after": 0.46
+  },
+  {
+   "take": 6,
+   "beat": "step",
+   "text": "Then the tower stays put, while the jack catches up.",
+   "t0": 21.368,
+   "t1": 24.838,
+   "pause_after": 0.52
+  },
+  {
+   "take": 7,
+   "beat": "again",
+   "text": "Push. Catch up.",
+   "t0": 25.5258,
+   "t1": 27.1808,
+   "pause_after": 1.62
+  },
+  {
+   "take": 8,
+   "beat": "real",
+   "text": "Here it is, mid-stride.",
+   "t0": 28.973,
+   "t1": 30.548,
+   "pause_after": 0.82
+  },
+  {
+   "take": 9,
+   "beat": "real",
+   "text": "The whole trip took twenty-three days.",
+   "t0": 31.531,
+   "t1": 33.656,
+   "pause_after": 0.38
+  },
+  {
+   "take": 10,
+   "beat": "home",
+   "text": "And when it got there, twenty-nine hundred feet away?",
+   "t0": 34.184,
+   "t1": 37.309,
+   "pause_after": 0.58
+  },
+  {
+   "take": 11,
+   "beat": "home",
+   "text": "The keeper's house was already waiting.",
+   "t0": 38.0621,
+   "t1": 40.4121,
+   "pause_after": 0.4
+  }
+ ]
+}

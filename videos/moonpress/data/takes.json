@@ -1,0 +1,130 @@
+{
+ "meta": {
+  "voice_signature": "816c924b62bd5edd652317a1d431105a5271b86f5c88a382025fe2f673960cdf",
+  "voice": "af_heart",
+  "speed": 1.01,
+  "sample_rate": 24000,
+  "duration": 28.134,
+  "speech_end": 26.7237,
+  "word_count": 67
+ },
+ "beats": [
+  {
+   "id": "choose",
+   "title": "Choose a moon",
+   "t0": 0.1976,
+   "t1": 4.6437,
+   "speed": 1.01
+  },
+  {
+   "id": "turn",
+   "title": "Turn the sky",
+   "t0": 5.2241,
+   "t1": 9.3678,
+   "speed": 1.01
+  },
+  {
+   "id": "proof",
+   "title": "A strip of gray",
+   "t0": 10.2621,
+   "t1": 17.7227,
+   "speed": 1.01
+  },
+  {
+   "id": "cause",
+   "title": "Brightness contrast",
+   "t0": 18.3869,
+   "t1": 24.108,
+   "speed": 1.01
+  },
+  {
+   "id": "return",
+   "title": "Wind it back",
+   "t0": 24.6238,
+   "t1": 26.7237,
+   "speed": 1.01
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "choose",
+   "text": "Which moon looks brighter?",
+   "t0": 0.1976,
+   "t1": 1.5726,
+   "pause_after": 1.25
+  },
+  {
+   "take": 1,
+   "beat": "choose",
+   "text": "Keep your eyes on the left one.",
+   "t0": 2.9937,
+   "t1": 4.6437,
+   "pause_after": 0.42
+  },
+  {
+   "take": 2,
+   "beat": "turn",
+   "text": "I'll turn the sky.",
+   "t0": 5.2241,
+   "t1": 6.3491,
+   "pause_after": 1.18
+  },
+  {
+   "take": 3,
+   "beat": "turn",
+   "text": "Did that moon just get darker?",
+   "t0": 7.6928,
+   "t1": 9.3678,
+   "pause_after": 0.72
+  },
+  {
+   "take": 4,
+   "beat": "proof",
+   "text": "Watch this strip join the two moons.",
+   "t0": 10.2621,
+   "t1": 12.1871,
+   "pause_after": 0.57
+  },
+  {
+   "take": 5,
+   "beat": "proof",
+   "text": "Now slide the skies away.",
+   "t0": 12.945,
+   "t1": 14.445,
+   "pause_after": 0.84
+  },
+  {
+   "take": 6,
+   "beat": "proof",
+   "text": "One shade of gray, all the way across.",
+   "t0": 15.4727,
+   "t1": 17.7227,
+   "pause_after": 0.51
+  },
+  {
+   "take": 7,
+   "beat": "cause",
+   "text": "Your eyes judge brightness partly by what's around it.",
+   "t0": 18.3869,
+   "t1": 21.1119,
+   "pause_after": 0.32
+  },
+  {
+   "take": 8,
+   "beat": "cause",
+   "text": "That gray can look brighter against a dark sky.",
+   "t0": 21.583,
+   "t1": 24.108,
+   "pause_after": 0.35
+  },
+  {
+   "take": 9,
+   "beat": "return",
+   "text": "Watch the left moon as night comes back.",
+   "t0": 24.6238,
+   "t1": 26.7237,
+   "pause_after": 0.94
+  }
+ ]
+}

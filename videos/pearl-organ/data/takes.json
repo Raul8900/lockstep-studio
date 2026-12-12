@@ -1,0 +1,152 @@
+{
+ "meta": {
+  "voice_signature": "3fa66f93de6ce4a7f2096bf45516f7c503477821b843ccfb21ecb9860bde423b",
+  "voice": "af_heart",
+  "speed": 1.02,
+  "sample_rate": 24000,
+  "duration": 31.273,
+  "speech_end": 30.0728,
+  "word_count": 62
+ },
+ "beats": [
+  {
+   "id": "wheel",
+   "title": "The rolling ring",
+   "t0": 0.2066,
+   "t1": 2.5566,
+   "speed": 1.02
+  },
+  {
+   "id": "one",
+   "title": "Pick one",
+   "t0": 3.247,
+   "t1": 4.947,
+   "speed": 1.02
+  },
+  {
+   "id": "line",
+   "title": "A single track",
+   "t0": 5.7131,
+   "t1": 12.2263,
+   "speed": 0.96
+  },
+  {
+   "id": "duet",
+   "title": "The delay",
+   "t0": 13.5067,
+   "t1": 17.5248,
+   "speed": 1.02
+  },
+  {
+   "id": "choir",
+   "title": "The instrument",
+   "t0": 18.7861,
+   "t1": 19.9861,
+   "speed": 1.02
+  },
+  {
+   "id": "vanish",
+   "title": "Lift the guide",
+   "t0": 22.7123,
+   "t1": 23.9123,
+   "speed": 1.02
+  },
+  {
+   "id": "after",
+   "title": "Two ways to see",
+   "t0": 26.2352,
+   "t1": 30.0728,
+   "speed": 0.98
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "wheel",
+   "text": "See that little wheel rolling around the rim?",
+   "t0": 0.2066,
+   "t1": 2.5566,
+   "pause_after": 0.52
+  },
+  {
+   "take": 1,
+   "beat": "one",
+   "text": "Keep your eye on the red pearl.",
+   "t0": 3.247,
+   "t1": 4.947,
+   "pause_after": 0.55
+  },
+  {
+   "take": 2,
+   "beat": "line",
+   "text": "Straight across.",
+   "t0": 5.7131,
+   "t1": 6.7631,
+   "pause_after": 0.78
+  },
+  {
+   "take": 3,
+   "beat": "line",
+   "text": "And straight back.",
+   "t0": 7.7197,
+   "t1": 8.7947,
+   "pause_after": 0.68
+  },
+  {
+   "take": 4,
+   "beat": "line",
+   "text": "Each time it reaches the edge, you get a note.",
+   "t0": 9.6513,
+   "t1": 12.2263,
+   "pause_after": 1.1
+  },
+  {
+   "take": 5,
+   "beat": "duet",
+   "text": "Turn the next track just a little.",
+   "t0": 13.5067,
+   "t1": 15.2567,
+   "pause_after": 0.36
+  },
+  {
+   "take": 6,
+   "beat": "duet",
+   "text": "Start its pearl one beat later.",
+   "t0": 15.8248,
+   "t1": 17.5248,
+   "pause_after": 1.05
+  },
+  {
+   "take": 7,
+   "beat": "choir",
+   "text": "Now add six more.",
+   "t0": 18.7861,
+   "t1": 19.9861,
+   "pause_after": 2.55
+  },
+  {
+   "take": 8,
+   "beat": "vanish",
+   "text": "Take away the tracks.",
+   "t0": 22.7123,
+   "t1": 23.9123,
+   "pause_after": 2.15
+  },
+  {
+   "take": 9,
+   "beat": "after",
+   "text": "Can you still see eight straight lines?",
+   "t0": 26.2352,
+   "t1": 28.1352,
+   "pause_after": 0.64
+  },
+  {
+   "take": 10,
+   "beat": "after",
+   "text": "Or just the wheel?",
+   "t0": 28.9478,
+   "t1": 30.0728,
+   "pause_after": 0.46
+  }
+ ]
+}

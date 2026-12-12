@@ -1,0 +1,8 @@
+{
+  "name": "lacquer",
+  "palette": {"bg": "#041D22", "ink": "#FFF5DA", "subject": "#96E6D5", "accent": "#FFD78C", "alert": "#FF6C48"},
+  "fonts": {"display": "DM Sans", "body": "DM Sans", "mono": "IBM Plex Mono"},
+  "captions": {"size": 73, "weight": 800, "lineH": 85, "maxW": 690, "y": 1355, "fill": "#FFF9EA", "key": "accent", "strokeW": 5, "stroke": "rgba(0,15,18,0.8)", "gap": 0.04, "pop": 0, "shadow": 0.92},
+  "post": {"bloom": 0, "scrim": 0.26, "vignette": 0.14, "dither": 0.005},
+  "transition": {"default": "cut", "duration": 0.3}
+}

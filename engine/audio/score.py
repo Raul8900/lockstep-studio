@@ -53,11 +53,20 @@ def find_soundfont():
     return None
 
 
+def find_fluidsynth():
+    """Use an explicit path, the installed CLI or a project-local portable build."""
+    override = os.environ.get("LOCKSTEP_FLUIDSYNTH")
+    if override:
+        return shutil.which(override)
+    cli = "fluidsynth.exe" if os.name == "nt" else "fluidsynth"
+    return shutil.which("fluidsynth") or shutil.which(str(MODELS / "fluidsynth/bin" / cli))
+
+
 def available():
     """(True, '') when the composed score can be rendered here, else (False, why)."""
     missing = []
-    if not shutil.which("fluidsynth"):
-        missing.append("fluidsynth (apt install fluidsynth)")
+    if not find_fluidsynth():
+        missing.append("FluidSynth CLI (PATH or LOCKSTEP_FLUIDSYNTH)")
     if not find_soundfont():
         missing.append("a SoundFont (scripts/setup.sh downloads GeneralUser GS to models/soundfonts/)")
     for mod in ("mido", "pedalboard"):
@@ -673,7 +682,7 @@ def write_midi(stem, path, end_t):
 
 
 def fluid(mid, wav, sf2, sr):
-    cmd = ["fluidsynth", "-ni", "-q", "-g", "0.5", "-r", str(sr), "-O", "float", "-T", "wav",
+    cmd = [find_fluidsynth(), "-ni", "-q", "-g", "0.5", "-r", str(sr), "-O", "float", "-T", "wav",
            "-o", "synth.reverb.active=0", "-o", "synth.chorus.active=0", "-o", "synth.polyphony=512",
            "-F", str(wav), str(sf2), str(mid)]
     r = subprocess.run(cmd, capture_output=True, text=True)

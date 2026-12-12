@@ -1,0 +1,12 @@
+{
+ "audio_sha256": "c223b3363845a5fe7ce067a45a74b706fca0c09730da7d27f6190490f2332cee",
+ "diffs": [],
+ "wer_percent": 0.0,
+ "ref_words": 93,
+ "errors": 0,
+ "spacing_variants": [],
+ "timing_matched_words": 82,
+ "timing_median_ms": -112.53124999999997,
+ "timing_mean_abs_ms": 81.47133675682824,
+ "timing_p95_abs_ms": 187.53000476837087
+}

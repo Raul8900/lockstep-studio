@@ -1,0 +1,34 @@
+{
+  "title": "Which moon is brighter?",
+  "output": "moonpress_vertical",
+  "max_seconds": 35,
+  "lead": 0.12,
+  "chapters": [
+    {
+      "id": "choose",
+      "name": "Choose a moon"
+    },
+    {
+      "id": "turn",
+      "name": "Turn the sky"
+    },
+    {
+      "id": "proof",
+      "name": "The unbroken strip"
+    },
+    {
+      "id": "cause",
+      "name": "Brightness contrast"
+    },
+    {
+      "id": "return",
+      "name": "Wind it back"
+    }
+  ],
+  "music": {
+    "engine": "none"
+  },
+  "mix": {
+    "sfx_db": 5.8
+  }
+}

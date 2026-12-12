@@ -74,17 +74,6 @@ gap. Share-alike is used only when the request already accepted it for the whole
 take another candidate. Pictures of identifiable private people (not the story's subjects) are
 left out.
 
-## A real person's portrait
-
-When the story centres on a real person, find their portrait (`find <slug> photo "<name>
-portrait"`, then the museum's terms: "daguerreotype", "engraving", "carte de visite"). Prefer a
-photograph or a contemporary engraving of them, public domain or CC BY; a later painting or an
-illustration whose licence is unclear is a modelling reference only, never shown. Check the
-description says it is that person. It is the reference the character is modelled from
-(reference/characters.md) and is shown in the video with a `nameTag`, next to the character. A small portrait (under 800
-px) works on a board in the world or framed over a blurred copy of itself, not as a full-frame
-push-in.
-
 ## Cleaning archive scans
 
 Scans of prints, engravings and pages often carry the archive's border, a printed caption, a
@@ -135,3 +124,7 @@ Blue Marble). A file you have yourself goes in with
 `media/credits.json` is committed; the files themselves are not (they are large, and the credits
 say exactly where each came from). `lockstep media <slug> restore` downloads every missing file
 again, and re-makes cut-outs. Files added from your own disk must be copied back by hand.
+
+## Local files supplied for the film
+
+Use `media V add` with the actual licence and author information. For local material supplied with permission that has no public licence, the CLI accepts `--licence "Provided with permission"`. Use this only with authorization. The credits store a filename, without an absolute local path. Keep the original for a later restoration. See [audio.md](audio.md) for a recording placed on a visual contact with `--kind sound`.

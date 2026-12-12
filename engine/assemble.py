@@ -74,6 +74,20 @@ def master_audio():
     return out, report
 
 
+def audio_span(frames):
+    if type(frames) is not int or frames < 1:
+        raise ValueError("Expected a positive frame count")
+    return f"aresample=48000,apad,atrim=end_sample={frames*1600}"
+
+
+def check_remux(path, frames):
+    probe = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                 "stream=nb_frames,duration", "-of", "json", str(path)])
+    stream = json.loads(probe.stdout)["streams"][0]
+    if int(stream["nb_frames"]) != frames or abs(float(stream["duration"]) - frames/30) > .001:
+        sys.exit("The stored video and current timeline have different lengths. Render and assemble again.")
+
+
 def main():
     global ROOT
     ap = argparse.ArgumentParser()
@@ -93,41 +107,55 @@ def main():
     need(ROOT / "audio/mix_premaster.wav", "run: lockstep audio <video>")
     tl = json.load(open(need(ROOT / "data/timeline.json", "run: lockstep meta <video>")))
     total = tl["total"]
+    # A 30 fps frame spans exactly 1,600 samples at 48 kHz. A shortest-stream
+    # stop can drop most of the last AAC packet, even when the source is padded.
+    audio_filter = audio_span(total)
+    if args.remux:
+        check_remux(need(Path(args.out), "assemble the full MP4 before remuxing"), total)
     frames = sorted((ROOT / "out/frames").glob("f*.jpg"))
-    if not args.audio_only and not args.remux and len(frames) != total:
-        sys.exit(f"expected {total} frames, found {len(frames)} — render first")
+    if not args.audio_only and not args.remux and [f.name for f in frames] != [f"f{i:05d}.jpg" for i in range(total)]:
+        sys.exit(f"expected a contiguous sequence of {total} frames from f00000.jpg, found {len(frames)} — render first")
 
     audio, arep = master_audio()
     print("audio master:", json.dumps(arep))
     if args.audio_only:
         return
     if args.remux:
+        report = ROOT / "data/master_report.json"
+        if report.is_file():
+            prior = json.loads(report.read_text(encoding="utf-8"))
+            for key in ("preset", "crf"):
+                if key in prior:
+                    arep[key] = prior[key]
         tmp = args.out + ".remux.mp4"
         subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", args.out, "-i", str(audio),
-                        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", "apad", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-                        "-movflags", "+faststart", "-shortest", "-fflags", "+shortest", "-max_interleave_delta", "100M",
-                        "-map_metadata", "0", tmp], check=True)
+                        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", audio_filter, "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
+                        "-movflags", "+faststart",
+                        "-map_metadata", "0", "-metadata", "comment=" + _credit_comment(cfg), tmp], check=True)
         Path(tmp).replace(args.out)
         json.dump(arep, open(ROOT / "data/master_report.json", "w"), indent=1)
         print("remuxed audio into", args.out)
         return
 
     vf = ("scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:"
-          "flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p")
+          "flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p,"
+          "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709")
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-stats", "-y",
            "-framerate", "30", "-start_number", "0", "-i", str(ROOT / "out/frames/f%05d.jpg"),
            "-i", str(audio),
-           "-vf", vf, "-af", "apad",
+           "-vf", vf, "-af", audio_filter,
            "-c:v", "libx264", "-preset", args.preset, "-crf", args.crf, "-profile:v", "high", "-level:v", "4.2",
            "-pix_fmt", "yuv420p", "-x264-params", "aq-mode=3:aq-strength=0.9:keyint=60:min-keyint=30:deblock=-1,-1",
            "-maxrate", "16M", "-bufsize", "32M",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-           "-movflags", "+faststart", "-shortest", "-fflags", "+shortest", "-max_interleave_delta", "100M",
+           "-movflags", "+faststart",
            "-metadata", "title=" + cfg.get("title", ROOT.name),
            "-metadata", "comment=" + _credit_comment(cfg),
-           args.out]
+           args.out + ".building.mp4"]
     subprocess.run(cmd, check=True)
+    Path(cmd[-1]).replace(args.out)
+    arep.update(preset=args.preset, crf=args.crf)
     json.dump(arep, open(ROOT / "data/master_report.json", "w"), indent=1)
     print("wrote", args.out)
 
@@ -135,14 +163,19 @@ def main():
 def _credit_comment(cfg):
     """The file's comment: how it was made, and whose music it carries (a licensed track or the engine's own)."""
     track = (cfg.get("music") or {}).get("track")
-    music = "Music: original synthesis."
+    music = "" if cfg.get("music", {}).get("engine") == "none" else "Music: original synthesis. "
     if track:
         try:
             c = json.load(open(ROOT / "media/credits.json"))[track]
             music = f"Music: \u201c{c.get('title', track)}\u201d by {c.get('author', 'unknown')}, {c.get('licence', '')}."
         except (OSError, KeyError, json.JSONDecodeError):
             music = f"Music: {track} (see docs/credits.md)."
-    return f"Programmatically rendered (HTML Canvas + three.js + FFmpeg). Voice: Kokoro TTS. {music} Sound design: original synthesis."
+    stats_path = ROOT / "data/audio_stats.json"
+    stats = json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.exists() else {}
+    effects = ("Sound design includes recordings. See project credits." if stats.get("recorded_cues")
+               else "Sound design: original synthesis.")
+    return " ".join(s for s in ("Rendered with Lockstep Studio.", "Voice: Kokoro TTS.",
+                                music.strip(), effects) if s)
 
 
 if __name__ == "__main__":

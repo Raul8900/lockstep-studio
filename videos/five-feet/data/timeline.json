@@ -1,0 +1,704 @@
+{
+ "total": 1257,
+ "dur": 41.902,
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "style": {
+  "name": "Outer Banks",
+  "mode": "dark",
+  "fonts": {
+   "disp": "Bebas Neue",
+   "ui": "Archivo",
+   "mono": "Courier Prime"
+  },
+  "grade": {
+   "contrast": 1.06,
+   "saturate": 1.08,
+   "brightness": 1,
+   "sepia": 0,
+   "tint": null,
+   "tintAmount": 0
+  },
+  "post": {
+   "bloom": 0,
+   "vignette": 0.14,
+   "scrim": 0.36,
+   "scrimColor": "#000000",
+   "dither": 0.007
+  },
+  "palette": {
+   "bg": "#112C3C",
+   "ink": "#FFF4CD",
+   "subject": "#4BD1C8",
+   "accent": "#FFCC59",
+   "data": "#A073FF",
+   "alert": "#D7462F",
+   "good": "#4DFFB5"
+  },
+  "captions": {
+   "size": 68,
+   "weight": 800,
+   "family": "Archivo",
+   "y": 1360,
+   "lineH": 79,
+   "maxW": 692,
+   "highlight": "color",
+   "case": "none",
+   "key": "accent"
+  },
+  "transition": {
+   "duration": 0.28,
+   "default": "cut"
+  }
+ },
+ "scenes": [
+  {
+   "id": "walk",
+   "name": "A WALKING TOWER",
+   "t0": 0,
+   "t1": 3.269,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "beach",
+   "name": "A DISAPPEARING BEACH",
+   "t0": 3.269,
+   "t1": 7.392,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "lift",
+   "name": "A GAP UNDERNEATH",
+   "t0": 7.392,
+   "t1": 15.816,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "step",
+   "name": "ONE STRIDE",
+   "t0": 15.816,
+   "t1": 25.366,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "again",
+   "name": "THE WALK",
+   "t0": 25.366,
+   "t1": 28.813,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "real",
+   "name": "A PHOTOGRAPH FROM THE MOVE",
+   "t0": 28.813,
+   "t1": 34.134,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "home",
+   "name": "AN UNEXPECTED NEIGHBOUR",
+   "t0": 34.134,
+   "t1": 41.902,
+   "trans": {
+    "type": "cut"
+   }
+  }
+ ],
+ "media": [
+  {
+   "name": "crossing",
+   "kind": "image",
+   "cutout": false
+  }
+ ],
+ "worlds": 0,
+ "sfx": [
+  {
+   "t": 0,
+   "type": "surf",
+   "gain": 1,
+   "dur": 4.82,
+   "pan": -0.16
+  },
+  {
+   "t": 0.507,
+   "type": "tine",
+   "gain": 0.46,
+   "note": 50,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 2.057,
+   "type": "tine",
+   "gain": 0.42,
+   "note": 57,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 3.069,
+   "type": "surf",
+   "gain": 1.22,
+   "dur": 5.5,
+   "pan": 0.18
+  },
+  {
+   "t": 5.379,
+   "type": "surf",
+   "gain": 0.74,
+   "dur": 3.76
+  },
+  {
+   "t": 7.677,
+   "type": "tine",
+   "gain": 0.38,
+   "note": 50,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 9.422,
+   "type": "motor",
+   "gain": 0.76,
+   "dur": 2.33,
+   "pitch": 0.92,
+   "pan": 0
+  },
+  {
+   "t": 11.052,
+   "type": "tine",
+   "gain": 0.36,
+   "note": 62,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 11.752,
+   "type": "stamp",
+   "gain": 0.67
+  },
+  {
+   "t": 12.734,
+   "type": "slide",
+   "gain": 0.49,
+   "dur": 1.0650000000000013
+  },
+  {
+   "t": 13.799,
+   "type": "lock",
+   "gain": 0.43
+  },
+  {
+   "t": 15.274,
+   "type": "stamp",
+   "gain": 0.72
+  },
+  {
+   "t": 18.381,
+   "type": "motor",
+   "gain": 0.75,
+   "dur": 2.2799999999999976,
+   "pitch": 1.23,
+   "pan": 0.04
+  },
+  {
+   "t": 20.661,
+   "type": "stamp",
+   "gain": 0.73
+  },
+  {
+   "t": 23.188,
+   "type": "motor",
+   "gain": 0.48,
+   "dur": 1.620000000000001,
+   "pitch": 1.77,
+   "pan": -0.15
+  },
+  {
+   "t": 24.808,
+   "type": "lock",
+   "gain": 0.65
+  },
+  {
+   "t": 25.496,
+   "type": "motor",
+   "gain": 0.75,
+   "dur": 0.860000000000003,
+   "pitch": 1.23,
+   "pan": 0.04
+  },
+  {
+   "t": 26.356,
+   "type": "stamp",
+   "gain": 0.73
+  },
+  {
+   "t": 26.436,
+   "type": "motor",
+   "gain": 0.48,
+   "dur": 0.884999999999998,
+   "pitch": 1.77,
+   "pan": -0.15
+  },
+  {
+   "t": 27.321,
+   "type": "lock",
+   "gain": 0.65
+  },
+  {
+   "t": 27.421,
+   "type": "motor",
+   "gain": 0.75,
+   "dur": 0.5700000000000003,
+   "pitch": 1.23,
+   "pan": 0.04
+  },
+  {
+   "t": 27.991,
+   "type": "stamp",
+   "gain": 0.73
+  },
+  {
+   "t": 28.051,
+   "type": "motor",
+   "gain": 0.48,
+   "dur": 0.5700000000000003,
+   "pitch": 1.77,
+   "pan": -0.15
+  },
+  {
+   "t": 28.621,
+   "type": "lock",
+   "gain": 0.65
+  },
+  {
+   "t": 28.813,
+   "type": "flip",
+   "gain": 0.43
+  },
+  {
+   "t": 30.538,
+   "type": "surf",
+   "gain": 0.66,
+   "dur": 4.86,
+   "pan": 0.15
+  },
+  {
+   "t": 30.618,
+   "type": "tine",
+   "gain": 0.52,
+   "note": 50,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 32.931,
+   "type": "tine",
+   "gain": 0.5,
+   "note": 57,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 33.774,
+   "type": "surf",
+   "gain": 0.61,
+   "dur": 7.76,
+   "pan": -0.12
+  },
+  {
+   "t": 34.809,
+   "type": "tine",
+   "gain": 0.48,
+   "note": 54,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 36.584,
+   "type": "tine",
+   "gain": 0.37,
+   "note": 61,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 38.587,
+   "type": "tine",
+   "gain": 0.45,
+   "note": 57,
+   "dur": 3,
+   "pan": 0
+  },
+  {
+   "t": 39.977,
+   "type": "tine",
+   "gain": 0.54,
+   "note": 62,
+   "dur": 1.82,
+   "pan": 0
+  }
+ ],
+ "review": [
+  {
+   "t": 0.8572,
+   "label": "Walk"
+  },
+  {
+   "t": 6.7992,
+   "label": "Erosion"
+  },
+  {
+   "t": 11.7521,
+   "label": "Gap"
+  },
+  {
+   "t": 15.4736,
+   "label": "Rollers"
+  },
+  {
+   "t": 18.3806,
+   "label": "Clamped"
+  },
+  {
+   "t": 20.6606,
+   "label": "Extended"
+  },
+  {
+   "t": 24.808,
+   "label": "Reset"
+  },
+  {
+   "t": 26.4358,
+   "label": "Second step"
+  },
+  {
+   "t": 28.683,
+   "label": "Wide"
+  },
+  {
+   "t": 30.503,
+   "label": "Archive"
+  },
+  {
+   "t": 40.3071,
+   "label": "Home"
+  }
+ ],
+ "caps": [
+  {
+   "text": "How do you walk",
+   "show0": 0.09720000000000001,
+   "show1": 0.6972,
+   "t0": 0.1572,
+   "t1": 0.7322,
+   "lines": 1,
+   "size": 68,
+   "width": 592.3138739013672
+  },
+  {
+   "text": "a lighthouse",
+   "show0": 0.6972,
+   "show1": 1.3972,
+   "t0": 0.7572,
+   "t1": 1.4072,
+   "lines": 1,
+   "size": 68,
+   "width": 424.82992065429687
+  },
+  {
+   "text": "away from the ocean?",
+   "show0": 1.3972,
+   "show1": 3.1222,
+   "t0": 1.4572,
+   "t1": 2.7822,
+   "lines": 2,
+   "size": 68,
+   "width": 385.86593139648437
+  },
+  {
+   "text": "At Cape Hatteras,",
+   "show0": 3.3691999999999998,
+   "show1": 4.719200000000001,
+   "t0": 3.4292,
+   "t1": 4.6542,
+   "lines": 1,
+   "size": 68,
+   "width": 596.4959161376953
+  },
+  {
+   "text": "the Atlantic was",
+   "show0": 4.719200000000001,
+   "show1": 5.6192,
+   "t0": 4.7792,
+   "t1": 5.6042,
+   "lines": 1,
+   "size": 68,
+   "width": 562.2239129638672
+  },
+  {
+   "text": "eating away the beach.",
+   "show0": 5.6192,
+   "show1": 7.392,
+   "t0": 5.6792,
+   "t1": 7.0542,
+   "lines": 2,
+   "size": 68,
+   "width": 418.0299481201172
+  },
+  {
+   "text": "In 1999,",
+   "show0": 7.492100000000001,
+   "show1": 9.0921,
+   "t0": 7.5521,
+   "t1": 9.0021,
+   "lines": 1,
+   "size": 68,
+   "width": 256.80196655273437
+  },
+  {
+   "text": "a crew lifted",
+   "show0": 9.0921,
+   "show1": 9.867099999999999,
+   "t0": 9.1521,
+   "t1": 9.9021,
+   "lines": 1,
+   "size": 68,
+   "width": 428.73991943359374
+  },
+  {
+   "text": "the entire tower",
+   "show0": 9.867099999999999,
+   "show1": 10.992099999999999,
+   "t0": 9.9271,
+   "t1": 10.9771,
+   "lines": 1,
+   "size": 68,
+   "width": 551.6158807373047
+  },
+  {
+   "text": "6 feet.",
+   "show0": 10.992099999999999,
+   "show1": 12.2921,
+   "t0": 11.0521,
+   "t1": 11.9521,
+   "lines": 1,
+   "size": 68,
+   "width": 198.11796081542968
+  },
+  {
+   "text": "That left room",
+   "show0": 12.5636,
+   "show1": 13.3636,
+   "t0": 12.6236,
+   "t1": 13.3736,
+   "lines": 1,
+   "size": 68,
+   "width": 488.9198968505859
+  },
+  {
+   "text": "for steel tracks",
+   "show0": 13.3636,
+   "show1": 14.2386,
+   "t0": 13.4236,
+   "t1": 14.2486,
+   "lines": 1,
+   "size": 68,
+   "width": 522.5799157714844
+  },
+  {
+   "text": "and rollers.",
+   "show0": 14.2386,
+   "show1": 15.6136,
+   "t0": 14.2986,
+   "t1": 15.2736,
+   "lines": 1,
+   "size": 68,
+   "width": 367.8459423828125
+  },
+  {
+   "text": "Watch the hydraulic jack.",
+   "show0": 15.9157,
+   "show1": 18.250600000000002,
+   "t0": 15.9757,
+   "t1": 17.7258,
+   "lines": 2,
+   "size": 68,
+   "width": 483.37794006347656
+  },
+  {
+   "text": "It pushes the tower",
+   "show0": 18.250600000000002,
+   "show1": 19.300600000000003,
+   "t0": 18.3106,
+   "t1": 19.3356,
+   "lines": 1,
+   "size": 68,
+   "width": 671.5338293457031
+  },
+  {
+   "text": "about 5 feet.",
+   "show0": 19.300600000000003,
+   "show1": 21.0506,
+   "t0": 19.3606,
+   "t1": 20.7106,
+   "lines": 1,
+   "size": 68,
+   "width": 416.8399102783203
+  },
+  {
+   "text": "Then the tower",
+   "show0": 21.308,
+   "show1": 21.983,
+   "t0": 21.368,
+   "t1": 21.993,
+   "lines": 1,
+   "size": 68,
+   "width": 525.4358728027344
+  },
+  {
+   "text": "stays put,",
+   "show0": 21.983,
+   "show1": 23.178,
+   "t0": 22.043,
+   "t1": 22.918,
+   "lines": 1,
+   "size": 68,
+   "width": 319.49793518066406
+  },
+  {
+   "text": "while the jack",
+   "show0": 23.178,
+   "show1": 23.803,
+   "t0": 23.238,
+   "t1": 23.813,
+   "lines": 1,
+   "size": 68,
+   "width": 481.2359063720703
+  },
+  {
+   "text": "catches up.",
+   "show0": 23.803,
+   "show1": 25.178,
+   "t0": 23.863,
+   "t1": 24.838,
+   "lines": 1,
+   "size": 68,
+   "width": 383.0099133300781
+  },
+  {
+   "text": "Push.",
+   "show0": 25.4658,
+   "show1": 26.1158,
+   "t0": 25.5258,
+   "t1": 25.7758,
+   "lines": 1,
+   "size": 68,
+   "width": 172.3799591064453
+  },
+  {
+   "text": "Catch up.",
+   "show0": 26.3958,
+   "show1": 27.5208,
+   "t0": 26.4558,
+   "t1": 27.1808,
+   "lines": 1,
+   "size": 68,
+   "width": 311.0659436035156
+  },
+  {
+   "text": "Here it is,",
+   "show0": 28.913,
+   "show1": 29.513,
+   "t0": 28.973,
+   "t1": 29.498,
+   "lines": 1,
+   "size": 68,
+   "width": 312.73193908691405
+  },
+  {
+   "text": "mid-stride.",
+   "show0": 29.513,
+   "show1": 30.887999999999998,
+   "t0": 29.573,
+   "t1": 30.548,
+   "lines": 1,
+   "size": 68,
+   "width": 346.9359436035156
+  },
+  {
+   "text": "The whole trip took",
+   "show0": 31.471,
+   "show1": 32.321,
+   "t0": 31.531,
+   "t1": 32.306,
+   "lines": 1,
+   "size": 68,
+   "width": 672.281845703125
+  },
+  {
+   "text": "23 days.",
+   "show0": 32.321,
+   "show1": 34.123999999999995,
+   "t0": 32.381,
+   "t1": 33.656,
+   "lines": 1,
+   "size": 68,
+   "width": 269.9939678955078
+  },
+  {
+   "text": "And when it got there,",
+   "show0": 34.134,
+   "show1": 35.274,
+   "t0": 34.184,
+   "t1": 35.184,
+   "lines": 2,
+   "size": 68,
+   "width": 381.5479180908203
+  },
+  {
+   "text": "2,900 feet away?",
+   "show0": 35.274,
+   "show1": 37.649,
+   "t0": 35.334,
+   "t1": 37.309,
+   "lines": 1,
+   "size": 68,
+   "width": 591.3959252929687
+  },
+  {
+   "text": "The keeper's house",
+   "show0": 38.0021,
+   "show1": 38.8771,
+   "t0": 38.0621,
+   "t1": 38.8871,
+   "lines": 1,
+   "size": 68,
+   "width": 677.8238732910156
+  },
+  {
+   "text": "was already waiting.",
+   "show0": 38.8771,
+   "show1": 40.752100000000006,
+   "t0": 38.9371,
+   "t1": 40.4121,
+   "lines": 1,
+   "size": 68,
+   "width": 688.2279107666016
+  }
+ ]
+}

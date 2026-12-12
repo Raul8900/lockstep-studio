@@ -129,10 +129,10 @@ async function lintLayout(step) {
     P.fillText = fill0; P.strokeText = stroke0; window.drawCaptions = cap0;
   }
   return {
-    step, fps: FPS, dur: DATA.dur, W, H, safe: SAFE, right: { x: RIGHT_COL + 60, y: RIGHT_COL_Y },
+    step, fps: FPS, dur: DATA.dur, W, H, safe: SAFE, right: { x: RIGHT_COL, y: RIGHT_COL_Y },
     cap_zone: capSeen ? cap : null,
     scenes: SCENES.map((s) => ({ id: s.id, t0: s.t0, t1: s.t1 })),
-    sfx: SFX.map((s) => ({ t: s.t, type: s.type })),
+    sfx: SFX,  // Include the asset name, trim, gain and balance for recorded cues.
     errors, samples, shown,
   };
 }

@@ -1,24 +1,6 @@
-# People: characters, built and animated well
+# Acting and original characters
 
-When the story has a person in it, that person is on screen as a character and acts out their
-lines: the inventor, the pilot, the worker it happened to, the crowd that watched, "you". A viewer
-follows a face before anything else in the frame, and a story about a person told only with objects
-feels empty. Characters are made at the same bar as everything else in the world: lit by its light
-rig, grounded, detailed enough to hold up at full size, and checked in the key stills and by the
-reviewer. A stiff, toy-like figure is a quality failure to fix, never a reason to leave people out.
-
-## When to draw people
-
-- **The story centres on a person** (an inventor, a pilot, a scientist, "you"): that person is a
-  character in the world and acts out their lines. If they are a real person, their real portrait
-  is shown too (below).
-- **A scene has people in it** (a crowd at a demonstration, a crew, workers by a machine): build
-  them, at the right period and scale, so the place feels inhabited and the stakes are human.
-- **A mechanism needs a scale or a hand** (someone pulls the lever, stands on the platform): a
-  figure shows how big it is and what it does to a person.
-
-A mechanism beat can still be the mechanism alone: people go where they serve the story, and when
-they do, they are built.
+Use acting when a choice, an emotion, scale or a gesture changes how the viewer understands the story. A prop, a shadow or the consequences of an action can carry the moment instead. Start with original designs and test body language before investing in facial detail. When the user supplies a design, preserve its identifying proportions. For public figures use a factual description or relevant objects and locations.
 
 ## Three routes to a good character
 
@@ -244,22 +226,6 @@ the main character, supporting figures and the crowd all come from it.
 - Keep crowds out of the line between the camera and the subject: a crowd frames the action, it
   never hides it.
 
-## Real people: the character and the portrait
-
-When the story centres on a real person, show both:
-
-1. **The character**: modelled from the portrait, acting out the story.
-2. **Their real portrait**: a photograph, painting or engraving of them, public domain or CC BY
-   (credited), found with `lockstep find <slug> photo "<name> portrait"`. Full frame or on a board in
-   the world (`w.picture`) for at least 2.5 s, moving, with a `nameTag` (name and the role or year that
-   matters). Crop away a scan's printed caption, border or margin first. A small portrait (under
-   800 px) goes on a board or framed over a blurred copy of itself, not a full-frame push-in.
-
-Put them next to each other in the edit (the portrait, then a move into the character; or the
-character turning into the portrait's framing), so the viewer knows the figure is that person. If no
-portrait exists under a usable licence, say so in the report and let the character carry it. Only
-the real people of the story are shown; never imply someone said or endorsed what they did not.
-
 ## Checking a character
 
 **In look-dev**, before the character goes into any scene: render it alone on the video's lit stage
@@ -271,11 +237,10 @@ from the front, three-quarter and side, at full size, and once in its key action
 - At a third of the frame's height, viewed at phone size: the face, the pose and who-and-when
   (period, role) all read.
 
-**In the key stills** (reference/qa.md, "Pass 1b"), every shot where a person matters: the face
+**In the key stills**, every shot where a person matters: the face
 visible and lit, not hidden by another figure, a prop, the platform or the caption band; feet on the
 ground and not sliding between stills; size right against the props; the action's key pose
-readable. These stills go to the reviewer like every other 3D still and are scored on the appeal
-checks plus C1 and C2 (qa.md, "Appeal").
+readable. Check the acting in motion with the sound off. Can you tell who acts and who reacts?
 
 ## Flat 2D characters (flat.js)
 

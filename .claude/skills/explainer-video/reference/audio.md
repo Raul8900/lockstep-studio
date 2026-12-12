@@ -1,14 +1,39 @@
 # Music, sound design and mix
 
 `engine/audio/make_audio.py` mixes three things: the narration, the music (composed for the video
-by default), and the sound cues your scenes emit with `sfx()` (always synthesised). `bin/lockstep audio <slug>` builds it (the build does
+by default), and the sound cues your scenes emit with `sfx()` (synthesized sounds or credited recordings). `bin/lockstep audio <slug>` builds it (the build does
 this for you) and prints the voice-to-bed ratio.
+
+## Let the subject make the music
+
+Set `"music":{"engine":"none"}` in video.json for an arrangement made of narration and your own cues, including silence. In scene setup, `sfx(hit, 'tine', 0.62, {note: 69, pan: -0.3, dur: 1.2})` strikes a resonant bar. Note is a MIDI pitch (24–100), pan is −1 to 1, and dur is seconds (0.04–8). This pitch is absolute, independent of the bed's transpose. Use the same function for the moment of contact in the picture and the sound. Choose an interval or small phrase that can change with the story.
+
+### Place a recording on a contact
+
+For a real material or location, ask what it actually sounds like. When the user supplies an authorized recording, preserve its character. Credit the author and record the real terms. For a local recording you have permission to use, the following example adds it to the project. Use a specific licence instead when applicable. A local file is restored from its original copy.
+
+```sh
+bin/lockstep media V add bell.wav --as bronze --kind sound --licence "Provided with permission" --author "Studio"
+```
+
+```js
+// During scene setup. Place the selected first sample on the word.
+const strike = at('bell', 'rings');
+sfx(strike, 'sample', .48, {name: 'bronze', start: .12, dur: .85, pan: -.2});
+reviewAt(strike, 'Strike');
+```
+
+`name` is an audio asset in `media/credits.json`. `start` skips seconds of the source. `dur` limits playback without looping. Omit it to use the rest of the source up to the film's end. The default stereo balance is unchanged. A negative `pan` lowers the right channel and a positive value lowers the left. The gain is linear. `fadeIn` and `fadeOut` are seconds and default to .002 and .012. A hard attack can use `fadeIn: 0`. Keep source pitch. Leave room for the onset and decay before adding another effect. Recordings go through the same effects bus and voice ducking as built-in sounds. Check the solo stem, the mixed clip and `data/audio_stats.json`. Play a short excerpt on a phone speaker if available.
+
+### Let a scene breathe
+
+`music.rel_db` sets the overall bed level relative to speech. Add `"music_db": -9` on a `chapters` entry to take the bed down another 9 dB just for that scene. The range is −96 through +12, default 0. The gain eases over at most 0.18 seconds on either side of each cut. This works on a licensed track and on either generated score, leaving the voice and effects alone. Check the transition in the mix. See `videos/five-feet/video.json`.
 
 ## The composed score (the default)
 
 Without a `track`, `engine/audio/score.py` writes music for this video and plays it through real
 instrument samples (FluidSynth with the GeneralUser GS bank: strings, piano, harp, brass, choir,
-mallets, synths, drum kits), mixed with EQ, compression and a hall reverb (Dragonfly). It decides:
+mallets, synths, drum kits), mixed with EQ, compression and a hall reverb (Dragonfly when installed, otherwise Pedalboard). For FluidSynth use PATH, `LOCKSTEP_FLUIDSYNTH` or a portable copy under `models/fluidsynth/bin/`. Check the actual choice in `data/audio_stats.json`. The score makes these decisions.
 
 - **for the whole video:** the palette (which instruments), the key and mode, and the tempo, from
   the chapters' moods, seeded by the video's name so two videos with the same moods still differ;
@@ -23,7 +48,7 @@ mallets, synths, drum kits), mixed with EQ, compression and a hall reverb (Drago
   pocket for the voice, and the mix ducks it under speech as before.
 
 `lockstep score <slug>` prints the plan (after `meta`); the audio build saves it to
-`data/music_plan.json`. You cannot listen: read the plan as an arc.
+`data/music_plan.json`. Listen where possible. Use the plan to trace the arrangement.
 
 ```json
 "music": { "palette": "wonder", "key": "auto", "bpm": "auto", "seed": 0, "rel_db": -10 }
@@ -36,7 +61,7 @@ mallets, synths, drum kits), mixed with EQ, compression and a hall reverb (Drago
 | `bpm` | auto, 60–160 | base tempo; auto comes from the palette and the average energy |
 | `seed` | integer (0) | another seed gives another key, motif and voicing details with the same plan |
 | `rel_db` | dB (−10) | the score's level against the voice before ducking |
-| `engine` | `score` (default), `synth` | `synth` is the older oscillator score below |
+| `engine` | `score` (default), `synth`, `none` | Instruments, oscillator synthesis or no bed. Omit `track` to use these choices. |
 
 | Palette | Instruments | Suits |
 |---|---|---|
@@ -112,7 +137,7 @@ bin/lockstep take <slug> last 2 --as impending-boom
 
 - Choose by feel and shape: a quiet opening under the hook, tension that sustains under the
   mechanism, and enough length (longer than the video; a shorter one loops with a crossfade).
-  You cannot listen to it: read the description on the sheet, and look at its loudness over time
+  Listen if available, check the description on the sheet and inspect its loudness over time
   (`ffmpeg -i media/x.mp3 -af astats` or a short numpy RMS) to find a `start` that skips silence.
 - `start`: seconds into the track. `rel_db` (−9): the track's level against the voice before
   ducking; `"mix": { "duck_music_db": -7.5 }` how far it dips under speech.
@@ -146,6 +171,9 @@ that drives the picture. `gain` scales the type's preset level; 0.4–1.0 is the
 
 | Type | Sounds like | Use for | Options |
 |---|---|---|---|
+| `surf` | one breaking wave and receding foam | shoreline, wash, air | `dur` 0.4–20 s |
+| `motor` | geared whine with spin-up and stop | a movement under load | `dur` 0.08–10 s, `pitch` 0.25–4 |
+| `tine` | struck bar with a mallet | a note tied to movement | `note` MIDI 24–100, `dur` 0.04–8 s |
 | `tick` | tiny high click | each item of a series, a counter step | `pitch` |
 | `blip` | two-note UI beep | a label or value appearing | `pitch` |
 | `pop` | short downward pop | an object appearing | `pitch` |
@@ -208,13 +236,8 @@ After changing cues, moods or mix levels, picture frames are unaffected:
 bin/lockstep meta <slug> && bin/lockstep audio <slug> && bin/lockstep assemble <slug> --remux && bin/lockstep validate <slug>
 ```
 
-## Checking by ear, without ears
+## Listen and measure
 
-You cannot listen, so rely on the measurements:
+Listen to the opening, quietest line, busiest overlap, proof and ending when possible. Try mono. Keep the decisive sound distinct from the background. Inspect the actual `music_engine` and any `music_fallback` in `data/audio_stats.json`. Use `music_plan.json` only for an actual score render. When FluidSynth or its bank is unavailable the default uses the oscillator fallback.
 
-- `check-voice` on the clean narration, and "voice intelligible in the mix" in the verdict (the
-  same recogniser on the finished mix). A word that is right in the clean voice but wrong in the
-  mix is being masked: move or soften the cue on it, or choose a sparser mood for that chapter.
-- Loudness, true peak and sync are measured on the final file by `validate`.
-- `data/music_plan.json` records what the score chose; quote the palette, key and arc in the report.
-- Say in the report that the mix was verified by measurement and speech recognition, not by listening.
+Compare `check-voice` with the final-mix speech recognition. When the mixed transcript differs from the script, validation also checks the dry voice if the models are available. In `data/validation.json`, `speech_review.mix_only` suggests possible masking. A difference in `both` can be a name or homophone. Play the line before acting on it. A difference can be pronunciation, masking or recognizer error. Inspect it before changing the script. Check loudness, peak and sync on the final encoded file. If listening was unavailable, report that limit. After a remux refresh review, report and verdict.

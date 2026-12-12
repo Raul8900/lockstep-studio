@@ -1,0 +1,14 @@
+{
+ "audio_sha256": "a651e4854ea14a7b32b4e668e42de6757b56ab451afabf51dedb266ed08b4db8",
+ "diffs": [
+  "take 6: pearl -> purl"
+ ],
+ "wer_percent": 1.61,
+ "ref_words": 62,
+ "errors": 1,
+ "spacing_variants": [],
+ "timing_matched_words": 62,
+ "timing_median_ms": -115.02503933906505,
+ "timing_mean_abs_ms": 88.49978540866584,
+ "timing_p95_abs_ms": 185.02496066093553
+}

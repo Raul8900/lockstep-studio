@@ -20,7 +20,7 @@ import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ENGINE, MODELS, load_config, need, project_dir  # noqa: E402
+from common import ENGINE, MODELS, file_digest, load_config, measured_inputs, need, project_dir  # noqa: E402
 
 ROOT = project_dir()
 CFG = load_config(ROOT)
@@ -34,7 +34,7 @@ R = {}
 
 
 def sh(cmd, **kw):
-    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=kw.pop("check", True), **kw)
 
 
 # ------------------------------------------------------------ 1. stream facts
@@ -42,16 +42,17 @@ p = json.loads(sh(["ffprobe", "-v", "error", "-show_format", "-show_streams", "-
 v = next(s for s in p["streams"] if s["codec_type"] == "video")
 a = next(s for s in p["streams"] if s["codec_type"] == "audio")
 num, den = map(int, v["avg_frame_rate"].split("/"))
-R["file"] = {"path": str(MP4.resolve().relative_to(ROOT)) if MP4.resolve().is_relative_to(ROOT) else MP4.name, "size_mb": round(int(p["format"]["size"]) / 1e6, 1), "container": p["format"]["format_long_name"],
+R["file"] = {"path": MP4.resolve().relative_to(ROOT).as_posix() if MP4.resolve().is_relative_to(ROOT) else MP4.name, "size_mb": round(int(p["format"]["size"]) / 1e6, 1), "container": p["format"]["format_long_name"],
              "duration_s": round(float(p["format"]["duration"]), 3), "overall_bitrate_mbps": round(int(p["format"]["bit_rate"]) / 1e6, 2)}
 R["video"] = {"codec": v["codec_name"], "profile": v["profile"], "level": v["level"] / 10, "width": v["width"], "height": v["height"],
               "aspect": f"{v['width'] // np.gcd(v['width'], v['height'])}:{v['height'] // np.gcd(v['width'], v['height'])}",
               "pix_fmt": v["pix_fmt"], "fps": num / den, "frames": int(v["nb_frames"]), "bitrate_mbps": round(int(v["bit_rate"]) / 1e6, 2),
-              "color": f"{v.get('color_space')}/{v.get('color_transfer')}/{v.get('color_primaries')} {v.get('color_range')}"}
+              "color": f"{v.get('color_space')}/{v.get('color_transfer')}/{v.get('color_primaries')} {v.get('color_range')}",
+              "duration_s": float(v["duration"])}
 R["audio"] = {"codec": a["codec_name"], "profile": a.get("profile"), "sample_rate": int(a["sample_rate"]), "channels": a["channels"],
               "bitrate_kbps": round(int(a["bit_rate"]) / 1e3), "duration_s": round(float(a["duration"]), 3)}
 moov_first = sh(["ffprobe", "-v", "trace", "-i", str(MP4)]).stderr
-R["file"]["faststart"] = moov_first.find("type:'moov'") < moov_first.find("type:'mdat'")
+R["file"]["faststart"] = 0 <= moov_first.find("type:'moov'") < moov_first.find("type:'mdat'")
 
 # ------------------------------------------------- 2. decode, black, freeze
 d = sh(["ffmpeg", "-v", "error", "-i", str(MP4), "-f", "null", "-"])
@@ -91,22 +92,43 @@ B_ -= B_.mean()
 lags = range(-30, 31)
 cc = [float(np.dot(A[max(0, l):len(A) + min(0, l)], B_[max(0, -l):len(B_) + min(0, -l)])) for l in lags]
 best = list(lags)[int(np.argmax(cc))]
-R["sync"] = {"narration_lag_ms_in_mp4": best * 10, "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"}
+R["sync"] = {"stream_end_delta_ms": round((float(a["duration"]) + float(a.get("start_time", 0))
+                                            - float(v["duration"]) - float(v.get("start_time", 0)))*1000, 3),
+             "narration_lag_ms_in_mp4": best * 10, "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"}
 
 # ------------------------------------- 6. speech recognition on the final mix
 have_asr = (MODELS / "asr/sherpa-onnx-whisper-small.en").exists()
-asr = sh([sys.executable, str(ENGINE / "tts/asr_check.py"), str(ROOT), str(wav)]) if have_asr else None
+asr = sh([sys.executable, str(ENGINE / "tts/asr_check.py"), str(ROOT), str(wav)], check=False) if have_asr else None
 if asr is None:
     R["final_mix_asr"] = {"skipped": "speech-recognition models not installed (scripts/setup.sh --with-asr)"}
+elif asr.returncode:
+    R["final_mix_asr"] = {"error": (asr.stdout + asr.stderr)[-400:] or "Recognition failed"}
 else:
-    m = re.search(r"WER \(script vs Whisper small\.en\): (\d+)/(\d+) = ([\d.]+)%", asr.stdout)
-    R["final_mix_asr"] = {"wer_percent": float(m.group(3)), "errors": int(m.group(1)), "words": int(m.group(2)),
-                          "diffs": re.findall(r"diffs: (\[.*\])", asr.stdout)} if m else {"error": (asr.stdout + asr.stderr)[-400:]}
-    mt = re.search(r"median ([+-]?\d+) ms \| mean abs (\d+) ms \| p95 abs (\d+) ms", asr.stdout)
-    if mt:
-        R["caption_timing_crosscheck"] = {"matched_words": int(re.search(r"on (\d+)/", asr.stdout).group(1)), "median_offset_ms": int(mt.group(1)),
-                                          "mean_abs_dev_ms": int(mt.group(2)), "p95_abs_dev_ms": int(mt.group(3)),
-                                          "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"}
+    check = json.loads((ROOT / "data/asr_check_final_mix.json").read_text(encoding="utf-8"))
+    if check["audio_sha256"] != file_digest(wav):
+        sys.exit("Speech check refers to a different mix. Rerun validation.")
+    R["final_mix_asr"] = {"wer_percent": check["wer_percent"], "errors": check["errors"],
+                          "words": check["ref_words"], "diffs": check["diffs"]}
+    # When a new discrepancy appears, compare the same line dry. A difference is
+    # a place to listen, never proof that the mix masked a word.
+    if check["errors"]:
+        clean_path = ROOT / "data/asr_check.json"
+        clean = json.loads(clean_path.read_text(encoding="utf-8")) if clean_path.exists() else {}
+        expected = file_digest(ROOT / "audio/narration_24k.wav")
+        if clean.get("audio_sha256") != expected or "diffs" not in clean:
+            attempt = sh([sys.executable, str(ENGINE / "tts/asr_check.py"), str(ROOT)], check=False)
+            clean = (json.loads(clean_path.read_text(encoding="utf-8"))
+                     if not attempt.returncode and clean_path.exists() else {})
+        if clean.get("audio_sha256") == expected:
+            R["speech_review"] = {
+                "both": [line for line in check["diffs"] if line in clean["diffs"]],
+                "mix_only": [line for line in check["diffs"] if line not in clean["diffs"]],
+                "clean_only": [line for line in clean["diffs"] if line not in check["diffs"]]}
+    if check.get("timing_matched_words"):
+        R["caption_timing_crosscheck"] = {
+            "matched_words": check["timing_matched_words"], "median_offset_ms": round(check["timing_median_ms"]),
+            "mean_abs_dev_ms": round(check["timing_mean_abs_ms"]), "p95_abs_dev_ms": round(check["timing_p95_abs_ms"]),
+            "note": "Transducer ASR vs. TTS-derived starts after removing their median difference."}
 
 # ------------------------------------------------------ 7. caption geometry
 tl = json.load(open(ROOT / "data/timeline.json"))
@@ -117,7 +139,8 @@ if caps and "width" in caps[0]:
     wmax = max(c["width"] for c in caps)
     R["captions"] = {"phrases": len(caps), "two_line": sum(1 for c in caps if c["lines"] > 1), "max_width_px": round(wmax),
                      "x_extent": [round(540 - wmax / 2), round(540 + wmax / 2)], "y_extent": [round(cy - lh), round(cy + lh)],
-                     "min_on_screen_s": round(min(c["show1"] - c["show0"] for c in caps), 2),
+                     "min_size_px": min(c.get("size", cst.get("size", 70)) for c in caps),
+                     "min_on_screen_s": round(min(min(c["show1"], tl["dur"]) - c["show0"] for c in caps), 2),
                      "max_words": max(len(c["text"].split()) for c in caps)}
 
 # -------------------------------------------------------- 8. review images
@@ -129,7 +152,7 @@ def grab(t, w=None):
 
 
 def font(size):
-    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",):
+    for f in ("DejaVuSans-Bold.ttf", "arialbd.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"):
         try:
             return ImageFont.truetype(f, size)
         except OSError:
@@ -187,5 +210,6 @@ for name, u in UI.items():
         img.paste(fr, (16 + i * (pw + 16), 60))
     img.save(OUTDIR / f"mobile_preview_{name}.jpg", quality=90)
 
-json.dump(R, open(ROOT / "data/validation.json", "w"), indent=1)
+R["measured_inputs"] = measured_inputs(ROOT, MP4.resolve())
+(ROOT / "data/validation.json").write_text(json.dumps(R, indent=1), encoding="utf-8")
 print(json.dumps(R, indent=1))

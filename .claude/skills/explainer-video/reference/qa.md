@@ -1,303 +1,57 @@
-# Review, QA and known pitfalls
+# Judge the cut like a viewer
 
-A build that passes its technical checks is not yet a good video. Review in five passes, all
-done by you: the look before any scene exists, while drawing each scene, on key stills before the
-full render, after the first full build, and before delivery.
+The technical verdict checks the file. A decision to deliver needs a separate editorial review. Use the evidence you actually have.
 
-## Pass 0 — the media and the look, before drawing
+## Compare the hardest passage
 
-```bash
-bin/lockstep brief <slug>          # brief complete, style.json present
-bin/lockstep media <slug>          # every file taken, with its licence; MISSING ones: lockstep media <slug> restore
-bin/lockstep look <slug>           # every picture and clip through the grade, with captions -> out/look.jpg
-bin/lockstep style-check <slug>    # grade ranges, caption size and position, fonts
+Set a criterion before changing the shot. For a handoff, which version lets you follow the same part all the way? For a joke, when does the audience get the information it needs? Leave a little time on both sides. Use the same interval from the start of the film in each take. After recording the voice and checking captions, run the following from the repository.
+
+```sh
+bin/lockstep shot V wide 8.5s 12.5s --fps 30 --clean
+# Revise the staging. Keep a way to restore the first scene source.
+bin/lockstep shot V close 8.5s 12.5s --fps 30 --clean
+bin/lockstep compare V wide close --at 8.7 9.2 10 11.4 12.2
 ```
 
-Open `out/look.jpg` at full size. Do the pictures read as one film (one grade, similar contrast),
-or does one photo look like it came from somewhere else? Is every picture sharp enough to fill a
-phone screen? Does each one show what its line will say — the right person, place, object, era?
-Would the captions read on the brightest of them?
+Use short lowercase names. Reusing one replaces that clip. The shot sampler rounds endpoints to the nearest 30 fps production frame. The end is exclusive. At 10 or 15 fps it subsamples from the chosen start. The default for a shot is 15 fps. At 30 fps the extra frames help diagnose contact and timing. A clean shot renders the passage alone. Omitting `--clean` also refreshes timeline and premaster audio for the project. Neither method writes production frames. Keep the same fps and clean setting for both versions.
 
-## Pass 1 — while drawing (per scene)
+View `out/shots/wide_vs_close.mp4` with the first option on the left. In the JPG the first version runs across the top. Without `--at` the sheet samples five evenly spaced instants where possible. Pass up to eight times in film seconds to target contacts. The comparison is silent. Hear the original mixes in their individual clips. Pick a version and integrate the actual source change. Confirm the decision in the full cut.
 
-```bash
-bin/lockstep lint <slug>                          # code mistakes and text placement, with times (see below)
-bin/lockstep meta <slug>                          # scenes load, cues resolve
-bin/lockstep sheet <slug> 30s 31s 32s 33.5s 35s   # tile of stills -> out/sheet.jpg
-bin/lockstep still <slug> --safe 33.5s            # full size with keep-out zones -> out/stills/
-bin/lockstep preview <slug>                       # for the person: plays in a browser with sound, follows every save
-```
+## Watch the action
 
-Open the image and check, for every still:
+Run `bin/lockstep draft V --clean`. Watch `out/clean.mp4` with no mix or default captions. For an audio-led short, test the audio alone as well. A scene with authored labels still contains those labels. Answer in plain words from the cut alone.
 
-- Does the picture show what the caption on that frame says? This is the test that matters most.
-- Is the subject of the line big? A face, an object, a place filling the frame — not a small
-  thing in a wide shot.
-- Is the camera moving? Compare two stills 0.5 s apart: if nothing changed, the shot is dead.
-- Is it obvious within one second what to look at?
-- Can every overlay be read at phone size, on this picture? White text on a bright sky or paper
-  needs its shadow, a plate, or a different spot.
-- Is anything essential under the caption, in the top or bottom band, or — below y ≈ 1000 —
-  right of x ≈ 950?
-- Does the shot belong to the video's world, in its grade? A stock photo in a run of archive
-  photographs, or a glossy render in a grainy film, breaks it.
-- Is every picture sharp at the size it is shown? A 640 px photo pushed in to fill 1920 px is mush:
-  find a larger one.
-- At the first and last still of the scene: is the frame already (still) full and moving?
-- For a person on screen: is the face visible, lit and turned toward the camera, not covered by
-  hair, a beard, a hat, a prop, another figure or the caption band? Does the pose read at phone
-  size, and act what the line says? Does a real person's character look like their portrait, and
-  is the portrait the right person, held long enough to read the name (reference/characters.md)?
-- For a real picture: no printed caption, border, margin or colour chart from the scan anywhere in
-  the move.
-- For a real object built in 3D (an aircraft, a car, a bridge): does its silhouette match the
-  reference drawings from the side, top and front (scene-api.md, Film worlds)? Hold the full-size
-  still next to a reference photo: nose, tail, wing and engine positions, proportions. Anything
-  shiny, wet or glowing that the story does not need comes out; materials are matt or satin unless
-  the real part is polished (reference/look.md, rule 3).
+- **First glance.** What is already happening? What do I want to find out? If the answer depends on reading a preamble, start closer to the event.
+- **Attention.** At each cut, where am I looking? Can I keep tracking the same part? If the object jumps, match its scale, screen position or direction. Remove one simultaneous move.
+- **Proof.** Point to the visible difference before and after the decisive instant. If the cause is too small, stage a closer comparison, hide the distractions or slow only that action. A slow push into an unchanged diagram solves little.
+- **Aftermath.** Is there time to register the result? When does the next sentence interrupt the current thought? Cut repeated setup to pay for an extra moment of proof.
+- **End.** Stop on the strongest image. If the ending returns to the opening, play the join twice and check position, momentum, the gap in speech and the bed.
 
-Sample densely around cues — the frame 0.1 s before, on, and 0.3 s after each reveal — and at
-least every 1–2 seconds elsewhere. View small text at full size, not only on the sheet.
+The default 10 fps draft trades smoothness for speed. Use `--fps 15` or `--fps 30` for contacts, fast motion and optical effects. Draft film worlds simplify lens and lighting. Check final-tier stills of critical moments before committing to a full build.
 
-## Pass 1b — self-review on key stills, before the full render
+## Watch with sound
 
-The full render is never the first time a shot is seen. When every scene draws, render key stills
-yourself and fix what they show; nothing waits on anyone else.
+Run `bin/lockstep draft V`. This regenerates the mix and writes `out/draft.mp4`. Check that the voice leaves time to observe the picture. A cue can lead a cut or land on contact. Ten unrelated accents are often weaker than one identifiable sound changing with the action. Prefer replacing a weak take over masking it with music.
 
-```bash
-bin/lockstep sheet <slug> 0s <each beat's start + 0.5 s> <each mechanism step> <the reveal> <last frame>
-bin/lockstep still <slug> --safe <time>           # any still the sheet shows a problem in, at full size
-```
+Open `out/draft-review.jpg` and `out/draft-review.json`. Each row includes the first and last displayed frames of a scene, plus landmarks registered in setup with `reviewAt(t, label)`. Extra frames subdivide uncovered spans. A label selects the nearest available frame inside the scene. The JSON preserves original cue times. Judge a transition on both sides. For a brief flash or tiny text, use `still` with frame numbers. The sheet is a sample.
 
-Take at least: the first frame (the hook picture, already moving), every character's first
-appearance, main action and key poses, every real person's portrait, each step of the mechanism and its slowed close-up, every real
-photograph and clip at the start and end of its move, the payoff, and the last frame beside the
-first (the loop). Open every still at full size, then check:
+Also open `out/draft-motion-01.jpg` and any following pages listed in `motion_sheets` in the JSON. The yellow frame marks the opening, the first frame after a cut or the closest frame to a registered moment. Neighbours check continuity. Wider samples show direction. Look for a missing contact, an accidental jump in exposure or the same pose twice. Use the corresponding `clean` and `final` files to compare before and after encoding.
 
-- [ ] Each still shows what its caption says (Pass 1's questions).
-- [ ] Characters: faces readable, period and identity right, poses that read; nobody's face hidden
-      (by hair, a beard, a hat, a prop, another figure or the caption band); feet planted; each one
-      matches its reference images, and a real person's character looks like their portrait.
-- [ ] Portraits: the right person, cropped clean and held (reference/characters.md, "Checking a
-      character").
-- [ ] The mechanism: one moving part at a time, on a plain, lit stage (nothing busy behind it, never a flat void), the states side by side, the
-      decisive part filling the frame in the close-up; a viewer could say what happens from the
-      stills alone (reference/shots.md, "Showing a mechanism").
-- [ ] Real pictures: the right subject, sharp at its size, no scan margins or printed captions.
-- [ ] Captions: `lockstep words <slug>` and `caption_phrases.json` carry no stray quote marks or
-      symbols the recording added.
-- [ ] The script: the outcome is held back until the beat that shows it (reference/story.md,
-      "Holding the payoff back"); the mechanism beat has the seconds its steps need (`lockstep
-      pacing <slug>`).
-- [ ] Every 3D object of a real thing matches its references (Pass 1's last question).
+- “Longest gap” measures word-free time inside the visible scene, including speech from neighbouring beats. Breathing, room tone and music may still be audible.
+- “Little change” compares sampled colour changes in the upper subject area. It can miss tiny movements and deliberate stillness. A fast pan can trigger a large change while teaching nothing.
+- A cut before a word ends can work as a sound bridge. Check the intention against `sceneStart` and chapter `lead`.
+- Check flagged phrases at phone scale. Short display, very small effective type or a right edge near the platform buttons are review prompts. Rechunk phrases before shrinking type. A caption may give away the answer early.
 
-### Appeal: would someone pause on it
+If you cannot watch or hear in your environment, inspect frame sequences, timings, transcript, levels and sync. Say which modalities were actually checked. When a fresh reviewer is available and authorized, show the cut without a synopsis and ask what changed, where attention drifted and what they inferred. Never manufacture a score or imply an audience test took place.
 
-Correct is not enough. Every 3D key still is also scored 1–5 on six appeal checks, side by side
-with the reference stills in `reference/look/` (reference/look.md has the rules behind each):
+## Finish
 
-- [ ] **A1 Light:** a key and a rim are visible; the hero separates from the background.
-- [ ] **A2 Value range:** a real black and a real highlight; no flat midtone areas, no beige void.
-- [ ] **A3 Material:** you can tell what each hero part is made of.
-- [ ] **A4 Grounding and depth:** nothing floats; at least two depth layers.
-- [ ] **A5 Detail at phone size:** at 40% scale the hero still shows detail; no plain primitive on
-      the hero.
-- [ ] **A6 Stop-scroll:** next to the reference stills, a viewer would pause on it.
+1. Run `lint` and examine warnings. Static lint alone misses runtime failures, layouts and occlusion. Mark a warning intentional only for a specific documented reason. Confirm real-world numbers are accurate on every sampled frame. Compare archive description, place, date, usage terms and any reconstruction against `docs/sources.md` and `media/credits.json`.
+2. Change the weakest decision, render the same interval again, and compare. Record a timestamp, what was wrong and the visible effect of the fix. If every change adds noise, keep the simpler take.
+3. Run `build`. Open the encoded MP4, `out/final-review.jpg`, `dist/contact_sheet.jpg`, `dist/mobile_preview_*.jpg` and `dist/subtitles.srt`. Validation records hashes for the encoded file, narration and timeline. Revalidate after any of them changes. Check the first and last frames, captions on bright/dark frames, two-line phrases, fast steps and any holds. Generic phone overlays are estimates. Inspect a single-platform crop if one is requested.
+4. Read the technical verdict. A hard failure needs repair. An optional ASR skip is unmeasured. Speech recognition can help find pronunciation problems. It cannot judge vocal presence or whether an effect feels right. Treat low SSIM as a reason to inspect fine edges and try a lower CRF. Resolve measured sync problems by checking voice inputs, stale audio and remuxing. Never declare an unfinished build publishable.
+5. Complete `docs/report_notes.md` with what was seen, heard, changed and unverified. Regenerate `report` and hand over the actual deliverables. Never report invented listening or platform results.
 
-A still with a person in it is also scored on two character checks:
+## Revisions
 
-- [ ] **C1 Anatomy and detail:** proportions right, period clothing with real detail, a face that
-      reads at phone size; nothing toy-like next to the world.
-- [ ] **C2 Acting:** the pose says what the line says, with weight (anticipation or follow-through
-      visible, feet planted, the action staged across the camera).
-
-The scores come from the reviewer below, not from the session that built the shot (it has read
-the code and sees what it meant, not what is there). A key still passes at 4 or more on every
-check; below that, apply its fixes and score again. After two rounds, keep the better version and
-note what still falls short in the report: the build never waits on a score.
-
-### The reviewer
-
-A separate subagent (the Agent tool) with a fresh context: no scene code, no research, no history.
-It gets the stills, one line per still saying what it must show (from the shot plan), look.md,
-characters.md and the reference images when a still has a person in it, the two reference stills,
-and this prompt:
-
-```
-You are reviewing style frames for a YouTube Short. You did not make them.
-You get: the frames, one line per frame saying what it must show, the
-channel's visual rules (look.md), and two reference stills that set the bar.
-Frames with a person also come with characters.md and the reference
-images (and portrait) the character was modelled from.
-
-For each frame:
-1. Say in one line what a viewer sees first. If it isn't the subject of
-   the brief line, that's a fail.
-2. Score A1-A6 (and C1-C2 on frames with a person) from 1 to 5, comparing side by side with the reference
-   stills, not with your idea of a good frame.
-3. Name the weakest check and give up to 3 fixes, most important first,
-   each concrete enough to apply in code ("rim light to 2x key",
-   "bevel the beam edges", "background 2 stops darker"). No praise.
-4. Verdict: PASS only if every score is 4 or more; otherwise FIX.
-
-Reply as a list, one block per frame, then one line: overall PASS or FIX.
-```
-
-Where no subagent can be started, review in a clean pass: open only the stills, the shot lines,
-look.md, the reference stills (and characters.md with the reference images for a frame with a
-person), and answer the prompt before looking at any code.
-
-Fix, re-render the stills that changed, look again. When every box holds, build.
-
-### Reading lint
-
-`bin/lockstep lint <slug>` answers several of the questions above mechanically, for every 0.2 s of
-the video; `--static` reads the code only (a second, instead of about half a minute). It sees text
-drawn with `text()`/`fillText` on the scene itself; text inside a picture or a 3D world is
-invisible to it. Errors stop `build`:
-
-| Error | Means |
-|---|---|
-| `boot`, `draw` | the page does not start, or a frame throws (the message and the time) |
-| `narration` | no recording yet, or script.py says something the recording does not |
-| `captions` | caption_phrases.json does not match the narration |
-| `nondeterministic` | `Math.random()`, `Date` or `performance.now()`: frames would differ between renders |
-| `cue` | `at('beat', 'word', n)` names a beat or word that is not there (with the nearest words) |
-| `sound`, `icon` | a sound type or icon name that does not exist |
-| `media` | `useImage` / `useVideo` / `w.model` / `w.sky` / `w.texture` naming something never taken; a cut-out not made; a file in `media/` without a credit; a licence a video cannot use (NC, ND); files missing from disk |
-
-Warnings hold for at least 0.4 s while the text stays put (text sliding or zooming through a zone
-is animation) and need a decision:
-
-| Warning | Means | Usual fix |
-|---|---|---|
-| `typed-time` | a time in seconds in the code (`prog(t, 24.0, 26.5)`) | anchor it to a word: `at('beat', 'word') - 0.3` |
-| `hex-colour`, `legacy-colour` | a colour typed as a value, or `COL.cyan`-style names | a role: `COL.subject`, `COL.accent`, … |
-| `colour-role` | `{ color: 'acent' }`: an option that is neither a role nor a colour | the role's name |
-| `top-band`, `bottom-band`, `side-margin`, `right-column` | text under the app's interface | move it inside the safe zone (`still --safe`) |
-| `under-captions` | scene text where the captions are drawn | lay out above y ≈ 1210 |
-| `small-text` | under 20 px on screen | 24 px or more for anything that must be read |
-| `low-contrast` | at least 5 % of a label's box is something drawn in nearly its colour — usually its own icon, a line or a glow | move it clear, or give it a plate (`pill`) or an outline |
-| `off-frame` | text cut off by the frame's edge | bring it in |
-| `text-overlap` | two different texts on top of each other | lay out from measured widths (`measure`) |
-| `pacing` | real footage on screen under 4 s, or talked over from start to end; a real photograph under 2 s | give it time from a setup beat and a longer pause after the take that introduces it (story.md, "Pacing") — not a longer video |
-
-To accept a warning, end its line with `// lint-ignore` (or `// lint-ignore typed-time`), or list
-it in `video.json` with the reason, narrowed to a text or a file when you can:
-
-```json
-"lint": { "ignore": [ { "rule": "low-contrast", "text": "ON PURPOSE", "why": "the stamp's own border" } ] }
-```
-
-## Pass 2 — after the first full build
-
-`bin/lockstep build <slug>` prints the verdict. Then:
-
-1. **`dist/contact_sheet.jpg`** — frames from the finished MP4, a few per beat. Does the video
-   read as one world, one film? Is any beat visibly thinner than the others (a held photo where
-   the rest moves)?
-2. **Pacing** — `bin/lockstep pacing <slug>` against the brief's Pacing plan. Does the mechanism
-   get the seconds its steps need (15–20 s for several steps, never under 10)? Is the real footage on long enough to take in, with a held moment? Are there
-   two to four held moments in a minute? Is any setup beat longer than the explanation it leads
-   to? A viewer seeing it once must be able to follow each step.
-3. **`dist/mobile_preview_reels_style.jpg`, `…_shorts_style.jpg`** — phone-size frames under
-   generic interface overlays (approximations: neither platform publishes exact pixels). Nothing
-   essential under a shaded area.
-4. **Transitions** — `bin/lockstep filmstrip <slug> 7.4:8.6:10 28.9:30.1:10` makes rows of
-   consecutive frames across each scene change (use the scene start times from
-   `data/timeline.json`). Look for an empty or half-drawn frame mid-transition, a jump, or an
-   element popping. With shader transitions, also check the look survives them: a colour that
-   clashes (set it with a role in `params`), or a black 3D background on a light look.
-5. **`docs/visual_storyboard.md` against the frames** — does each sequence do what you planned?
-6. **Accuracy re-read** — go through every frame's on-screen text against `docs/sources.md`.
-   Labels drift during design ("never idle" where the truth is "kept busy").
-
-### Reading the verdict
-
-| Row | If it is not PASS |
-|---|---|
-| 1080 × 1920; 30 fps, all frames present | a render was interrupted — run `render` again |
-| length ≤ max | cut the script and re-record; do not speed the voice up past ~1.05 |
-| no black frames | a scene draws nothing at that time — almost always a scene start |
-| audio/picture sync | must be 0 ms ± 20; anything else means stale files — rebuild `audio` and `assemble` |
-| loudness, true peak | the master step failed to converge — rerun `assemble`; check the premaster is not silent |
-| captions inside safe width | a phrase is too long — split it in `caption_phrases.json` |
-| captions readable (*check*) | a phrase is on screen under 0.35 s or has more than 5 words — merge or split |
-| encode fidelity | SSIM under 0.98: lower `--crf`, or look for full-frame flicker in a scene |
-| voice intelligible in the mix | see audio.md: a cue or a busy mood is masking a word. *check* (not FAIL) when it is 1–2 words of a short script — read which words |
-| continuous motion (*check*) | listed time ranges barely change for ≥ 0.4 s — the camera stopped: give the shot a move |
-| "not measured" | speech-recognition models missing: `bin/lockstep setup --with-asr` |
-
-`check` rows do not fail the build, but each needs a decision: fix it, or note in the report why
-it is acceptable.
-
-## Pass 3 — before delivery
-
-- [ ] Verdict has no FAIL; every `check` row is resolved or explained.
-- [ ] The finished video matches its brief: the chosen story shape, pacing, visual world and look —
-      not a drift back to a default arc or a default style.
-- [ ] You opened the contact sheet and both mobile previews after the final build.
-- [ ] Every person the story centres on is on screen as a character, and a real one also in their
-      credited portrait.
-- [ ] First frame: lit, composed, hook visible. Ending: the last line and frame run back into the
-      first (loop), or, where the brief chose a number ending, the last 2.5 s hold it on screen, still moving.
-- [ ] Every number on screen and in the narration is in `docs/sources.md`; product-specific
-      numbers carry the product's name.
-- [ ] Every picture, clip and model is in `media/credits.json` with a licence a video can use;
-      `docs/credits.md` written (`lockstep media <slug> credits`) and handed over for the description.
-- [ ] No music, fonts or footage from anywhere else; no logos beyond what the factual story needs.
-- [ ] `docs/report_notes.md` filled in honestly, including what could not be verified (you
-      cannot listen to the mix or watch it play inside the apps — say so).
-- [ ] `bin/lockstep report <slug>` re-run after the last build.
-- [ ] A `## Retrospective` section appended to `docs/creative_brief.md`: what worked, what did not.
-- [ ] The user gets the MP4 itself, not only a path in a container that will be discarded.
-
-## Pitfalls already paid for
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| Empty or near-empty frame at a scene change | Incoming scene fades its content in after the cut | Content present and moving from 0.4 s before the scene's start; no fade-in of the base layout |
-| "Static holds" in a pause between sentences | Only small elements moving | Slow `withCam` push-in, pulsing glow, a second pass of the animation — something large |
-| Two captions flash by | One- or two-word phrases under 0.35 s | Merge with a neighbour |
-| The real footage is gone before it registers; the explanation feels rushed | One pace for the whole video: every beat talked through at the same speed | Pace per beat (story.md, "Pacing"): footage 4–8 s with a held moment, the mechanism the seconds its steps need; take the time from the setup |
-| A name is spelled out letter by letter | TTS default reading | `[Name](/IPA/)` override in `script.py` |
-| A short word misheard only in the final mix | Percussive cue or dense music on it | Cue 50–80 ms earlier at gain ≤ 0.6; sparser mood; or join the short sentence to its neighbour |
-| Text collisions | Labels positioned independently | Lay out from measured widths (`measure`), or give labels opaque plates (`pill`) |
-| Diagram runs into the captions | Content below y 1210 | Re-lay-out above it; only glow may spill |
-| Key number hidden on a phone | Under the right-hand button column | Move left of x ≈ 910 when below y ≈ 900 |
-| Label overstates the truth | Wording chosen for punch | Re-read every label against the sources; prefer the weaker, true word |
-| A product's figure presented as universal | Missing attribution | Put the product name next to the number, or use a generic label |
-| Huge file, 70+ Mbps | Animated grain or full-frame flicker | Remove it; the engine's static dither already prevents banding |
-| Rendering crawls (a few fps) | Heavy per-frame work in a scene | `render.js … bench <time>`; replace `shadowBlur`/`filter` with `glow()`; hoist gradients out of loops |
-| `cue not found` after a script edit | The cue word was removed or moved to another beat | `lockstep lint <slug>` names every broken cue with the nearest words; re-anchor to a word that exists |
-| Frames differ between runs | `Math.random()`, `Date`, or state kept across frames | Use `hash`/`rng`; compute everything from `t` (`lint` finds the first two) |
-| Lint or build refuses: "script.py has changed since the narration was recorded" | The spoken text, a beat or a pause in the script differs from the recording | `lockstep voice <slug>` (identical text re-records identically); notes and comments in script.py do not count |
-| Voice or build refuses: "creative direction is not done yet" | Brief incomplete or no style.json | Write the brief (story.md, shots.md); the message lists what is missing |
-| Text in an unexpected font | Family name misspelt in style.json | `lockstep style-check <slug>` names it; `lockstep fonts` lists what exists |
-| `no picture media/x.jpg` at boot | Never taken, or the files were not restored after a fresh clone | `lockstep media <slug>`; `lockstep media <slug> restore` |
-| `use…() called after loading` / `world3d() called after loading` | declared inside a draw function | Declare media and worlds in the scene's setup code |
-| A photo looks soft | It is smaller than the shot shows it (a push-in on a 900 px picture) | Find a larger one; Wikimedia serves 1920 and 3840 px copies; push in less |
-| A film clip stutters or jumps | Its frame rate is not 30 and `speed` is fractional, or `from`/`to` cut mid-motion | Cut on a still moment; leave `speed` at 1 |
-| Film frames black at the start | `from` beyond the clip's length | `lockstep media <slug>` shows each clip's duration |
-| `find` returns nothing useful | Too specific, or the wrong kind | Search the thing, not the sentence ("penicillium mould", not "the mould that saved lives"); try `--sources` one at a time; Pexels and Pixabay need keys |
-| Wikimedia refuses a download (429) | Rate limit on original files | It falls back to the 1920 px copy automatically; wait a minute and `take` again for the original |
-| A 3D model is tiny, huge or floating | Its own units | `w.model(name, { height: 1.8 })` scales it and stands it on y = 0 |
-| A 3D frame is black | No light: no `w.sky`, `w.room`, `w.sun` or `w.ambient` | Add `w.room()` for even studio light |
-| 3D frames render slowly | Shadows and anti-aliasing in software rendering (~0.2 s a frame) | Fine for a minute of 3D; for more, `w.sun({ shadow: false })` |
-| Voice sounds buried or the music vanishes | Voice-to-bed ratio outside 15–17 dB | `"mix"` in `video.json` (audio.md) |
-| The same sentence twice on screen | The scene's own type (`sayText`) and the captions say the same words | `hideCaptions(t0, t1)` for that stretch (scene-api.md) |
-| A face is hidden in a shot where the person matters | A beard, hat or hair built over the face; another figure, the set or the camera angle in the way | Facial hair below the nose, hats above the brows; check every character shot at phone size and move the camera or the crowd |
-| The back or side of a character's head looks bald | The hair is a cap on the crown only | Build hair that covers the crown, sides and back of the skull; check from behind and the side |
-| An action does not read | It moves along the lens axis (a swing toward the camera), or has no wind-up | Stage it across the frame, in profile or three-quarter; add anticipation and follow-through |
-| The explanation is hard to follow | The mechanism shown in the busy world, at full speed, with several parts moving at once | A plain, lit stage (`lightRig('studio-dark')`), the states side by side, slowed down, a close-up on the part that does the work (shots.md, "Showing a mechanism") |
-| The video feels flat though it is accurate | The outcome was told before it was shown | Rewrite so the beat that shows it is where the viewer learns it (story.md, "Holding the payoff back") |
-| An archive picture shows a printed caption or a border mid-move | The scan was used as downloaded | Crop it to the picture (media.md, "Cleaning archive scans"); check the first and last frame of the move |
-| A quote mark or symbol shows in a caption | The recogniser attached punctuation to a word in `data/words.json` | Strip it from `data/words.json` and rebuild the captions; again after every re-record |
-| A long render is cut off part-way | The session has a time limit | Render in chunks (`render --to`, `--from`, `LOCKSTEP_CHUNK=30`), then assemble |
-| Rendering slows down around scene changes | A heavy shader transition (blurs, glows) costs up to ~0.5 s a frame in software | Accept it, or pick a lighter one from `lockstep transitions` |
-
-## Honest reporting
-
-Report measured facts as measured, and unverified things as unverified. If a requirement was not
-met — length, a failed check, a section you could not finish — say so first, not last. Never
-describe the video as finished while the verdict shows a FAIL.
+Use a full build after changing duration, global style, captions, the script or a shared component. A local drawing-only fix can use `render V --from A --to B` with handles on both sides. A mix-only fix can use `meta`, `audio`, `assemble V --remux`. After either path, regenerate anything affected, including `assemble` for new frames, then `validate`, `review`, `docs`, `media V credits`, `report` and `verdict`. A partial render requires a compatible previous full frame set. The draft never populates that set.

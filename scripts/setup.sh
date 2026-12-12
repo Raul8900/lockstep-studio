@@ -9,6 +9,12 @@
 # Needs network access to PyPI and to GitHub release downloads (github.com).
 # Models go to $LOCKSTEP_MODELS (default: <repo>/models, which is git-ignored).
 set -u
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+if [ -n "${LOCKSTEP_PYTHON:-}" ]; then
+  python3() { "$LOCKSTEP_PYTHON" "$@"; }
+elif [[ "$OSTYPE" == msys* ]] && command -v python >/dev/null; then
+  python3() { python "$@"; }
+fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODELS="${LOCKSTEP_MODELS:-$REPO/models}"
 CHECK=0; WITH_ASR=0
@@ -34,42 +40,46 @@ echo "== tools"
 for t in python3 node ffmpeg ffprobe curl; do
   if command -v "$t" >/dev/null 2>&1; then ok "$t"; else miss "$t (install it with your system package manager)"; fi
 done
-if node -e "try{require('playwright')}catch(e){require((process.env.NODE_PATH||'/opt/node22/lib/node_modules')+'/playwright')}" >/dev/null 2>&1; then
+if (cd "$REPO" && node -e "try{require('playwright')}catch(e){require((process.env.NODE_PATH||'/opt/node22/lib/node_modules')+'/playwright')}" >/dev/null 2>&1); then
   ok "playwright (node module)"
 else
-  miss "playwright  ->  npm install -g playwright && npx playwright install chromium"
+  miss "playwright  ->  npm install --no-save playwright && npx playwright install chromium"
 fi
 
 echo "== python packages"
 if [ "$CHECK" = 0 ]; then
   have_py numpy && have_py scipy && have_py soundfile && have_py PIL && have_py onnx && have_py onnxruntime && have_py kokoro_onnx \
-    || pip install --quiet numpy scipy soundfile pillow onnx onnxruntime kokoro-onnx 2>&1 | grep -v "WARNING: Running pip as" || true
+    || python3 -m pip install --quiet numpy scipy soundfile pillow onnx onnxruntime kokoro-onnx 2>&1 | grep -v "WARNING: Running pip as" || true
   # the person builder fuses stylised hair and beards into one sculpted mass (marching cubes)
-  have_py skimage || pip install --quiet scikit-image 2>&1 | grep -v "WARNING: Running pip as" || true
+  have_py skimage || python3 -m pip install --quiet scikit-image 2>&1 | grep -v "WARNING: Running pip as" || true
   # misaki (pronunciation front-end): its [en] extra pulls packages that do not build everywhere,
   # so install the pieces it actually uses, binary wheels only
   have_py spacy && have_py regex && have_py addict \
-    || pip install --quiet --only-binary=:all: spacy regex addict 2>&1 | grep -v "WARNING: Running pip as" || true
+    || python3 -m pip install --quiet --only-binary=:all: spacy regex addict 2>&1 | grep -v "WARNING: Running pip as" || true
   have_py misaki && have_py num2words \
-    || pip install --quiet --no-deps misaki num2words 2>&1 | grep -v "WARNING: Running pip as" || true
+    || python3 -m pip install --quiet --no-deps misaki num2words 2>&1 | grep -v "WARNING: Running pip as" || true
   have_py en_core_web_sm \
-    || pip install --quiet --no-deps "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" 2>&1 | grep -v "WARNING: Running pip as" || true
-  if [ "$WITH_ASR" = 1 ]; then have_py sherpa_onnx || pip install --quiet sherpa-onnx 2>&1 | grep -v "WARNING: Running pip as" || true; fi
+    || python3 -m pip install --quiet --no-deps "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" 2>&1 | grep -v "WARNING: Running pip as" || true
+  if [ "$WITH_ASR" = 1 ]; then have_py sherpa_onnx || python3 -m pip install --quiet sherpa-onnx 2>&1 | grep -v "WARNING: Running pip as" || true; fi
 fi
-for m in numpy scipy skimage soundfile PIL onnx onnxruntime kokoro_onnx espeakng_loader phonemizer spacy regex misaki num2words en_core_web_sm; do
+for m in numpy scipy skimage soundfile PIL onnx onnxruntime kokoro_onnx espeakng_loader phonemizer spacy regex addict misaki num2words en_core_web_sm; do
   if have_py "$m"; then ok "$m"; else miss "python module $m"; fi
 done
 
 echo "== music: the composed score (engine/audio/score.py)"
 if [ "$CHECK" = 0 ]; then
   have_py mido && have_py pedalboard \
-    || pip install --quiet mido pedalboard 2>&1 | grep -v "WARNING: Running pip as" || true
+    || python3 -m pip install --quiet mido pedalboard 2>&1 | grep -v "WARNING: Running pip as" || true
   # GeneralUser GS v2.0.3 by S. Christian Collins: free for any music, commercial included, no credit needed
   fetch "https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/main/GeneralUser-GS.sf2" "$MODELS/soundfonts/GeneralUser-GS.sf2"
 fi
-if command -v fluidsynth >/dev/null 2>&1; then ok "fluidsynth"; else miss "fluidsynth (apt install fluidsynth) — without it the older synthesised score is used"; fi
-for m in mido pedalboard; do if have_py "$m"; then ok "$m"; else miss "python module $m"; fi; done
-if [ -s "$MODELS/soundfonts/GeneralUser-GS.sf2" ]; then ok "GeneralUser GS SoundFont"; else miss "models/soundfonts/GeneralUser-GS.sf2"; fi
+if (cd "$REPO" && python3 -c 'from engine.audio.score import find_fluidsynth; import sys; sys.exit(not find_fluidsynth())') 2>/dev/null; then
+  ok "fluidsynth"
+else
+  note "FluidSynth CLI unavailable. The default score will use the synth fallback."
+fi
+for m in mido pedalboard; do if have_py "$m"; then ok "$m"; else note "optional score module $m missing"; fi; done
+if [ -s "${LOCKSTEP_SOUNDFONT:-$MODELS/soundfonts/GeneralUser-GS.sf2}" ]; then ok "score SoundFont"; else note "optional score SoundFont absent"; fi
 if ls /usr/lib/vst3/DragonflyHallReverb.vst3 >/dev/null 2>&1; then ok "Dragonfly Hall reverb"
 else note "Dragonfly Hall reverb not found (apt install dragonfly-reverb-vst3); the score uses pedalboard's reverb"; fi
 
@@ -96,28 +106,14 @@ if [ "$CHECK" = 0 ] && [ "$WITH_ASR" = 1 ]; then
       && tar xjf "$MODELS/asr/z.tar.bz2" -C "$MODELS/asr" && rm -f "$MODELS/asr/z.tar.bz2" "$Z"/*-avg-1.onnx
   fi
 fi
-if [ -d "$W" ] && [ -d "$Z" ] && have_py sherpa_onnx; then ok "whisper small.en + zipformer (lockstep check-voice, validate)"
+if [ -s "$W/small.en-encoder.int8.onnx" ] && [ -s "$W/small.en-decoder.int8.onnx" ] \
+    && [ -s "$Z/encoder-epoch-99-avg-1.int8.onnx" ] && [ -s "$Z/decoder-epoch-99-avg-1.int8.onnx" ] \
+    && [ -s "$Z/joiner-epoch-99-avg-1.int8.onnx" ] && have_py sherpa_onnx; then ok "whisper small.en + zipformer (lockstep check-voice, validate)"
 else note "not installed — voice and final-mix transcription checks will be skipped (scripts/setup.sh --with-asr)"; fi
 
 echo "== fonts"
-FONTDIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/lockstep"
-has_font() { fc-list 2>/dev/null | grep -qi "$1"; }
-if [ "$CHECK" = 0 ] && command -v fc-list >/dev/null 2>&1; then
-  if ! has_font "Inter Display"; then
-    T="$(mktemp -d)"; mkdir -p "$FONTDIR"
-    fetch "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip" "$T/inter.zip" \
-      && python3 -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); [open(sys.argv[2]+'/'+n.split('/')[-1],'wb').write(z.read(n)) for n in z.namelist() if n.startswith('extras/otf/') and n.endswith('.otf')]" "$T/inter.zip" "$FONTDIR"
-    rm -rf "$T"; fc-cache -f >/dev/null 2>&1
-  fi
-  if ! has_font "JetBrains Mono"; then
-    T="$(mktemp -d)"; mkdir -p "$FONTDIR"
-    fetch "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip" "$T/jbm.zip" \
-      && python3 -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); [open(sys.argv[2]+'/'+n.split('/')[-1],'wb').write(z.read(n)) for n in z.namelist() if n.startswith('fonts/ttf/') and n.endswith('.ttf')]" "$T/jbm.zip" "$FONTDIR"
-    rm -rf "$T"; fc-cache -f >/dev/null 2>&1
-  fi
-fi
-for f in "Inter Display" "Inter" "JetBrains Mono"; do
-  if has_font "$f"; then ok "$f"; else miss "font: $f (text would fall back to DejaVu and layouts would shift)"; fi
+for f in poppins dm-sans ibm-plex-mono; do
+  if [ -d "$REPO/assets/fonts/$f" ]; then ok "$f (bundled)"; else miss "$f (restore assets/fonts/)"; fi
 done
 
 echo

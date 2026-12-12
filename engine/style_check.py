@@ -23,7 +23,7 @@ else:
     STYLE_PATH = project_dir() / "style.json"
 TRANSITIONS = ["fade", "cut", "zoomIn", "zoomOut", "panDown", "panUp", "slideLeft", "slideRight", "flash"]
 GL_NAMES = {t["name"].lower(): t["name"] for t in json.load(open(REPO / "engine/anim/vendor/gl-transitions/transitions.json"))["transitions"]}
-KEYS = {"name", "about", "mode", "palette", "fonts", "post", "grade", "captions", "shape", "transition"}
+KEYS = {"name", "about", "characters", "mode", "palette", "inks", "fonts", "post", "grade", "captions", "shape", "transition"}
 ROLES = ("subject", "accent", "data", "alert", "good", "ink", "bg", "text", "dim", "faint", "panel", "panelHi", "line", "lineHi", "onAccent")
 rows, failed = [], 0
 
@@ -69,6 +69,19 @@ if odd:
     row("warn", "palette keys", f"{odd} are not roles (roles: {', '.join(ROLES[:6])}, bg …)")
 row("PASS", "palette", ", ".join(f"{k} {v}" for k, v in P.items() if isinstance(v, str)) or "engine defaults")
 
+# Additional material colours are local to this project. Leave overlay roles intact.
+if "inks" in S:
+    inks = S["inks"]
+    if not isinstance(inks, dict):
+        row("FAIL", "inks", "expected names mapped to six-digit hex colours")
+    else:
+        bad_inks = [k for k, v in inks.items() if not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", k)
+                    or not isinstance(v, str) or not HEX.fullmatch(v)]
+        if bad_inks:
+            row("FAIL", "inks", f"invalid name or colour for {bad_inks}. Use names like wetSand and #D58A50.")
+        else:
+            row("PASS", "inks", f"{len(inks)} project-specific colours in STYLE.inks")
+
 # ---- grade: one look for every picture, clip and render
 G = S.get("grade", {})
 LIMITS = {"contrast": (0.75, 1.4), "saturate": (0, 1.8), "brightness": (0.7, 1.3), "sepia": (0, 1), "tintAmount": (0, 0.5)}
@@ -90,7 +103,11 @@ if C.get("size", 70) < 56:
     row("FAIL", "caption size", f"{C['size']} px is too small for a phone (56 or more; 64-80 is typical)")
 if not 1000 <= C.get("y", 1265) <= 1420:
     row("FAIL", "caption position", f"y = {C['y']}: keep the caption centre between 1000 and 1420 (the platform's text and buttons sit below)")
-if C.get("maxW", 820) > 860:
+if C.get("maxW", 690) <= 0:
+    row("FAIL", "caption width", "choose a positive maxW")
+if C.get("maxW", 690) > 720:
+    row("warn", "caption width", "check the right column in the phone previews and the measured widths")
+if C.get("maxW", 690) > 860:
     row("FAIL", "caption width", "maxW over 860 runs under the platform buttons")
 if C.get("highlight", "color") not in ("color", "box", "underline"):
     row("FAIL", "captions.highlight", f"{C['highlight']!r}: choose color, box or underline")
@@ -107,7 +124,7 @@ try:
     installed = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True).stdout
 except FileNotFoundError:
     installed = ""
-fonts = {"display": "Poppins", "body": "Inter", "mono": "JetBrains Mono"}
+fonts = {"display": "Poppins", "body": "DM Sans", "mono": "IBM Plex Mono"}
 fonts.update(S.get("fonts", {}))
 for role, fam in fonts.items():
     if fam in index:

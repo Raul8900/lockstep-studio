@@ -2,6 +2,12 @@
 # lockstep — one entry point for the whole pipeline.
 # <video> is a folder under videos/ (give its name) or a path to any folder with a video.json.
 set -euo pipefail
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+if [ -n "${LOCKSTEP_PYTHON:-}" ]; then
+  python3() { "$LOCKSTEP_PYTHON" "$@"; }
+elif [[ "$OSTYPE" == msys* ]] && command -v python >/dev/null; then
+  python3() { python "$@"; }
+fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 E="$REPO/engine"
 
@@ -11,7 +17,7 @@ lockstep <command> [<video>] [options]
 
   setup [--with-asr]            install dependencies and models (scripts/setup.sh)
   doctor                        report what is installed, change nothing
-  new <slug> ["Title"]          scaffold videos/<slug>/ (blank creative brief, no style yet)
+  new <slug> ["Title"]          clean starter project (use --example for the Moon demo)
   list                          list video projects
 
  direction — decided before any narration or scene; voice and build refuse until it is done
@@ -31,7 +37,7 @@ lockstep <command> [<video>] [options]
   media <video> restore         download every credited file again (media files are not committed)
   media <video> credits         docs/credits.md: the credit lines for the video's description
   media <video> add <file|url> --as name --licence "CC0" [--author ..] [--page url] [--title ..]
-                                bring in a file obtained another way (a Kenney or Quaternius pack, your own photo)
+                                bring in an asset with its credits. Use --kind sound for recordings.
   cutout <video> <name>         cut the subject of a photo out of its background -> media/<name>.cut.png
   look <video>                  every picture and clip through the video's grade with a line of captions
                                 -> out/look.jpg (works before any narration exists)
@@ -39,12 +45,17 @@ lockstep <command> [<video>] [options]
  narration
   voice <video> [voice] [speed] record the narration from script.py -> audio/narration_24k.wav, data/words.json
                                 ("voice <video> list" prints the available voices)
+  audition <video> <beat_id> [voice ...]   first take in each voice, production narration untouched
   check-voice <video>           transcribe the narration back and compare with the script (needs --with-asr)
   captions <video> [--draft]    check caption_phrases.json against the narration, or draft it
   words <video> [beat]          print every spoken word with its start time (for choosing cues)
   pacing <video>                each beat's length, words a minute and held (silent) time, against the brief's plan
 
  pictures
+  draft <video> [--clean] [--fps 10|15|30]   quick 432x768 cut with mix or silent, caption-free picture
+  shot <video> <name> <start>s <end>s [--clean] [--fps 10|15|30]   save one draft passage
+  compare <video> <name-a> <name-b> [--at T...]   silent split screen and matched frames in out/shots/
+  review <video> [final|draft|clean]        inspect the encoded cut against planned changes and reviewAt cues
   preview <video> [--port 4173] [--host 0.0.0.0]
                                 play and scrub the video in a browser, with audio; reloads itself when files change
   lint <video> [--static]       check the scenes before rendering: cues, sounds, media names and licences,
@@ -70,6 +81,7 @@ lockstep <command> [<video>] [options]
   validate <video>              technical, sync and layout checks -> data/validation.json, dist/contact_sheet.jpg
   docs <video>                  docs/narration_script.md and docs/visual_storyboard.md
   report <video>                docs/production_report.md
+  verdict <video>               print the latest validation verdict (nonzero on failure)
   share <video>                 a phone-size copy of the finished MP4 (about a third of the size) -> dist/<output>_phone.mp4
 
   build <video>                 brief + style check -> lint -> meta -> scan -> audio -> render -> assemble -> srt -> validate
@@ -99,7 +111,7 @@ case "$cmd" in
   help|-h|--help) usage ;;
   setup)   exec bash "$REPO/scripts/setup.sh" "$@" ;;
   doctor)  exec bash "$REPO/scripts/setup.sh" --check ;;
-  new)     exec python3 "$E/new_video.py" "$@" ;;
+  new)     python3 "$E/new_video.py" "$@" ;;
   list)
     for d in "$REPO"/videos/*/; do
       [ -f "$d/video.json" ] || continue
@@ -114,7 +126,7 @@ case "$cmd" in
     else V=$(resolve "${1:-}"); python3 "$E/style_check.py" "$V"; fi ;;
   fonts)
     sed -n '/^| Family/,/^$/p' "$REPO/assets/fonts/README.md"
-    echo "Also installed system-wide by setup: Inter, Inter Display, JetBrains Mono." ;;
+    echo "Defaults are bundled (Poppins, DM Sans, IBM Plex Mono)." ;;
   icons)
     q="${1:?give a word, e.g.: lockstep icons heart}"
     n=$(grep -ci -- "$q" "$REPO/assets/icons/names.txt" || true)
@@ -134,6 +146,7 @@ case "$cmd" in
     esac ;;
   look)         V=$(resolve "${1:-}"); shift; node "$E/render.js" "$V" look "$@" ;;
 
+  audition)     V=$(resolve "${1:-}"); shift; python3 "$E/tts/synth.py" "$V" audition "$@" ;;
   voice)
     V=$(resolve "${1:-}"); shift
     if [ "${1:-}" != "list" ]; then python3 "$E/check_brief.py" "$V" >/dev/null || { python3 "$E/check_brief.py" "$V"; exit 1; }; fi
@@ -143,7 +156,7 @@ case "$cmd" in
   words)        V=$(resolve "${1:-}"); shift; python3 "$E/words.py" "$V" "$@" ;;
   pacing)       V=$(resolve "${1:-}"); python3 "$E/pacing.py" "$V" ;;
   meta)         V=$(resolve "${1:-}"); node "$E/render.js" "$V" meta ;;
-  lint)         V=$(resolve "${1:-}"); shift; exec python3 "$E/lint.py" "$V" "$@" ;;
+  lint)         V=$(resolve "${1:-}"); shift; python3 "$E/lint.py" "$V" "$@" ;;
   transitions)
     V="$REPO/templates/video"; OUTF=""; EXTRA=(); NAMES=()
     if [ $# -gt 0 ] && { [ -f "$1/video.json" ] || [ -f "$REPO/videos/$1/video.json" ]; }; then V=$(resolve "$1"); shift; fi
@@ -157,6 +170,20 @@ case "$cmd" in
     [ ${#EXTRA[@]} -gt 0 ] && ARGS+=("${EXTRA[@]}")
     [ ${#NAMES[@]} -gt 0 ] && ARGS+=(--names "$(IFS=,; echo "${NAMES[*]}")")
     node "$E/render.js" "${ARGS[@]}" ;;
+  draft)
+    V=$(resolve "${1:-}"); shift
+    python3 "$E/check_brief.py" "$V"
+    style_gate "$V"
+    python3 "$E/make_captions.py" "$V"
+    python3 "$E/lint.py" "$V" --static
+    node "$E/render.js" "$V" meta --tier draft
+    MODE=draft
+    for opt in "$@"; do if [ "$opt" = "--clean" ]; then MODE=clean; fi; done
+    if [ "$MODE" = draft ]; then python3 "$E/audio/make_audio.py" "$V"; fi
+    node "$E/render.js" "$V" draft "$@"
+    python3 "$E/review.py" "$V" "$MODE" ;;
+  shot|compare) V=$(resolve "${1:-}"); shift; python3 "$E/shots.py" "$cmd" "$V" "$@" ;;
+  review) V=$(resolve "${1:-}"); shift; python3 "$E/review.py" "$V" "$@" ;;
   preview)      V=$(resolve "${1:-}"); shift; exec node "$E/render.js" "$V" preview "$@" ;;
   still)        V=$(resolve "${1:-}"); shift; node "$E/render.js" "$V" still "$@" ;;
   scan)         V=$(resolve "${1:-}"); node "$E/render.js" "$V" scan ;;
@@ -165,7 +192,7 @@ case "$cmd" in
     COLS=6; if [ "${1:-}" = "--cols" ]; then COLS="$2"; shift 2; fi
     rm -rf "$V/out/sheet_stills"
     node "$E/render.js" "$V" still --out "$V/out/sheet_stills" "$@"
-    python3 "$E/sheet.py" "$V/out/sheet_stills/*.jpg" "$V/out/sheet.jpg" "$COLS" 360 ;;
+    python3 "$E/sheet.py" "$V/out/sheet_stills" "$V/out/sheet.jpg" "$COLS" 360 ;;
   filmstrip)    V=$(resolve "${1:-}"); shift; python3 "$E/filmstrip.py" "$V" "$V/out/filmstrip.jpg" "$@" ;;
   audio)        V=$(resolve "${1:-}"); python3 "$E/audio/make_audio.py" "$V" ;;
   score)
@@ -176,6 +203,7 @@ case "$cmd" in
   srt)          V=$(resolve "${1:-}"); python3 "$E/make_srt.py" "$V" ;;
   validate)     V=$(resolve "${1:-}"); shift; python3 "$E/validate.py" "$V" "$@" ;;
   docs)         V=$(resolve "${1:-}"); python3 "$E/make_docs.py" "$V" ;;
+  verdict)      V=$(resolve "${1:-}"); python3 "$E/summary.py" "$V" ;;
   report)       V=$(resolve "${1:-}"); python3 "$E/make_report.py" "$V" ;;
   share)
     V=$(resolve "${1:-}"); OUT=$(json_field "$V/video.json" output); OUT="${OUT:-$(basename "$V")}"
@@ -191,11 +219,12 @@ case "$cmd" in
     echo "== lint";     python3 "$E/lint.py" "$V"
     echo "== meta";     node "$E/render.js" "$V" meta
     echo "== scan";     node "$E/render.js" "$V" scan
-    echo "== audio";    python3 "$E/audio/make_audio.py" "$V" | tail -4
-    echo "== render";   node "$E/render.js" "$V" video | tail -1
-    echo "== assemble"; python3 "$E/assemble.py" "$V" "$@" 2>&1 | tr '\r' '\n' | grep -v '^frame=' | tail -2
-    echo "== srt";      python3 "$E/make_srt.py" "$V" | head -1
+    echo "== audio";    python3 "$E/audio/make_audio.py" "$V"
+    echo "== render";   node "$E/render.js" "$V" video
+    echo "== assemble"; python3 "$E/assemble.py" "$V" "$@" 2>&1 | tr '\r' '\n' | grep -v '^frame='
+    echo "== srt";      python3 "$E/make_srt.py" "$V" | sed -n '1p'
     echo "== validate"; python3 "$E/validate.py" "$V" > "$V/out/validate.log" 2>&1 && echo "data/validation.json written" || { tail -5 "$V/out/validate.log"; exit 1; }
+    echo "== review";   python3 "$E/review.py" "$V"
     echo "== docs";     python3 "$E/make_docs.py" "$V"
     echo "== credits";  python3 "$E/media.py" credits "$V"
     echo "== report";   python3 "$E/make_report.py" "$V"

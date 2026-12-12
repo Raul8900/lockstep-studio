@@ -1,23 +1,16 @@
-# Made for Shorts: what gets an explainer Short watched
+# Experiments after publication
 
-The rules in SKILL.md ("Made for Shorts") come from a study of 731 Shorts on 20 explainer channels
-(Kurzgesagt, Zack D. Films, Veritasium, Jared Owen, Primal Space, What If, RealLifeLore, Steve
-Mould and others), read on 27 Nov 2026. Each Short was scored as its views divided by its own
-channel's median Short, so a big channel cannot skew the result. Half of the top 30 were animated:
-the format breaks out as well as live action does. This file is the evidence and the how-to.
+The old project notes describe an internal comparison of 731 Shorts across 20 channels. The source dataset is absent. Treat these figures as historical observations only. The examples below are a subset. They do not establish that a particular hook, duration, topic or loop caused an outcome.
 
-## How YouTube counts a Short
+## Use the audience you have
 
-- **Stayed to watch** is YouTube's own hook metric: the share of times viewers kept watching past
-  the first seconds instead of swiping away. Only YouTube Studio shows it.
-- **Since 31 March 2025 a Shorts view counts every start and every replay.** A Short that loops
-  well gets a higher public view count. (The old measure is now called engaged views.)
-- A Short is first shown to a seed audience, then spreads or tapers. YouTube's Shorts lead: don't
-  delete and repost, most Shorts thumbnails are never seen, and posting time is not a factor.
+Before publishing, predict one specific weak point. Write the timestamp and the decision it tests. After release, if the owner shares analytics, compare how often viewers stayed for the opening and where viewers left or replayed. Compare similar lengths, topics, audiences and time windows. Replays can mean interest or confusion. Read comments for evidence of the misconception you intended to resolve. Keep publishing and account changes separate from local production.
 
-## What the breakouts share
+Change one variable in a follow-up. For example, show the result first in one piece and let a viewer predict it in another. Keep evidence, topic difficulty and runtime comparable. Record the eventual result alongside the creative brief. A small uncontrolled comparison can guide the next experiment, not prove causation.
 
-The ten highest-scoring animated Shorts against five of the weakest from the same channels:
+## Historical notes on the selected examples
+
+The original comparison covered ten high and five low outliers from the same channels. These are five of the titles it recorded.
 
 | Short | Score | Length | First sentence |
 |---|---|---|---|
@@ -36,41 +29,9 @@ The ten highest-scoring animated Shorts against five of the weakest from the sam
 - **The weak ones open mid-thought:** "But Henry Ford had one last idea" (0.27x), "despite the size
   of the doors…" (0.36x). They read like clips cut from a longer video, with no setup.
 - **They end on a number:** "more than 44 hours… without landing once"; "a 10 megaton nuclear bomb
-  exploding every 20 minutes". Since replays count as views, a loop ending is the stronger form of
-  the same idea; a number is the fallback.
+  exploding every 20 minutes". The study did not isolate the effect of the ending.
 - **Length and title style do not repeat** (16 s to 2:59; plain labels to teases), so they cannot
-  set an ideal length. 45–60 s is the channel's current target while that is tested.
-
-## Topic: what makes a strong one
-
-When there is a choice of angle, score it: a famous, concrete subject (up to 3); a mechanism you
-can show clearly in 3D (up to 3); a built-in number or twist for the payoff (up to 2); it
-shows up in YouTube's search suggestions (up to 2). An abstract idea scores low however well it is
-told: bring it to a famous concrete thing ("why galaxies recede" → "Voyager 2 is still leaving").
-
-## The loop ending, step by step
-
-The last line is the first half of a sentence; the video's first line completes it. On replay the
-viewer hears one continuous thought and often does not notice the restart.
-
-1. **Write the pair first.** Read the last line and the first line as one sentence. Examples:
-   - last "It's falling and catching itself, over and over, which is why even" → first "a bicycle
-     with nobody on it can balance itself."
-   - last "So the next time your blue dot finds you, remember:" → first "Every GPS satellite is
-     launched with its clock set wrong."
-   The payoff (the number, the answer) comes in the line before the loop line, so it still lands.
-2. **End the picture where it began.** The last shot moves back toward the first frame's
-   composition (same subject, similar framing and light), so the cut from the last frame to the
-   first is not a jump.
-3. **No hold after the last word.** Set `TAIL` in `script.py` so `TAIL + LEAD_IN` is about one
-   normal pause between sentences (0.3–0.5 s; with `LEAD_IN = 0.25`, `TAIL` about 0.15). The
-   Pacing table's "1.5–2.5 s of the final picture" applies only to a number ending.
-4. **Last caption without a full stop**, so it reads as unfinished.
-5. **Check it:** `lockstep sheet <slug> <last frame time> 0s` puts the last and first frames side
-   by side; read the two lines aloud as one.
-
-The composed score fades out over its last 1.6 s and in over its first 0.8 s, so the music seam is
-audible; the voice carries the loop. Say so in the report rather than calling the loop seamless.
+  set an ideal length. Choose the duration by the story and the brief.
 
 ## Titles
 
@@ -83,22 +44,6 @@ Ten title features tested across all 731 Shorts, each scored within its own chan
 | "You" or "your" | 18% | 0.97x | 1.00x |
 | Superlative (most, fastest) | 8% | 1.18x | 1.00x |
 | A number | 10% | 1.19x | 1.00x |
-
-Questions and How/Why openers did slightly worse; numbers and superlatives slightly better, on
-small samples. Wording barely matters: write the title plainly and specifically (a true number is
-fine), and spend the effort on the topic and the first line.
-
-## After it is published
-
-Read at 48 hours and again at 7 days (YouTube can pick a Short up late):
-
-- **Stayed to watch (%)**, in YouTube Studio: the hook.
-- **Average % viewed** = average view duration (Metricool) ÷ the Short's length: structure and
-  length. Above 100% means people replay it, which is what the loop is for.
-- Views and shares (Metricool), engaged views (Studio, advanced mode).
-
-One Short is noisy (Shorts on the same channel ranged from 0.25x to 88x of the median), so a
-change is judged across two Shorts, on Stayed to watch and Average % viewed rather than views.
 
 ## Limits of the study
 

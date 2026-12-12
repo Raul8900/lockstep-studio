@@ -27,7 +27,7 @@ takes, beats, meta = takes_doc["takes"], takes_doc["beats"], takes_doc["meta"]
 tl = json.load(open(need(ROOT / "data/timeline.json", "run: lockstep meta <video>")))
 scenes = {s["id"]: s for s in tl["scenes"]}
 TITLE = CFG.get("title", ROOT.name)
-CHAPTER = {c["id"]: c.get("name", c["id"]) for c in CFG.get("chapters", [])}
+CHAPTER = {c["id"]: c["name"] for c in CFG.get("chapters", []) if c.get("name")}
 
 
 def clean(w):
@@ -61,18 +61,17 @@ def narration_md():
     out = []
     out.append(f"# Narration Script — “{TITLE}”\n")
     speech = sum(t["t1"] - t["t0"] for t in takes)
-    out.append(f"**Final recorded length:** {meta['duration']:.2f} s (speech ends at {meta['speech_end']:.2f} s, then a {meta['duration'] - meta['speech_end']:.1f} s end card)  \n"
-               f"**Word count:** {len(words)} spoken words · **Average pace:** {len(words) / speech * 60:.0f} wpm while speaking, "
-               f"{len(words) / meta['speech_end'] * 60:.0f} wpm overall  \n"
-               f"**Voice:** Kokoro-82M neural TTS (Apache-2.0), voice `{meta['voice']}`, speed {meta['speed']:.2f}, synthesised locally  \n"
-               "**Timing source:** every timestamp below is measured from the recorded audio "
-               "(phoneme durations reported by the voice model, 25 ms resolution), not estimated from word counts.\n")
-    out.append("Legend: **bold** = stressed / on-screen highlighted term · `‖ 0.3 s` = pause after the line · "
-               "an em dash or ellipsis inside a line is a short breath, not a full stop.\n")
+    out.append(f"- **Duration** · {meta['duration']:.2f} s. Speech ends at {meta['speech_end']:.2f} s. "
+               f"The final hold lasts {meta['duration']-meta['speech_end']:.1f} s.\n"
+               f"- **Pace** · {len(words)} words. {len(words)/speech*60:.0f} wpm across takes, "
+               f"{len(words)/meta['duration']*60:.0f} wpm overall.\n"
+               f"- **Voice** · Kokoro-82M, `{meta['voice']}`, base speed {meta['speed']:.2f}, synthesised locally.\n"
+               "- **Timing** · Estimates from phoneme durations in 25 ms steps with trims and scripted pauses.\n")
+    out.append("Words marked in **bold** carry a caption accent. Times after ‖ are pauses between takes.\n")
     out.append("---\n")
     for bi, b in enumerate(beats):
         bt = [t for t in takes if t["beat"] == b["id"]]
-        out.append(f"## {bi + 1}. {CHAPTER.get(b['id'], b['title'])}  ·  {tc(b['t0'])} – {tc(b['t1'])}  ({b['t1'] - b['t0']:.1f} s of speech)\n")
+        out.append(f"## {bi + 1}. {CHAPTER.get(b['id'], b['title'])}  ·  {tc(b['t0'])} – {tc(b['t1'])}  ({b['t1'] - b['t0']:.1f} s including internal pauses)\n")
         if directions.get(b["id"]):
             out.append(f"*Direction:* {directions[b['id']]}\n")
         out.append("| # | Start | End | Dur | Line | Pause after |")
@@ -82,7 +81,7 @@ def narration_md():
             line = " ".join(f"**{w['w']}**" if w["cls"] else w["w"] for w in ws)
             line = re.sub(r"\*\* \*\*", " ", line)
             nxt = next((x for x in takes if x["take"] == t["take"] + 1), None)
-            pause = f"‖ {nxt['t0'] - t['t1']:.2f} s" if nxt else "‖ end card"
+            pause = f"‖ {nxt['t0'] - t['t1']:.2f} s" if nxt else "‖ end"
             out.append(f"| {t['take'] + 1} | {tc(t['t0'])} | {tc(t['t1'])} | {t['t1'] - t['t0']:.2f} s | {line} | {pause} |")
         out.append("")
     out.append("---\n")
@@ -106,7 +105,7 @@ def narration_md():
 FIELDS = ["What fills the frame", "Media", "Camera", "Overlays", "Timing", "Transition out", "Sound", "Purpose"]
 ROLE_MEANING = [("subject", "the subject"), ("accent", "numbers and the thing to look at"),
                 ("data", "the secondary family"), ("alert", "danger, limits and negation"), ("good", "success")]
-HIGHLIGHT_DESC = {"color": "the spoken key word takes the key colour, scales up slightly and lifts",
+HIGHLIGHT_DESC = {"color": "the active key word takes the accent colour",
                   "box": "the spoken word sits on a filled box",
                   "underline": "the spoken word takes its colour and an underline draws in beneath it"}
 
@@ -133,25 +132,23 @@ def cap_for(t0, t1):
 def storyboard_md(seq, colour):
     o = []
     o.append(f"# Visual Storyboard — “{TITLE}”\n")
-    o.append(f"{len(seq)} sequences · {tl['dur']:.2f} s · 1080 × 1920 · 30 fps. The look, story shape and pacing were decided in docs/creative_brief.md. Timestamps are taken from the recorded narration; "
-             "the animation code reads the same word timings, so picture and voice cannot drift apart.\n")
-    o.append("## Conventions that apply to every sequence\n")
-    cst = (tl.get("style") or {}).get("captions", {})
-    o.append("**Canvas.** 1080 × 1920, designed for 9:16. Every shot fills the frame — a photograph, a film clip or a 3D world — "
-             "and the camera keeps moving through it. Essential text stays inside x 70–1010, y 270–1470 and left of x 950 below y 1000, "
-             "clear of the platform's own interface.\n")
+    o.append(f"{len(seq)} sequences · {tl['dur']:.2f} s · 1080 × 1920 · 30 fps. "
+             "The storyboard and animation use the same word timing estimates. See docs/creative_brief.md for the direction.\n")
+    o.append("## Picture and sound\n")
+    o.append("**Canvas** · Portrait 9:16. Review essential details and captions in both mobile previews. "
+             "The simulated controls start at x 912 below y 900. Layouts vary by device.\n")
     st, about = style_info()
     fonts, caps_st = st.get("fonts", {}), st.get("captions", {})
     if st:
         g = st.get("grade") or {}
-        o.append(f"**Look.** `{st.get('name')}`" + (f" — {about}" if about else "") + ". Every picture, clip and render gets one grade: "
+        o.append(f"**Look.** `{st.get('name')}`" + (f" — {about}" if about else "") + ". Settings for graded media are "
                  + ", ".join(f"{k} {v}" for k, v in g.items() if v not in (None, 0) or k in ("contrast", "saturate")) + ".\n")
     o.append("**Colour language (overlays).** " + colour + "\n")
     if fonts:
         o.append(f"**Type.** {fonts.get('disp')} for numbers, stamps and names; {fonts.get('ui')} for small print.\n")
     if caps_st:
         o.append(f"**Captions.** {caps_st.get('family')} {caps_st.get('weight')}, {caps_st.get('size')} px"
-                 + (", upper case" if caps_st.get("case") == "upper" else "") + f", centred on y {caps_st.get('y')}, two to four words at a time ("
+                 + (", upper case" if caps_st.get("case") == "upper" else "") + f", centred on y {caps_st.get('y')}, in phrase groups ("
                  + str(len(tl["caps"])) + " phrases); " + HIGHLIGHT_DESC.get(caps_st.get("highlight"), "") + ".\n")
     media = tl.get("media") or []
     if media:
@@ -168,7 +165,7 @@ def storyboard_md(seq, colour):
     for i, q in enumerate(seq):
         title, t0, t1 = q[0], q[1], q[2]
         o.append(f"## {i + 1:02d} · {title}\n")
-        o.append(f"**Time:** {tc(t0)} → {tc(t1)}  ({t1 - t0:.2f} s)  \n**Narration:** “{said(t0, t1)}”  \n**Caption phrases:** {cap_for(t0, t1)}\n")
+        o.append(f"**Time:** {tc(t0)} → {tc(t1)}  ({t1 - t0:.2f} s)<br>\n**Narration** · “{said(t0, t1)}”<br>\n**Caption phrases** · {cap_for(t0, t1)}\n")
         o.append("| | |\n|---|---|")
         for name, val in zip(FIELDS, q[3:]):
             o.append(f"| **{name}** | {val} |")
@@ -192,4 +189,26 @@ if sb.exists():
     if seq and (abs(seq[0][1]) > 0.01 or abs(seq[-1][2] - tl["dur"]) > 0.05):
         print("  note: the storyboard does not span the whole video (0 →", round(tl["dur"], 2), ")")
 else:
-    print("no storyboard.py in the video folder — visual_storyboard.md not written")
+    # The shot plan is the source of intent. Pair it with real cut boundaries,
+    # avoiding a second hand-authored list of timings or invented descriptions.
+    from check_brief import sections, read, parse_plan
+    plan = sections(read(ROOT / "docs/creative_brief.md"))
+    try:
+        rows = parse_plan(plan.get("shot plan", ""))
+    except ValueError:
+        rows = []
+    if rows and [key for key, _, _ in rows] == list(scenes):
+        board = ["# Timed shot plan", "", "Intent from the creative brief, paired with the rendered timeline. "
+                 "Inspect out/final-review.jpg to compare the plan to the edit.", ""]
+        for index, (key, action, point) in enumerate(rows, 1):
+            start, end = scenes[key]["t0"], scenes[key]["t1"]
+            marks = [f"{m['t']:.2f}s {m['label']}" for m in tl.get("review", []) if start <= m["t"] < end]
+            board.extend([f"## {index}. {key} · {start:.2f}–{end:.2f} s", "",
+                          action, "", f"*Viewer inference* — {point}", "",
+                          " ".join(t["text"] for t in takes if t["beat"] == key), ""])
+            if marks:
+                board.extend(["**Review** · " + " · ".join(marks), ""])
+        (OUT / "visual_storyboard.md").write_text("\n".join(board), encoding="utf-8")
+        print(f"docs/visual_storyboard.md generated from {len(rows)} shot plan rows")
+    else:
+        print("No structured shot plan or storyboard.py available")

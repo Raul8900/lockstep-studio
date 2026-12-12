@@ -1,0 +1,92 @@
+{
+ "file": {
+  "path": "dist/pearl_organ.mp4",
+  "size_mb": 39.4,
+  "container": "QuickTime / MOV",
+  "duration_s": 31.267,
+  "overall_bitrate_mbps": 10.09,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 938,
+  "bitrate_mbps": 9.83,
+  "color": "bt709/bt709/bt709 tv",
+  "duration_s": 31.266667
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 252,
+  "duration_s": 31.267
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [],
+ "encode_fidelity": {
+  "ssim_all": 0.991517,
+  "psnr_avg_db": 47.187287
+ },
+ "loudness": {
+  "integrated_lufs": -14.1,
+  "range_lu": 2.9,
+  "true_peak_dbtp": -1.4
+ },
+ "sync": {
+  "stream_end_delta_ms": 0.0,
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "wer_percent": 1.61,
+  "errors": 1,
+  "words": 62,
+  "diffs": [
+   "take 6: pearl -> purl"
+  ]
+ },
+ "speech_review": {
+  "both": [
+   "take 6: pearl -> purl"
+  ],
+  "mix_only": [],
+  "clean_only": []
+ },
+ "caption_timing_crosscheck": {
+  "matched_words": 62,
+  "median_offset_ms": -115,
+  "mean_abs_dev_ms": 88,
+  "p95_abs_dev_ms": 185,
+  "note": "Transducer ASR vs. TTS-derived starts after removing their median difference."
+ },
+ "captions": {
+  "phrases": 19,
+  "two_line": 6,
+  "max_width_px": 683,
+  "x_extent": [
+   199,
+   881
+  ],
+  "y_extent": [
+   1270,
+   1440
+  ],
+  "min_size_px": 73,
+  "min_on_screen_s": 0.45,
+  "max_words": 4
+ },
+ "measured_inputs": {
+  "dist/pearl_organ.mp4": "84d9e65a48341d19e422152d2342c8c6980698750d328e295518511b1ffc58fb",
+  "data/timeline.json": "730a1b762c7bd75e9a8c264f8d4a162fdba9b75ec1000a3765695f9e78510707",
+  "audio/narration_24k.wav": "9fb65a491f89bd3f4d946f4a31916ac657bcfdceb22d618205c5a802469ab05f"
+ }
+}

@@ -1,13 +1,10 @@
-# Look: how a frame earns a pause
+# Lighting and depth for 3D
 
-Every 3D shot inherits these rules. They are the bar the look-dev pass and the reviewer grade
-against, next to the two reference stills in `reference/look/` (what "good enough" looks like on
-this channel). A frame that is correct but flat fails: a viewer scrolls past a beige void however
-true the mechanism in it is.
+Use this as a lighting recipe when physical space matters. Compare material, silhouette and grounding with the two stills in `look/`. Original art direction can call for bright diffuse light, ink, unlit geometry or a deliberately static camera.
 
-## The rules
+## Starting points
 
-1. **Light first.** Every 3D shot starts from a lighting preset (`await w.lightRig('studio-dark' |
+1. **Light first.** A studio shot can start from a lighting preset (`await w.lightRig('studio-dark' |
    'golden-exterior' | 'night-practical')`) or an `atmosphere()`, then adjusts it. Key plus rim at
    least: the rim draws a bright edge round the hero and separates it from the background.
    Warm key, cool rim (or the reverse) — opposite temperatures read as depth.
@@ -30,7 +27,7 @@ true the mechanism in it is.
    `aperture` and `focus` on the hero).
 6. **Scale.** Something of known size in frame (a person's silhouette, a door, a car, a floor
    line), or detail dense enough to read as big: rivets, panel seams, cables, windows.
-7. **Camera.** One motivated move per shot, eased (`E.ioSine` or slower). Hold at least 1 s on
+7. **Camera.** Lock off for a comparison or use a motivated move, eased (`E.ioSine` or slower). Hold at least 1 s on
    every reveal and every step of a mechanism. Never move faster than a viewer can follow on a
    phone seen once.
 8. **Composition.** The hero on a third, or centred for symmetry. Labels never cover the hero and
@@ -40,7 +37,7 @@ true the mechanism in it is.
    on top of it.
 10. **One palette.** One accent for the hero, one or two neutrals; the grade (`style.json`) is
     laid over a lit frame, never a substitute for light.
-11. **Fewer, richer setups.** 8–12 3D setups for a minute of video, reused across shots (a new
+11. **Fewer, richer setups.** Reuse a well-developed set across shots (a new
     camera on the same lit world is a new shot), each built and lit properly — not 30 thin ones.
 
 ## People
@@ -71,23 +68,6 @@ Options: `key`, `rim`, `fill` (intensities), `keyDir`, `rimDir`, `tint`, `glow` 
 backdrop's bright patch), `floor` (false or a colour), `hdri` (a media/ HDRI for reflections),
 `env`, `sun` (golden-exterior). It returns `{ key, rim, fill, backdrop, floor }` to animate.
 
-## Look-dev: the three passes
+## Compare at the right scale
 
-Before any scene is built, the look-dev pass (SKILL.md step 8a) takes the 2–3 key shots of the
-video to a locked style frame each, in three passes of draft stills (`--tier draft`, 1 sample,
-a few seconds each), each ending with one final-quality still and the reviewer (qa.md "The
-reviewer"):
-
-1. **Light and value** (A1, A2): preset, backdrop, key/rim/fill ratios, exposure so the hero is
-   the brightest thing, HDRI for reflections. Nothing else changes yet.
-2. **Materials, grounding, depth** (A3, A4, A5): textures or relief on the hero, bevels, contact
-   grounding, haze or dust for depth, scale detail.
-3. **Camera and motion** (A6, rules 7–9): lens and framing, the move, DoF on the hero, labels
-   anchored in 3D; a 3-second clip at the final tier to check the motion reads at 1x.
-
-When the story has a person in it, their character is one of the key shots: its turnaround
-(front, three-quarter, side) and its key action pose go through the same three passes, and the
-reviewer adds C1 and C2 (reference/characters.md, "Checking a character").
-
-A pass moves on when the reviewer scores its checks 4 or more. If a pass fails twice, keep the
-better version, note what still falls short in the brief, and move on: the build never waits.
+Start with a draft still for silhouette, key and shadow. Add surface detail and inspect a closer frame. Then test the actual move, contact, depth of field and any projected labels together. Use the least expensive treatment that keeps the crucial action legible. Check the strongest and weakest frames on a phone-sized sheet and at full resolution. See [qa.md](qa.md) for timing review.

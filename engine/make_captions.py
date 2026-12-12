@@ -15,9 +15,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import need, project_dir  # noqa: E402
+from caption_numbers import number_map
+from common import load_config, need, project_dir  # noqa: E402
 
 ROOT = project_dir()
+try:
+    number_map(load_config(ROOT))
+except ValueError as e:
+    sys.exit(str(e))
 draft, force = "--draft" in sys.argv, "--force" in sys.argv
 words = json.load(open(need(ROOT / "data/words.json", "run: lockstep voice <video>")))
 path = ROOT / "caption_phrases.json"
@@ -31,14 +36,16 @@ def clean(w):
 
 def make_draft():
     phrases, cur, take = [], [], None
+    previous = None
     for w in words:
         text = w["w"]
         too_long = cur and (len(cur) >= MAX_WORDS or len(" ".join(cur + [text])) > MAX_CHARS)
-        if cur and (w["take"] != take or too_long):
+        if cur and (w["take"] != take or too_long or w["t0"] - previous >= .6):
             phrases.append(cur)
             cur = []
         cur.append(text)
         take = w["take"]
+        previous = w["t1"]
         if BREAK.search(text):
             phrases.append(cur)
             cur = []
@@ -46,8 +53,12 @@ def make_draft():
         phrases.append(cur)
     # do not leave a single short word on its own: join it to a neighbour when the result still fits
     out = []
-    for i, p in enumerate(phrases):
-        prev_ok = out and not BREAK.search(out[-1][-1]) and len(" ".join(out[-1] + p)) <= MAX_CHARS + 6
+    at = 0
+    for p in phrases:
+        prev_ok = (out and words[at]["take"] == words[at - 1]["take"]
+                   and words[at]["t0"] - words[at - 1]["t1"] < .6 and len(out[-1]) < MAX_WORDS
+                   and not BREAK.search(out[-1][-1]) and len(" ".join(out[-1] + p)) <= MAX_CHARS + 6)
+        at += len(p)
         if len(p) == 1 and len(p[0]) <= 4 and prev_ok:
             out[-1] = out[-1] + p
         else:
@@ -57,8 +68,12 @@ def make_draft():
 
 def check(phrases):
     """Return None if the phrases cover the narration exactly, else a message naming the first mismatch."""
+    if not isinstance(phrases, list) or not phrases:
+        return "expected a nonempty list of phrases"
     i = 0
     for ph in phrases:
+        if not isinstance(ph, str) or not ph.strip():
+            return "each phrase must be a nonempty string"
         for part in ph.split():
             if i >= len(words):
                 return f'phrase "{ph}" runs past the end of the narration ({len(words)} words)'

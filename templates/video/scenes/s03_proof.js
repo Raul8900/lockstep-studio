@@ -41,6 +41,10 @@
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
     }
     ctx.restore();
-    if (k >= 1) glow(ctx, tx, ty, 120 * (1 + 0.15 * Math.sin(t * 22)), COL.good, 0.9);
+    if (k >= 1) {
+      const ret = tw(t, c.lasers + 0.3, c.lasers + 1.2, E.lin);
+      glow(ctx, tx, ty, 115 * (1 - ret * 0.8), COL.good, 0.9);
+      glow(ctx, lerp(tx, sx, ret), lerp(ty, sy, ret), 65, COL.ink, 1);
+    }
   }
 });
