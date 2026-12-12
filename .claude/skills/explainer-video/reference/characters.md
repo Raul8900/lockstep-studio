@@ -37,7 +37,9 @@ Pick per video, from what the story needs and what exists. All three are allowed
 3. **Flat 2D, drawn in code** (`engine/anim/js/flat.js`, style.json `"characters": "flat"`): the
    way explainer channels draw people (simple shapes, flat colour, one shade tone, no outlines),
    stood in the lit 3D set as cut-outs. Faces never go uncanny and they still talk, blink and
-   smile. See "Flat 2D characters" below.
+   smile. See "Flat 2D characters" below. For a toon figure, give it a rigged body (`"body3d"`):
+   the toon head drawn on an artist-made, rigged 3D body shaded flat in its colours, so arms, hands
+   and grips come from a real skeleton. See "Rigged bodies under toon heads" below.
 
 The real portrait, their object, a silhouette and a close-up of hands are **additions alongside the
 character**, for the shots where they say more (the portrait to prove who it was, the object in the
@@ -476,7 +478,7 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
   blurred), and legs darkening toward the floor. A figure lit evenly all across is a sticker on
   the background. Reviewers differ on the rim: blurred wide it reads as a smear, thin and sharp as a
   plastic halo; keep it in between.
-- **Still weak** after thirteen toon rounds (two fresh reviewers pass 0 of 14 stills, hands 4 of
+- **Still weak** (on code-drawn toon bodies; a rigged body, below, replaces the body, arms and hands) after thirteen toon rounds (two fresh reviewers pass 0 of 14 stills, hands 4 of
   10, arms 3 of 10, stances 3 of 10): the cup grip (no longer called stripes, now a mitten or paw
   pressed on the cup's near side), a hand on the belly one reviewer still calls hovering in
   three-quarter, a bent arm's elbow showing as a round cap, the key, shade and
@@ -492,3 +494,39 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
   jacket in full profile (no lapel shape left), small notches where a fringe meets the side hair,
   and outline strokes showing inside the hair in close-ups. Keep hands small in the frame and
   avoid full profiles and very close head shots until these pass.
+
+## Rigged bodies under toon heads (body3d)
+
+Eighteen rounds of code-drawn toon bodies plateaued: hands, arms and stances kept scoring 2-4 of 10
+and later rounds got worse, because a body drawn by numbers has no skeleton to keep a hand on its
+wrist or a forearm round a waist. Studios draw or model characters by hand and only pose them in
+code. Dec 2026: the same toon faces on artist-rigged VRM bodies scored hands 4, arms 4, stance 3,
+faces 4, appeal 4 against round 18's 2, 2, 2, 3, 2 with a fresh reviewer. So for toon people:
+
+- **Switch:** `"body3d": { "model": "<file>.vrm" }` in `people/flat/<name>.json` (with
+  `"design": "toon"`). The engine (`engine/anim/js/rigbody.js`) loads the body, hides its face and
+  hair, shades it flat (two tones, a dark back-face outline) in the person's `skin` and `outfit`
+  colours, scales it so its head joint sits at the toon chin, and draws the toon head's back, the
+  body, then the head's front. Without `body3d` the toon body is drawn as before.
+- **Bodies:** in `assets/bodies/` with their source and licence (README there). Use only a body
+  whose embedded licence allows commercial use and modification (CC0, or a VRM licence that says
+  so); never one ripped from a game or bought. VRoid Studio exports and samples work as they are:
+  their material names (`*_SKIN`, `Tops`, `Bottoms`, `Shoes`, `*_HAIR`, `Face`) say which colour
+  each part takes. Slim a new one (textures to 1x1 pixels, recipe in the README) before adding
+  it, and pick clothes that suit an adult: no school uniforms with ties or bows (accessories
+  are hidden unless `"accessories": true`).
+- **Same poses:** the toon pose data drives it. Legs and hips (shift, tilt, foot x and z) are
+  solved by IK; hanging, swung and bent arms are set by angle; `rest: 'belly'|'chest'` lays the
+  hand on the clothes' front (read by a ray at the pose, so a bulky hoodie and a thin T-shirt both
+  work) and tries elbow directions until the forearm comes round the front, never through the body;
+  `hand: 'cup'` grips `props.cup` with the knuckles' line upright, fingers round the far side and the
+  thumb round the near side. `flatPoint(fig, p, cam, 'hand.l')` returns the real hand (the cup's
+  centre when holding one), so framing and props follow the body.
+- **Tuning per person:** `body3d.fit` (scale), `chinDrop` (head lower onto the neck, default
+  0.035 of the figure's scale), `headScale`, `colors` (a material name to a colour).
+- **VRM 0.x and 1.0** both load. A 0.x body's bones keep the axes of a model facing -Z, so every
+  local turn is written once for 1.0 and mirrored on X and Z for 0.x (`_rbR`); a pose set straight
+  on a 0.x bone's rotation comes out mirrored (arms up instead of down).
+- **Check:** the same 14 look-reference stills; a hand on a hoodie must show its forearm, and the
+  neck should not read long under the chin.
+

@@ -1,6 +1,7 @@
 {
  "about": "Maya: a woman in her late twenties, long dark-brown hair parted to one side, a mustard sweater, blue jeans, white sneakers",
  "design": "toon",
+ "body3d": { "model": "pixiv-woman.vrm", "about": "an artist-rigged body under her toon head (assets/bodies): it wears a T-shirt and shorts, in her top and bottom colours" },
  "build": "f",
  "height": 1.66,
  "skin": "#f7d6c2",

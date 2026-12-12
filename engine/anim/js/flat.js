@@ -389,7 +389,10 @@ async function flatPerson(name) {
   const r = await fetch(`project/people/flat/${name}.json`);
   if (!r.ok) throw new Error(`flat person '${name}': people/flat/${name}.json not found`);
   const sp = await r.json();
-  return sp.design === 'toon' && typeof ToonFigure !== 'undefined' ? new ToonFigure(sp, name) : new FlatFigure(sp, name);
+  const fig = sp.design === 'toon' && typeof ToonFigure !== 'undefined' ? new ToonFigure(sp, name) : new FlatFigure(sp, name);
+  /* a rigged body under the toon head (rigbody.js): only in a 3D world, which loads the model */
+  if (sp.body3d && sp.design === 'toon' && typeof rigBodyLoad === 'function' && typeof T3 !== 'undefined' && T3) await rigBodyLoad(fig);
+  return fig;
 }
 
 /* builds: m (a man), f (a woman), k (a child, about 8). Units are the figure's height H.
@@ -1267,6 +1270,7 @@ function _flatPose(p, from) {
 /* where a point of a flat person (e.g. 'hand.l') is in the world, for a camera { from, to }: to frame a close
    shot on a hand or a prop. Figures stand as cut-outs facing the camera, so the point is on that plane */
 function flatPoint(fig, p, cam, name) {
+  if (fig.rb) return rigBodyPoint(fig, p, name);                     // a rigged body stands in 3D: its true point
   const { turn, pose } = _flatPose(p, cam.from);
   const q = fig.locate({ turn, pose, t: p.t || 0, still: true })[name] || [0, -fig.height('chest')];
   const dx = cam.to[0] - cam.from[0], dz = cam.to[2] - cam.from[2], n = Math.hypot(dx, dz) || 1;
@@ -1303,7 +1307,8 @@ function flatStage(ctx, view, people, o = {}) {
     /* the turn: the angle between where they face and the way to the camera */
     const { turn, pose } = _flatPose(p, [cp.x, cp.y, cp.z]);
     fc.clearRect(0, 0, W, H);
-    fig.draw(fc, { at: [sc[0], sc[1]], ref: [0, -refY], s, t: p.t, turn, pose, still: p.still, light: p.light || o.light });
+    if (fig.rb) rigBodyDraw(fc, view, p, { s, t: p.t, turn, pose, light: p.light || o.light });
+    else fig.draw(fc, { at: [sc[0], sc[1]], ref: [0, -refY], s, t: p.t, turn, pose, still: p.still, light: p.light || o.light });
     _flatLight(fc, view, p, s, o);
     ctx.save();
     if (o.filter) ctx.filter = o.filter;

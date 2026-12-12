@@ -1,6 +1,7 @@
 {
  "about": "Zoe: a woman in her mid twenties, a chestnut bob with a straight fringe, a coral hoodie, dark jeans, white sneakers",
  "design": "toon",
+ "body3d": { "model": "vroid-woman-skirt.vrm", "about": "an artist-rigged body under her toon head (assets/bodies): it wears a short-sleeved shirt and a skirt, in her hoodie and jeans colours" },
  "build": "f",
  "height": 1.64,
  "skin": "#f8d8c4",
