@@ -37,9 +37,9 @@ Pick per video, from what the story needs and what exists. All three are allowed
 3. **Flat 2D, drawn in code** (`engine/anim/js/flat.js`, style.json `"characters": "flat"`): the
    way explainer channels draw people (simple shapes, flat colour, one shade tone, no outlines),
    stood in the lit 3D set as cut-outs. Faces never go uncanny and they still talk, blink and
-   smile. See "Flat 2D characters" below. For a toon figure, give it a rigged body (`"body3d"`):
-   the toon head drawn on an artist-made, rigged 3D body shaded flat in its colours, so arms, hands
-   and grips come from a real skeleton. See "Rigged bodies under toon heads" below.
+   smile. See "Flat 2D characters" below. A toon figure stands on a rigged body by default
+   (`"body3d"`): the toon head drawn on an artist-made, rigged 3D body shaded flat in its colours, so
+   arms, hands and grips come from a real skeleton. See "Rigged bodies under toon heads" below.
 
 The real portrait, their object, a silhouette and a close-up of hands are **additions alongside the
 character**, for the shots where they say more (the portrait to prove who it was, the object in the
@@ -503,11 +503,15 @@ wrist or a forearm round a waist. Studios draw or model characters by hand and o
 code. Dec 2026: the same toon faces on artist-rigged VRM bodies scored hands 4, arms 4, stance 3,
 faces 4, appeal 4 against round 18's 2, 2, 2, 3, 2 with a fresh reviewer. So for toon people:
 
-- **Switch:** `"body3d": { "model": "<file>.vrm" }` in `people/flat/<name>.json` (with
-  `"design": "toon"`). The engine (`engine/anim/js/rigbody.js`) loads the body, hides its face and
+- **Default since Dec 2026** (Rahul, on the rigged stills: "these are much better"): every
+  `"design": "toon"` person gets a rigged body. With no `body3d` in its json it takes
+  `pixiv-woman.vrm` for `"build": "f"` and `vroid-man-shirt.vrm` otherwise; name one to choose:
+  `"body3d": { "model": "<file>.vrm" }` in `people/flat/<name>.json`. `"body3d": false` keeps the
+  code-drawn toon body (only to compare, or where no 3D world is loaded). Give each person in a
+  shot a different body where the clothes should differ. The engine (`engine/anim/js/rigbody.js`) loads the body, hides its face and
   hair, shades it flat (two tones, a dark back-face outline) in the person's `skin` and `outfit`
   colours, scales it so its head joint sits at the toon chin, and draws the toon head's back, the
-  body, then the head's front. Without `body3d` the toon body is drawn as before.
+  body, then the head's front. With `"body3d": false` the toon body is drawn as before.
 - **Bodies:** in `assets/bodies/` with their source and licence (README there). Use only a body
   whose embedded licence allows commercial use and modification (CC0, or a VRM licence that says
   so); never one ripped from a game or bought. VRoid Studio exports and samples work as they are:

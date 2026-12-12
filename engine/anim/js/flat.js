@@ -389,6 +389,9 @@ async function flatPerson(name) {
   const r = await fetch(`project/people/flat/${name}.json`);
   if (!r.ok) throw new Error(`flat person '${name}': people/flat/${name}.json not found`);
   const sp = await r.json();
+  /* a toon person stands on a rigged body by default (a woman's or a man's by build, from assets/bodies);
+     "body3d": false keeps the code-drawn toon body */
+  if (sp.design === 'toon' && sp.body3d === undefined) sp.body3d = { model: sp.build === 'f' ? 'pixiv-woman.vrm' : 'vroid-man-shirt.vrm' };
   const fig = sp.design === 'toon' && typeof ToonFigure !== 'undefined' ? new ToonFigure(sp, name) : new FlatFigure(sp, name);
   /* a rigged body under the toon head (rigbody.js): only in a 3D world, which loads the model */
   if (sp.body3d && sp.design === 'toon' && typeof rigBodyLoad === 'function' && typeof T3 !== 'undefined' && T3) await rigBodyLoad(fig);
