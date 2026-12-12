@@ -1214,7 +1214,39 @@ class FlatFigure {
    turn), pose, t, still }]. Each stands as a cut-out facing the camera at its spot on the floor, at its
    true size for that camera, turned by the angle between where it faces and where the camera is, with a
    soft shadow on the floor; nearer people are drawn over farther ones. */
-let _flatCanvas = null, _flatScratch = null;
+let _flatCanvas = null, _flatScratch = null, _flatRim = null;
+
+/* a figure lit as part of the scene, not a sticker laid on it: a thin rim of back light down its edge away from the key
+   (the backdrop's light catching the silhouette, which parts it from a dark background and gives it depth), and its
+   legs a little darker toward the floor, as the light falls off from above. Drawn inside the figure's own outline,
+   after the figure, on its own canvas. o.rim false (or a person's rim false) leaves the figure flat */
+function _flatLight(fc, view, p, s, o) {
+  if (o.rim === false || p.rim === false) return;
+  if (!_flatRim) { _flatRim = document.createElement('canvas'); _flatRim.width = W; _flatRim.height = H; }
+  const rc = _flatRim.getContext('2d'), Ld = p.light || o.light || [-0.8, -0.6];
+  const kx = Ld[0] < 0 ? -1 : 1, w = clamp(0.013 * s, 3, 16) * (W / 1080);
+  rc.globalCompositeOperation = 'source-over'; rc.filter = 'none'; rc.clearRect(0, 0, W, H);
+  rc.drawImage(fc.canvas, 0, 0);
+  rc.globalCompositeOperation = 'destination-out'; rc.drawImage(fc.canvas, kx * w, -0.25 * w);   // what is left is the edge away from the key
+  rc.globalCompositeOperation = 'source-in'; rc.fillStyle = o.rimColor || '#d8e6ff'; rc.fillRect(0, 0, W, H);
+  fc.save(); fc.globalCompositeOperation = 'source-atop';
+  /* the key and shadow sides first: warm toward the key, a cool shade over the far side (a figure lit evenly all
+     across reads as a sticker), then the rim, soft, as light, not a pale stroke (a thin sharp one reads as a plastic halo) */
+  const cx = view.project([p.at[0], p.fig.H * 0.6, p.at[1]])[0], hw = 0.3 * s;
+  const gs = fc.createLinearGradient(cx + kx * hw, 0, cx - kx * hw, 0);
+  gs.addColorStop(0, 'rgba(255,222,190,0.1)'); gs.addColorStop(0.45, 'rgba(255,222,190,0)');
+  gs.addColorStop(0.6, 'rgba(12,16,34,0)'); gs.addColorStop(1, 'rgba(12,16,34,0.24)');
+  fc.fillStyle = gs; fc.fillRect(0, 0, W, H);
+  fc.filter = `blur(${(w * 0.35).toFixed(1)}px)`; fc.globalAlpha = o.rimAlpha != null ? o.rimAlpha : 0.65; fc.drawImage(_flatRim, 0, 0);
+  fc.filter = 'none'; fc.globalAlpha = 1;
+  const fig = p.fig, yW = view.project([p.at[0], fig.H * 0.5, p.at[1]])[1], yF = view.project([p.at[0], 0, p.at[1]])[1];
+  if (yF > yW + 4) {
+    const g = fc.createLinearGradient(0, yW, 0, yF);
+    g.addColorStop(0, 'rgba(8,12,28,0)'); g.addColorStop(1, 'rgba(8,12,28,0.2)');
+    fc.fillStyle = g; fc.fillRect(0, yW, W, Math.min(H, yF + 40) - yW);
+  }
+  fc.restore();
+}
 /* how far a figure at `at` ([x, z]) facing world angle `face` (radians, 0 = +z, three.js rotation.y) is turned
    for a camera at `from`: flat's turn, -1 (profile, screen left) .. 1 (profile, screen right) */
 function flatTurn(face, at, from) {
@@ -1272,6 +1304,7 @@ function flatStage(ctx, view, people, o = {}) {
     const { turn, pose } = _flatPose(p, [cp.x, cp.y, cp.z]);
     fc.clearRect(0, 0, W, H);
     fig.draw(fc, { at: [sc[0], sc[1]], ref: [0, -refY], s, t: p.t, turn, pose, still: p.still, light: p.light || o.light });
+    _flatLight(fc, view, p, s, o);
     ctx.save();
     if (o.filter) ctx.filter = o.filter;
     ctx.drawImage(_flatCanvas, 0, 0);

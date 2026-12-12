@@ -30,7 +30,7 @@
      flat.js and stood in the same lit set as a cut-out, presenting the engraving on the board; the 3D figure
      and hat are not built. Poses in flat.js's terms: the 'l' arm is his right, the 'r' arm points to the board */
   const FLAT = STYLE.characters === 'flat';
-  const REST_F = { shift: 0.018, tilt: 6, arms: { l: { a: 4, e: 24 }, r: { a: 3, e: 18 } },
+  const REST_F = { shift: 0.032, tilt: 7, arms: { l: { a: 2, e: 30 }, r: { a: 1, e: 10 } },
     legs: { l: { x: -0.035 }, r: { x: 0.095, splay: 0.4 } } };
   const HERO_F = { shift: -0.02, tilt: -3, head: { roll: -3, pitch: -2 }, face: { smile: 0.55, brow: 0.5 },
     arms: { r: { a: 48, e: -72, hand: 'point' }, l: { a: 12, e: 12 } },

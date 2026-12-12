@@ -38,12 +38,12 @@
   const LOOK = [0.95, -0.85, -1.0];
   const FACE = [0.5, -0.3, -0.55];                                     // the flat bodies: B turned a little to A
   const POSE_F = [
-    { shift: 0.02, tilt: 4, head: { roll: 5 }, face: { smile: 0.35 },
+    { shift: 0.03, tilt: 5, head: { roll: 5 }, face: { smile: 0.35 },
       arms: { l: { a: 0, f: 10, e: 140, fz: 55, hand: 'cup', w: -10, front: true }, r: { a: 4, e: 20 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
-    { shift: -0.015, tilt: -3, head: { roll: -3 }, face: { brow: 0.4, smile: 0.5 },
+    { shift: -0.028, tilt: -4, head: { roll: -3 }, face: { brow: 0.4, smile: 0.5 },
       arms: { l: { a: 0, e: 84, hand: 'open', rest: 'belly', front: true }, r: { a: 4, e: 26 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
-    { shift: -0.02, tilt: -4, head: { roll: 6, pitch: -6 }, face: { smile: 1, squint: 0.4, brow: 0.3 },
-      arms: { l: { a: 4, e: 30 }, r: { a: 2, e: 20 } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
+    { shift: -0.032, tilt: -5, head: { roll: 6, pitch: -6 }, face: { smile: 1, squint: 0.4, brow: 0.3 },
+      arms: { l: { a: 5, e: 26 }, r: { a: 1, e: 12 } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
   ];
   const FIG = [];
   const flatOne = (i, t) => ({ fig: FIG[i], at: [AT[i][0], AT[i][1]], face: FACE[i], look: LOOK[i], pose: POSE_F[i], t, still: true });
@@ -78,7 +78,7 @@
         const c = flatPoint(FIG[0], flatOne(0, 19.25), g, 'hand.l');
         const ea = FIG[0].height('eyes'), my = c[1] * 0.4 + ea * 0.6;          // her cup and her whole face together
         const mx = (c[0] + AT[0][0]) / 2;                                    // centred between the cup and her face, so neither is cut
-        SHOTS[8] = { from: [mx + 0.1, my + 0.06, c[2] + 2.2], to: [mx, my, c[2]], fov: 28 };
+        SHOTS[8] = { from: [mx + 0.4, my + 0.06, c[2] + 2.1], to: [mx + 0.02, my, c[2]], fov: 27 };   // (from B's side, so he is behind the camera's edge, not a slice at it)
       };
     }
     for (let i = 0; i < 3; i++) {

@@ -385,7 +385,11 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     as a comb too. Seen from the near side, each finger is a band whose sideways place is the cup's
     radius times the sine of its angle round the cup, so it narrows toward the far side; draw the
     near side's thumb first, under the fingers, put the fold creases only toward the tips, and
-    darken the hand where it turns away. Draw no thumb behind the cup.
+    darken the hand where it turns away. Draw no thumb behind the cup. Seen side on at small sizes,
+    keep the wrap short (the tips about two thirds of the way across, not at the far edge), the
+    fingers touching as one mass with knuckle bumps at the tips, and the thumb wrapping the front
+    above the index finger in the same direction: long thin bands to the far edge read as a strap of
+    stripes, and a thumb standing up off the knuckles reads as a thumbs-up.
   - **An open hand resting on the body:** a rounded palm (wrist about 70% of its width), fingers
     together and softly curved (one shape, fine creases between them, not a rimmed fan), the thumb
     short and lying close along the index finger, not a peg out to the side. Put it where it rests (the navel, not the
@@ -394,7 +398,9 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     about the hand's size): with no contact it hovers or reaches. Place it by solving the arm to a
     point on the torso's surface (on the turned body, a little in from the near side, at navel
     height, just in front of the surface), with the elbow worked out back and out at the side, and
-    set the hand's angle from a short line along the body's surface toward its middle. Angles
+    set the hand's angle from a short line along the body's surface toward its middle and down
+    (about 40 degrees below level: a level hand reads as hovering). Keep its shadow about the
+    hand's size and just below it; a big offset blob reads as a stain. Angles
     picked for a face-on body put the hand in mid-air or point it down at the hip once the body
     turns; a target the arm can't quite reach leaves it straight and stiff, so keep the point in
     reach.
@@ -463,10 +469,20 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     arm against its leg in the body's plane, smaller seen face on, with the elbow bending as it
     swings forward. A figure that is not a still breathes: the shoulders lift a little and the
     arms drift.
-- **Still weak** after twelve toon rounds (two fresh reviewers pass 0 of 14 stills, hands 5 to 6
-  of 10, arms 3 to 4 of 10, stances 3 of 10): the cup grip (reviewers still call it stripes, though
-  the fingers now wrap), a hand on the belly that still looks flat and level with no contact
-  shadow, no key or rim light and little depth on any figure, a hunched profile, a hairline cut
+- **Light a flat figure as part of the scene:** after drawing each figure on its own canvas, add
+  (inside its outline only) a faint warm wash on the key side, a cool shade over the far third, a
+  soft rim of light down the edge away from the key (made by cutting the silhouette with a copy
+  of itself moved toward the key, about 1.3% of the figure's scale per metre wide, a little
+  blurred), and legs darkening toward the floor. A figure lit evenly all across is a sticker on
+  the background. Reviewers differ on the rim: blurred wide it reads as a smear, thin and sharp as a
+  plastic halo; keep it in between.
+- **Still weak** after thirteen toon rounds (two fresh reviewers pass 0 of 14 stills, hands 4 of
+  10, arms 3 of 10, stances 3 of 10): the cup grip (no longer called stripes, now a mitten or paw
+  pressed on the cup's near side), a hand on the belly one reviewer still calls hovering in
+  three-quarter, a bent arm's elbow showing as a round cap, the key, shade and
+  rim still read as too faint or a smear next to the reference stills, no depth layering (haze,
+  depth of field) behind the figures, wide A-frame legs in relaxed stances, trousers showing above
+  a tilted jacket hem, a group shot where nobody reads as talking, a hunched profile, a hairline cut
   short above the forehead, doubled strokes on a sleeve and at the shoulder, resting elbows still
   sometimes called locked, a bent arm across the chest still sometimes read as a sling, stances
   still read as stiff despite the hip shift and waist, a weak walk swing, a

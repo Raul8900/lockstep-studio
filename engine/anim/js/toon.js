@@ -452,20 +452,21 @@ class ToonFigure {
        off the side, and one turned in reads as a sling across the chest */
     const rest = ap.rest || (ap.hand === 'open' && ap.front && ap.e > 60 && !ap.walkFz ? 'belly' : null);
     if (rest === 'belly' || rest === 'chest') {
-      const yT = rig.shY + (rest === 'belly' ? 0.2 : 0.1) * H, tk = this._tAt(rig, yT);
+      const yT = rig.shY + (rest === 'belly' ? 0.205 : 0.1) * H, tk = this._tAt(rig, yT);
       const T = [tk.c - rig.cx + sg * tk.w * (rest === 'belly' ? 0.42 : 0.3), yT, tk.d * 0.94 + 0.022 * H];
       const v = [T[0] - q[0], T[1] - q[1], T[2] - q[2]], D0 = Math.hypot(v[0], v[1], v[2]), D = Math.min(D0, (L1 + L2) * 0.985);
       const u = v.map((x) => x / D0);
-      let n = [sg * 0.62, 0.35, -0.7];                                 // the elbow goes back, out and down: it rests by the side (the upper arm shows down it), not out in a wing
+      let n = [sg * 0.52, 0.48, -0.7];                                 // the elbow goes back, out and down: it rests by the side (the upper arm shows down it), not out in a wing
       const nd = n[0] * u[0] + n[1] * u[1] + n[2] * u[2]; n = n.map((x, i) => x - nd * u[i]);
       const nl = Math.hypot(n[0], n[1], n[2]); n = n.map((x) => x / nl);
       const ka = (L1 * L1 - L2 * L2 + D * D) / (2 * D), kh = Math.sqrt(Math.max(0, L1 * L1 - ka * ka));
       for (let i = 0; i < 3; i++) E[i] = q[i] + u[i] * ka + n[i] * kh;
       Wr = [q[0] + u[0] * D, q[1] + u[1] * D, q[2] + u[2] * D];
       ap.e = Math.max(ap.e, 61);                                       // the two-limb draw: the forearm over the upper arm
-      /* the hand lies along the body, its fingers across toward the middle and a little down, whatever the forearm's
-         angle: turned, a forearm toward the camera is steep on screen, and a hand that only carried on from it would hang */
-      const T2 = [T[0] - sg * 0.08 * H, T[1] + 0.022 * H, T[2]];
+      /* the hand lies along the body, its fingers down and in toward the middle (about 40 degrees below level), whatever
+         the forearm's angle: turned, a forearm toward the camera is steep on screen, and a hand that only carried on from
+         it would hang; a level hand reads as a flat paddle laid on, not a hand resting on a belly */
+      const T2 = [T[0] - sg * 0.06 * H, T[1] + 0.046 * H, T[2]];
       ap._hd = Math.atan2(T2[1] - T[1], (T2[0] - T[0]) * rig.c + (T2[2] - T[2]) * rig.s);
     }
     /* where the shoulder lands: facing us or in three-quarter, the arm's outer edge runs on from the torso's outline
@@ -591,8 +592,8 @@ class ToonFigure {
       /* a hand laid on the body casts a soft shadow onto it just under the fingers and the heel of the hand, so it
          reads as resting there, not hovering or reaching (with no contact the same hand reads as a handshake) */
       const hs = B.hand * H, hd = dir + _rad(ap.w || 0) * sg, ux = Math.cos(hd), uy = Math.sin(hd), cx0 = wr[0] + ux * hs * 0.5, cy0 = wr[1] + uy * hs * 0.5 + 0.006 * H;   // (straight down from the hand: the key light is above)
-      ctx.save(); torsoClip(); ctx.filter = `blur(${(0.004 * H).toFixed(1)}px)`; ctx.globalAlpha *= 0.5; ctx.fillStyle = _fsh(base, 0.32);
-      ctx.beginPath(); _ell(ctx, cx0, cy0, hs * 0.5, hs * 0.24, hd); ctx.fill(); ctx.restore();
+      ctx.save(); torsoClip(); ctx.filter = `blur(${(0.004 * H).toFixed(1)}px)`; ctx.globalAlpha *= 0.6; ctx.fillStyle = _fsh(base, 0.36);
+      ctx.beginPath(); _ell(ctx, cx0 + 0.002 * H, cy0 + 0.007 * H, hs * 0.46, hs * 0.22, hd); ctx.fill(); ctx.restore();
     }
     if (ap.hand === 'cup') this._prop(ctx, st, 'cup', wr, dir, sg, 'back');      // the cup over the sleeve, under the fingers
     if (ap.hand !== 'pocket') this._hand(ctx, st, ap, wr, dir, sg, far);
@@ -718,18 +719,20 @@ class ToonFigure {
          little from the knuckles (the little finger angles down), lie against each other with creases only toward
          the tips, and end at staggered, blunt tips, the middle reaching furthest: a hand wrapped round a cup, not a
          stack of even stripes laid across it. The part round the cup's side is in shade, which shows the turn */
-      const sk = _fsh(skin, 0.16), gap = hs * 0.13, Lh = st.L(0.003), rfB = hs * 0.074, e = r1 * 0.27;
+      const sk = _fsh(skin, 0.16), gap = hs * 0.118, Lh = st.L(0.003), rfB = hs * 0.08, e = r1 * 0.27;
       const arcs = [0, 1, 2, 3].map((k) => {
-        const end = _rad([-4, -16, -8, 14][k]), wk = [1, 1.05, 0.98, 0.84][k], y0 = cy - hh * 0.05 + k * gap * 0.86, fan = (k - 1.2) * gap * 0.16, rf = rfB * wk;
+        const end = _rad([16, 6, 12, 30][k]), wk = [1, 1.04, 0.98, 0.86][k], y0 = cy - hh * 0.02 + k * gap * 0.86, fan = (k - 1.2) * gap * 0.14, rf = rfB * wk;
         const q = (t) => { const ang = lerp(_rad(96), end, t), r = lerp(r1, r0, (y0 - (cy - hh / 2)) / hh) + rf * 0.6;
           return [cx + sg * r * Math.sin(ang), y0 + fan * t + e * Math.cos(ang) * Math.min(1, t * 2.2)]; };
         return { q, rf: (t) => rf * lerp(1, 0.9, Math.pow(t, 1.3)) };
       });
       const hand = () => { _ell(ctx, cx + sg * r1 * 1.16, cy + hs * 0.17, hs * 0.19, hs * 0.29);   // the back of the hand at the cup's side
         for (const A of arcs) for (let i = 0; i < 8; i++) { const a2 = A.q(i / 8), b2 = A.q((i + 1) / 8); _cap(ctx, a2[0], a2[1], b2[0], b2[1], A.rf(i / 8), A.rf((i + 1) / 8)); } };
-      /* the thumb opposes the fingers: on the cup's near side above the index finger, angled up toward the front, its
-         tip clear above the knuckles (the hand then reads as a grip, not a strap of four bands) */
-      _cel(ctx, () => { _cap(ctx, cx + sg * r1 * 1.18, cy + hs * 0.02, cx + sg * r1 * 0.78, cy - hh * 0.2, hs * 0.088, hs * 0.07); }, skin, Lh, sk);
+      /* the thumb wraps the cup's front too, above the index finger and pointing the same way, a little shorter and
+         thicker, curled down at its tip: a thumb sticking up off the knuckles reads as a thumbs-up, not a grip */
+      const thq = (t) => { const ang = lerp(_rad(104), _rad(38), t), r = r1 + hs * 0.05, y0 = cy - hh * 0.02 - gap * 0.95;
+        return [cx + sg * r * Math.sin(ang), y0 + e * Math.cos(ang) * Math.min(1, t * 2) + gap * 0.25 * t * t]; };
+      _cel(ctx, () => { for (let i = 0; i < 6; i++) { const a2 = thq(i / 6), b2 = thq((i + 1) / 6); _cap(ctx, a2[0], a2[1], b2[0], b2[1], hs * 0.085, hs * 0.075); } }, skin, Lh, sk);
       _cel(ctx, hand, skin, Lh, sk);
       ctx.save(); ctx.beginPath(); hand(); ctx.clip();                 // the turn: shade where the fingers go round the cup's side
       const gc = _fsh(skin, 0.1), gx = ctx.createLinearGradient(cx + sg * r1 * 1.05, 0, cx + sg * r1 * 0.5, 0);
@@ -738,8 +741,8 @@ class ToonFigure {
       /* the creases: where each finger lies on the next, from about halfway to the tip (full length they would cut
          the fingers into stripes) */
       ctx.save(); ctx.strokeStyle = sk; ctx.lineWidth = hs * 0.016; ctx.lineCap = 'round';
-      for (let k = 0; k < 3; k++) { const A = arcs[k], B2 = arcs[k + 1], t1 = k === 2 ? 0.8 : 0.92;
-        ctx.beginPath(); for (let i = 0; i <= 12; i++) { const t = lerp(0.42, t1, i / 12), a2 = A.q(t), b2 = B2.q(t), p = [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2 + hs * 0.006];
+      for (let k = 0; k < 3; k++) { const A = arcs[k], B2 = arcs[k + 1], t1 = k === 2 ? 0.84 : 0.94;
+        ctx.beginPath(); for (let i = 0; i <= 12; i++) { const t = lerp(0.62, t1, i / 12), a2 = A.q(t), b2 = B2.q(t), p = [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2 + hs * 0.006];
           if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } ctx.stroke(); }
       ctx.restore();
     }
