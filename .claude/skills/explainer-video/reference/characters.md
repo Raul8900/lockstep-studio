@@ -379,8 +379,34 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     down to the nape, so a turned head never shows a bare skull. Cutting the hair with a straight
     level line, or letting the hairline drop over the face near the edge, leaves steps, notches and
     a face sliced like a mask.
-- **Still weak** after six toon rounds (a fresh reviewer scores most stills 3 of 5): hands at
-  close range, a soft jaw, arm joins at the shoulder and elbow, and the far arm in a profile; a
+  - **Arms are 3D limbs on a turning body:** the shoulder is a point in the body's own 3D space,
+    turned with it. Facing the camera the arm's outer edge runs on from the torso's outline;
+    turning side on, the shoulder slides to the middle of the body, where a profile arm hangs
+    (an arm left on the silhouette's edge hangs off the back in profile). The far arm tucks
+    behind the chest sooner, so in three-quarter only its forearm and hand show past the body.
+  - **The shoulder is one shape:** wrap the torso's shoulder corner and the top of the arm in one
+    convex outline, then fade the arm's shaded edge out with a soft gradient where it overlaps
+    the torso, so the neckline runs in one curve over the deltoid and down the arm (a round arm
+    top on a sloping shoulder leaves a ball and a notch).
+  - **An arm on a top of its own cloth needs separating:** where it lies over the torso it casts a
+    soft shadow inward, toward the body's middle, and carries a thin dark line, so a hanging arm
+    is parted from the top by a dark gap; a forearm crossing the chest is a touch lighter than the
+    chest behind it.
+  - **Resting arms hang close:** the hand sits by the thigh, its angle out taken from the build
+    (broad shoulders over narrow hips hang in a little), the elbow a little bent. Never give a
+    cast member a default pose with the arms held out; that is an A-pose mannequin.
+  - **Bends:** a small bend brings the forearm forward, not across (across, the hand tucks behind
+    the hem); a big bend turns it in across the body. Bent hard (a cup, a hand at the chest or
+    belly), draw the upper arm and the forearm as two limbs, the forearm laid over with its own
+    edge, so the fold never shows crossing outlines.
+  - **Walks:** a walk is a phase that drives the legs (stride, foot lift, body bob) and swings each
+    arm against its leg in the body's plane, smaller seen face on, with the elbow bending as it
+    swings forward. A figure that is not a still breathes: the shoulders lift a little and the
+    arms drift.
+- **Still weak** after seven toon rounds (a fresh reviewer scores most stills 3 of 5, arms 5 of
+  10): hands at close range (paw-like, palms forward), a soft jaw, a circle showing at the shoulder
+  of a bent arm, the shoulder sitting high in a profile, the back swing of a walk hidden behind the
+  body, and the far arm in a profile; a
   jacket in full profile (no lapel shape left), small notches where a fringe meets the side hair,
   and outline strokes showing inside the hair in close-ups. Keep hands small in the frame and
   avoid full profiles and very close head shots until these pass.

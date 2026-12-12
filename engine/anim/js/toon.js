@@ -12,6 +12,18 @@
    Units: figure metres, x right, y down, the ground at y = 0 (so the head is near y = -H).
    ===================================================================== */
 
+function _hull(P) {                                              // convex hull of 2D points (monotone chain), counter-clockwise
+  const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function _fade(hex) {                                            // the same colour, fully transparent (for a gradient that fades it out)
+  const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map((x) => x + x).join('') : h.slice(0, 6), 16);
+  return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',0)';
+}
+
 const TOON_BUILD = {
   m: { head: 0.228, shW: 0.13, waistW: 0.088, hipW: 0.094, arm: 0.046, fore: 0.04, thigh: 0.05, knee: 0.038, ankle: 0.028, hand: 0.072,
     face: { Wc: 0.4, chinW: 0.25, jawK: 2.3, Dc: 0.46, eyeY: 0.075, eyeX: 0.16, eye: [0.052, 0.07], browY: -0.065, noseY: 0.205, mouthY: 0.315, mouthW: 0.15 } },
@@ -88,16 +100,35 @@ class ToonFigure {
     const shY = -(0.985 - this.B.head - (f ? 0.018 : 0.024)) * H, hipY = -0.42 * H, crotch = -0.385 * H;
     const tiltR = _rad(pose.tilt);                               // the hips tilt down to the side they shift to; the shoulders tilt back
     const cx = hs * 0.35;                                         // the chest sits over the feet more than the hips do
-    const shJ = (sg) => [cx + sg * (B.shW * H - B.arm * H * 0.55) * wf, shY + 0.024 * H - sg * Math.sin(-tiltR * 0.5) * B.shW * H];
+    /* body space: X to the figure's side (sg = +1 is screen right when facing us), Y down, Z toward the camera when
+       facing us. A point in it lands on screen at x = cx + X c + Z s; its depth (toward the camera) is -X s + Z c */
+    const P3 = (X, Y, Z) => [cx + X * c + Z * s, Y];
+    const dep = (X, Z) => -X * s + Z * c;
+    /* the shoulder joint sits just inside the torso's side, a little behind its middle, so turned side on the near
+       arm hangs from the middle of the body (not from its back edge) and the far one goes behind the chest */
+    const sh3 = (sg) => [sg * (B.shW * H - B.arm * H * 0.62), shY + 0.032 * H - sg * Math.sin(-tiltR * 0.5) * B.shW * H, 0.1 * 0.56 * B.shW * H];
+    const shJ = (sg) => { const q = sh3(sg); return P3(q[0], q[1], q[2]); };
     const hy = clamp(yb + _rad(pose.head && pose.head.turn), -0.82, 0.82);   // the head cheats to the camera: never past a deep three-quarter, so the face always reads
     const legs = pose.legs || {};
+    /* a walk (pose.walk: the cycle's phase, a number that grows by 1 a stride pair; or { phase, stride, swing }): each
+       foot steps forward and back along the way the body faces, the swinging foot lifts, the body rises over the
+       standing leg, and each arm swings against its own side's leg */
+    const W = pose.walk == null ? null : (typeof pose.walk === 'number' ? { phase: pose.walk } : pose.walk);
+    const gait = W ? { ph: 2 * Math.PI * (W.phase || 0), stride: (W.stride != null ? W.stride : 0.12) * H, swing: W.swing != null ? W.swing : 40 } : null;
+    if (gait) gait.bob = -0.012 * H * Math.cos(gait.ph) ** 2 + 0.006 * H;
+    const step = (sg) => {                                        // the foot's travel forward (Z) and its lift, for leg sg
+      if (!gait) return [0, 0];
+      const k = sg > 0 ? 1 : -1, z = k * gait.stride * Math.sin(gait.ph), v = k * Math.cos(gait.ph);
+      return [z, 0.045 * H * Math.max(0, v) ** 1.5];
+    };
     const foot = (sg) => {
       const L = legs[sg < 0 ? 'l' : 'r'] || {};
       const x0 = (L.x != null ? L.x : sg * 0.045) * H;            // the spec's foot offsets are in H, screen side, facing the camera
-      const fx = x0 * Math.abs(c) + (sg * s > 0 ? 1 : -1) * Math.abs(s) * Math.abs(x0) * 0.8;   // turned, a step reads along the floor
-      return [hs * 0.2 + fx, 0];
+      const fx = x0 * Math.abs(c) + (gait ? 0 : (sg * s > 0 ? 1 : -1) * Math.abs(s) * Math.abs(x0) * 0.8);   // turned, a step reads along the floor (a walk makes its own steps)
+      const [z, lift] = step(sg);
+      return [hs * 0.2 + fx + z * s, -lift - (gait ? gait.bob : 0), z, lift];   // the bob is undone, so a standing foot stays on the floor
     };
-    return { yb, c, s, wf, f, H, hs, shY, hipY, crotch, cx, shJ, headYaw: hy, near: s >= 0 ? 1 : -1, foot, tiltR,
+    return { yb, c, s, wf, f, H, hs, shY, hipY, crotch, cx, shJ, sh3, P3, dep, gait, headYaw: hy, near: s >= 0 ? 1 : -1, foot, tiltR,
       neck: [cx + s * 0.012 * H, -(m.top - m.hh) + 0.012 * H], m };
   }
 
@@ -109,23 +140,25 @@ class ToonFigure {
     const H = this.H, Ld = o.light || [-0.8, -0.6], L = (k) => [Ld[0] * k * H, Ld[1] * k * H];
     const rig = this._rig(pose, o.turn || 0);
     const st = { t, pose, rig, L, o, still: o.still };
+    if (rig.gait) ctx.translate(0, rig.gait.bob);                 // the body rises over the standing leg (the feet are lifted back below)
     this._pts = {};
     const arms = pose.arms || {};
     const ord = rig.near > 0 ? ['r', 'l'] : ['l', 'r'];          // turned to screen right, the figure's 'r' arm is the far one
     const far = ord[0], nearA = ord[1], farA = arms[far] || {};
-    const farHidden = Math.abs(rig.s) > 0.82 && (farA.a == null || farA.a < 30) && !farA.front;
+    const farHidden = Math.abs(rig.s) > 0.82 && (farA.a == null || farA.a < 30) && !farA.front && !rig.gait;   // walking, the far arm swings out past the body
     this._head(ctx, st, 'back');
     this._legs(ctx, st);
-    if (!farA.front && !farHidden) this._arm(ctx, st, far, true);
+    const farBehind = !farA.front && Math.abs(rig.s) > 0.2;          // nearly face on, both arms hang in front of the body's sides
+    if (farBehind && !farHidden) this._arm(ctx, st, far, true);
     this._neck(ctx, st);
     this._torso(ctx, st);
     this._head(ctx, st, 'front');
     this._arm(ctx, st, nearA, false);
-    if (farA.front) this._arm(ctx, st, far, true);
+    if (!farBehind && !farHidden) this._arm(ctx, st, far, Math.abs(rig.s) > 0.2);
     ctx.restore();
   }
 
-  _limb(ctx, pts, ws) {                                          // a smooth tapered limb through joints: [p0, p1, p2], widths at each
+  _limb(ctx, pts, ws, prof) {                                    // a smooth tapered limb through joints: [p0, p1, p2], widths at each; prof(k) scales the width along it (k 0..2)
     const N = 14, P = [], W = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N, k = u * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(k)), v = k - j;
@@ -138,7 +171,7 @@ class ToonFigure {
           const tt = (k - (1 - q)) / (2 * q), bx = (1 - tt) * (1 - tt) * A[0] + 2 * (1 - tt) * tt * m[0] + tt * tt * C[0], by = (1 - tt) * (1 - tt) * A[1] + 2 * (1 - tt) * tt * m[1] + tt * tt * C[1];
           x = lerp(x, bx, w); y = lerp(y, by, w); }
       }
-      P.push([x, y]); W.push(lerp(ws[j], ws[j + 1], v));
+      P.push([x, y]); W.push(lerp(ws[j], ws[j + 1], v) * (prof ? prof(k) : 1));
     }
     const lft = [], rgt = [];
     for (let i = 0; i <= N; i++) {
@@ -164,8 +197,9 @@ class ToonFigure {
     const order = rig.near > 0 ? [1, -1] : [-1, 1];               // the far leg first
     for (const sg of order) {
       const hip = [rig.hs + sg * 0.048 * H * rig.c, rig.hipY + 0.035 * H - sg * Math.sin(rig.tiltR) * 0.05 * H];
-      const ft = rig.foot(sg), ank = [ft[0], -0.05 * H];
-      const kn = [lerp(hip[0], ank[0], 0.5) + rig.s * 0.008 * H, lerp(hip[1], ank[1], 0.52)];
+      const ft = rig.foot(sg), ank = [ft[0], ft[1] - 0.05 * H];
+      /* a lifted foot bends its knee forward, the way the body faces */
+      const kn = [lerp(hip[0], ank[0], 0.5) + rig.s * (0.008 * H + ft[3] * 0.9), lerp(hip[1], ank[1], 0.52) - ft[3] * 0.25];
       const farLeg = sg !== order[1];
       const col = farLeg && Math.abs(rig.s) > 0.3 ? _fsh(legC, 0.12) : legC;
       const w = [B.thigh * H * (skirt ? 0.62 : 1), B.knee * H * (skirt ? 0.72 : 1), B.ankle * H * (skirt ? 0.85 : 1)];
@@ -173,7 +207,9 @@ class ToonFigure {
       if (!skirt && bot.cuff !== false) {                         // a turned-up hem
         ctx.beginPath(); _ell(ctx, ank[0], ank[1] - 0.008 * H, w[2] * 1.04, 0.007 * H); ctx.fillStyle = _fsh(col, 0.1); ctx.fill();
       }
+      if (ft[1]) { ctx.save(); ctx.translate(0, ft[1]); }
       this._shoe(ctx, st, [ank[0], 0], shoe, farLeg);
+      if (ft[1]) ctx.restore();
     }
     if (skirt) {
       const top = rig.hipY + 0.01 * H, len = (bot.len || 0.5) * 0.49 * H, hw = B.hipW * H * rig.wf * 1.08, flare = 1.22;
@@ -360,39 +396,158 @@ class ToonFigure {
   }
 
   /* ---------- arms and hands ---------- */
+  /* An arm is posed in body space and then turned with the body, so it hangs from the shoulder whatever the turn:
+     a: how far it swings out to the side (degrees), e: the elbow's bend (the forearm turns toward the body),
+     f: a swing forward (+) or back (-), fz: how far the bent forearm comes toward the camera (by default it follows
+     the bend, so a hand at the chest sits in front of it). A walk swings each arm against its own side's leg, and a
+     figure that is not a still breathes: the shoulders lift a little and the arms drift. */
+  _armPose(st, side) {
+    const { rig, pose, t } = st, sg = side === 'l' ? -1 : 1;
+    const given = (pose.arms || {})[side];
+    /* at rest the arm hangs close, the hand by the thigh: its angle out comes from the figure's own build (broad
+       shoulders over narrow hips hang in a little), so it never stands out from the body in an A */
+    const H = this.H, B = this.B, shX = B.shW * H - B.arm * H * 0.62, a0 = Math.max(-8, Math.min(5, Math.atan2(B.hipW * H + 0.016 * H - shX, 0.243 * H) * 180 / Math.PI + 2));
+    const ap = Object.assign({ a: a0, e: 18, f: 5 }, given || {});   // the elbow a little bent: never a straight tube
+    if (rig.gait && ap.hand !== 'pocket' && !(given && given.e > 40)) {
+      /* the swing is in the body's own plane beside the hip: seen near face on it is smaller (it only foreshortens),
+         side on it is full, so the back arm shows behind the body */
+      const amp = rig.gait.swing * (0.25 + 0.75 * Math.abs(rig.s)), sw = -sg * amp * Math.sin(rig.gait.ph);
+      ap.f = (ap.f || 0) + sw; ap.e = (ap.e || 0) + 14 + Math.max(0, sw) * 0.8;   // swung forward, the elbow bends; swung back, it straightens a little
+      ap.a = Math.max(4, ap.a - Math.abs(sw) * 0.08);                 // and the arm stays close to the side (no flare)
+      ap.walkFz = true;
+    } else if (!st.still) {
+      const ph = t * 2 * Math.PI, sd = this.seed;
+      ap.a += 1.2 * Math.sin(ph / 3.8 + sd); ap.f = (ap.f || 0) + 2.5 * Math.sin(ph / 5.3 + sd * 0.7 + sg); ap.e += 2 * Math.sin(ph / 4.4 + sd + sg * 2);
+    }
+    return ap;
+  }
+  _armJoints(st, side) {
+    const { rig } = st, H = this.H, B = this.B, sg = side === 'l' ? -1 : 1, ap = this._armPose(st, side);
+    const q = rig.sh3(sg);
+    if (!st.still && !rig.gait) q[1] -= 0.0025 * H * (0.5 + 0.5 * Math.sin(st.t * 2 * Math.PI / 3.8 + this.seed));   // a breath lifts the shoulders
+    /* a small bend (a resting or swinging arm) brings the forearm forward, not across: across, the hand would tuck
+       in behind the hem. A big one (a hand at the chest, a cup) turns it in across the body */
+    const kIn = ap.walkFz ? 0.15 : ap.e < 0 ? 1 : lerp(0.25, 1, clamp((ap.e - 30) / 30) ** 2);   // (a forearm swung out, e < 0, as in a point, stays in the body's plane)
+    const a1 = _rad(ap.a), a2 = _rad(ap.a - ap.e * kIn), f1 = _rad(ap.f || 0);
+    const L1 = 0.125 * H, L2 = 0.118 * H;
+    /* the upper arm: out to the side in the body's plane, swung forward by f */
+    const E = [q[0] + sg * Math.sin(a1) * Math.cos(f1) * L1, q[1] + Math.cos(a1) * Math.cos(f1) * L1, q[2] + Math.sin(f1) * L1];
+    /* the forearm keeps its look face on (its angle in the body's plane), and comes forward as the elbow bends */
+    /* (on the far side the forearm comes forward less: turned away, a full forward reach would fold it onto its elbow) */
+    const farSide = sg * rig.s > 0, fzK = farSide ? lerp(0.55, 0.2, Math.min(1, Math.abs(rig.s) * 1.6)) : 0.55;
+    const fz = ap.fz != null ? _rad(ap.fz) : ap.walkFz || (ap.e >= 0 && ap.e <= 30) ? f1 + _rad(ap.e) * (1 - kIn) * 1.1 : _rad(Math.min(Math.max(ap.e, 0), 100) * fzK) + f1 * 1.1;
+    const cf = ap.fz != null ? 1 : Math.cos(Math.min(Math.abs(f1), 1.2));
+    const Wr = [E[0] + sg * Math.sin(a2) * L2 * cf, E[1] + Math.cos(a2) * L2 * cf, E[2] + Math.sin(fz) * L2];
+    /* where the shoulder lands: facing us or in three-quarter, the arm's outer edge runs on from the torso's outline
+       (a shoulder on the rib cage's side would sit over the chest and cover the lapel); turning side on it moves to
+       the middle of the body, where a profile arm hangs. The elbow and wrist follow it, turned in 3D */
+    const sh = rig.P3(q[0], q[1], q[2]);
+    /* (the far arm tucks behind the chest sooner: in three-quarter only its forearm and hand show past the body) */
+    const farS = sg * rig.s > 0 && !ap.front;
+    const edgeX = rig.cx + sg * (B.shW * H - B.arm * H * 0.55) * rig.wf, kS = farS ? clamp((Math.abs(rig.s) - 0.2) / 0.5) : clamp((Math.abs(rig.s) - 0.55) / 0.45);
+    sh[0] = lerp(edgeX, sh[0], kS * kS * (3 - 2 * kS));
+    const el = [sh[0] + (E[0] - q[0]) * rig.c + (E[2] - q[2]) * rig.s, E[1]];
+    const wr = [sh[0] + (Wr[0] - q[0]) * rig.c + (Wr[2] - q[2]) * rig.s, Wr[1]];
+    if (ap.hand === 'pocket') { wr[0] = rig.hs + sg * B.hipW * H * rig.wf * 0.85; wr[1] = rig.hipY + 0.03 * H; el[0] = sh[0] + sg * 0.03 * H * Math.abs(rig.c); el[1] = sh[1] + 0.15 * H; }
+    return { ap, sg, sh, el, wr, depth: rig.dep(Wr[0], Wr[2]) };
+  }
   _arm(ctx, st, side, far) {
-    const { rig, pose } = st, H = this.H, B = this.B, sg = side === 'l' ? -1 : 1;
-    const ap = Object.assign({ a: 9, e: 8 }, (pose.arms || {})[side] || {});
+    const { rig } = st, H = this.H, B = this.B;
+    const { ap, sg, sh, el, wr } = this._armJoints(st, side);
     const top = (this.sp.outfit || {}).top || {}, skin = this.sp.skin;
-    const sh = rig.shJ(sg);
-    const a1 = _rad(ap.a), a2 = _rad(ap.a - ap.e);
-    const L1 = 0.132 * H, L2 = 0.118 * H;
-    /* side on, an arm swings in the body's plane: its outward reach shortens */
-    const sx = (k) => sg * k * lerp(1, 0.55, Math.abs(rig.s));
-    const el = [sh[0] + sx(Math.sin(a1)) * L1, sh[1] + Math.cos(a1) * L1];
-    const wr = [el[0] + sx(Math.sin(a2)) * L2, el[1] + Math.cos(a2) * L2];
-    if (ap.hand === 'pocket') { wr[0] = rig.hs + sg * B.hipW * H * rig.wf * 0.85; wr[1] = rig.hipY + 0.03 * H; el[0] = sh[0] + sg * 0.03 * H; el[1] = sh[1] + 0.15 * H; }
     const sleeve = top.sleeve != null ? top.sleeve : (top.type === 'tee' ? 0.45 : 1);
-    const col = far && Math.abs(rig.s) > 0.25 ? _fsh(top.color || '#777', 0.1) : (top.color || '#777');
-    const w = [B.arm * H * 0.5, B.fore * H * 0.5 * 1.02, B.fore * H * 0.42];
+    const base = top.color || '#777', col = far && !ap.front && Math.abs(rig.s) > 0.25 ? _fsh(base, 0.1) : base;   // a far arm brought in front is lit like the near one
+    const w = [B.arm * H * 0.52, B.fore * H * 0.5, B.fore * H * 0.4];
+    /* not a tube: the upper arm swells a little below the shoulder, the forearm a little below the elbow */
+    const prof = (k) => k < 1 ? 1 + 0.07 * Math.sin(Math.PI * Math.min(1, k * 1.3)) + 0.06 * Math.max(0, 1 - k / 0.34) ** 2 : 1 + 0.09 * Math.sin(Math.PI * Math.min(1, (k - 1) * 1.6)) * (2 - k);
     const L = st.L(0.005);
     this._pts['hand.' + side] = wr.slice();
     this._pts['elbow.' + side] = el.slice();
     const dir = Math.atan2(wr[1] - el[1], wr[0] - el[0]);
-    if (ap.hand === 'cup') this._prop(ctx, st, 'cup', wr, dir, sg, 'back');
-    if (sleeve >= 1) {
-      _cel(ctx, () => this._limb(ctx, [sh, el, wr], w), col, L, _fsh(col, 0.2));
-      /* the cuff: a darker band across the sleeve's end, inside the sleeve */
-      ctx.save(); ctx.beginPath(); this._limb(ctx, [sh, el, wr], w); ctx.clip();
-      const c0 = [lerp(el[0], wr[0], 0.86), lerp(el[1], wr[1], 0.86)], c1 = [lerp(el[0], wr[0], 0.93), lerp(el[1], wr[1], 0.93)];
-      ctx.strokeStyle = _fsh(col, 0.14); ctx.lineWidth = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]); ctx.lineCap = 'butt';
-      const nx = -(wr[1] - el[1]), ny = wr[0] - el[0], nl = Math.hypot(nx, ny) || 1, mc = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2];
-      ctx.beginPath(); ctx.moveTo(mc[0] - nx / nl * 0.05 * H, mc[1] - ny / nl * 0.05 * H); ctx.lineTo(mc[0] + nx / nl * 0.05 * H, mc[1] + ny / nl * 0.05 * H); ctx.stroke(); ctx.restore();
-    } else {
-      _cel(ctx, () => this._limb(ctx, [sh, el, wr], w.map((x) => x * 0.92)), skin, L, _fsh(skin, 0.16));
-      const sl = [lerp(sh[0], el[0], sleeve * 1.6), lerp(sh[1], el[1], sleeve * 1.6)];
-      _cel(ctx, () => { _cap(ctx, sh[0], sh[1] - 0.01 * H, sl[0], sl[1], w[0] * 1.25, w[0] * 1.2); }, col, L, _fsh(col, 0.2));
-    }
+    const limb = (ws) => this._limb(ctx, [sh, el, wr], ws, prof);
+    /* an arm in front of the body grows out of the shoulder: where it overlaps the torso near the joint, its shaded
+       edge is painted over with the cloth's own colour, so the shoulder's outline runs straight on down the arm
+       with no seam (the shade that stays is the arm's own edge, below the armpit) */
+    const over = !(far && !ap.front), lw = 0.0032 * H;
+    const torsoClip = (out = -0.003) => { ctx.beginPath(); _spl(ctx, this._torsoPts(rig, out * H)); ctx.clip(); };
+    const facing = Math.abs(rig.c);
+    /* the shoulder: one convex shape round the torso's shoulder corner and the arm's top, so the neckline's slope runs
+       in one curve over the deltoid and down the arm (a round arm top stuck on a sloping shoulder leaves a ball and
+       a notch). Side on there is no corner to bridge: the arm keeps its own outline over the body */
+    const shoulder = (c, r0) => {
+      if (facing < 0.45) return;
+      const side = Math.sign(sh[0] - rig.cx) || sg, pts = [];
+      for (const p of this._torsoPts(rig)) if (p[1] < sh[1] + 0.012 * H && (p[0] - rig.cx) * side > B.shW * H * 0.35 * rig.wf) pts.push(p);
+      const m = [lerp(sh[0], el[0], 0.42), lerp(sh[1], el[1], 0.42)];
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI; pts.push([sh[0] + Math.cos(a) * r0, sh[1] + Math.sin(a) * r0]); pts.push([m[0] + Math.cos(a) * r0 * 0.86, m[1] + Math.sin(a) * r0 * 0.86]); }
+      const hp = _hull(pts);
+      _cel(ctx, () => { ctx.moveTo(hp[0][0], hp[0][1]); for (const p of hp) ctx.lineTo(p[0], p[1]); ctx.closePath(); }, c, L, _fsh(c, 0.2));
+    };
+    const merge = (path, c) => {
+      if (!over || facing < 0.45) return;
+      /* the cloth's colour fades out down the arm (a hard edge would leave a step in the arm's shaded side); it reaches
+         a little past the torso's side, so the armpit's line starts below the deltoid, not at the top of the shoulder */
+      ctx.save(); torsoClip(0.012);
+      const g = ctx.createRadialGradient(sh[0], sh[1] - 0.01 * H, 0.045 * H, sh[0], sh[1] - 0.01 * H, 0.095 * H);
+      g.addColorStop(0, c); g.addColorStop(1, _fade(c));
+      ctx.beginPath(); path(); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = g; ctx.lineWidth = lw * 1.6; ctx.stroke(); ctx.restore();
+    };
+    /* an arm across a top of the same cloth would vanish into it: where it lies over the torso it casts a soft shadow
+       down onto it and carries a thin dark line round its edge, so a bent arm reads as an arm in front of the body */
+    const shadowOn = (path) => {
+      if (!over) return;
+      /* (cast inward, toward the body's middle, so the arm hanging at the side is parted from the top by a dark gap) */
+      ctx.save(); torsoClip(); ctx.translate(Math.sign(rig.cx - sh[0]) * 0.008 * H, 0.008 * H); ctx.beginPath(); path();
+      ctx.globalAlpha *= 0.62; ctx.fillStyle = _fsh(base, 0.3); ctx.fill(); ctx.restore();
+    };
+    const lineOn = (path, c, k = 1.4) => {
+      if (!over) return;
+      ctx.save(); torsoClip(); ctx.beginPath(); path(); ctx.strokeStyle = _fsh(c, 0.34); ctx.lineWidth = lw * k; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+    };
+    /* a far arm brought in front of the body (a hand at the chest, a cup) is drawn whole in front: its shoulder sits
+       on the torso's far outline, so the upper arm runs down that edge and the forearm crosses the chest. (Hiding the
+       upper arm behind the chest left a forearm in pieces wherever it folds back over it.) */
+    const body = () => {
+      if (sleeve >= 1) {
+        shadowOn(() => limb(w));
+        shoulder(col, w[0] * 1.05);
+        let cuffPath = () => limb(w);
+        if (ap.e > 60) {
+          /* bent hard (a cup, a hand at the chest or the belly): the upper arm, then the forearm laid over it with its own edge,
+             so the fold reads as one limb over another and not a crossing of outlines */
+          const up = () => this._limb(ctx, [sh, el], [w[0], w[1]], (k) => prof(k)), fore = () => this._limb(ctx, [el, wr], [w[1], w[2]], (k) => prof(k + 1));
+          _cel(ctx, up, col, L, _fsh(col, 0.2)); merge(up, col); if (ap.e < 110) lineOn(up, col, 1.4);   // (folded tighter, as round a cup, its line would show under the forearm)
+          /* the forearm, nearer the light than the chest behind it, is a touch lighter, so it reads on a top of its own cloth */
+          const fc = over ? mixToHex(col, '#ffffff', 0.08) : col;
+          ctx.save(); ctx.beginPath(); fore(); ctx.strokeStyle = _fsh(col, 0.3); ctx.lineWidth = lw * 1.3; ctx.stroke(); ctx.restore();
+          _cel(ctx, fore, fc, L, _fsh(fc, 0.2)); lineOn(fore, col);
+          cuffPath = fore;
+        } else {
+          _cel(ctx, () => limb(w), col, L, _fsh(col, 0.2));
+          lineOn(() => limb(w), col);
+          merge(() => limb(w), col);
+        }
+        /* the cuff: a darker band across the sleeve's end, inside the sleeve (the forearm alone, where it is folded) */
+        ctx.save(); ctx.beginPath(); cuffPath(); ctx.clip();
+        const c0 = [lerp(el[0], wr[0], 0.86), lerp(el[1], wr[1], 0.86)], c1 = [lerp(el[0], wr[0], 0.93), lerp(el[1], wr[1], 0.93)];
+        ctx.strokeStyle = _fsh(col, 0.14); ctx.lineWidth = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]); ctx.lineCap = 'butt';
+        const nx = -(wr[1] - el[1]), ny = wr[0] - el[0], nl = Math.hypot(nx, ny) || 1, mc = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2];
+        ctx.beginPath(); ctx.moveTo(mc[0] - nx / nl * 0.05 * H, mc[1] - ny / nl * 0.05 * H); ctx.lineTo(mc[0] + nx / nl * 0.05 * H, mc[1] + ny / nl * 0.05 * H); ctx.stroke(); ctx.restore();
+      } else {
+        shadowOn(() => limb(w.map((x) => x * 0.92)));
+        _cel(ctx, () => limb(w.map((x) => x * 0.92)), skin, L, _fsh(skin, 0.16));
+        lineOn(() => limb(w.map((x) => x * 0.92)), skin);
+        /* a short sleeve: the arm's own top part, cut where the sleeve ends, slightly wider than the arm */
+        const sl = [lerp(sh[0], el[0], Math.min(1, sleeve * 1.6)), lerp(sh[1], el[1], Math.min(1, sleeve * 1.6))];
+        const sleevePath = () => _cap(ctx, sh[0], sh[1] - 0.006 * H, sl[0], sl[1], w[0] * 1.2, w[0] * 1.14);
+        shoulder(col, w[0] * 1.15);
+        _cel(ctx, sleevePath, col, L, _fsh(col, 0.2));
+        lineOn(sleevePath, col);
+        merge(sleevePath, col);
+      }
+    };
+    body();
+    if (ap.hand === 'cup') this._prop(ctx, st, 'cup', wr, dir, sg, 'back');      // the cup over the sleeve, under the fingers
     if (ap.hand !== 'pocket') this._hand(ctx, st, ap, wr, dir, sg, far);
   }
 

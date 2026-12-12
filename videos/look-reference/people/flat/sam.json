@@ -14,5 +14,5 @@
   "bottom": { "type": "trousers", "color": "#c8b18c" },
   "shoes": { "color": "#f3f1ec", "sole": "#c9c4bb" }
  },
- "pose": { "shift": 0.008, "tilt": 2, "legs": { "l": { "x": -0.04 }, "r": { "x": 0.05 } }, "arms": { "l": { "a": 14, "e": 10 }, "r": { "a": 13, "e": 6 } } }
+ "pose": { "shift": 0.008, "tilt": 2, "legs": { "l": { "x": -0.04 }, "r": { "x": 0.05 } } }
 }

@@ -15,5 +15,5 @@
   "shoes": { "color": "#f4f2ee", "sole": "#cfc8be" }
  },
  "props": { "cup": { "color": "#f2ede4", "sleeve": "#9a6a45" } },
- "pose": { "shift": -0.01, "tilt": -3, "legs": { "l": { "x": -0.045 }, "r": { "x": 0.035 } }, "arms": { "l": { "a": 13, "e": 14 }, "r": { "a": 15, "e": 8 } } }
+ "pose": { "shift": -0.01, "tilt": -3, "legs": { "l": { "x": -0.045 }, "r": { "x": 0.035 } } }
 }
