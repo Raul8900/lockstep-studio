@@ -357,22 +357,33 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
   - **A hand is longer than it is wide and turns with the body:** a palm that narrows to the wrist,
     long fingers with staggered lengths (middle longest, little finger shortest), a thumb shorter
     than the fingers. A round palm with stub fingers reads as a paw. A hanging hand's palm faces the
-    thigh, so face on it is seen from the thumb side and side on its back shows (full width, faint
-    short lines parting the fingertips, the thumb peeking past the leading edge). Never draw it fully
-    edge on: turned a touch, it stays about half as wide as long, with jointed fingers curling in and
-    the thumb's tip meeting the index finger (a gap there reads as a hook or claw; an edge-on slab
-    reads as a flipper). Drawing every hand back-to-camera at every angle is what makes a cast look
-    like mannequins. Draw fingers as two jointed segments, so curl shows in profile and foreshortens
-    from the back.
+    thigh, turned a little back-forward (see below), and side on its back shows (full width, faint
+    short lines parting the fingertips, the thumb peeking past the leading edge). Never draw it edge
+    on or thumb-side flat: most people's hanging hands turn their back a little forward, so face on
+    show the back of the hand and the fingers at most of full width with the thumb's lobe at the
+    body's side (a thumb-side view, even with jointed fingers, reads as a paddle; an edge-on slab as
+    a flipper; a thumb with a gap to the fingers as a hook). Fully back-to-camera at every angle,
+    with no turn at all, is what makes a cast look like mannequins. Draw fingers as two jointed
+    segments, so curl shows in profile and foreshortens from the back. Make hands a touch bigger
+    than life for the body (about 0.08 of the figure's height for a man), so they read at phone size.
   - **A grip wraps:** each finger arcs round the object (a cup seen from a little above bows down
     in the middle), narrowing as it turns away, with staggered lengths (middle furthest, little
     shortest and lower) and fanning down; the thumb goes round the far side with its tip peeking
-    out, opposing them. Equal straight fingers with tips in a line read as a comb.
+    out, opposing them. Fingers that lie against each other are one shape with fine creases between
+    them; a rim round each finger, or the object showing between them, reads as stripes. Equal
+    straight fingers with tips in a line read as a comb.
   - **An open hand resting on the body:** a rounded palm (wrist about 70% of its width), fingers
-    together and softly curved with only the little finger a touch apart, each finger's own edge
-    near the tips, the thumb angled out and short. Put it where it rests (the navel, not the
+    together and softly curved (one shape, fine creases between them, not a rimmed fan), the thumb
+    short and lying close along the index finger, not a peg out to the side. Put it where it rests (the navel, not the
     sternum) with the fingers pointing down and in; a splayed hand at chest height reads as a
     handshake.
+  - **A bent arm keeps its elbow at the body's side:** for a hand on the belly or a held cup the
+    upper arm hangs down the side (swung a little back for the belly, a little forward for a cup)
+    with its own edge from below the shoulder to the elbow, so both parts of the arm show, and the
+    forearm comes forward toward the camera, foreshortened on screen by the cosine of how far it
+    comes forward. A forearm laid across the body at full length pushes the elbow out past the
+    silhouette at chest height and reads as a sling or a stub. No outline rings the top of the
+    shoulder over the lapel.
   - **Shoes:** a front view is a rounded dome with a sole strip, a side view a longer toe; the far
     shoe is a shade darker, and a walk keeps the feet under the hips.
   - **Staging:** a gesture stays clear of the person beside it, at chest or waist height; check
@@ -422,9 +433,10 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     arm against its leg in the body's plane, smaller seen face on, with the elbow bending as it
     swings forward. A figure that is not a still breathes: the shoulders lift a little and the
     arms drift.
-- **Still weak** after nine toon rounds (a fresh reviewer scores most stills 3 of 5, arms and
-  hands 5 of 10): hands at close range (reviewers still call the face-on resting hand a paddle and
-  the cup grip stripy), a soft jaw, a circle showing at the shoulder
+- **Still weak** after ten toon rounds (a fresh reviewer passes 3 of 14 stills, hands 5 of 10,
+  arms 4 of 10): hands at close range (the pointing fist reads as a blob, the cup grip is still
+  sometimes called a comb), resting elbows locked straight in a symmetric stance, a weak walk
+  swing, a soft jaw, a circle showing at the shoulder
   of a bent arm, the shoulder sitting high in a profile, the back swing of a walk hidden behind the
   body, and the far arm in a profile; a
   jacket in full profile (no lapel shape left), small notches where a fringe meets the side hair,

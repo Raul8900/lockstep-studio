@@ -39,11 +39,11 @@
   const FACE = [0.5, -0.3, -0.55];                                     // the flat bodies: B turned a little to A
   const POSE_F = [
     { shift: 0.02, tilt: 4, head: { roll: 5 }, face: { smile: 0.35 },
-      arms: { l: { a: 12, e: 128, hand: 'cup', w: -10, front: true }, r: { a: 4, e: 20 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
+      arms: { l: { a: 0, f: 10, e: 140, fz: 55, hand: 'cup', w: -10, front: true }, r: { a: 4, e: 20 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
     { shift: -0.015, tilt: -3, head: { roll: -3 }, face: { brow: 0.4, smile: 0.5 },
-      arms: { l: { a: 8, e: 74, fz: 20, hand: 'open', w: -28, front: true }, r: { a: 4, e: 16 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
+      arms: { l: { a: 0, f: -20, e: 80, fz: 35, hand: 'open', w: -28, front: true }, r: { a: 4, e: 16 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
     { shift: -0.02, tilt: -4, head: { roll: 6, pitch: -6 }, face: { smile: 1, squint: 0.4, brow: 0.3 },
-      arms: { l: { a: 3, e: 22 }, r: { a: 4, e: 18 } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
+      arms: { l: { a: 9, e: 22 }, r: { a: 4, e: 18 } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
   ];
   const FIG = [];
   const flatOne = (i, t) => ({ fig: FIG[i], at: [AT[i][0], AT[i][1]], face: FACE[i], look: LOOK[i], pose: POSE_F[i], t, still: true });
