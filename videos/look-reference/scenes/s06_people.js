@@ -41,7 +41,7 @@
     { shift: 0.02, tilt: 4, head: { roll: 5 }, face: { smile: 0.35 },
       arms: { l: { a: 0, f: 10, e: 140, fz: 55, hand: 'cup', w: -10, front: true }, r: { a: 4, e: 20 } }, legs: { l: { x: -0.06 }, r: { x: 0.09, splay: 0.4 } } },
     { shift: -0.015, tilt: -3, head: { roll: -3 }, face: { brow: 0.4, smile: 0.5 },
-      arms: { l: { a: 0, f: -24, e: 84, fz: 48, hand: 'open', w: -30, front: true }, r: { a: 4, e: 26 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
+      arms: { l: { a: 0, e: 84, hand: 'open', rest: 'belly', front: true }, r: { a: 4, e: 26 } }, legs: { l: { x: -0.09 }, r: { x: 0.06 } } },
     { shift: -0.02, tilt: -4, head: { roll: 6, pitch: -6 }, face: { smile: 1, squint: 0.4, brow: 0.3 },
       arms: { l: { a: 4, e: 30 }, r: { a: 2, e: 20 } }, legs: { l: { x: -0.07 }, r: { x: 0.09 } } },
   ];
@@ -67,7 +67,8 @@
       return () => {
         for (let i = 0; i < 3; i++) {                                     // the close portraits, on each flat head
           const e = FIG[i].height('eyes'), f = LOOK[i], a = f + (i === 2 ? -0.3 : 0.3);
-          SHOTS[3 + i] = { from: [AT[i][0] + Math.sin(a) * 1.35, e + 0.02, AT[i][1] + Math.cos(a) * 1.35], to: [AT[i][0], e - 0.09, AT[i][1]], fov: 30 };
+          const dd = i === 0 ? 1.75 : 1.35, de = i === 0 ? 0.13 : 0;          // (A's takes in the cup under her face: a cup cut by the frame's corner reads as a mistake)
+          SHOTS[3 + i] = { from: [AT[i][0] + Math.sin(a) * dd, e + 0.02 - de, AT[i][1] + Math.cos(a) * dd], to: [AT[i][0], e - 0.09 - de, AT[i][1]], fov: 30 };
         }
         SHOTS[1] = Object.assign({}, full(1), { to: [AT[1][0] - 0.22, 0.95, AT[1][1]] });   // room for his open hand
         SHOTS[6] = { from: [0.1, 1.2, 5.8], to: [0.08, 0.98, -0.1], fov: 30 };   // the three filling the frame, a little room at the edges
@@ -76,7 +77,8 @@
         const g = { from: [AT[0][0] + 0.45, 1.3, AT[0][1] + 0.7], to: [AT[0][0], 1.1, AT[0][1]] };   // A's cup, framed on her hand
         const c = flatPoint(FIG[0], flatOne(0, 19.25), g, 'hand.l');
         const ea = FIG[0].height('eyes'), my = c[1] * 0.4 + ea * 0.6;          // her cup and her whole face together
-        SHOTS[8] = { from: [c[0] + 0.1, my + 0.06, c[2] + 1.9], to: [c[0] - 0.02, my, c[2]], fov: 28 };
+        const mx = (c[0] + AT[0][0]) / 2;                                    // centred between the cup and her face, so neither is cut
+        SHOTS[8] = { from: [mx + 0.1, my + 0.06, c[2] + 2.2], to: [mx, my, c[2]], fov: 28 };
       };
     }
     for (let i = 0; i < 3; i++) {

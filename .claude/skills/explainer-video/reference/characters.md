@@ -297,6 +297,8 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
 - **Poses are angles in degrees.** Arms are named by screen side ('l' is the figure's right arm):
   `a` out from straight down, `e` elbow bend (negative bends the forearm outward and up, for a
   raised hat or an open talking hand out to the side), `hand` relax/open/point/fist/cup/hat/pocket.
+  On the toon figure `rest: 'belly'` (or `'chest'`) on an open hand places it on the body by IK;
+  an open hand bent past 60° with `front: true` rests on the belly by default.
 - **Talking:** `fig.say(words)` with the narration's word timings, or `flatSay(text, t0)` for a
   line of its own; the mouth follows the letters. Pick a still's time inside a word with an open
   vowel, not on an "o", which reads as shock.
@@ -310,7 +312,10 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
   - Cuffs are thin bands past the sleeve, never a ball bigger than the hand.
   - A beard starts at the jaw and the moustache is small, or the mouth can't be seen talking.
   - Frame from the flat figure itself (`fig.height('eyes')`, `flatPoint(fig, p, cam, 'hand.l')`):
-    face closes about 1.35 m away at fov 30, and keep every hand and head inside the frame.
+    face closes about 1.35 m away at fov 30, and keep every hand and head inside the frame. A shot
+    framed from the 3D model's body frames the wrong place for a flat figure; a close-up that holds
+    a cup or a hand gesture backs off to take in the hand, and no shot cuts a slice of another
+    person at its edge.
 - **Drawing lessons from nine review rounds** on the earlier blob figure (still general):
   - **Face outline:** one smooth hull round the head blobs (many points, several smoothing passes),
     never the blobs' own tangent edges, which show as corners on the jaw and cheek.
@@ -326,13 +331,17 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     sit a little behind the cheek in depth, so the profile shows the face, not a curtain.
   - **Hands:** a palm with four short fingers side by side and a separate thumb, or a mitten with a
     thumb at small sizes; a cup is held with the thumb in front and the fingertips just showing at
-    its far edge. Never a palm circle with splayed fingers, never a hand resting on the belly.
+    its far edge. Never a palm circle with splayed fingers, never a blob hand resting on the belly
+    (the toon design's resting hand below is drawn and placed its own way).
   - **Arms and shoulders:** a raised arm lifts its shoulder; a long sleeve gets a darker rim where it
     lies against the body, so arm and torso read as two shapes; a back collar sits behind the neck.
   - **Feet:** the far foot is set a little higher up the floor and drawn the same shoe a step
     darker, never wider or a different grey.
   - **Weight:** give each person their own rest pose (a hip shift, one knee soft, arms unequal),
-    never the same symmetric A-pose; a dress skirt is drawn after the torso.
+    never the same symmetric A-pose; a dress skirt is drawn after the torso. On the toon figure the
+    hip shift moves the hips clearly off the shoulders' line, and the hem and the tops of the legs
+    tilt with the hips together (a level hem over tilted hips shows a thigh poking out); a woman's
+    top eases in to a waist, a man's tapers a little, so neither is a straight box.
 - **The toon design** (`"design": "toon"` in a person's json, drawn by toon.js; same interface as
   the blob figure): one smooth convex 3D head turned by yaw and pitch, with the features placed on
   its surface, and tapered limbs with rounded joints. Five fresh reviews took it from no passing
@@ -373,13 +382,22 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     them; a rim round each finger, or the object showing between them, reads as stripes. Keep
     them touching right to blunt, rounded tips: fingers tapered to points, with the object showing
     between the tips, read as the teeth of a comb. Equal straight fingers with tips in a line read
-    as a comb too.
+    as a comb too. Seen from the near side, each finger is a band whose sideways place is the cup's
+    radius times the sine of its angle round the cup, so it narrows toward the far side; draw the
+    near side's thumb first, under the fingers, put the fold creases only toward the tips, and
+    darken the hand where it turns away. Draw no thumb behind the cup.
   - **An open hand resting on the body:** a rounded palm (wrist about 70% of its width), fingers
     together and softly curved (one shape, fine creases between them, not a rimmed fan), the thumb
     short and lying close along the index finger, not a peg out to the side. Put it where it rests (the navel, not the
     sternum) with the fingers pointing down and in; a splayed hand at chest height reads as a
     handshake. Give it a soft shadow on the body straight below it (blurred, the cloth's own shade,
-    about the hand's size): with no contact it hovers or reaches.
+    about the hand's size): with no contact it hovers or reaches. Place it by solving the arm to a
+    point on the torso's surface (on the turned body, a little in from the near side, at navel
+    height, just in front of the surface), with the elbow worked out back and out at the side, and
+    set the hand's angle from a short line along the body's surface toward its middle. Angles
+    picked for a face-on body put the hand in mid-air or point it down at the hip once the body
+    turns; a target the arm can't quite reach leaves it straight and stiff, so keep the point in
+    reach.
   - **A pointing hand:** the fist is a rounded box narrowing to the wrist, never a ball; the index
     finger runs straight out of its top knuckle in two segments; the three curled fingers show as a
     stepped front of rounded knuckles below it, one shape with fine creases; the thumb is solid,
@@ -391,7 +409,8 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     forearm comes forward toward the camera, foreshortened on screen by the cosine of how far it
     comes forward. A forearm laid across the body at full length pushes the elbow out past the
     silhouette at chest height and reads as a sling or a stub. No outline rings the top of the
-    shoulder over the lapel.
+    shoulder over the lapel. Fade the forearm a touch lighter from the elbow toward the wrist: one
+    flat colour with a hard edge at the elbow reads as a pad strapped on.
   - **Shoes:** a front view is a rounded dome with a sole strip, a side view a longer toe; the far
     shoe is a shade darker, and a walk keeps the feet under the hips.
   - **Staging:** a gesture stays clear of the person beside it, at chest or waist height; check
@@ -444,10 +463,13 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     arm against its leg in the body's plane, smaller seen face on, with the elbow bending as it
     swings forward. A figure that is not a still breathes: the shoulders lift a little and the
     arms drift.
-- **Still weak** after eleven toon rounds (two fresh reviewers pass 2 of 14 stills, hands 5 of
-  10, arms 3 to 4 of 10): the cup grip (reviewers still call it stripes), a bent arm laid across
-  the chest still read as a sling, resting elbows still sometimes called locked, stances with no
-  hip shift or waist, a weak walk swing, a
+- **Still weak** after twelve toon rounds (two fresh reviewers pass 0 of 14 stills, hands 5 to 6
+  of 10, arms 3 to 4 of 10, stances 3 of 10): the cup grip (reviewers still call it stripes, though
+  the fingers now wrap), a hand on the belly that still looks flat and level with no contact
+  shadow, no key or rim light and little depth on any figure, a hunched profile, a hairline cut
+  short above the forehead, doubled strokes on a sleeve and at the shoulder, resting elbows still
+  sometimes called locked, a bent arm across the chest still sometimes read as a sling, stances
+  still read as stiff despite the hip shift and waist, a weak walk swing, a
   stepped hairline where a bob meets the cheek, a far blush showing off the face, a soft jaw, a circle showing at the shoulder
   of a bent arm, the shoulder sitting high in a profile, the back swing of a walk hidden behind the
   body, and the far arm in a profile; a
