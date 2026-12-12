@@ -569,17 +569,43 @@ class ToonFigure {
         _cap(ctx, -th * hs * 0.19, hs * 0.5, -th * hs * 0.2, hs * 1.14, hs * 0.092, hs * 0.08); }, skin, L, sh);
       thumb(0.02, 0.6);
     } else if (kind === 'open') {
-      _cel(ctx, () => { _ell(ctx, 0, hs * 0.36, hs * 0.3, hs * 0.3); fingers(0.12, 0.5, 0); }, skin, L, sh);
-      thumb(0.5, 0.56);
+      /* the back of the hand: a palm longer than wide, narrowing to the wrist, long fingers a little apart */
+      const W = hs * 0.26;
+      _cel(ctx, () => { ctx.moveTo(-W * 0.72, hs * 0.02); ctx.bezierCurveTo(-W * 1.05, hs * 0.2, -W * 1.06, hs * 0.48, -W * 0.9, hs * 0.6);
+        ctx.lineTo(W * 0.9, hs * 0.6); ctx.bezierCurveTo(W * 1.06, hs * 0.48, W * 1.05, hs * 0.2, W * 0.72, hs * 0.02); ctx.closePath();
+        for (let k = 0; k < 4; k++) { const u = (k - 1.5) / 1.5, r = Math.round((u * th + 1) * 1.5), ang = u * 0.06, x0 = u * W * 0.62;   // together, only a little fanned
+          const len = hs * 0.55 * [0.78, 0.95, 1, 0.9][r], wk = [0.84, 0.95, 1, 1][r];                  // the middle finger longest, the little one shortest
+          _cap(ctx, x0, hs * 0.52, x0 + th * Math.sin(ang) * len - th * hs * 0.03, hs * 0.52 + Math.cos(ang) * len, hs * 0.088 * wk, hs * 0.07 * wk); } }, skin, L, sh);
+      ctx.save(); ctx.strokeStyle = sh; ctx.lineWidth = hs * 0.022; ctx.lineCap = 'round'; ctx.globalAlpha *= 0.6;   // knuckles: a soft line where the fingers start
+      ctx.beginPath(); ctx.moveTo(-W * 0.7, hs * 0.5); ctx.quadraticCurveTo(0, hs * 0.56, W * 0.7, hs * 0.5); ctx.stroke(); ctx.restore();
+      thumb(0.38, 0.5);                                               // the thumb a little out, shorter than the fingers
     } else if (kind === 'cup') {
       /* drawn by _prop, over the cup */
     } else if (kind === 'fist') {
       _cel(ctx, () => { _ell(ctx, 0, hs * 0.36, hs * 0.32, hs * 0.32); for (let k = 0; k < 4; k++) { const u = (k - 1.5) / 1.5; _ell(ctx, th * u * hs * 0.19, hs * 0.62, hs * 0.1, hs * 0.11); } }, skin, L, sh);
       thumb(0.0, 0.52);
     } else {
-      /* relaxed: a mitten (the fingers together, slightly curled) and a thumb along it */
-      _cel(ctx, () => { _ell(ctx, 0, hs * 0.38, hs * 0.29, hs * 0.3); fingers(0.06, 0.48, -0.04); }, skin, L, sh);
-      thumb(0.3, 0.62);
+      /* relaxed: a hanging hand's palm faces the thigh, not the camera. So it turns with the body: face on we see it
+         nearly edge on (narrow, the thumb lying down its front), side on we see its back (full width, the thumb tucked
+         behind the front edge). The palm is longer than it is wide and narrows to the wrist, the fingers are long,
+         together and softly curled in toward the body, so it never reads as a round paw */
+      const kf = Math.min(1, Math.abs(st.rig.s) * 1.15), W = hs * 0.25 * lerp(0.74, 1, kf), fs = Math.sign(st.rig.s) || 1;
+      const tx = fs * W * 0.95 * kf, inT = th * hs * 0.07 * (1 - kf * 0.6);
+      const thumbR = () => _cap(ctx, tx * 0.6 - th * W * 0.55 * (1 - kf), hs * 0.16, tx - th * W * 0.75 * (1 - kf), lerp(0.48, 0.62, kf) * hs, hs * 0.1, hs * 0.075);   // face on, its edge breaks the hand's outline on the outer side   // short: it ends near the first knuckle
+      const palm = () => {
+        ctx.moveTo(-W * 0.6, hs * 0.0); ctx.bezierCurveTo(-W * 1.0, hs * 0.22, -W * 1.06, hs * 0.48, -W * 0.9, hs * 0.62);   // narrow at the wrist
+        ctx.lineTo(W * 0.9, hs * 0.62); ctx.bezierCurveTo(W * 1.06, hs * 0.48, W * 1.0, hs * 0.22, W * 0.6, hs * 0.0); ctx.closePath();
+        for (let k = 0; k < 4; k++) { const u = (k - 1.5) / 1.5, x0 = u * W * 0.66, len = hs * (0.5 - Math.abs(u + 0.25 * th) * 0.07 * kf) * lerp(0.72, 1, kf);   // (edge on, the tips line up into one rounded end)   // curled, they foreshorten seen edge on
+          _cap(ctx, x0, hs * 0.55, x0 * 0.92 + inT * 1.4, hs * 0.55 + len, hs * 0.085 * lerp(0.85, 1, kf), hs * 0.075); }
+      };
+      if (kf > 0.6) _cel(ctx, thumbR, _fsh(skin, 0.05), L, sh);       // side on the thumb is behind the hand's front edge
+      _cel(ctx, palm, skin, L, sh);
+      if (kf > 0.35) {                                                // seen from the back, faint lines part the fingers
+        ctx.save(); ctx.strokeStyle = sh; ctx.lineWidth = hs * 0.022; ctx.lineCap = 'round'; ctx.globalAlpha *= Math.min(1, (kf - 0.35) * 2.5) * 0.7;
+        for (let k = 0; k < 3; k++) { const u = (k - 1) / 1.5, x0 = u * W * 0.66; ctx.beginPath(); ctx.moveTo(x0, hs * 0.66); ctx.lineTo(x0 * 0.92 + inT * 1.2, hs * 0.95); ctx.stroke(); }
+        ctx.restore();
+      }
+      if (kf <= 0.6) _cel(ctx, thumbR, skin, L, sh);                    // face on it lies down the hand's front, toward us
     }
     ctx.restore();
     if (kind === 'cup') this._prop(ctx, st, 'cup', at, dir, sg, 'front');
@@ -596,13 +622,19 @@ class ToonFigure {
       ctx.beginPath(); _cap(ctx, cx - r1 * 1.08, cy - hh / 2 - 0.004 * H, cx + r1 * 1.08, cy - hh / 2 - 0.004 * H, 0.006 * H, 0.006 * H); ctx.fillStyle = lid; ctx.fill();
       ctx.beginPath(); _ell(ctx, cx, cy - hh / 2 - 0.011 * H, r1 * 0.8, 0.007 * H); ctx.fillStyle = _fsh(lid, 0.06); ctx.fill();
     } else {
-      /* the fingers wrap round the cup's front, the thumb on top */
+      /* the fingers wrap round the cup's front: they overlap a little (no slits), the index and middle reach
+         furthest, the little finger is shorter and lower, and each tip turns away round the cup's side (it is drawn
+         narrower there); the thumb lies along the near side, over the first finger */
+      const sk = _fsh(skin, 0.16), gap = hs * 0.15;
       _cel(ctx, () => {
-        for (let k = 0; k < 4; k++) _cap(ctx, cx + sg * r1 * 0.95, cy - hh * 0.06 + k * hs * 0.17, cx - sg * r1 * 0.25, cy - hh * 0.04 + k * hs * 0.17, hs * 0.085, hs * 0.08);
-        _ell(ctx, cx + sg * r1 * 1.0, cy + hs * 0.18, hs * 0.2, hs * 0.32);
-      }, skin, st.L(0.003), _fsh(skin, 0.16));
-      ctx.strokeStyle = _fsh(skin, 0.2); ctx.lineWidth = hs * 0.025; ctx.lineCap = 'round';
-      for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(cx + sg * r1 * 0.2, cy - hh * 0.05 + (k - 0.5) * hs * 0.17); ctx.lineTo(cx - sg * r1 * 0.2, cy - hh * 0.05 + (k - 0.5) * hs * 0.17); ctx.stroke(); }
+        _ell(ctx, cx + sg * r1 * 1.0, cy + hs * 0.16, hs * 0.2, hs * 0.31);
+        for (let k = 3; k >= 0; k--) { const reach = [0.32, 0.42, 0.32, 0.12][k], wk = [1, 1, 0.94, 0.82][k], y = cy - hh * 0.06 + k * gap + (k === 3 ? hs * 0.02 : 0);
+          _cap(ctx, cx + sg * r1 * 0.95, y, cx - sg * r1 * reach, y + hs * 0.015, hs * 0.088 * wk, hs * 0.062 * wk); }
+      }, skin, st.L(0.003), sk);
+      ctx.save(); ctx.strokeStyle = sk; ctx.lineWidth = hs * 0.018; ctx.lineCap = 'round';   // thin lines part the fingers, along their length
+      for (let k = 1; k < 4; k++) { const y = cy - hh * 0.06 + (k - 0.5) * gap; ctx.beginPath(); ctx.moveTo(cx + sg * r1 * 0.75, y); ctx.lineTo(cx - sg * r1 * 0.05, y + hs * 0.01); ctx.stroke(); }
+      ctx.restore();
+      _cel(ctx, () => _cap(ctx, cx + sg * r1 * 1.05, cy - hh * 0.06 + hs * 0.05, cx + sg * r1 * 0.35, cy - hh * 0.06 - hs * 0.06, hs * 0.09, hs * 0.07), skin, st.L(0.003), sk);
     }
   }
 
