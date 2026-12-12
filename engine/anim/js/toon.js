@@ -24,18 +24,34 @@ const TOON_BUILD = {
    extra: points [x, y, z] the silhouette takes in (a quiff, a bun); hang: long hair below the head
    [y, half width, half depth] (behind the shoulders); part: the side the parting is on (-1, 1, 0 none) */
 const TOON_HAIR = {
-  quiff: { th: 0.05, vol: 0.07, line: [[0, -0.3], [0.35, -0.29], [0.7, -0.24], [1.1, -0.12], [1.32, 0.06], [1.5, -0.02], [1.75, 0.1], [2.4, 0.26], [Math.PI, 0.32]],
+  quiff: { th: 0.05, vol: 0.07, sideK: 0.35, line: [[0, -0.3], [0.35, -0.29], [0.7, -0.24], [1.1, -0.12], [1.32, 0.06], [1.5, -0.02], [1.75, 0.1], [2.4, 0.26], [Math.PI, 0.32]],
     extra: [[0.1, -0.6, 0.3], [-0.12, -0.61, 0.18], [0.24, -0.56, 0.22]], part: -1, strands: 2 },
-  swept: { th: 0.045, vol: 0.035, line: [[0, -0.2], [0.3, -0.25], [0.7, -0.22], [1.1, -0.1], [1.32, 0.05], [1.5, -0.02], [1.75, 0.08], [2.4, 0.24], [Math.PI, 0.3]],
-    left: [[0, -0.19], [0.22, -0.14], [0.5, -0.15], [0.8, -0.15], [1.1, -0.08], [1.32, 0.05], [1.5, -0.02], [1.75, 0.08], [2.4, 0.24], [Math.PI, 0.3]],
-    extra: [[0.1, -0.54, 0.34]], part: 1, strands: 2 },
-  crop: { th: 0.05, vol: 0.06, line: [[0, -0.28], [0.4, -0.27], [0.75, -0.22], [1.1, -0.1], [1.32, 0.05], [1.5, -0.02], [1.75, 0.08], [2.4, 0.24], [Math.PI, 0.3]], part: 0 },
+  swept: { th: 0.06, vol: 0.035, sideK: 0.3, line: [[0, -0.2], [0.3, -0.25], [0.7, -0.22], [1.1, -0.1], [1.32, 0.05], [1.5, -0.02], [1.75, 0.08], [2.4, 0.24], [Math.PI, 0.3]],
+    left: [[0, -0.19], [0.22, -0.16], [0.5, -0.16], [0.8, -0.15], [1.1, -0.08], [1.32, 0.05], [1.5, -0.02], [1.75, 0.08], [2.4, 0.24], [Math.PI, 0.3]],
+    part: 1, strands: 0,
+    locks: [{ p: [[0.5, -0.52], [0.15, -0.42], [-0.3, -0.22], [-0.68, -0.08]], w: 0.34, lift: 0.07, shine: true },
+      { p: [[0.68, -0.47], [0.38, -0.36], [0.02, -0.22], [-0.26, -0.14]], w: 0.28, lift: 0.05, tip: 0.55 },
+      { p: [[0.85, -0.4], [0.58, -0.31], [0.32, -0.24], [0.14, -0.21]], w: 0.22, lift: 0.03, tip: 0.5, shine: true },
+      { p: [[0.0, -0.56], [-0.7, -0.5], [-1.25, -0.36]], w: 0.24, lift: 0.015, tip: 0.8 },
+      { p: [[0.55, -0.54], [1.1, -0.46], [1.55, -0.3]], w: 0.22, lift: 0.01, tip: 0.8 }] },
+  crop: { th: 0.05, vol: 0.06, sideK: 0.35, line: [[0, -0.28], [0.4, -0.27], [0.75, -0.22], [1.1, -0.1], [1.32, 0.05], [1.5, -0.02], [1.75, 0.08], [2.4, 0.24], [Math.PI, 0.3]], part: 0 },
   curly: { th: 0.08, vol: 0.12, line: [[0, -0.27], [0.4, -0.26], [0.75, -0.2], [1.1, -0.08], [1.32, 0.05], [1.5, -0.02], [1.75, 0.08], [2.4, 0.25], [Math.PI, 0.3]], part: 0, bumps: 9 },
   long: { th: 0.04, vol: 0.05, line: [[0, -0.26], [0.22, -0.24], [0.48, -0.12], [0.78, 0.08], [1.1, 0.42], [1.38, 0.95], [1.65, 1.35], [Math.PI, 1.35]],
-    left: [[0, -0.26], [0.28, -0.19], [0.52, -0.04], [0.8, 0.12], [1.1, 0.42], [1.38, 0.95], [1.65, 1.35], [Math.PI, 1.35]],
-    hang: [[0.3, 0.42, 0.32], [0.8, 0.42, 0.26], [1.25, 0.41, 0.22], [1.42, 0.35, 0.17]], part: 1, strands: 2 },
+    left: [[0, -0.26], [0.28, -0.22], [0.52, -0.12], [0.8, 0.05], [1.1, 0.42], [1.38, 0.95], [1.65, 1.35], [Math.PI, 1.35]],
+    hang: [[0.3, 0.42, 0.32], [0.8, 0.42, 0.26], [1.25, 0.41, 0.22], [1.42, 0.35, 0.17]], part: 1, strands: 0,
+    locks: [{ p: [[0.25, -0.5], [0.55, -0.3], [0.9, 0.0], [1.15, 0.4], [1.2, 0.85]], w: 0.3, lift: 0.05, shine: true, clear: 1.36 },
+      { p: [[0.18, -0.5], [-0.25, -0.4], [-0.62, -0.24], [-0.95, 0.08], [-1.15, 0.6], [-1.2, 1.0]], w: 0.32, lift: 0.06, shine: true, clear: 1.36 },
+      { p: [[1.2, 0.3], [1.25, 0.8], [1.2, 1.2]], w: 0.3, sym: true, maxYaw: 0.3, clear: 1.36 },
+      { p: [[1.6, 0.6], [1.6, 1.2], [1.55, 1.58]], w: 0.38, back: true, sym: true },
+      { p: [[2.1, 0.7], [2.1, 1.3], [2.05, 1.62]], w: 0.42, back: true, sym: true },
+      { p: [[2.8, 0.7], [2.8, 1.3], [2.8, 1.6]], w: 0.42, back: true, sym: true }] },
   bob: { th: 0.05, vol: 0.05, line: [[0, -0.12], [0.25, -0.13], [0.5, -0.08], [0.8, 0.08], [1.1, 0.42], [1.35, 0.56], [Math.PI, 0.54]],
-    hang: [[0.3, 0.45, 0.34], [0.5, 0.44, 0.3], [0.58, 0.4, 0.26]], part: 0, strands: 0, fringe: true },
+    hang: [[0.3, 0.45, 0.34], [0.5, 0.44, 0.3], [0.58, 0.4, 0.26]], part: 0, strands: 0, fringe: true,
+    locks: [{ p: [[-0.45, -0.42], [-0.5, -0.25], [-0.57, -0.115]], w: 0.25, tip: 0.6 }, { p: [[-0.25, -0.45], [-0.29, -0.25], [-0.33, -0.1]], w: 0.25, tip: 0.6 },
+      { p: [[-0.05, -0.46], [-0.08, -0.25], [-0.11, -0.105]], w: 0.25, tip: 0.6 }, { p: [[0.15, -0.46], [0.14, -0.25], [0.12, -0.11]], w: 0.25, tip: 0.6 },
+      { p: [[0.35, -0.45], [0.37, -0.25], [0.38, -0.105]], w: 0.25, tip: 0.6 }, { p: [[0.55, -0.42], [0.6, -0.25], [0.63, -0.12]], w: 0.24, tip: 0.6 },
+      { p: [[1.15, 0.0], [1.17, 0.3], [1.05, 0.56]], w: 0.3, tip: 0.85, sym: true, clear: 1.3 },
+      { p: [[1.65, 0.1], [1.65, 0.4], [1.52, 0.62]], w: 0.32, tip: 0.85, sym: true, clear: 1.3 }] },
   ponytail: { th: 0.055, vol: 0.06, line: [[0, -0.27], [0.35, -0.26], [0.7, -0.18], [1.1, -0.04], [1.32, 0.08], [1.5, -0.02], [1.75, 0.12], [2.4, 0.3], [Math.PI, 0.36]],
     tail: true, part: 1, strands: 1 },
 };
@@ -194,85 +210,151 @@ class ToonFigure {
     const { rig } = st, H = this.H, m = rig.m, skin = this.sp.skin;
     const { nw, top, bot, x } = this._neckG(rig);
     ctx.beginPath(); ctx.moveTo(x - nw, top); ctx.lineTo(x + nw, top); ctx.lineTo(x + nw * 1.06, bot); ctx.lineTo(x - nw * 1.06, bot); ctx.closePath();
-    ctx.fillStyle = _fsh(skin, 0.1); ctx.fill();                   // the neck: one flat shade a step below the face, in the head's shadow
-    ctx.save(); ctx.clip(); ctx.beginPath(); _ell(ctx, x + rig.s * 0.006 * H, rig.neck[1] - 0.004 * H, nw * 1.4, 0.012 * H); ctx.fillStyle = _fsh(skin, 0.2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = _fsh(skin, 0.13); ctx.fill();                  // the neck: one flat shade below the face, in the head's shadow (a second band reads as a seam)
   }
 
-  /* the torso's outline: a smooth shape through the shoulder, chest, waist and hip on each side */
+  /* the torso as stacked ellipses (half width w, half depth d = 0.56 w, plus the chest), turned with the body.
+     Clothes hide the waist: a loose top falls nearly straight from the chest to the hem. */
+  _tK(rig) {
+    const H = this.H, B = this.B, f = rig.f, top = rig.shY, hip = rig.hipY + 0.045 * H, cx = rig.cx, hx = rig.hs;
+    const tp = ((this.sp.outfit || {}).top || {}).type || 'tee';
+    const ease = ({ jacket: 0.7, hoodie: 0.8, sweater: 0.55, shirt: 0.5, tee: 0.45 }[tp] ?? 0.5) * (f ? 0.6 : 1);   // a woman's top keeps more of the waist
+    const wW = lerp(B.waistW, lerp(B.shW * 0.94, B.hipW, 0.62), ease), hem = tp === 'hoodie' ? 0.96 : 1;
+    return [[top - 0.006 * H, cx, B.shW * 0.72, 0], [top + 0.03 * H, cx, B.shW, 0], [top + 0.1 * H, cx, B.shW * 0.94, f ? 0.022 : 0.012],
+      [top + 0.2 * H, lerp(cx, hx, 0.6), wW, 0], [hip, hx, B.hipW * hem, 0]];
+  }
+  _tAt(rig, y) {                                                   // centre, half width and half depth (metres) at height y
+    const K = this._tK(rig), H = this.H;
+    let i = 0; while (i < K.length - 2 && K[i + 1][0] < y) i++;
+    const a = K[i], b = K[i + 1], v = clamp((y - a[0]) / (b[0] - a[0]));
+    const w = lerp(a[2], b[2], v) * H, bump = lerp(a[3], b[3], v) * H;
+    return { c: lerp(a[1], b[1], v), w, d: 0.56 * w + bump };
+  }
+  /* a point on the torso's surface at height y and azimuth th (0 the front centre, + the figure's left = screen right).
+     A point turned out of sight is moved onto the outline on the side it went behind. */
+  _tS(rig, y, th) {
+    const { c, w, d } = this._tAt(rig, y), C = rig.c, S = rig.s;
+    const x = c + w * Math.sin(th) * C + d * Math.cos(th) * S, z = -w * Math.sin(th) * S + d * Math.cos(th) * C;
+    if (z >= 0) return [x, y, z];
+    const lim = Math.hypot(w * C, d * S), sgn = Math.sign(x - c) || Math.sign(S) || 1;
+    return [c + sgn * lim, y, z];
+  }
   _torsoPts(rig, extra = 0) {
-    const H = this.H, B = this.B, wf = rig.wf, s = rig.s, f = rig.f;
-    const top = rig.shY, hip = rig.hipY + 0.045 * H, cx = rig.cx, hx = rig.hs;
-    const side = (sg) => {
+    const H = this.H, s = rig.s, K = this._tK(rig), wf = rig.wf;
+    const side = (sg) => K.map(([y, c, w, bump], i) => {
       const front = sg * s > 0 ? Math.abs(s) : 0, back = sg * s < 0 ? Math.abs(s) : 0;
-      const chest = (f ? 0.022 : 0.012) * H * front - 0.004 * H * back;
-      const w0 = B.shW * H * wf + extra, w1 = (B.shW * 0.94) * H * wf + chest + extra, w2 = B.waistW * H * wf + extra + (front ? 0.006 * H * front : 0), w3 = B.hipW * H * wf + extra;
-      return [[cx + sg * w0 * 0.72, top - 0.006 * H], [cx + sg * w0, top + 0.03 * H], [cx + sg * w1, top + 0.1 * H],
-        [lerp(cx, hx, 0.6) + sg * w2, top + 0.2 * H], [hx + sg * w3, hip]];
-    };
-    const r = side(1), l = side(-1);
-    return r.concat([[hx, hip + 0.008 * H]], l.reverse(), [[cx, top - 0.012 * H]]);
+      return [c + sg * (w * H * wf + extra + bump * H * front * 1.0 - (i === 2 ? 0.004 * H * back : 0)), y];
+    });
+    /* the hem: the side runs down to just above it, then turns in round a soft corner, so the bottom never bulges */
+    const hx = rig.hs, hip = K[4][0], r = side(1), l = side(-1);
+    const corner = (sg, p) => { const x = p[0]; p[1] = hip - 0.014 * H; return [[x, p[1]], [lerp(hx, x, 0.9), hip + 0.003 * H]]; };
+    const rc = corner(1, r[4]), lc = corner(-1, l[4]);
+    return r.slice(0, 4).concat(rc, [[hx, hip + 0.007 * H]], lc.reverse(), l.slice(0, 4).reverse(), [[rig.cx, rig.shY - 0.012 * H]]);
   }
 
   _torso(ctx, st) {
     const { rig } = st, H = this.H, out = this.sp.outfit || {}, top = out.top || { type: 'tee', color: '#6a8caf' }, skin = this.sp.skin;
-    const s = rig.s, cx = rig.cx, shY = rig.shY;
+    const s = rig.s, cx = rig.cx, shY = rig.shY, yb = rig.yb, tp = top.type;
     const path = () => _spl(ctx, this._torsoPts(rig));
     const col = top.color;
-    /* a hood lies round the back of the neck, behind it */
-    if (top.type === 'hoodie') {
-      ctx.beginPath(); const ng = this._neckG(rig); _ell(ctx, ng.x - s * 0.012 * H, shY - 0.006 * H, ng.nw * 1.9, 0.026 * H); ctx.fillStyle = _fsh(col, 0.22); ctx.fill();
+    const NG = this._neckG(rig), nX = NG.x, nR = NG.nw * 1.05, neckC = _fsh(skin, 0.13);
+    const S = (y, th) => this._tS(rig, y, th);
+    /* the neckline: a ring round the neck's base (round, so a turn only changes which part faces us) */
+    const ring = (th, r = nR, y0 = shY - 0.006 * H, ry = 0.02 * H) => [nX + r * Math.sin(th + yb), y0 + ry * Math.cos(th + yb), Math.cos(th + yb)];
+    const poly = (pts, smooth = true) => { if (smooth) _spl(ctx, pts.map((p) => [p[0], p[1]])); else { ctx.moveTo(pts[0][0], pts[0][1]); for (const p of pts) ctx.lineTo(p[0], p[1]); ctx.closePath(); } };
+    const line = (pts) => { ctx.beginPath(); _spl(ctx, pts.map((p) => [p[0], p[1]]), false); ctx.stroke(); };
+    const along = (y0, y1, th0, th1, n = 10) => { const r = []; for (let i = 0; i <= n; i++) { const u = i / n; r.push(S(lerp(y0, y1, u), lerp(th0, th1, u))); } return r; };
+    const neckUp = (cy) => { ctx.fillStyle = neckC; ctx.fill(); ctx.beginPath(); ctx.moveTo(nX - NG.nw, NG.top); ctx.lineTo(nX + NG.nw, NG.top); ctx.lineTo(nX + nR, cy); ctx.lineTo(nX - nR, cy); ctx.closePath(); };   // filled apart: opposite windings would cancel
+    /* a band along the hem that follows its curve: the torso minus itself lifted by the band's height */
+    const hemBand = (hb, c) => { ctx.save(); ctx.beginPath(); ctx.rect(cx - H, rig.hipY - 0.06 * H, 2 * H, 0.2 * H); ctx.translate(0, -hb); path(); ctx.translate(0, hb); ctx.clip('evenodd');
+      ctx.fillStyle = c; ctx.fillRect(cx - H, rig.hipY - 0.06 * H, 2 * H, 0.2 * H); ctx.restore(); };
+
+    /* behind the neck: a jacket's or shirt's collar, a hood */
+    if (tp === 'hoodie') {
+      ctx.beginPath(); _ell(ctx, nX - s * 0.012 * H, shY - 0.014 * H, NG.nw * 2.25, 0.034 * H); ctx.fillStyle = _fsh(col, 0.24); ctx.fill();
+    } else if (tp === 'jacket' || tp === 'shirt') {
+      ctx.beginPath(); _ell(ctx, nX - s * 0.008 * H, shY - 0.008 * H, NG.nw * (tp === 'jacket' ? 1.6 : 1.35), (tp === 'jacket' ? 0.024 : 0.018) * H); ctx.fillStyle = _fsh(col, 0.26); ctx.fill();
     }
-    if (top.type === 'jacket') {                                  // the jacket's collar stands behind the neck
-      const ng = this._neckG(rig); ctx.beginPath(); _ell(ctx, ng.x - s * 0.008 * H, shY - 0.004 * H, ng.nw * 1.55, 0.02 * H); ctx.fillStyle = _fsh(col, 0.25); ctx.fill();
-    }
-    if (top.type === 'jacket' || top.type === 'hoodie') this._neck(ctx, st);   // the neck stays in front of the collar behind it
+    if (tp === 'jacket' || tp === 'hoodie' || tp === 'shirt') this._neck(ctx, st);   // the neck stays in front of what is behind it
     _cel(ctx, path, col, st.L(0.008), _fsh(col, 0.18));
     ctx.save(); ctx.beginPath(); path(); ctx.clip();
-    const mid = cx + s * 0.07 * H * (rig.f ? 1.1 : 1);             // the body's front centre line, turned
-    const fw = Math.abs(rig.c), neckC = _fsh(skin, 0.1);
-    const NG = this._neckG(rig), nX = NG.x, nR = NG.nw * 1.05;
-    const neckUp = (cy) => { ctx.fillStyle = neckC; ctx.fill(); ctx.beginPath(); ctx.moveTo(nX - NG.nw, NG.top); ctx.lineTo(nX + NG.nw, NG.top); ctx.lineTo(nX + nR, cy); ctx.lineTo(nX - nR, cy); ctx.closePath(); };   // filled apart: opposite windings would cancel   // the opening joins the neck above it, no seam
-    if (top.type === 'jacket') {
-      /* the shirt under an open jacket, its round neck, and the jacket's two fronts */
-      const under = top.under || '#f3efe7', ow = 0.032 * H * fw + 0.008 * H;
-      ctx.beginPath(); ctx.moveTo(mid - ow, shY - 0.004 * H); ctx.quadraticCurveTo(mid, shY + 0.03 * H, mid + ow, shY - 0.004 * H); ctx.lineTo(mid + ow * 0.8, rig.hipY + 0.04 * H); ctx.lineTo(mid - ow * 0.8, rig.hipY + 0.04 * H); ctx.closePath();
-      ctx.fillStyle = under; ctx.fill();
-      ctx.beginPath(); _ell(ctx, nX, shY - 0.004 * H, nR, 0.02 * H); neckUp(shY - 0.004 * H); ctx.fillStyle = neckC; ctx.fill();
-      ctx.lineWidth = 0.006 * H; ctx.strokeStyle = _fsh(under, 0.1); ctx.beginPath(); ctx.ellipse(nX, shY - 0.004 * H, nR + 0.003 * H, 0.023 * H, 0, 0.08 * Math.PI, 0.92 * Math.PI); ctx.stroke();
-      ctx.strokeStyle = _fsh(col, 0.3); ctx.lineWidth = 0.005 * H; ctx.lineCap = 'round';
-      for (const sg of [-1, 1]) { if (fw < 0.4 && sg * s < 0) continue;
-        ctx.beginPath(); ctx.moveTo(mid + sg * ow, shY); ctx.lineTo(mid + sg * ow * 0.8, rig.hipY + 0.06 * H); ctx.stroke();
-        /* the lapel: a folded triangle from the shoulder seam down to the first button */
-        const lap = () => { ctx.moveTo(mid + sg * ow * 0.7, shY - 0.012 * H); ctx.lineTo(mid + sg * ow * 0.9, shY + 0.1 * H);
-          ctx.lineTo(mid + sg * (ow + 0.03 * H * fw), shY + 0.06 * H); ctx.lineTo(mid + sg * (ow + 0.045 * H * fw), shY + 0.012 * H); ctx.closePath(); };
-        ctx.beginPath(); lap(); ctx.fillStyle = sg * s > 0 || fw > 0.9 ? _flt(col, 0.06) : _fsh(col, 0.1); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(mid + sg * ow * 0.9, shY + 0.1 * H); ctx.lineTo(mid + sg * (ow + 0.03 * H * fw), shY + 0.06 * H); ctx.stroke(); }
-      /* the hem band */
-      ctx.fillStyle = _fsh(col, 0.2); ctx.fillRect(cx - 0.3 * H, rig.hipY + 0.032 * H, 0.6 * H, 0.016 * H);
-    } else if (top.type === 'hoodie') {
-      /* drawstrings, a pocket, the rib at the hem */
-      ctx.strokeStyle = top.string || _flt(col, 0.55); ctx.lineWidth = 0.005 * H; ctx.lineCap = 'round';
-      for (const sg of [-1, 1]) { if (fw < 0.35 && sg * s < 0) continue;
-        ctx.beginPath(); ctx.moveTo(mid + sg * 0.018 * H * fw, shY + 0.008 * H); ctx.lineTo(mid + sg * 0.02 * H * fw, shY + 0.075 * H); ctx.stroke(); }
-      ctx.fillStyle = _fsh(col, 0.1); const pw = 0.07 * H * (0.3 + 0.7 * fw);
-      ctx.beginPath(); ctx.moveTo(mid - pw, rig.hipY - 0.03 * H); ctx.lineTo(mid + pw, rig.hipY - 0.03 * H); ctx.lineTo(mid + pw * 1.18, rig.hipY + 0.03 * H); ctx.lineTo(mid - pw * 1.18, rig.hipY + 0.03 * H); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = _fsh(col, 0.16); ctx.fillRect(cx - 0.3 * H, rig.hipY + 0.03 * H, 0.6 * H, 0.02 * H);
-      /* the hood's front edge round the neck */
-      ctx.beginPath(); _ell(ctx, nX, shY - 0.002 * H, nR + 0.014 * H, 0.025 * H); ctx.fillStyle = _fsh(col, 0.14); ctx.fill();
-      ctx.beginPath(); _ell(ctx, nX, shY - 0.008 * H, nR, 0.017 * H); neckUp(shY - 0.008 * H); ctx.fillStyle = neckC; ctx.fill();
-    } else if (top.type === 'sweater' || top.type === 'tee') {
-      const nw = (top.type === 'tee' ? 0.038 : 0.032) * H * (0.45 + 0.55 * fw);
-      ctx.beginPath(); _ell(ctx, nX, shY - 0.004 * H, nR + 0.012 * H, 0.024 * H); ctx.fillStyle = _fsh(col, 0.16); ctx.fill();
+    const yHem = rig.hipY + 0.045 * H;
+    if (tp === 'jacket') {
+      const under = top.under || '#f3efe7';
+      /* the open front: each edge runs from the side of the neck down past the chest to the hem, the jacket hanging a little open */
+      /* buttoned once at the waist: the fronts meet there and part again below it */
+      const yBt = shY + 0.2 * H;
+      const edge = (sg) => [ring(sg * 1.05), S(shY + 0.06 * H, sg * 0.3), S(shY + 0.13 * H, sg * 0.13), S(yBt, sg * 0.004), S(yHem - 0.025 * H, sg * 0.17), S(yHem + 0.02 * H, sg * 0.3)];
+      const eL = edge(-1), eR = edge(1);
+      ctx.beginPath(); poly(eL.concat(eR.slice().reverse()).concat([ring(0, nR, shY - 0.02 * H)]), false); ctx.fillStyle = under; ctx.fill();
+      ctx.save(); ctx.beginPath(); poly(eL.concat(eR.slice().reverse()), false); ctx.clip();   // the shirt's shade under the jacket
+      ctx.lineWidth = 0.014 * H; ctx.strokeStyle = _fsh(under, 0.1);
+      for (const e of [eL, eR]) line(e);
+      ctx.restore();
+      /* the shirt's round neck */
+      ctx.save(); ctx.beginPath(); poly(eL.concat(eR.slice().reverse()), false); ctx.clip();      // the shirt's neckband shows only in the opening
+      ctx.beginPath(); _ell(ctx, nX, shY - 0.004 * H, nR + 0.004 * H, 0.022 * H); ctx.fillStyle = _fsh(under, 0.08); ctx.fill(); ctx.restore();
+      ctx.beginPath(); _ell(ctx, nX, shY - 0.006 * H, nR, 0.019 * H); neckUp(shY - 0.006 * H); ctx.fillStyle = neckC; ctx.fill();
+      /* the lapels: folded back from the edge, from the collar down to where the jacket would button */
+      for (const sg of [-1, 1]) {
+        const lp = [ring(sg * 1.05), ring(sg * 1.45, nR * 1.25, shY - 0.012 * H), S(shY + 0.025 * H, sg * 0.66), S(shY + 0.05 * H, sg * 0.52),
+          S(shY + 0.062 * H, sg * 0.6), S(shY + 0.155 * H, sg * 0.087), S(shY + 0.13 * H, sg * 0.13), S(shY + 0.06 * H, sg * 0.3)];
+        const facing = Math.cos(sg * 0.4 + yb) ;
+        if (facing < 0.25) continue;                                 // a lapel turned edge-on would crumple: the front edge alone shows
+        ctx.beginPath(); poly(lp, false); ctx.fillStyle = sg * s > 0.25 ? _fsh(col, 0.08) : _flt(col, 0.07); ctx.fill();
+        ctx.strokeStyle = _fsh(col, 0.32); ctx.lineWidth = 0.0035 * H; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(lp[1][0], lp[1][1]); for (let k = 2; k <= 5; k++) ctx.lineTo(lp[k][0], lp[k][1]); ctx.stroke();
+        /* the front edge below the lapel */
+        line([S(shY + 0.155 * H, sg * 0.087), S(yBt, sg * 0.004), S(yHem - 0.025 * H, sg * 0.17), S(yHem + 0.02 * H, sg * 0.3)]);
+        /* a pocket flap low on each front, a breast pocket on the left */
+        const pk = along(rig.hipY - 0.012 * H, rig.hipY - 0.008 * H, sg * 0.42, sg * 0.88, 6).filter((p) => p[2] > 0);
+        if (pk.length > 2) { ctx.lineWidth = 0.004 * H; line(pk); }
+        if (sg > 0) { const bp = along(shY + 0.085 * H, shY + 0.083 * H, 0.42, 0.72, 5).filter((p) => p[2] > 0); if (bp.length > 2) { ctx.lineWidth = 0.0035 * H; line(bp); } }
+      }
+      /* a button where it would close, on the near front */
+      { const b = S(yBt, 0); if (b[2] > 0) { ctx.beginPath(); _ell(ctx, b[0], b[1], 0.0062 * H, 0.0062 * H); ctx.fillStyle = _fsh(col, 0.35); ctx.fill(); } }
+    } else if (tp === 'hoodie') {
+      /* the kangaroo pocket: a panel across the front, open at its slanted sides */
+      const yT = rig.hipY - 0.055 * H, yB = yHem - 0.02 * H;
+      const pk = [S(yT, -0.5), ...along(yT - 0.003 * H, yT - 0.003 * H, -0.3, 0.3, 4), S(yT, 0.5), S(yT + 0.05 * H, 0.74), S(yB, 0.8), ...along(yB + 0.004 * H, yB + 0.004 * H, 0.4, -0.4, 4), S(yB, -0.8), S(yT + 0.05 * H, -0.74)];
+      ctx.beginPath(); poly(pk, false); ctx.fillStyle = _fsh(col, 0.05); ctx.fill();
+      ctx.strokeStyle = _fsh(col, 0.2); ctx.lineWidth = 0.004 * H; ctx.lineCap = 'round';
+      line([S(yT + 0.05 * H, -0.74), S(yT, -0.5), ...along(yT - 0.003 * H, yT - 0.003 * H, -0.3, 0.3, 4), S(yT, 0.5), S(yT + 0.05 * H, 0.74)].filter((p) => p[2] > -0.01));
+      hemBand(0.02 * H, _fsh(col, 0.12));
+      /* the hood's front edge: two folds crossing low at the throat, round the neck */
+      /* (rings round the neck, the front dipping lower than the back, so a turn keeps them on the neck) */
+      const ringN = (r, y0, ryF, ryB, n = 24) => { const p = []; for (let i = 0; i < n; i++) { const th = (i / n) * _TAU, k = Math.cos(th + yb);
+        p.push([nX + r * Math.sin(th + yb), y0 + (k > 0 ? ryF : ryB) * k]); } return p; };
+      _cel(ctx, () => _splCCW(ctx, ringN(nR * 1.55, shY - 0.012 * H, 0.05 * H, 0.03 * H)), _fsh(col, 0.04), st.L(0.004), _fsh(col, 0.16));
+      ctx.beginPath(); _splCCW(ctx, ringN(nR, shY - 0.012 * H, 0.03 * H, 0.012 * H)); neckUp(shY - 0.012 * H); ctx.fillStyle = neckC; ctx.fill();
+      /* drawstrings from the hood's edge, each ending in a tip */
+      ctx.strokeStyle = top.string || _flt(col, 0.55); ctx.lineWidth = 0.0045 * H; ctx.lineCap = 'round';
+      for (const sg of [-1, 1]) {
+        const a = S(shY + 0.032 * H, sg * 0.2), b = S(shY + 0.075 * H, sg * 0.22), e = S(shY + 0.115 * H, sg * 0.23);
+        if (a[2] <= 0 || e[2] <= 0) continue;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0], b[1], e[0], e[1]); ctx.stroke();
+        ctx.beginPath(); _cap(ctx, e[0], e[1], e[0] + (e[0] - b[0]) * 0.12, e[1] + 0.014 * H, 0.0042 * H, 0.0042 * H); ctx.fillStyle = _fsh(top.string || _flt(col, 0.55), 0.25); ctx.fill();
+      }
+    } else if (tp === 'sweater' || tp === 'tee') {
+      ctx.beginPath(); _ell(ctx, nX, shY - 0.004 * H, nR + 0.012 * H, 0.024 * H); ctx.fillStyle = _fsh(col, 0.14); ctx.fill();
       ctx.beginPath(); _ell(ctx, nX, shY - 0.009 * H, nR, 0.018 * H); neckUp(shY - 0.009 * H); ctx.fillStyle = neckC; ctx.fill();
-      if (top.type === 'sweater') { ctx.fillStyle = _fsh(col, 0.14); ctx.fillRect(cx - 0.3 * H, rig.hipY + 0.028 * H, 0.6 * H, 0.022 * H); }
+      if (tp === 'sweater') hemBand(0.022 * H, _fsh(col, 0.12));
       if (top.tuck) { ctx.fillStyle = (out.bottom || {}).color || '#333'; ctx.fillRect(cx - 0.3 * H, rig.hipY + 0.02 * H, 0.6 * H, 0.08 * H); }
-    } else if (top.type === 'shirt') {
-      const nw = 0.03 * H * (0.45 + 0.55 * fw);
-      ctx.beginPath(); ctx.moveTo(mid - nw, shY - 0.012 * H); ctx.lineTo(mid + nw, shY - 0.012 * H); ctx.lineTo(mid, shY + 0.04 * H); ctx.closePath(); ctx.fillStyle = _fsh(skin, 0.1); ctx.fill();
-      for (const sg of [-1, 1]) { if (fw < 0.35 && sg * s < 0) continue;     // the collar's points
-        ctx.beginPath(); ctx.moveTo(mid + sg * nw * 1.25, shY - 0.016 * H); ctx.lineTo(mid + sg * nw * 0.2, shY + 0.03 * H); ctx.lineTo(mid + sg * nw * 1.5, shY + 0.022 * H); ctx.closePath(); ctx.fillStyle = _flt(col, 0.12); ctx.fill(); }
-      ctx.strokeStyle = _fsh(col, 0.22); ctx.lineWidth = 0.004 * H; ctx.beginPath(); ctx.moveTo(mid, shY + 0.04 * H); ctx.lineTo(mid + s * 0.005 * H, rig.hipY + 0.05 * H); ctx.stroke();
-      ctx.fillStyle = _flt(col, 0.4); for (let k = 0; k < 4; k++) { ctx.beginPath(); _ell(ctx, mid + 0.006 * H, shY + (0.07 + k * 0.065) * H, 0.004 * H, 0.004 * H); ctx.fill(); }
+    } else if (tp === 'shirt') {
+      /* an open collar: a V of skin at the throat, two collar points lying on the chest, the placket and its buttons */
+      const yV = shY + 0.05 * H;
+      const vk = Math.max(0.25, Math.abs(rig.c));                    // side on, the V narrows to a sliver at the front
+      const v = [ring(-1.2 * vk), ring(-0.6 * vk, nR, shY - 0.004 * H), S(yV, 0), ring(0.6 * vk, nR, shY - 0.004 * H), ring(1.2 * vk), [nX + NG.nw, NG.top], [nX - NG.nw, NG.top]];
+      ctx.beginPath(); poly(v, false); ctx.fillStyle = neckC; ctx.fill();
+      ctx.strokeStyle = _fsh(col, 0.24); ctx.lineWidth = 0.004 * H; ctx.lineCap = 'round';
+      const pl = along(yV, yHem + 0.005 * H, 0, 0, 8); line(pl);
+      ctx.fillStyle = _flt(col, 0.35);
+      for (let k = 0; k < 4; k++) { const b = S(yV + (0.03 + k * 0.06) * H, 0.035); if (b[2] > 0.002 * H) { ctx.beginPath(); _ell(ctx, b[0], b[1], 0.0045 * H, 0.0045 * H); ctx.fill(); } }
+      for (const sg of [-1, 1]) {
+        if (Math.cos(sg * 0.5 + yb) < 0.35) continue;
+        const cp = [ring(sg * 1.5, nR * 1.08, shY - 0.016 * H), ring(sg * 0.62, nR, shY - 0.006 * H), S(shY + 0.052 * H, sg * 0.34), S(shY + 0.016 * H, sg * 0.64)];
+        _cel(ctx, () => poly(cp, false), _flt(col, 0.1), st.L(0.003), _fsh(col, 0.12));
+      }
     }
     ctx.restore();
   }
@@ -429,7 +511,7 @@ class ToonFigure {
       const y = -0.5 + i / 40;
       for (let j = 0; j < 28; j++) {
         const a = (j / 28) * _TAU; if (!capF(a, y)) continue;
-        const p = this._az(a, y, 1 + th);
+        const p = this._az(a, y, 1 + this._thAt(y));
         p[1] -= vol * Math.max(0, -y - 0.05) * 2 + th * Math.max(0, -y) * 0.8;
         hairPts.push(P(p));
       }
@@ -441,6 +523,7 @@ class ToonFigure {
     const L = [-0.022, -0.016];
     if (pass === 'back') {
       ctx.beginPath(); hullPath(); ctx.fillStyle = _fsh(hairC, 0.22); ctx.fill();
+      this._locks(ctx, P, hairC, yaw, 'back');
       if (hd.tail) this._tail(ctx, P, hairC, yaw);
       ctx.restore(); return;
     }
@@ -536,36 +619,51 @@ class ToonFigure {
       }
     }
     /* the hair over the head: the hull's part above the visible hairline, with its shadow on the forehead */
-    const chain = [];
+    const chain = [], chainCap = [];                              // chainCap: the same hairline kept above the cheek all the way to the edge
     const a0 = -Math.PI / 2 - yaw, a1 = Math.PI / 2 - yaw;
     for (let i = 0; i <= 64; i++) {
       const a = a0 + (a1 - a0) * i / 64;
       let aa = ((a + Math.PI) % _TAU + _TAU) % _TAU - Math.PI;
       let y = this._hairline(aa);
       if (Math.sign(aa) === Math.sign(yaw) && y > 0) y = lerp(y, Math.min(y, 0.02), clamp((Math.abs(yaw) - 0.15) / 0.35));   // the rest falls behind the face
+      if (y > -0.1) {                                              // hair turned toward us frames the face, never covers it: over the face the
+        const f = Math.abs(aa + yaw), cap = -0.1 + 0.16 * Math.pow(Math.min(1, f / 1.15), 2);   // hairline curves down gently toward the side,
+        const u = clamp((f - 1.28) / 0.29), sm = u * u * (3 - 2 * u);                          // then falls smoothly behind the cheek near the edge
+        const wF = clamp((1.75 - Math.abs(aa)) / 0.3);              // only the face's side of the ear: behind it the hair keeps its line down to the nape
+        const yc = lerp(y, Math.min(y, cap), wF);
+        chainCap.push(P(yc < 0.5 ? this._az(aa, yc, 1.0) : [Math.sin(aa) * 0.46, yc, -0.04 + Math.cos(aa) * 0.38]));
+        y = lerp(y, lerp(Math.min(y, cap), y, sm), wF);
+      } else chainCap.push(P(y < 0.5 ? this._az(aa, y, 1.0) : [Math.sin(aa) * 0.46, y, -0.04 + Math.cos(aa) * 0.38]));
       const p = y < 0.5 ? this._az(aa, y, 1.0) : [Math.sin(aa) * 0.46, y, -0.04 + Math.cos(aa) * 0.38];
       chain.push(P(p));
     }
-    for (let r = 0; r < 6; r++) for (let i = 1; i < chain.length - 1; i++) {   // even out the hairline's curve
-      const a = chain[i - 1], b = chain[i + 1]; chain[i] = [(a[0] + 2 * chain[i][0] + b[0]) / 4, (a[1] + 2 * chain[i][1] + b[1]) / 4, chain[i][2]]; }
-    if (hd.fringe) {                                              // a straight fringe: the hairline across the brow is a level line
-      for (const p of chain) if (Math.abs(p[0]) < F.Wc * 0.95 && p[1] < 0.02) p[1] = Math.min(p[1], F.browY - 0.075);
+    for (const ch of [chain, chainCap]) {
+      for (let r = 0; r < 16; r++) for (let i = 1; i < ch.length - 1; i++) {   // even out the hairline's curve, rounding the corner where it turns down the cheek
+        const a = ch[i - 1], b = ch[i + 1]; ch[i] = [(a[0] + 2 * ch[i][0] + b[0]) / 4, (a[1] + 2 * ch[i][1] + b[1]) / 4, ch[i][2]]; }
+      if (hd.fringe) {                                            // a straight fringe: the hairline across the brow is a level line
+        for (const p of ch) if (Math.abs(p[0]) < F.Wc * 0.95 && p[1] < 0.02) p[1] = Math.min(p[1], F.browY - 0.075);
+      }
     }
-    const region = () => {
-      ctx.moveTo(chain[0][0], chain[0][1]);
-      _spl(ctx, chain.map((p) => [p[0], p[1]]), false, false);
-      const last = chain[chain.length - 1];
-      ctx.lineTo(last[0] + (last[0] > chain[0][0] ? 0.3 : -0.3), last[1]); ctx.lineTo(last[0] + (last[0] > chain[0][0] ? 0.3 : -0.3), -3);
-      ctx.lineTo(chain[0][0] + (last[0] > chain[0][0] ? -0.3 : 0.3), -3); ctx.lineTo(chain[0][0] + (last[0] > chain[0][0] ? -0.3 : 0.3), chain[0][1]);
+    const regionOf = (ch) => () => {
+      ctx.moveTo(ch[0][0], ch[0][1]);
+      _spl(ctx, ch.map((p) => [p[0], p[1]]), false, false);
+      const last = ch[ch.length - 1], o = last[0] > ch[0][0] ? 0.3 : -0.3;
+      ctx.lineTo(last[0] + o, last[1]); ctx.lineTo(last[0] + o, -3);
+      ctx.lineTo(ch[0][0] - o, -3); ctx.lineTo(ch[0][0] - o, ch[0][1]);
       ctx.closePath();
     };
-    ctx.save(); ctx.beginPath(); facePath(); ctx.clip();
+    const region = regionOf(chain), regionCap = regionOf(chainCap);
+    /* long hair and bobs: over the face the hair reaches only the capped hairline; below it the hair hangs beside
+       the face, behind the cheek's outline, so the cheek keeps its curve and the two meet at the face's edge */
+    const band = () => { if (earHid) { ctx.beginPath(); regionCap(); ctx.clip(); } };
+    const besideFace = () => { ctx.beginPath(); ctx.rect(-5, -5, 10, 10); facePath(); ctx.clip('evenodd'); };
+    ctx.save(); ctx.beginPath(); facePath(); ctx.clip(); band();
     ctx.translate(0.004, 0.014); ctx.beginPath(); region(); ctx.globalAlpha = 0.25; ctx.fillStyle = _fsh(skin, 0.3); ctx.fill();
     ctx.restore();
     ctx.save(); ctx.beginPath(); hullPath(); ctx.clip();
-    _cel(ctx, region, hairC, [-0.01, -0.01], _fsh(hairC, 0.16));
+    for (const cut of (earHid ? [band, besideFace] : [band])) { ctx.save(); cut(); _cel(ctx, region, hairC, [-0.01, -0.01], _fsh(hairC, 0.16)); ctx.restore(); }
     /* a band of light across the crown and a couple of strands */
-    ctx.beginPath(); region(); ctx.clip();
+    band(); ctx.beginPath(); region(); ctx.clip();
     const top = P([0, -0.5 - th - vol * 0.9, 0.05]);
     ctx.strokeStyle = _flt(hairC, 0.22); ctx.globalAlpha = 0.55; ctx.lineWidth = 0.05; ctx.lineCap = 'round';
     ctx.lineWidth = 0.035; ctx.beginPath(); ctx.arc(top[0] - 0.06, top[1] + 0.48, 0.38, -Math.PI * 0.74, -Math.PI * 0.6); ctx.stroke();
@@ -586,8 +684,74 @@ class ToonFigure {
       for (let i = 0; i < topH.length; i += 6) bumps.push([topH[i][0] * 0.94, topH[i][1] * 0.94 + 0.01, 0.065]);
       _cel(ctx, () => { for (const b of bumps) _ell(ctx, b[0], b[1], b[2], b[2]); }, hairC, [-0.008, -0.008], _fsh(hairC, 0.16));
     }
+    this._locks(ctx, P, hairC, yaw, 'front', () => { ctx.beginPath(); ctx.rect(-5, -5, 10, 10); facePath(); ctx.clip('evenodd'); },
+      () => { ctx.translate(0, 0.03); ctx.beginPath(); (earHid ? regionCap : region)(); ctx.translate(0, -0.03); ctx.clip(); },
+      () => { ctx.beginPath(); hullPath(); ctx.clip(); });
     if (sp.glasses) this._glasses(ctx, P, vis, yaw);
     ctx.restore();
+  }
+
+  /* ---------- locks: tapered clumps of hair lying on the hair's shell, so a fringe, a sweep or the ends of long
+     hair break the outline into points instead of one smooth helmet ---------- */
+  _thAt(y) { const hd = this.hair; return hd.th * lerp(hd.sideK ?? 1, 1, clamp((-y - 0.08) / 0.27)); }   // short back and sides: thin low on the head, full on top
+  _hairPt(a, y, k = 1) {                                          // a point on the hair's outer shell, head units
+    const hd = this.hair, th = hd.th, vol = hd.vol;
+    const sk = (yy) => { const p = this._az(a, Math.min(yy, 0.45), k * (1 + this._thAt(yy))); p[1] = yy - vol * Math.max(0, -yy - 0.05) * 2 - th * Math.max(0, -yy) * 0.8; return p; };
+    if (y <= 0.3 || !hd.hang) return sk(y);
+    const hg = hd.hang; let i = 0; while (i < hg.length - 2 && hg[i + 1][0] < y) i++;
+    const A = hg[i], B = hg[Math.min(i + 1, hg.length - 1)], v = clamp((y - A[0]) / Math.max(1e-4, B[0] - A[0]));
+    const hw = lerp(A[1], B[1], v) * k, hdp = lerp(A[2], B[2], v) * k;
+    const q = [Math.sin(a) * hw, y, -0.04 + Math.cos(a) * hdp];
+    return y < 0.45 ? sk(y).map((c, j) => lerp(c, q[j], (y - 0.3) / 0.15)) : q;
+  }
+  _locks(ctx, P, hairC, yaw, pass, faceClip, hairClip, hullClip) {
+    const hd = this.hair; if (!hd.locks) return;
+    const all = [];
+    for (const L of hd.locks) { all.push(L); if (L.sym) all.push(Object.assign({}, L, { p: L.p.map(([a, y]) => [-a, y]), sym: false })); }
+    const rotZ = (v) => _rot(v, yaw, 0)[2];
+    for (const L of all) {
+      if (L.maxYaw != null && Math.abs(yaw) > L.maxYaw) continue;
+      const N = 14, pts = L.p, C = [], Wd = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, k = u * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(k)), v = k - j;
+        const p0 = pts[Math.max(0, j - 1)], p1 = pts[j], p2 = pts[j + 1], p3 = pts[Math.min(pts.length - 1, j + 2)];
+        const cr = (q) => 0.5 * (2 * p1[q] + (-p0[q] + p2[q]) * v + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * v * v + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * v * v * v);
+        let a = cr(0); const y = cr(1), lift = (L.lift || 0) * Math.sin(Math.PI * Math.min(1, u * 1.3));
+        if (y > -0.04) { const fa = a + yaw, need = L.clear || 1.08; if (Math.abs(fa) < need) a = lerp(a, (Math.sign(fa) || 1) * need - yaw, clamp((y + 0.04) / 0.12)); }   // off the face, as the hairline
+        C.push(this._hairPt(a, y, (1 + lift + (L.out || 0)) * (u < 0.2 ? lerp(0.95, 1, u / 0.2) : 1)));
+        const tip = L.tip == null ? 1 : L.tip;                     // 1: a sharp point, 0: a blunt end
+        Wd.push(L.w * Math.pow(Math.max(0, 1 - u * tip), 0.75) * (u < 0.2 ? 0.45 + u * 2.75 : 1));
+      }
+      const mid = C[N >> 1], nrm = [mid[0], 0, mid[2] - this._zc(Math.min(0.45, mid[1]))], nz = rotZ(nrm) / (Math.hypot(nrm[0], nrm[2]) || 1);
+      const isBack = L.back || nz < -0.1;
+      if ((pass === 'back') !== isBack) continue;
+      const lft = [], rgt = [];
+      for (let i = 0; i <= N; i++) {
+        const a = C[Math.max(0, i - 1)], b = C[Math.min(N, i + 1)], t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        const n = [C[i][0], 0, C[i][2] - this._zc(Math.min(0.45, C[i][1]))];
+        let sd = [t[1] * n[2] - t[2] * n[1], t[2] * n[0] - t[0] * n[2], t[0] * n[1] - t[1] * n[0]];
+        const sl = Math.hypot(sd[0], sd[1], sd[2]) || 1; sd = sd.map((x) => x / sl * Wd[i] / 2);
+        lft.push(P([C[i][0] + sd[0], C[i][1] + sd[1], C[i][2] + sd[2]])); rgt.push(P([C[i][0] - sd[0], C[i][1] - sd[1], C[i][2] - sd[2]]));
+      }
+      const outline = lft.concat(rgt.reverse()).map((p) => [p[0], p[1]]);
+      const behindFace = faceClip && L.p.some((q) => q[1] > 0.05) && Math.sign(L.p[L.p.length - 1][0]) === Math.sign(yaw) && Math.abs(yaw) > 0.15;
+      if (behindFace && Math.abs(yaw) > (L.clear ? 0.2 : 0.35)) continue;   // the back mass covers it; clipped, it leaves notches along the jaw
+      const base = pass === 'back' ? _fsh(hairC, 0.22) : (L.shade ? _fsh(hairC, L.shade) : hairC);
+      /* a long lock that frames the face crosses it only above the eyes; below, it hangs behind the cheek */
+      const frame = L.clear && pass === 'front' && hairClip && !behindFace;
+      for (let k = 0; k < (frame ? 2 : 1); k++) {
+        ctx.save();
+        if (behindFace || k === 1) { faceClip(); if (k === 1) hullClip(); }   // below the hairline: beside the face, inside the hair's outline
+        else if (frame) hairClip();                                    // over the face only as far down as the hairline
+        _cel(ctx, () => _splCCW(ctx, outline), base, [-0.006, -0.007], _fsh(base, 0.2));
+        if (L.shine && pass === 'front' && k === 0) {                // a streak of light along the lock
+          const cs = C.slice(Math.round(N * 0.18), Math.round(N * 0.5)).map((q) => P(q));
+          ctx.strokeStyle = _flt(hairC, 0.16); ctx.lineCap = 'round'; ctx.lineWidth = L.w * 0.09; ctx.globalAlpha = 0.45;
+          ctx.beginPath(); _spl(ctx, cs.map((q) => [q[0] - 0.006, q[1] - 0.004]), false); ctx.stroke(); ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+    }
   }
 
   _tail(ctx, P, hairC, yaw) {

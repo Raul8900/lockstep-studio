@@ -358,6 +358,29 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     shoe is a shade darker, and a walk keeps the feet under the hips.
   - **Staging:** a gesture stays clear of the person beside it, at chest or waist height; check
     every still where two people stand close for a hand landing on the other.
-- **Still weak** after five toon rounds (a fresh reviewer scores most stills 3 of 5): hands at
-  close range, a soft jaw, arm joins at the shoulder and elbow, and the far arm in a profile. Keep
-  hands small in the frame and avoid full profiles until these pass.
+  - **Clothes sit on a turning body:** model the torso as stacked ellipses (half depth about 0.56
+    of the half width, a small chest bump) and place every feature (placket, lapels, buttons,
+    pockets, drawstrings, kangaroo pocket) on that surface by angle, so it slides with the turn
+    instead of sitting at a fixed offset from the middle. A point turned out of sight sticks to
+    the outline. Necklines, collars and hood rims are rings round the neck base, so a turn only
+    changes which part faces the camera. Garments have ease: the waist eases toward a straight
+    fall (most for hoodies and jackets, least for tees), the hem corner is soft, and a rib or hem
+    band follows the hem's curve. A jacket is buttoned once, with a short cutaway below the button;
+    a lapel turned nearly edge-on is dropped, because squashed it reads as a crumpled stub.
+  - **Hair as locks:** give the hair tapered locks laid on the hair shell (roots tucked in, tips
+    pointed or blunt), a subtle light streak on a few, and keep the hull itself plain. Lock tips
+    below the brows are pushed off the face; long locks that frame the face cross it only above
+    the hairline and below it hang beside the face, inside the hair's outline. Short sides can be
+    thinner than the top, and a swept fringe reads best with two or three broad locks, not many
+    thin spikes.
+  - **Long hair and bobs meet the cheek at its outline:** over the face the hairline curves gently
+    down toward the side and stays above the cheek all the way to the face's edge; below it the
+    hair is drawn only outside the face's outline. Behind the ear the hairline keeps its own line
+    down to the nape, so a turned head never shows a bare skull. Cutting the hair with a straight
+    level line, or letting the hairline drop over the face near the edge, leaves steps, notches and
+    a face sliced like a mask.
+- **Still weak** after six toon rounds (a fresh reviewer scores most stills 3 of 5): hands at
+  close range, a soft jaw, arm joins at the shoulder and elbow, and the far arm in a profile; a
+  jacket in full profile (no lapel shape left), small notches where a fringe meets the side hair,
+  and outline strokes showing inside the hair in close-ups. Keep hands small in the frame and
+  avoid full profiles and very close head shots until these pass.

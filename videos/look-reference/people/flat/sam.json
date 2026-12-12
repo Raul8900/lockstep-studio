@@ -1,5 +1,5 @@
 {
- "about": "Sam: a man about thirty, short dark hair swept up at the front, a navy bomber jacket over a white tee, khaki chinos, white sneakers",
+ "about": "Sam: a man about thirty, short dark hair swept up at the front, a navy blazer over a white tee, khaki chinos, white sneakers",
  "design": "toon",
  "build": "m",
  "height": 1.8,
@@ -7,7 +7,7 @@
  "lips": "#c97a6c",
  "eyes": { "iris": "#8a5a36" },
  "brows": { "color": "#2c1f1a" },
- "hair": { "style": "swept", "color": "#2f2420" },
+ "hair": { "style": "swept", "color": "#3a2a23" },
  "expression": { "smile": 0.45 },
  "outfit": {
   "top": { "type": "jacket", "color": "#34568c", "under": "#f4f0e8" },
