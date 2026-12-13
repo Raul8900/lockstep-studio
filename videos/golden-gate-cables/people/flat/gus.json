@@ -1,19 +1,55 @@
 {
  "about": "Gus: an ironworker in his late twenties, 1936 crew: sandy swept hair, a khaki work shirt, dark brown trousers, dark boots",
  "design": "toon",
- "body3d": { "model": "vroid-man-shirt.vrm", "about": "an artist-rigged body under his toon head (assets/bodies): a shirt and trousers, in his work colours" },
+ "body3d": {
+  "model": "vroid-man-shirt.vrm",
+  "about": "an artist-rigged body under his toon head (assets/bodies): a shirt and trousers, in his work colours"
+ },
  "build": "m",
  "height": 1.8,
  "skin": "#f3d0b5",
  "lips": "#c47567",
- "eyes": { "iris": "#5f7a8a" },
- "brows": { "color": "#7a5a34" },
- "hair": { "style": "swept", "color": "#9a7444" },
- "expression": { "smile": 0.45 },
- "outfit": {
-  "top": { "type": "shirt", "color": "#a58d5f" },
-  "bottom": { "type": "trousers", "color": "#3e3128" },
-  "shoes": { "color": "#2e241c", "sole": "#1a1410" }
+ "eyes": {
+  "iris": "#5f7a8a"
  },
- "pose": { "shift": 0.008, "tilt": 2, "legs": { "l": { "x": -0.04 }, "r": { "x": 0.05 } } }
+ "brows": {
+  "color": "#7a5a34"
+ },
+ "hair": {
+  "style": "swept",
+  "color": "#9a7444"
+ },
+ "expression": {
+  "smile": 0.45
+ },
+ "outfit": {
+  "top": {
+   "type": "shirt",
+   "color": "#a58d5f"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3e3128"
+  },
+  "shoes": {
+   "color": "#2e241c",
+   "sole": "#1a1410"
+  }
+ },
+ "pose": {
+  "shift": 0.008,
+  "tilt": 2,
+  "legs": {
+   "l": {
+    "x": -0.04
+   },
+   "r": {
+    "x": 0.05
+   }
+  }
+ },
+ "hat": {
+  "style": "hard",
+  "color": "#86673f"
+ }
 }

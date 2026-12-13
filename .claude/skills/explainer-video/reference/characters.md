@@ -434,7 +434,7 @@ their period on the one style: toon heads on rigged bodies. All are set in `peop
   The colour defaults to the hair's, a shade darker. One mass in the beard's colour, grown out from
   the skin below a cheek line that meets the hair as a sideburn; the length hangs under the chin.
 - **Hats** (`"hat": { "style", "color", "bandColor" }`, toon.js TOON_HAT): `top` (top hat),
-  `bowler`, `fedora`, `boater`, `cap` (a flat cap). The hat hides the hair and skull above its brim;
+  `bowler`, `fedora`, `boater`, `cap` (a flat cap), `hard` (a 1930s domed hard hat with a narrow brim, worn on building sites from 1933). The hat hides the hair and skull above its brim;
   `y`, `tilt`, `brim` and the crown table tune one.
 - **Period clothes** (`outfit.coat`, `outfit.vest`, `outfit.dress`, `outfit.neck`; garments.js):
   - `coat`: `{ "type": "frock" | "suit", "color", "lapel", "buttons", "length", "vest" }`. A frock
