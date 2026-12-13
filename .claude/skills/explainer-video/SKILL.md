@@ -46,8 +46,9 @@ frame by frame (reference/story.md, reference/shots.md):
 - **People as real characters.** Whoever the story is about, and whoever a scene would really
   hold, is on screen as a character who acts out their lines: anatomy, period and identity detail
   from reference images, a face that reads at phone size, motion with weight, lit and grounded like
-  the rest of the world, with supporting figures and crowds where the scene had them. Built in code, or a licensed
-  rigged glTF where one fits. A real person's portrait, their object, a silhouette or their hands
+  the rest of the world, with supporting figures and crowds where the scene had them. By default toon
+  people (a toon head drawn in code on an artist-rigged body, style.json `"characters": "flat"`); 3D people
+  built in code (`"characters": "3d"`), or a licensed rigged glTF, where one fits better. A real person's portrait, their object, a silhouette or their hands
   come in alongside the character, never instead of it (reference/characters.md).
 - **Real pictures only as evidence.** A photograph or clip of the real person, place, event or
   document comes in when the real thing is the point — at most about one shot in three.

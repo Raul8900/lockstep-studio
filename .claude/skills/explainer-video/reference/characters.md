@@ -24,7 +24,7 @@ they do, they are built.
 
 Pick per video, from what the story needs and what exists. All three are allowed; none is a fallback.
 
-1. **Built in code** (the default): the engine's person builder for anyone seen up close, or a jointed figure in the video's `components.js` for crowds (both below). Full
+1. **Built in code in 3D** (`"characters": "3d"` in style.json): the engine's person builder for anyone seen up close, or a jointed figure in the video's `components.js` for crowds (both below). Full
    control over the person's look, period clothing and every pose, so it can be modelled from their
    portrait and act exactly what the line says.
 2. **A licensed rigged glTF**: a rigged, textured model with its own skeleton and clips, CC0 or
@@ -34,12 +34,13 @@ Pick per video, from what the story needs and what exists. All three are allowed
    itself is the point (a gymnast's turn, a sprint, a fall). Its clothes and face must fit the story;
    a modern mannequin in an 1854 scene does not. Never an AI-generated figure, never a model ripped
    from a game or bought from a store.
-3. **Flat 2D, drawn in code** (`engine/anim/js/flat.js`, style.json `"characters": "flat"`): the
-   way explainer channels draw people (simple shapes, flat colour, one shade tone, no outlines),
-   stood in the lit 3D set as cut-outs. Faces never go uncanny and they still talk, blink and
-   smile. See "Flat 2D characters" below. A toon figure stands on a rigged body by default
-   (`"body3d"`): the toon head drawn on an artist-made, rigged 3D body shaded flat in its colours, so
-   arms, hands and grips come from a real skeleton. See "Rigged bodies under toon heads" below.
+3. **Toon people** (the default since Dec 2026, style.json `"characters": "flat"`; `engine/anim/js/
+   flat.js`, `toon.js`, `rigbody.js`): the way explainer channels draw people (simple shapes, flat
+   colour, one shade tone), a toon head drawn in code on an artist-made, rigged 3D body shaded flat
+   in its colours, stood in the lit 3D set. Faces never go uncanny and they still talk, blink and
+   smile; arms, hands and grips come from a real skeleton. Every toon person stands on a rigged
+   body: the code-drawn bodies were removed (Rahul: "remove the old bodies, make these ones the
+   default"). See "Toon people" and "Rigged bodies under toon heads" below.
 
 The real portrait, their object, a silhouette and a close-up of hands are **additions alongside the
 character**, for the shots where they say more (the portrait to prove who it was, the object in the
@@ -279,28 +280,33 @@ ground and not sliding between stills; size right against the props; the action'
 readable. These stills go to the reviewer like every other 3D still and are scored on the appeal
 checks plus C1 and C2 (qa.md, "Appeal").
 
-## Flat 2D characters (flat.js)
+## Toon people (flat.js, toon.js, rigbody.js)
 
 Tested Dec 2026 on look-reference's 14 character stills against the 3D people. Two fresh reviews
-found the flat faces clearly better (none uncanny; the 3D faces were), and the bodies weaker
-(stiffer turnarounds, hands and props). Use it where faces matter most; the 3D route stays.
+found the flat faces clearly better (none uncanny; the 3D faces were), and the drawn bodies weaker
+(stiffer turnarounds, hands and props). The drawn bodies were then replaced by artist-rigged bodies
+(below), and these toon people became the default; the 3D route stays as an opt-in.
 
-- **Switch:** `"characters": "flat"` in style.json (default `"3d"`). A scene keeps both paths: with
-  flat it skips building the 3D person and props, calls `view3d` as usual, then
-  `flatStage(ctx, view, people, { lookY })` on top. Try it without editing style.json:
-  `render.js <video> still --style other.json 12.5s`.
-- **A person is data:** `people/flat/<name>.json` (build, height, skin, eyes, brows, hair style
-  and colour, beard, outfit top/bottom/shoes, props). Hair and beards are named styles in flat.js
-  (FLAT_HAIR, FLAT_BEARD); a new style is a list of blobs and a hairline, not new code.
+- **Switch:** `"characters"` in style.json is `"flat"` by default (toon people); `"3d"` picks the
+  engine's 3D people. A scene that has people keeps both paths: with flat it skips building the 3D
+  person and props, calls `view3d` as usual, then `flatStage(ctx, view, people, { lookY })` on top.
+  Toon people need the 3D world (their bodies are 3D models), so they are always drawn over a
+  `view3d` frame. Try a look without editing style.json: `render.js <video> still --style
+  other.json 12.5s`.
+- **A person is data:** `people/flat/<name>.json` with `"design": "toon"` (build, height, skin,
+  eyes, brows, hair style and colour, outfit top/bottom/shoes, props, and the rigged body in
+  `body3d`). Hair is a named style in toon.js (TOON_HAIR); a new style is a hairline table and a
+  few numbers, not new code. The older blob design (`FlatFigure`, FLAT_HAIR, FLAT_BEARD) was
+  removed; any other `design` is an error.
 - **Placing:** each person is `{ fig, at: [x, z], face, look, pose, t, still }`. `face` is where the
   body faces and `look` where the head faces (world angles, radians, like rotation.y); the turn
   for the camera is worked out, and a head turned more than ~35 degrees past the body takes the
   body with it. Point heads at whoever is speaking.
 - **Poses are angles in degrees.** Arms are named by screen side ('l' is the figure's right arm):
   `a` out from straight down, `e` elbow bend (negative bends the forearm outward and up, for a
-  raised hat or an open talking hand out to the side), `hand` relax/open/point/fist/cup/hat/pocket.
-  On the toon figure `rest: 'belly'` (or `'chest'`) on an open hand places it on the body by IK;
-  an open hand bent past 60° with `front: true` rests on the belly by default.
+  raised hat or an open talking hand out to the side), `hand` open/point/cup (any other hand hangs
+  relaxed). `rest: 'belly'` (or `'chest'`) on an open hand places it on the body by IK; an open
+  hand bent past 60° with `front: true` rests on the belly by default.
 - **Talking:** `fig.say(words)` with the narration's word timings, or `flatSay(text, t0)` for a
   line of its own; the mouth follows the letters. Pick a still's time inside a word with an open
   vowel, not on an "o", which reads as shock.
@@ -318,6 +324,10 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     framed from the 3D model's body frames the wrong place for a flat figure; a close-up that holds
     a cup or a hand gesture backs off to take in the hand, and no shot cuts a slice of another
     person at its edge.
+- **What the drawn rounds taught.** The bullets from here to "Still weak" came from drawing
+  bodies and heads in code. The face and hair lessons apply as they are to the toon heads; the
+  body, arm, hand, clothes, stance and staging lessons are the bar a rigged body's pose is checked
+  against (and how to draw anything in 2D again), so keep them.
 - **Drawing lessons from nine review rounds** on the earlier blob figure (still general):
   - **Face outline:** one smooth hull round the head blobs (many points, several smoothing passes),
     never the blobs' own tangent edges, which show as corners on the jaw and cheek.
@@ -344,10 +354,11 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
     hip shift moves the hips clearly off the shoulders' line, and the hem and the tops of the legs
     tilt with the hips together (a level hem over tilted hips shows a thigh poking out); a woman's
     top eases in to a waist, a man's tapers a little, so neither is a straight box.
-- **The toon design** (`"design": "toon"` in a person's json, drawn by toon.js; same interface as
-  the blob figure): one smooth convex 3D head turned by yaw and pitch, with the features placed on
-  its surface, and tapered limbs with rounded joints. Five fresh reviews took it from no passing
-  still to 4 of 14 (the rest 3 of 5), past the blob cast; use it for new people. Its lessons:
+- **The toon design** (`"design": "toon"` in a person's json, its head drawn by toon.js): one
+  smooth convex 3D head turned by yaw and pitch, with the features placed on its surface (its
+  tapered drawn limbs are gone, replaced by rigged bodies). Five fresh reviews took it from no
+  passing still to 4 of 14 (the rest 3 of 5), past the blob cast; use it for new people. Its
+  lessons:
   - **Cast:** adults with a clear silhouette each (hair shape, build, one strong outfit colour),
     head about 0.23 of the height; light skin unless the story needs otherwise.
   - **Head turn:** the head cheats to the camera, at most a three-quarter view (about 0.8 rad of
@@ -478,7 +489,7 @@ found the flat faces clearly better (none uncanny; the 3D faces were), and the b
   blurred), and legs darkening toward the floor. A figure lit evenly all across is a sticker on
   the background. Reviewers differ on the rim: blurred wide it reads as a smear, thin and sharp as a
   plastic halo; keep it in between.
-- **Still weak** (on code-drawn toon bodies; a rigged body, below, replaces the body, arms and hands) after thirteen toon rounds (two fresh reviewers pass 0 of 14 stills, hands 4 of
+- **Still weak** (history: on the code-drawn toon bodies, now removed; the rigged body below replaced the body, arms and hands) after thirteen toon rounds (two fresh reviewers pass 0 of 14 stills, hands 4 of
   10, arms 3 of 10, stances 3 of 10): the cup grip (no longer called stripes, now a mitten or paw
   pressed on the cup's near side), a hand on the belly one reviewer still calls hovering in
   three-quarter, a bent arm's elbow showing as a round cap, the key, shade and
@@ -503,15 +514,15 @@ wrist or a forearm round a waist. Studios draw or model characters by hand and o
 code. Dec 2026: the same toon faces on artist-rigged VRM bodies scored hands 4, arms 4, stance 3,
 faces 4, appeal 4 against round 18's 2, 2, 2, 3, 2 with a fresh reviewer. So for toon people:
 
-- **Default since Dec 2026** (Rahul, on the rigged stills: "these are much better"): every
-  `"design": "toon"` person gets a rigged body. With no `body3d` in its json it takes
+- **The only toon body since Dec 2026** (Rahul, on the rigged stills: "these are much better",
+  then "remove the old bodies, make these ones the default"): every person gets a rigged body; the
+  code-drawn toon body was removed. With no `body3d` in its json a person takes
   `pixiv-woman.vrm` for `"build": "f"` and `vroid-man-shirt.vrm` otherwise; name one to choose:
-  `"body3d": { "model": "<file>.vrm" }` in `people/flat/<name>.json`. `"body3d": false` keeps the
-  code-drawn toon body (only to compare, or where no 3D world is loaded). Give each person in a
+  `"body3d": { "model": "<file>.vrm" }` in `people/flat/<name>.json`. Give each person in a
   shot a different body where the clothes should differ. The engine (`engine/anim/js/rigbody.js`) loads the body, hides its face and
   hair, shades it flat (two tones, a dark back-face outline) in the person's `skin` and `outfit`
   colours, scales it so its head joint sits at the toon chin, and draws the toon head's back, the
-  body, then the head's front. With `"body3d": false` the toon body is drawn as before.
+  body, then the head's front.
 - **Bodies:** in `assets/bodies/` with their source and licence (README there). Use only a body
   whose embedded licence allows commercial use and modification (CC0, or a VRM licence that says
   so); never one ripped from a game or bought. VRoid Studio exports and samples work as they are:

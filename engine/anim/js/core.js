@@ -57,7 +57,7 @@ const STYLE = {
     key: '#FFD23F', boxText: null, boxRadius: 14, gap: 0.2, pop: 0.05 },
   shape: { radius: 18, stroke: 2.5, panelAlpha: 0.85, strokeAlpha: 0.5, shadow: null, line: 'clean' },
   transition: { duration: 0.35, default: 'cut' },
-  characters: '3d',                                         // '3d' (engine/human people) or 'flat' (flat.js, drawn in 2D)
+  characters: 'flat',                                       // 'flat' (default: toon heads on rigged bodies, flat.js) or '3d' (engine/human people)
 };
 const _h2 = (n) => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, '0');
 function mixToHex(h1, h2, t) { const A = hexRGB(h1), B = hexRGB(h2); return '#' + _h2(lerp(A[0], B[0], t)) + _h2(lerp(A[1], B[1], t)) + _h2(lerp(A[2], B[2], t)); }

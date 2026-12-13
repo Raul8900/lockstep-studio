@@ -8,9 +8,9 @@
    round a cup. So the body comes from a model and only the pose comes from code; the face, which read well
    drawn, stays toon.js's.
 
-   How: people/flat/<name>.json gives "body3d": { "model": "pixiv-woman.vrm" } (a VRM 1.0 file in
-   assets/bodies/, see its README for the licences). flatPerson loads it (rigBodyLoad); flatStage draws the
-   figure with rigBodyDraw instead of the 2D body:
+   How: every person stands on one. people/flat/<name>.json may pick the model with "body3d": { "model":
+   "pixiv-woman.vrm" } (a VRM file in assets/bodies/, see its README for the licences; without it, a woman's or a
+   man's by build). flatPerson loads it (rigBodyLoad); flatStage draws the figure with rigBodyDraw:
      - the model is scaled so its head sits at the toon figure's chin height, stood at the person's spot in
        the world facing their way, and seen by the world's own camera, so it turns and foreshortens truly;
      - its face and hair are hidden; skin and clothes are shaded flat in the figure's own colours (two tones,

@@ -26,8 +26,8 @@
     arm: { r: { down: -0.7, out: 0.75, fwd: 0.3, elbow: 0.45, curl: 0.8, thumb: 0.8 },
            l: { down: 1, out: 0.3, fwd: 0.12, elbow: 0.25, curl: 0.3, palm: [0.3, -0.2, 1] } },
     leg: { l: { out: 0.02 }, r: { fwd: 0.05, out: 0.09, knee: 0.1, splay: 0.3 } } };
-  /* flat (style.json characters: 'flat'): the cast's presenter, Sam (people/flat/sam.json), drawn in 2D by
-     flat.js and stood in the same lit set as a cut-out, presenting the engraving on the board; the 3D figure
+  /* flat (style.json characters: 'flat'): the cast's presenter, Sam (people/flat/sam.json), a toon head on a rigged
+     body (flat.js), stood in the same lit set, presenting the engraving on the board; the 3D figure
      and hat are not built. Poses in flat.js's terms: the 'l' arm is his right, the 'r' arm points to the board */
   const FLAT = STYLE.characters === 'flat';
   const REST_F = { shift: 0.032, tilt: 7, arms: { l: { a: 2, e: 30 }, r: { a: 1, e: 10 } },

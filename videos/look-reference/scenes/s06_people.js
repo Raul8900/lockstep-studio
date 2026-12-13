@@ -30,9 +30,9 @@
       arm: { l: { down: 0.95, fwd: 0.1, out: 0.12, elbow: 0.7, curl: 0.55, palm: [-1, 0, -0.6] }, r: { elbow: 0.12, curl: 0.5, out: 0.08 } },
       leg: { l: { fwd: 0.05, out: 0.06, knee: 0.14, splay: 0.2 }, r: { out: 0.03 } } },
   ];
-  /* flat (style.json characters: 'flat'): three of the cast, Maya, Sam and Zoe, drawn in 2D by flat.js
+  /* flat (style.json characters: 'flat'): three of the cast, Maya, Sam and Zoe, toon heads on rigged bodies (flat.js)
      (people/flat/<name>.json), stood
-     in the same set as cut-outs. Heads turn to a world angle (look), so A and C watch B, who talks to A. In
+     in the same set. Heads turn to a world angle (look), so A and C watch B, who talks to A. In
      flat.js's terms the 'l' arm is the figure's right */
   const FLAT = STYLE.characters === 'flat';
   const LOOK = [0.95, -0.85, -1.0];
