@@ -1,0 +1,750 @@
+{
+ "total": 1846,
+ "dur": 61.532,
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "style": {
+  "name": "golden-gate-1936",
+  "mode": "dark",
+  "fonts": {
+   "disp": "Poppins",
+   "ui": "Inter",
+   "mono": "JetBrains Mono"
+  },
+  "grade": {
+   "contrast": 1.06,
+   "saturate": 1.02,
+   "brightness": 1,
+   "sepia": 0,
+   "tint": "#C9853B",
+   "tintAmount": 0.03
+  },
+  "post": {
+   "bloom": 0.14,
+   "vignette": 0.4,
+   "scrim": 0.3,
+   "scrimColor": "#000000",
+   "dither": 0.01
+  },
+  "palette": {
+   "bg": "#0B0D12",
+   "ink": "#F3F8FF",
+   "subject": "#E8EEF2",
+   "accent": "#FFC23D",
+   "data": "#8FD3FF",
+   "alert": "#FF5A3C",
+   "good": "#7CE0A0"
+  },
+  "captions": {
+   "size": 72,
+   "weight": 800,
+   "family": "Poppins",
+   "y": 1265,
+   "lineH": 80,
+   "maxW": 820,
+   "highlight": "color",
+   "case": "none",
+   "key": "#FFC23D"
+  },
+  "transition": {
+   "duration": 0.3,
+   "default": "cut"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "name": "THE LAST WIRE",
+   "t0": 0,
+   "t1": 8.198,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "problem",
+   "name": "TOO HEAVY TO LIFT",
+   "t0": 8.198,
+   "t1": 14.204,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "wire",
+   "name": "ONE WIRE",
+   "t0": 14.204,
+   "t1": 28.102,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "shoe",
+   "name": "THE SHOE",
+   "t0": 28.102,
+   "t1": 37.272,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "wheels",
+   "name": "TWO WHEELS",
+   "t0": 37.272,
+   "t1": 44.866,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "strands",
+   "name": "STRANDS TO CABLE",
+   "t0": 44.866,
+   "t1": 53.209,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "payoff",
+   "name": "AROUND THE EARTH",
+   "t0": 53.209,
+   "t1": 58.817,
+   "trans": {
+    "type": "cut"
+   }
+  },
+  {
+   "id": "loop",
+   "name": "FINISHED EARLY",
+   "t0": 58.817,
+   "t1": 61.532,
+   "trans": {
+    "type": "cut"
+   }
+  }
+ ],
+ "media": [],
+ "worlds": 5,
+ "sfx": [
+  {
+   "t": 0.05,
+   "type": "swell",
+   "gain": 0.35
+  },
+  {
+   "t": 4.173,
+   "type": "impact",
+   "gain": 0.55
+  },
+  {
+   "t": 5.948,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 10.823,
+   "type": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 11.825,
+   "type": "riser",
+   "gain": 0.45
+  },
+  {
+   "t": 14.954,
+   "type": "swell",
+   "gain": 0.35
+  },
+  {
+   "t": 16.636,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 18.636,
+   "type": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "t": 19.136,
+   "type": "thump",
+   "gain": 0.4
+  },
+  {
+   "t": 21.1,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 24.35,
+   "type": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 26.85,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 28.202,
+   "type": "slide",
+   "gain": 0.35
+  },
+  {
+   "t": 29.727,
+   "type": "zip",
+   "gain": 0.3
+  },
+  {
+   "t": 30.752,
+   "type": "lock",
+   "gain": 0.7
+  },
+  {
+   "t": 31.952,
+   "type": "whoosh",
+   "gain": 0.35
+  },
+  {
+   "t": 34.405,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 37.155,
+   "type": "chime",
+   "gain": 0.5
+  },
+  {
+   "t": 38.572,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 42.486,
+   "type": "swell",
+   "gain": 0.35
+  },
+  {
+   "t": 43.486,
+   "type": "impact",
+   "gain": 0.7
+  },
+  {
+   "t": 45.866,
+   "type": "slide",
+   "gain": 0.4
+  },
+  {
+   "t": 47.919,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 49.044,
+   "type": "thump",
+   "gain": 0.6
+  },
+  {
+   "t": 49.294,
+   "type": "pop",
+   "gain": 0.5
+  },
+  {
+   "t": 51.494,
+   "type": "lock",
+   "gain": 0.6
+  },
+  {
+   "t": 53.609,
+   "type": "riser",
+   "gain": 0.5
+  },
+  {
+   "t": 54.834,
+   "type": "whoosh",
+   "gain": 0.8
+  },
+  {
+   "t": 55.934,
+   "type": "tick",
+   "gain": 0.6
+  },
+  {
+   "t": 56.834,
+   "type": "tick",
+   "gain": 0.6
+  },
+  {
+   "t": 57.509,
+   "type": "impact",
+   "gain": 0.8
+  },
+  {
+   "t": 58.867,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 61.032,
+   "type": "swell",
+   "gain": 0.3
+  }
+ ],
+ "caps": [
+  {
+   "text": "On May 20, 1936,",
+   "show0": 0.1882,
+   "show1": 2.4383,
+   "t0": 0.2482,
+   "t1": 2.3733,
+   "lines": 1,
+   "width": 623.988185119629
+  },
+  {
+   "text": "a spinning wheel",
+   "show0": 2.4383,
+   "show1": 3.2132,
+   "t0": 2.4983,
+   "t1": 3.2233,
+   "lines": 1,
+   "width": 674.3522155761718
+  },
+  {
+   "text": "pulled the last",
+   "show0": 3.2132,
+   "show1": 3.9883,
+   "t0": 3.2732,
+   "t1": 3.9983,
+   "lines": 1,
+   "width": 572.4721954345703
+  },
+  {
+   "text": "of 27,572 wires",
+   "show0": 3.9883,
+   "show1": 6.7883000000000004,
+   "t0": 4.0483,
+   "t1": 6.7732,
+   "lines": 1,
+   "width": 573.0481842041015
+  },
+  {
+   "text": "across the Golden Gate.",
+   "show0": 6.7883000000000004,
+   "show1": 8.6382,
+   "t0": 6.8483,
+   "t1": 8.1982,
+   "lines": 2,
+   "width": 478.33215179443357
+  },
+  {
+   "text": "Each of its two",
+   "show0": 8.6382,
+   "show1": 9.2632,
+   "t0": 8.6982,
+   "t1": 9.2733,
+   "lines": 1,
+   "width": 592.4521591186524
+  },
+  {
+   "text": "main cables is",
+   "show0": 9.2632,
+   "show1": 10.3383,
+   "t0": 9.3232,
+   "t1": 10.3483,
+   "lines": 1,
+   "width": 579.5281951904296
+  },
+  {
+   "text": "just over three feet thick.",
+   "show0": 10.3383,
+   "show1": 12.065,
+   "t0": 10.3983,
+   "t1": 11.8232,
+   "lines": 2,
+   "width": 582.408169555664
+  },
+  {
+   "text": "Far too heavy",
+   "show0": 12.065,
+   "show1": 12.815,
+   "t0": 12.125,
+   "t1": 12.825,
+   "lines": 1,
+   "width": 550.0801818847656
+  },
+  {
+   "text": "to lift in one piece.",
+   "show0": 12.815,
+   "show1": 14.644,
+   "t0": 12.875,
+   "t1": 14.15,
+   "lines": 1,
+   "width": 732.3842254638672
+  },
+  {
+   "text": "So they built the cables",
+   "show0": 14.644,
+   "show1": 15.619,
+   "t0": 14.704,
+   "t1": 15.654,
+   "lines": 2,
+   "width": 504.720166015625
+  },
+  {
+   "text": "in the air.",
+   "show0": 15.619,
+   "show1": 16.7005,
+   "t0": 15.679,
+   "t1": 16.354,
+   "lines": 1,
+   "width": 369.00010375976564
+  },
+  {
+   "text": "A steel wire",
+   "show0": 16.7005,
+   "show1": 17.4505,
+   "t0": 16.7605,
+   "t1": 17.4605,
+   "lines": 1,
+   "width": 468.93613891601564
+  },
+  {
+   "text": "as thick as a pencil",
+   "show0": 17.4505,
+   "show1": 18.7005,
+   "t0": 17.5105,
+   "t1": 18.6855,
+   "lines": 1,
+   "width": 791.7122283935547
+  },
+  {
+   "text": "is anchored in concrete",
+   "show0": 18.7005,
+   "show1": 19.9255,
+   "t0": 18.7605,
+   "t1": 19.9355,
+   "lines": 2,
+   "width": 460.836164855957
+  },
+  {
+   "text": "on one shore.",
+   "show0": 19.9255,
+   "show1": 21.2151,
+   "t0": 19.9855,
+   "t1": 20.8605,
+   "lines": 1,
+   "width": 517.3921630859375
+  },
+  {
+   "text": "A wheel carries",
+   "show0": 21.2151,
+   "show1": 22.0151,
+   "t0": 21.2751,
+   "t1": 22.0251,
+   "lines": 1,
+   "width": 612.8641784667968
+  },
+  {
+   "text": "a loop of it",
+   "show0": 22.0151,
+   "show1": 22.5651,
+   "t0": 22.0751,
+   "t1": 22.5751,
+   "lines": 1,
+   "width": 441.90014190673827
+  },
+  {
+   "text": "up and over both towers,",
+   "show0": 22.5651,
+   "show1": 24.290100000000002,
+   "t0": 22.6251,
+   "t1": 24.2001,
+   "lines": 2,
+   "width": 484.7761505126953
+  },
+  {
+   "text": "746 feet",
+   "show0": 24.290100000000002,
+   "show1": 25.665100000000002,
+   "t0": 24.3501,
+   "t1": 25.7001,
+   "lines": 1,
+   "width": 314.0281051635742
+  },
+  {
+   "text": "above the water,",
+   "show0": 25.665100000000002,
+   "show1": 26.6401,
+   "t0": 25.7251,
+   "t1": 26.5751,
+   "lines": 1,
+   "width": 648.4322174072265
+  },
+  {
+   "text": "and down to",
+   "show0": 26.6401,
+   "show1": 27.2151,
+   "t0": 26.7001,
+   "t1": 27.2501,
+   "lines": 1,
+   "width": 501.33616333007814
+  },
+  {
+   "text": "the other shore.",
+   "show0": 27.2151,
+   "show1": 28.541500000000003,
+   "t0": 27.2751,
+   "t1": 28.1501,
+   "lines": 1,
+   "width": 608.7601898193359
+  },
+  {
+   "text": "There, a worker",
+   "show0": 28.541500000000003,
+   "show1": 29.5165,
+   "t0": 28.6015,
+   "t1": 29.5265,
+   "lines": 1,
+   "width": 597.6002014160156
+  },
+  {
+   "text": "hooks the loop",
+   "show0": 29.5165,
+   "show1": 30.041500000000003,
+   "t0": 29.5765,
+   "t1": 30.0765,
+   "lines": 1,
+   "width": 585.2882049560546
+  },
+  {
+   "text": "onto a steel shoe,",
+   "show0": 30.041500000000003,
+   "show1": 31.3415,
+   "t0": 30.1015,
+   "t1": 31.2515,
+   "lines": 1,
+   "width": 687.8522293090821
+  },
+  {
+   "text": "and the wheel heads",
+   "show0": 31.3415,
+   "show1": 32.091499999999996,
+   "t0": 31.4015,
+   "t1": 32.1015,
+   "lines": 2,
+   "width": 491.58016815185545
+  },
+  {
+   "text": "straight back",
+   "show0": 32.091499999999996,
+   "show1": 32.6665,
+   "t0": 32.1515,
+   "t1": 32.6765,
+   "lines": 1,
+   "width": 526.4281753540039
+  },
+  {
+   "text": "for the next one.",
+   "show0": 32.6665,
+   "show1": 33.9915,
+   "t0": 32.7265,
+   "t1": 33.6515,
+   "lines": 1,
+   "width": 642.780192565918
+  },
+  {
+   "text": "Getting halfway across",
+   "show0": 34.5449,
+   "show1": 35.7949,
+   "t0": 34.6049,
+   "t1": 35.8049,
+   "lines": 2,
+   "width": 594.6842025756836
+  },
+  {
+   "text": "took six and a half minutes.",
+   "show0": 35.7949,
+   "show1": 37.712199999999996,
+   "t0": 35.8549,
+   "t1": 37.2549,
+   "lines": 2,
+   "width": 578.124186706543
+  },
+  {
+   "text": "To go faster,",
+   "show0": 37.712199999999996,
+   "show1": 38.612199999999994,
+   "t0": 37.7722,
+   "t1": 38.5472,
+   "lines": 1,
+   "width": 477.6481597900391
+  },
+  {
+   "text": "two wheels ran at once,",
+   "show0": 38.612199999999994,
+   "show1": 39.987199999999994,
+   "t0": 38.6722,
+   "t1": 39.9222,
+   "lines": 2,
+   "width": 463.10413818359376
+  },
+  {
+   "text": "each carrying",
+   "show0": 39.987199999999994,
+   "show1": 40.6873,
+   "t0": 40.0472,
+   "t1": 40.6722,
+   "lines": 1,
+   "width": 546.1561569213867
+  },
+  {
+   "text": "several wires.",
+   "show0": 40.6873,
+   "show1": 42.0511,
+   "t0": 40.7473,
+   "t1": 41.7223,
+   "lines": 1,
+   "width": 518.0041641235351
+  },
+  {
+   "text": "On a good shift,",
+   "show0": 42.0511,
+   "show1": 42.976099999999995,
+   "t0": 42.1111,
+   "t1": 42.9361,
+   "lines": 1,
+   "width": 619.2361862182618
+  },
+  {
+   "text": "they laid",
+   "show0": 42.976099999999995,
+   "show1": 43.3011,
+   "t0": 43.0361,
+   "t1": 43.3361,
+   "lines": 1,
+   "width": 348.51612701416013
+  },
+  {
+   "text": "a thousand miles of wire.",
+   "show0": 43.3011,
+   "show1": 45.306,
+   "t0": 43.3611,
+   "t1": 44.8611,
+   "lines": 2,
+   "width": 511.56016235351564
+  },
+  {
+   "text": "The wires were bundled",
+   "show0": 45.306,
+   "show1": 46.406,
+   "t0": 45.366,
+   "t1": 46.441,
+   "lines": 2,
+   "width": 531.8281997680664
+  },
+  {
+   "text": "into strands.",
+   "show0": 46.406,
+   "show1": 47.7592,
+   "t0": 46.466,
+   "t1": 47.416,
+   "lines": 1,
+   "width": 474.3001541137695
+  },
+  {
+   "text": "Then hydraulic jacks",
+   "show0": 47.7592,
+   "show1": 48.784299999999995,
+   "t0": 47.8192,
+   "t1": 48.7942,
+   "lines": 2,
+   "width": 585.7561935424804
+  },
+  {
+   "text": "squeezed 61 strands",
+   "show0": 48.784299999999995,
+   "show1": 50.209199999999996,
+   "t0": 48.8443,
+   "t1": 50.2443,
+   "lines": 1,
+   "width": 793.008251953125
+  },
+  {
+   "text": "into one tight,",
+   "show0": 50.209199999999996,
+   "show1": 51.334199999999996,
+   "t0": 50.2692,
+   "t1": 51.2443,
+   "lines": 1,
+   "width": 538.4161804199218
+  },
+  {
+   "text": "round cable.",
+   "show0": 51.334199999999996,
+   "show1": 52.6843,
+   "t0": 51.3942,
+   "t1": 52.3443,
+   "lines": 1,
+   "width": 468.90016021728513
+  },
+  {
+   "text": "Laid end to end,",
+   "show0": 53.6489,
+   "show1": 54.823899999999995,
+   "t0": 53.7089,
+   "t1": 54.7589,
+   "lines": 1,
+   "width": 622.0442153930665
+  },
+  {
+   "text": "the wire in the two cables",
+   "show0": 54.823899999999995,
+   "show1": 56.1239,
+   "t0": 54.8839,
+   "t1": 56.1339,
+   "lines": 2,
+   "width": 582.9841888427734
+  },
+  {
+   "text": "would wrap around the Earth",
+   "show0": 56.1239,
+   "show1": 57.0989,
+   "t0": 56.1839,
+   "t1": 57.1089,
+   "lines": 2,
+   "width": 669.0962188720703
+  },
+  {
+   "text": "more than three times.",
+   "show0": 57.0989,
+   "show1": 58.6989,
+   "t0": 57.1589,
+   "t1": 58.3589,
+   "lines": 2,
+   "width": 450.180158996582
+  },
+  {
+   "text": "The crew finished",
+   "show0": 59.2571,
+   "show1": 59.9071,
+   "t0": 59.3171,
+   "t1": 59.9171,
+   "lines": 1,
+   "width": 695.448208618164
+  },
+  {
+   "text": "eight months early, and",
+   "show0": 59.9071,
+   "show1": 61.6321,
+   "t0": 59.9671,
+   "t1": 61.2921,
+   "lines": 2,
+   "width": 522.8281692504883
+  }
+ ]
+}

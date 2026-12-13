@@ -1,0 +1,133 @@
+{
+ "palette": "cinematic",
+ "key": "Bb major",
+ "bpm": 94,
+ "motif": {
+  "steps": [
+   4,
+   2,
+   1,
+   0
+  ],
+  "beats": [
+   0.0,
+   1.0,
+   2.0,
+   3.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 8.198,
+   "mood": "wonder",
+   "bpm": 95.1,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "Imaj7",
+    "II",
+    "IV"
+   ]
+  },
+  {
+   "id": "problem",
+   "t0": 8.198,
+   "t1": 14.204,
+   "mood": "tense",
+   "bpm": 89.9,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "vi",
+    "bVI"
+   ]
+  },
+  {
+   "id": "wire",
+   "t0": 14.204,
+   "t1": 28.102,
+   "mood": "mechanical",
+   "bpm": 95.0,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "I",
+    "I",
+    "IV",
+    "V",
+    "I",
+    "I"
+   ]
+  },
+  {
+   "id": "shoe",
+   "t0": 28.102,
+   "t1": 37.272,
+   "mood": "groove",
+   "bpm": 91.6,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "I",
+    "bVII",
+    "IV",
+    "I"
+   ]
+  },
+  {
+   "id": "wheels",
+   "t0": 37.272,
+   "t1": 44.866,
+   "mood": "build",
+   "bpm": 94.8,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "IV",
+    "V",
+    "vi"
+   ]
+  },
+  {
+   "id": "strands",
+   "t0": 44.866,
+   "t1": 53.209,
+   "mood": "drive",
+   "bpm": 93.5,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "vi",
+    "IV",
+    "I"
+   ]
+  },
+  {
+   "id": "payoff",
+   "t0": 53.209,
+   "t1": 58.817,
+   "mood": "triumph",
+   "bpm": 96.3,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "IV",
+    "V"
+   ]
+  },
+  {
+   "id": "loop",
+   "t0": 58.817,
+   "t1": 61.532,
+   "mood": "light",
+   "bpm": 88.4,
+   "key": "Bb major",
+   "palette": "cinematic",
+   "chords": [
+    "I"
+   ]
+  }
+ ]
+}

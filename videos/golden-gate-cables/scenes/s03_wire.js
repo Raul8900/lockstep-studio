@@ -95,7 +95,7 @@
           ctx.fillStyle = g; ctx.fillRect(wq[0] - 70, wq[1] - 70, 140, 140);
         }
         const top = v.project([GG.HALF, GG.TOWER + 3, -GG.CZ]);
-        if (top[2] !== false && top[0] > 120 && top[0] < 1020) pointer(ctx, top[0], top[1], clamp(top[0] - 330, 140, 700), top[1] + 190, '746 FT', { p: tw(t, Math.max(c.n746, c.water) - 0.1, Math.max(c.n746, c.water) + 0.5, E.out3), color: COL.accent, size: 76, t });
+        if (top[2] !== false && top[0] > 120 && top[0] < 1020) pointer(ctx, top[0], top[1], (top[0] < 540 ? Math.min(top[0] + 110, 690) : Math.max(top[0] - 110, 390)), top[1] + 190, '746 FT', { p: tw(t, Math.max(c.n746, c.water) - 0.1, Math.max(c.n746, c.water) + 0.5, E.out3), color: COL.accent, size: 76, t });
       } },
     ], { end: c.end });
   });

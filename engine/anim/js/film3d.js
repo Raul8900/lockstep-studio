@@ -691,7 +691,13 @@ function _filmQuality(fo, o, k0) {
     samples = Math.max(samples, motion ? (tier[motion] || tier.slow) : 0);
     if (wantsDof) samples = Math.max(samples, tier.dofSamples);
   }
-  if (window.FILM_SAMPLES) samples = +window.FILM_SAMPLES;
+  if (window.FILM_SAMPLES) {
+    /* fewer samples than the shot wants: close the shutter to match, or a fast move shows as a few
+       separate copies of the frame instead of a blur */
+    const want = samples, n = +window.FILM_SAMPLES;
+    if (n < want) shutter *= n / want;
+    samples = n;
+  }
   samples = Math.max(1, Math.round(samples));
   if (samples === 1) { shutter = 0; dof = false; }
   return { samples, shutter, dof };
