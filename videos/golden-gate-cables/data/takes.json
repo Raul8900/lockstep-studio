@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "voice": "af_heart",
+  "speed": 1.15,
+  "sample_rate": 24000,
+  "duration": 61.532,
+  "speech_end": 61.2921,
+  "word_count": 178
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "The last wire",
+   "t0": 0.2482,
+   "t1": 8.1982,
+   "speed": 1.15
+  },
+  {
+   "id": "problem",
+   "title": "Too heavy to lift",
+   "t0": 8.6982,
+   "t1": 14.15,
+   "speed": 1.15
+  },
+  {
+   "id": "wire",
+   "title": "One wire",
+   "t0": 14.704,
+   "t1": 28.1501,
+   "speed": 1.1
+  },
+  {
+   "id": "shoe",
+   "title": "The shoe",
+   "t0": 28.6015,
+   "t1": 37.2549,
+   "speed": 1.05
+  },
+  {
+   "id": "wheels",
+   "title": "Two wheels",
+   "t0": 37.7722,
+   "t1": 44.8611,
+   "speed": 1.15
+  },
+  {
+   "id": "strands",
+   "title": "Strands to cable",
+   "t0": 45.366,
+   "t1": 52.3443,
+   "speed": 1.05
+  },
+  {
+   "id": "payoff",
+   "title": "Around the Earth",
+   "t0": 53.7089,
+   "t1": 58.3589,
+   "speed": 1.15
+  },
+  {
+   "id": "loop",
+   "title": "Finished early",
+   "t0": 59.3171,
+   "t1": 61.2921,
+   "speed": 1.15
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "On May 20, 1936, a spinning wheel pulled the last of 27,572 wires across the Golden Gate.",
+   "t0": 0.2482,
+   "t1": 8.1982,
+   "pause_after": 0.35
+  },
+  {
+   "take": 1,
+   "beat": "problem",
+   "text": "Each of its two main cables is just over three feet thick.",
+   "t0": 8.6982,
+   "t1": 11.8232,
+   "pause_after": 0.15
+  },
+  {
+   "take": 2,
+   "beat": "problem",
+   "text": "Far too heavy to lift in one piece.",
+   "t0": 12.125,
+   "t1": 14.15,
+   "pause_after": 0.35
+  },
+  {
+   "take": 3,
+   "beat": "wire",
+   "text": "So they built the cables in the air.",
+   "t0": 14.704,
+   "t1": 16.354,
+   "pause_after": 0.25
+  },
+  {
+   "take": 4,
+   "beat": "wire",
+   "text": "A steel wire as thick as a pencil is anchored in concrete on one shore.",
+   "t0": 16.7605,
+   "t1": 20.8605,
+   "pause_after": 0.25
+  },
+  {
+   "take": 5,
+   "beat": "wire",
+   "text": "A wheel carries a loop of it up and over both towers, 746 feet above the water, and down to the other shore.",
+   "t0": 21.2751,
+   "t1": 28.1501,
+   "pause_after": 0.3
+  },
+  {
+   "take": 6,
+   "beat": "shoe",
+   "text": "There, a worker hooks the loop onto a steel shoe, and the wheel heads straight back for the next one.",
+   "t0": 28.6015,
+   "t1": 33.6515,
+   "pause_after": 0.8
+  },
+  {
+   "take": 7,
+   "beat": "shoe",
+   "text": "Getting halfway across took six and a half minutes.",
+   "t0": 34.6049,
+   "t1": 37.2549,
+   "pause_after": 0.35
+  },
+  {
+   "take": 8,
+   "beat": "wheels",
+   "text": "To go faster, two wheels ran at once, each carrying several wires.",
+   "t0": 37.7722,
+   "t1": 41.7223,
+   "pause_after": 0.25
+  },
+  {
+   "take": 9,
+   "beat": "wheels",
+   "text": "On a good shift, they laid a thousand miles of wire.",
+   "t0": 42.1111,
+   "t1": 44.8611,
+   "pause_after": 0.35
+  },
+  {
+   "take": 10,
+   "beat": "strands",
+   "text": "The wires were bundled into strands.",
+   "t0": 45.366,
+   "t1": 47.416,
+   "pause_after": 0.25
+  },
+  {
+   "take": 11,
+   "beat": "strands",
+   "text": "Then hydraulic jacks squeezed 61 strands into one tight, round cable.",
+   "t0": 47.8192,
+   "t1": 52.3443,
+   "pause_after": 1.2
+  },
+  {
+   "take": 12,
+   "beat": "payoff",
+   "text": "Laid end to end, the wire in the two cables would wrap around the Earth more than three times.",
+   "t0": 53.7089,
+   "t1": 58.3589,
+   "pause_after": 0.8
+  },
+  {
+   "take": 13,
+   "beat": "loop",
+   "text": "The crew finished eight months early, and",
+   "t0": 59.3171,
+   "t1": 61.2921,
+   "pause_after": 0.0
+  }
+ ]
+}

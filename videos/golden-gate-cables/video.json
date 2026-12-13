@@ -1,0 +1,42 @@
+{
+  "title": "Each Golden Gate Bridge cable is 27,572 wires",
+  "output": "golden_gate_cables_vertical",
+  "max_seconds": 70,
+  "chapters": [
+    {
+      "id": "hook",
+      "mood": "wonder"
+    },
+    {
+      "id": "problem",
+      "mood": "tense"
+    },
+    {
+      "id": "wire",
+      "mood": "mechanical"
+    },
+    {
+      "id": "shoe",
+      "mood": "groove"
+    },
+    {
+      "id": "wheels",
+      "mood": "build"
+    },
+    {
+      "id": "strands",
+      "mood": "drive"
+    },
+    {
+      "id": "payoff",
+      "mood": "triumph"
+    },
+    {
+      "id": "loop",
+      "mood": "light"
+    }
+  ],
+  "music": {
+    "palette": "cinematic"
+  }
+}

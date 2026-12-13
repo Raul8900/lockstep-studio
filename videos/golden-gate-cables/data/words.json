@@ -1,0 +1,1426 @@
+[
+{
+"w": "On",
+"t0": 0.2482,
+"t1": 0.3483,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "May",
+"t0": 0.3982,
+"t1": 0.5483,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "20,",
+"t0": 0.5982,
+"t1": 1.0482,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "1936,",
+"t0": 1.1732,
+"t1": 2.3733,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "a",
+"t0": 2.4983,
+"t1": 2.5482,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "spinning",
+"t0": 2.6233,
+"t1": 2.9232,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "wheel",
+"t0": 2.9733,
+"t1": 3.2233,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "pulled",
+"t0": 3.2732,
+"t1": 3.4983,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "the",
+"t0": 3.5232,
+"t1": 3.5983,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "last",
+"t0": 3.6482,
+"t1": 3.9983,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "of",
+"t0": 4.0483,
+"t1": 4.1232,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "27,572",
+"t0": 4.1733,
+"t1": 6.1232,
+"beat": "hook",
+"take": 0,
+"cls": "k"
+},
+{
+"w": "wires",
+"t0": 6.1982,
+"t1": 6.7732,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "across",
+"t0": 6.8483,
+"t1": 7.1733,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "the",
+"t0": 7.2233,
+"t1": 7.2732,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "Golden",
+"t0": 7.3232,
+"t1": 7.6232,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "Gate.",
+"t0": 7.6733,
+"t1": 8.1982,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "Each",
+"t0": 8.6982,
+"t1": 8.8733,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "of",
+"t0": 8.8983,
+"t1": 8.9482,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "its",
+"t0": 8.9733,
+"t1": 9.0983,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "two",
+"t0": 9.1483,
+"t1": 9.2733,
+"beat": "problem",
+"take": 1,
+"cls": "k"
+},
+{
+"w": "main",
+"t0": 9.3232,
+"t1": 9.4983,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "cables",
+"t0": 9.5482,
+"t1": 10.1732,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "is",
+"t0": 10.2483,
+"t1": 10.3483,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "just",
+"t0": 10.3983,
+"t1": 10.5482,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "over",
+"t0": 10.5732,
+"t1": 10.7733,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "three",
+"t0": 10.8733,
+"t1": 11.0732,
+"beat": "problem",
+"take": 1,
+"cls": "k"
+},
+{
+"w": "feet",
+"t0": 11.1483,
+"t1": 11.3232,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "thick.",
+"t0": 11.3733,
+"t1": 11.8232,
+"beat": "problem",
+"take": 1,
+"cls": null
+},
+{
+"w": "Far",
+"t0": 12.125,
+"t1": 12.325,
+"beat": "problem",
+"take": 2,
+"cls": null
+},
+{
+"w": "too",
+"t0": 12.4,
+"t1": 12.55,
+"beat": "problem",
+"take": 2,
+"cls": null
+},
+{
+"w": "heavy",
+"t0": 12.6,
+"t1": 12.825,
+"beat": "problem",
+"take": 2,
+"cls": "k"
+},
+{
+"w": "to",
+"t0": 12.875,
+"t1": 12.95,
+"beat": "problem",
+"take": 2,
+"cls": null
+},
+{
+"w": "lift",
+"t0": 13.0,
+"t1": 13.225,
+"beat": "problem",
+"take": 2,
+"cls": null
+},
+{
+"w": "in",
+"t0": 13.275,
+"t1": 13.35,
+"beat": "problem",
+"take": 2,
+"cls": null
+},
+{
+"w": "one",
+"t0": 13.4,
+"t1": 13.575,
+"beat": "problem",
+"take": 2,
+"cls": null
+},
+{
+"w": "piece.",
+"t0": 13.625,
+"t1": 14.15,
+"beat": "problem",
+"take": 2,
+"cls": null
+},
+{
+"w": "So",
+"t0": 14.704,
+"t1": 14.779,
+"beat": "wire",
+"take": 3,
+"cls": null
+},
+{
+"w": "they",
+"t0": 14.804,
+"t1": 14.904,
+"beat": "wire",
+"take": 3,
+"cls": null
+},
+{
+"w": "built",
+"t0": 14.954,
+"t1": 15.154,
+"beat": "wire",
+"take": 3,
+"cls": null
+},
+{
+"w": "the",
+"t0": 15.179,
+"t1": 15.229,
+"beat": "wire",
+"take": 3,
+"cls": null
+},
+{
+"w": "cables",
+"t0": 15.279,
+"t1": 15.654,
+"beat": "wire",
+"take": 3,
+"cls": null
+},
+{
+"w": "in",
+"t0": 15.679,
+"t1": 15.729,
+"beat": "wire",
+"take": 3,
+"cls": null
+},
+{
+"w": "the",
+"t0": 15.754,
+"t1": 15.854,
+"beat": "wire",
+"take": 3,
+"cls": null
+},
+{
+"w": "air.",
+"t0": 15.904,
+"t1": 16.354,
+"beat": "wire",
+"take": 3,
+"cls": "k"
+},
+{
+"w": "A",
+"t0": 16.7605,
+"t1": 16.8105,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "steel",
+"t0": 16.8855,
+"t1": 17.1605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "wire",
+"t0": 17.2105,
+"t1": 17.4605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "as",
+"t0": 17.5105,
+"t1": 17.6355,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "thick",
+"t0": 17.6855,
+"t1": 17.8605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "as",
+"t0": 17.8855,
+"t1": 17.9605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "a",
+"t0": 17.9855,
+"t1": 18.0105,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "pencil",
+"t0": 18.0605,
+"t1": 18.6855,
+"beat": "wire",
+"take": 4,
+"cls": "k"
+},
+{
+"w": "is",
+"t0": 18.7605,
+"t1": 18.8605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "anchored",
+"t0": 18.9355,
+"t1": 19.2605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "in",
+"t0": 19.3105,
+"t1": 19.4105,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "concrete",
+"t0": 19.4605,
+"t1": 19.9355,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "on",
+"t0": 19.9855,
+"t1": 20.0605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "one",
+"t0": 20.1105,
+"t1": 20.2855,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "shore.",
+"t0": 20.3605,
+"t1": 20.8605,
+"beat": "wire",
+"take": 4,
+"cls": null
+},
+{
+"w": "A",
+"t0": 21.2751,
+"t1": 21.3251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "wheel",
+"t0": 21.4001,
+"t1": 21.6501,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "carries",
+"t0": 21.7001,
+"t1": 22.0251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "a",
+"t0": 22.0751,
+"t1": 22.1251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "loop",
+"t0": 22.1751,
+"t1": 22.3501,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "of",
+"t0": 22.3751,
+"t1": 22.4251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "it",
+"t0": 22.4751,
+"t1": 22.5751,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "up",
+"t0": 22.6251,
+"t1": 22.8001,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "and",
+"t0": 22.8501,
+"t1": 22.9251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "over",
+"t0": 22.9501,
+"t1": 23.1501,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "both",
+"t0": 23.2001,
+"t1": 23.4001,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "towers,",
+"t0": 23.4501,
+"t1": 24.2001,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "746",
+"t0": 24.3501,
+"t1": 25.4751,
+"beat": "wire",
+"take": 5,
+"cls": "k"
+},
+{
+"w": "feet",
+"t0": 25.5501,
+"t1": 25.7001,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "above",
+"t0": 25.7251,
+"t1": 25.9251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "the",
+"t0": 25.9501,
+"t1": 26.0001,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "water,",
+"t0": 26.0501,
+"t1": 26.5751,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "and",
+"t0": 26.7001,
+"t1": 26.8001,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "down",
+"t0": 26.8501,
+"t1": 27.1501,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "to",
+"t0": 27.2001,
+"t1": 27.2501,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "the",
+"t0": 27.2751,
+"t1": 27.3251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "other",
+"t0": 27.3501,
+"t1": 27.5251,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "shore.",
+"t0": 27.6001,
+"t1": 28.1501,
+"beat": "wire",
+"take": 5,
+"cls": null
+},
+{
+"w": "There,",
+"t0": 28.6015,
+"t1": 28.9515,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "a",
+"t0": 29.0515,
+"t1": 29.1015,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "worker",
+"t0": 29.1765,
+"t1": 29.5265,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "hooks",
+"t0": 29.5765,
+"t1": 29.7765,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 29.8265,
+"t1": 29.8765,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "loop",
+"t0": 29.9265,
+"t1": 30.0765,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "onto",
+"t0": 30.1015,
+"t1": 30.2765,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "a",
+"t0": 30.3015,
+"t1": 30.3265,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "steel",
+"t0": 30.3765,
+"t1": 30.6515,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "shoe,",
+"t0": 30.7515,
+"t1": 31.2515,
+"beat": "shoe",
+"take": 6,
+"cls": "k"
+},
+{
+"w": "and",
+"t0": 31.4015,
+"t1": 31.4765,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 31.5015,
+"t1": 31.5515,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "wheel",
+"t0": 31.6015,
+"t1": 31.8015,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "heads",
+"t0": 31.8515,
+"t1": 32.1015,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "straight",
+"t0": 32.1515,
+"t1": 32.4015,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "back",
+"t0": 32.4515,
+"t1": 32.6765,
+"beat": "shoe",
+"take": 6,
+"cls": "k"
+},
+{
+"w": "for",
+"t0": 32.7265,
+"t1": 32.8015,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "the",
+"t0": 32.8265,
+"t1": 32.8765,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "next",
+"t0": 32.9265,
+"t1": 33.1765,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "one.",
+"t0": 33.2015,
+"t1": 33.6515,
+"beat": "shoe",
+"take": 6,
+"cls": null
+},
+{
+"w": "Getting",
+"t0": 34.6049,
+"t1": 34.8799,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "halfway",
+"t0": 34.9299,
+"t1": 35.2799,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "across",
+"t0": 35.3299,
+"t1": 35.8049,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "took",
+"t0": 35.8549,
+"t1": 36.0049,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "six",
+"t0": 36.0549,
+"t1": 36.2299,
+"beat": "shoe",
+"take": 7,
+"cls": "k"
+},
+{
+"w": "and",
+"t0": 36.2549,
+"t1": 36.3299,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "a",
+"t0": 36.3549,
+"t1": 36.3799,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "half",
+"t0": 36.4299,
+"t1": 36.6299,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "minutes.",
+"t0": 36.6549,
+"t1": 37.2549,
+"beat": "shoe",
+"take": 7,
+"cls": null
+},
+{
+"w": "To",
+"t0": 37.7722,
+"t1": 37.8222,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "go",
+"t0": 37.8473,
+"t1": 37.9723,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "faster,",
+"t0": 38.0222,
+"t1": 38.5472,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "two",
+"t0": 38.6722,
+"t1": 38.8222,
+"beat": "wheels",
+"take": 8,
+"cls": "k"
+},
+{
+"w": "wheels",
+"t0": 38.8723,
+"t1": 39.1223,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "ran",
+"t0": 39.1722,
+"t1": 39.3473,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "at",
+"t0": 39.3723,
+"t1": 39.4222,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "once,",
+"t0": 39.4723,
+"t1": 39.9222,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "each",
+"t0": 40.0472,
+"t1": 40.2223,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "carrying",
+"t0": 40.2722,
+"t1": 40.6722,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "several",
+"t0": 40.7473,
+"t1": 41.0222,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "wires.",
+"t0": 41.0722,
+"t1": 41.7223,
+"beat": "wheels",
+"take": 8,
+"cls": null
+},
+{
+"w": "On",
+"t0": 42.1111,
+"t1": 42.2111,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "a",
+"t0": 42.2361,
+"t1": 42.2611,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "good",
+"t0": 42.3111,
+"t1": 42.4611,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "shift,",
+"t0": 42.5361,
+"t1": 42.9361,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "they",
+"t0": 43.0361,
+"t1": 43.1361,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "laid",
+"t0": 43.1861,
+"t1": 43.3361,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "a",
+"t0": 43.3611,
+"t1": 43.4111,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "thousand",
+"t0": 43.4861,
+"t1": 43.8611,
+"beat": "wheels",
+"take": 9,
+"cls": "k"
+},
+{
+"w": "miles",
+"t0": 43.9111,
+"t1": 44.1611,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "of",
+"t0": 44.1861,
+"t1": 44.2361,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "wire.",
+"t0": 44.2861,
+"t1": 44.8611,
+"beat": "wheels",
+"take": 9,
+"cls": null
+},
+{
+"w": "The",
+"t0": 45.366,
+"t1": 45.441,
+"beat": "strands",
+"take": 10,
+"cls": null
+},
+{
+"w": "wires",
+"t0": 45.516,
+"t1": 45.916,
+"beat": "strands",
+"take": 10,
+"cls": null
+},
+{
+"w": "were",
+"t0": 45.941,
+"t1": 46.016,
+"beat": "strands",
+"take": 10,
+"cls": null
+},
+{
+"w": "bundled",
+"t0": 46.066,
+"t1": 46.441,
+"beat": "strands",
+"take": 10,
+"cls": null
+},
+{
+"w": "into",
+"t0": 46.466,
+"t1": 46.641,
+"beat": "strands",
+"take": 10,
+"cls": null
+},
+{
+"w": "strands.",
+"t0": 46.691,
+"t1": 47.416,
+"beat": "strands",
+"take": 10,
+"cls": "k"
+},
+{
+"w": "Then",
+"t0": 47.8192,
+"t1": 47.9192,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "hydraulic",
+"t0": 47.9693,
+"t1": 48.4693,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "jacks",
+"t0": 48.5192,
+"t1": 48.7942,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "squeezed",
+"t0": 48.8443,
+"t1": 49.2193,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "61",
+"t0": 49.2942,
+"t1": 49.8192,
+"beat": "strands",
+"take": 11,
+"cls": "k"
+},
+{
+"w": "strands",
+"t0": 49.8693,
+"t1": 50.2443,
+"beat": "strands",
+"take": 11,
+"cls": "k"
+},
+{
+"w": "into",
+"t0": 50.2692,
+"t1": 50.4693,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "one",
+"t0": 50.5192,
+"t1": 50.6942,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "tight,",
+"t0": 50.7443,
+"t1": 51.2443,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "round",
+"t0": 51.3942,
+"t1": 51.6442,
+"beat": "strands",
+"take": 11,
+"cls": "k"
+},
+{
+"w": "cable.",
+"t0": 51.6942,
+"t1": 52.3443,
+"beat": "strands",
+"take": 11,
+"cls": null
+},
+{
+"w": "Laid",
+"t0": 53.7089,
+"t1": 53.9339,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "end",
+"t0": 53.9839,
+"t1": 54.1089,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "to",
+"t0": 54.1589,
+"t1": 54.2339,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "end,",
+"t0": 54.2839,
+"t1": 54.7589,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "the",
+"t0": 54.8839,
+"t1": 54.9589,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "wire",
+"t0": 55.0339,
+"t1": 55.3589,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "in",
+"t0": 55.3839,
+"t1": 55.4339,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "the",
+"t0": 55.4589,
+"t1": 55.5089,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "two",
+"t0": 55.5589,
+"t1": 55.7089,
+"beat": "payoff",
+"take": 12,
+"cls": "k"
+},
+{
+"w": "cables",
+"t0": 55.7589,
+"t1": 56.1339,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "would",
+"t0": 56.1839,
+"t1": 56.2839,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "wrap",
+"t0": 56.3339,
+"t1": 56.5339,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "around",
+"t0": 56.5589,
+"t1": 56.7589,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "the",
+"t0": 56.7839,
+"t1": 56.8339,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "Earth",
+"t0": 56.8839,
+"t1": 57.1089,
+"beat": "payoff",
+"take": 12,
+"cls": "k"
+},
+{
+"w": "more",
+"t0": 57.1589,
+"t1": 57.3089,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "than",
+"t0": 57.3339,
+"t1": 57.4339,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "three",
+"t0": 57.5089,
+"t1": 57.6839,
+"beat": "payoff",
+"take": 12,
+"cls": "k"
+},
+{
+"w": "times.",
+"t0": 57.7339,
+"t1": 58.3589,
+"beat": "payoff",
+"take": 12,
+"cls": null
+},
+{
+"w": "The",
+"t0": 59.3171,
+"t1": 59.3671,
+"beat": "loop",
+"take": 13,
+"cls": null
+},
+{
+"w": "crew",
+"t0": 59.4171,
+"t1": 59.5921,
+"beat": "loop",
+"take": 13,
+"cls": null
+},
+{
+"w": "finished",
+"t0": 59.6421,
+"t1": 59.9171,
+"beat": "loop",
+"take": 13,
+"cls": null
+},
+{
+"w": "eight",
+"t0": 59.9671,
+"t1": 60.0921,
+"beat": "loop",
+"take": 13,
+"cls": "k"
+},
+{
+"w": "months",
+"t0": 60.1171,
+"t1": 60.3171,
+"beat": "loop",
+"take": 13,
+"cls": null
+},
+{
+"w": "early,",
+"t0": 60.3671,
+"t1": 60.7921,
+"beat": "loop",
+"take": 13,
+"cls": null
+},
+{
+"w": "and",
+"t0": 60.9171,
+"t1": 61.2921,
+"beat": "loop",
+"take": 13,
+"cls": null
+}
+]

@@ -1,0 +1,10 @@
+{
+  "name": "golden-gate-1936",
+  "about": "Golden hour over the Golden Gate in spring 1936: warm low sun on international-orange towers, cool blue-grey water and haze; the mechanism on a dark stage where the bright galvanized wire is the brightest thing. White captions, key words in gold.",
+  "characters": "flat",
+  "palette": { "accent": "#FFC23D", "alert": "#FF5A3C", "good": "#7CE0A0", "subject": "#E8EEF2", "data": "#8FD3FF" },
+  "grade": { "contrast": 1.06, "saturate": 1.02, "brightness": 1.0, "tint": "#C9853B", "tintAmount": 0.03 },
+  "captions": { "key": "#FFC23D", "size": 72 },
+  "post": { "bloom": 0.14, "vignette": 0.4 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}
