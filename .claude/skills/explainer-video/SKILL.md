@@ -46,9 +46,8 @@ frame by frame (reference/story.md, reference/shots.md):
 - **People as real characters.** Whoever the story is about, and whoever a scene would really
   hold, is on screen as a character who acts out their lines: anatomy, period and identity detail
   from reference images, a face that reads at phone size, motion with weight, lit and grounded like
-  the rest of the world, with supporting figures and crowds where the scene had them. By default toon
-  people (a toon head drawn in code on an artist-rigged body, style.json `"characters": "flat"`); 3D people
-  built in code (`"characters": "3d"`), or a licensed rigged glTF, where one fits better. A real person's portrait, their object, a silhouette or their hands
+  the rest of the world, with supporting figures and crowds where the scene had them. People have one
+  style: toon people (a toon head drawn in code on an artist-rigged body). A real person's portrait, their object, a silhouette or their hands
   come in alongside the character, never instead of it (reference/characters.md).
 - **Real pictures only as evidence.** A photograph or clip of the real person, place, event or
   document comes in when the real thing is the point — at most about one shot in three.
@@ -156,7 +155,7 @@ carry on with the keyless sources and say in the report how to add one (`PEXELS_
 | 5 | Script | `script.py` | reference/story.md |
 | 6 | Voice and captions | narration, word timings, `caption_phrases.json` | `voice`, `check-voice`, `words`, `captions` |
 | 7 | Music | moods (+ palette) in `video.json` | `score` → reference/audio.md |
-| 8 | **Look-dev, then scenes** | locked style frames in `look/`, then `scenes/sNN_<beat>.js`, characters in `components.js` | subagents; `still --tier draft`, `lint`, `sheet` → reference/look.md, reference/scene-api.md, reference/characters.md |
+| 8 | **Look-dev, then scenes** | locked style frames in `look/`, then `scenes/sNN_<beat>.js`, characters in `people/flat/` | subagents; `still --tier draft`, `lint`, `sheet` → reference/look.md, reference/scene-api.md, reference/characters.md |
 | 9 | **Self-review** | key stills of every beat, checked and fixed | `sheet`, `still` → reference/qa.md "Pass 1b" |
 | 10 | Build | MP4 + SRT + QA + docs + credits | `lockstep build <slug>` |
 | 11 | Review and fix | a video you would publish | reference/qa.md |

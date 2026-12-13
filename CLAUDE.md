@@ -3,8 +3,8 @@
 A pipeline that turns a topic into a finished vertical short (1080 × 1920, 30 fps, voiceover,
 a score composed for each video, synthesised sound design, word-synced captions): a story animated in code with
 three.js (objects, mechanisms and places built in code, lit from presets, dressed with free CC0
-HDRIs, textures and props; the people in the story as characters built and animated in code, or
-licensed rigged models, modelled from their portraits; nothing AI-generated), with real photographs and film from free,
+HDRIs, textures and props; the people in the story as characters in one style, toon
+people (a toon head drawn in code on an artist-rigged body), modelled from their portraits; nothing AI-generated), with real photographs and film from free,
 licensed sources only as evidence (a real person's portrait included).
 The narration is recorded first and every cut, camera move, overlay, sound and caption is timed
 from its measured word timings.

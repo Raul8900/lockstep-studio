@@ -133,8 +133,8 @@ addScene('lab', (ctx, t) => {
 
 ### Built in code (`kit3d.js`)
 
-People are built as jointed characters from these shapes (reference/characters.md has the rig,
-the proportions and the posing). In a film world `box` and `cyl` have bevelled edges (`o.bevel`
+People are not built from these shapes: every person is a toon person (`flatPerson`, `flatStage`,
+`flatPoint`; reference/characters.md has the specs, the poses and the bar). In a film world `box` and `cyl` have bevelled edges (`o.bevel`
 in metres; default 2% of the smallest side; 0 for toon and glow shapes; `o.bevelSegments`).
 
 

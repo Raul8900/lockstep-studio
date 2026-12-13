@@ -19,6 +19,6 @@ Render them with `node engine/render.js videos/look-reference still 6.25s 6.75s 
 
 | Time | Shot | Scene | What it is meant to show |
 |---|---|---|---|
-| 8.2 s (turnaround 6.25–7.75 s) | Elisha Otis as a character beside his real portrait on a board | `scenes/s03_person.js`, `refCharacter` in `components.js` | a real person built as a character (reference/characters.md), lit by the scene, next to the portrait he was modelled from |
+| 8.2 s (turnaround 6.25–7.75 s) | a toon presenter (Sam) beside Elisha Otis's real 1854 engraving on a board | `scenes/s03_person.js` | a toon person (reference/characters.md) lit by the scene, presenting a real portrait |
 | 10.5 s | a lighthouse and keeper's cottage on a headland in low golden sun | `scenes/s04_daylight.js` | a daytime exterior: warm key, long shadows, sky, grass, a wall leading in |
 | 13.5 s | an 1850s machine workshop by window light | `scenes/s05_workshop.js` | an interior: sun shafts, a belt-driven lathe from a line shaft, period props |
