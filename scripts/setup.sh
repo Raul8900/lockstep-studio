@@ -44,8 +44,6 @@ echo "== python packages"
 if [ "$CHECK" = 0 ]; then
   have_py numpy && have_py scipy && have_py soundfile && have_py PIL && have_py onnx && have_py onnxruntime && have_py kokoro_onnx \
     || pip install --quiet numpy scipy soundfile pillow onnx onnxruntime kokoro-onnx 2>&1 | grep -v "WARNING: Running pip as" || true
-  # the person builder fuses stylised hair and beards into one sculpted mass (marching cubes)
-  have_py skimage || pip install --quiet scikit-image 2>&1 | grep -v "WARNING: Running pip as" || true
   # misaki (pronunciation front-end): its [en] extra pulls packages that do not build everywhere,
   # so install the pieces it actually uses, binary wheels only
   have_py spacy && have_py regex && have_py addict \
@@ -101,7 +99,7 @@ else note "not installed — voice and final-mix transcription checks will be sk
 
 echo "== fonts"
 FONTDIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/lockstep"
-has_font() { fc-list 2>/dev/null | grep -qi "$1"; }
+has_font() { python3 "$REPO/engine/installed_fonts.py" 2>/dev/null | grep -qi "$1"; }   # fc-list, or the Windows font folders
 if [ "$CHECK" = 0 ] && command -v fc-list >/dev/null 2>&1; then
   if ! has_font "Inter Display"; then
     T="$(mktemp -d)"; mkdir -p "$FONTDIR"

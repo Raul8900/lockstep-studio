@@ -316,8 +316,7 @@ function _worldAPI(w) {
       const mixer = g.animations.length ? new T.AnimationMixer(root) : null;
       const actions = new Map();
       if (mixer) for (const clip of g.animations) { const a = mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); actions.set(clip.name, a); }
-      /* bones by name, for posing a rigged model in code (people built by engine/human have identity rest
-         rotations, so a bone's rotation is in the world's axes at rest) */
+      /* bones by name, for posing a rigged model in code */
       const bones = new Map(); root.traverse((o) => { if (o.isBone) bones.set(o.name, o); });
       const h = {
         object: wrap, root, clips: g.animations.map((a) => a.name), bones,

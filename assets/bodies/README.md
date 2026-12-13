@@ -20,6 +20,11 @@ and repack the binary chunk (a 30-line script).
 
 Accessories (ties, bows, necklaces) are hidden unless the spec sets `"body3d": {"accessories": true}`.
 
+Period clothes (a frock coat, a suit jacket, a waistcoat, a long dress, a tie, bow or cravat) are not bodies:
+`engine/anim/js/garments.js` cuts them from a body's own surface and skins them to its bones, from the person's
+`outfit` (see the character guide, "Beards, hats and period clothes"). They are fitted on `vroid-man-shirt.vrm`
+and `pixiv-woman.vrm`.
+
 Adding one: any VRM whose embedded licence allows commercial use and modification (read its `VRMC_vrm.meta`;
 VRoid Studio exports carry the VRoid material names this module recognises: `*_SKIN`, `Tops_*`, `Bottoms_*`,
 `Shoes_*`, `*_HAIR`, `Face*`, `Eye*`, matched anywhere in the name, as VRoid samples prefix them like `M00_006_01_Tops_01_CLOTH`). Record its source and licence in this table.

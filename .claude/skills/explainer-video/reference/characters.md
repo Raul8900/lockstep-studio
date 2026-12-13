@@ -20,27 +20,18 @@ reviewer. A stiff, toy-like figure is a quality failure to fix, never a reason t
 A mechanism beat can still be the mechanism alone: people go where they serve the story, and when
 they do, they are built.
 
-## Three routes to a good character
+## One style: toon people
 
-Pick per video, from what the story needs and what exists. All three are allowed; none is a fallback.
-
-1. **Built in code in 3D** (`"characters": "3d"` in style.json): the engine's person builder for anyone seen up close, or a jointed figure in the video's `components.js` for crowds (both below). Full
-   control over the person's look, period clothing and every pose, so it can be modelled from their
-   portrait and act exactly what the line says.
-2. **A licensed rigged glTF**: a rigged, textured model with its own skeleton and clips, CC0 or
-   CC BY (credited in `media/credits.json` and the description), found with `lockstep find <slug>
-   model "…"` and loaded with `await w.model(name, { height })`; `act(t, schedule)` plays its clips
-   on the narration's clock. Use it when one fits the person, period and look, or when the motion
-   itself is the point (a gymnast's turn, a sprint, a fall). Its clothes and face must fit the story;
-   a modern mannequin in an 1854 scene does not. Never an AI-generated figure, never a model ripped
-   from a game or bought from a store.
-3. **Toon people** (the default since Dec 2026, style.json `"characters": "flat"`; `engine/anim/js/
-   flat.js`, `toon.js`, `rigbody.js`): the way explainer channels draw people (simple shapes, flat
-   colour, one shade tone), a toon head drawn in code on an artist-made, rigged 3D body shaded flat
-   in its colours, stood in the lit 3D set. Faces never go uncanny and they still talk, blink and
-   smile; arms, hands and grips come from a real skeleton. Every toon person stands on a rigged
-   body: the code-drawn bodies were removed (Rahul: "remove the old bodies, make these ones the
-   default"). See "Toon people" and "Rigged bodies under toon heads" below.
+Every person in every video is a toon person: a toon head drawn in code (`engine/anim/js/toon.js`: a
+clean vector face that turns, talks, blinks and smiles) on an artist-made, rigged 3D body
+(`rigbody.js`, a VRM model from `assets/bodies/`) shaded flat in the person's colours, stood in the lit
+3D set (`flat.js`: `flatPerson`, `flatStage`). It is the way explainer channels draw people (simple
+shapes, flat colour, one shade tone): faces never go uncanny, and arms, hands and grips come from a
+real skeleton. The lead, supporting figures, a crowd and "you" are all toon people, so a video never
+mixes two styles of person (Rahul, Dec 2026: "we should only have a single artstyle in our skill for
+the people"). The engine's earlier routes (3D people built from a MakeHuman body, jointed figures
+built from shapes, licensed rigged people) are gone; never bring one back for a person. A rigged
+glTF can still be a prop or an animal (`w.model`), never a person.
 
 The real portrait, their object, a silhouette and a close-up of hands are **additions alongside the
 character**, for the shots where they say more (the portrait to prove who it was, the object in the
@@ -49,169 +40,55 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
 ## What good looks like
 
 - **Anatomy from reference.** Collect two or three reference images of real people of the right
-  build, period and clothing (the portrait, period photographs, costume plates) during research, and
-  build from them, not from memory. Proportions: a head about one seventh to one eighth of the
-  height, shoulders about two heads wide, elbows at the waist, wrists at the hip joint, fingertips at
-  mid-thigh, knees at the halfway point of the leg. A neck, a waist, a pelvis that is wider than the
-  waist, hands and feet the right size (a hand about the length of the face).
-- **Recognisable identity.** For a real person, model from their portrait and descriptions: hair
-  colour and cut, facial hair, build, age, the clothing they are pictured in, one or two signature
-  items (a hat, glasses, a tool, a uniform). Hold a full-size still beside the portrait: someone who
-  has seen the portrait should know who it is.
+  build, period and clothing (the portrait, period photographs, costume plates) during research.
+  The body's proportions come from the rigged model; pick the body whose build and clothes fit, and
+  set height and build in the person's json. A big round head with low-set features reads as a
+  child: keep the cast adult (head about 0.23 of the height).
+- **Recognisable identity.** For a real person, take the likeness from their portrait and
+  descriptions: hair colour and cut, build, age, glasses, the clothing they are pictured in, one or
+  two signature items (a hat, a tool, a uniform). Match the hair's overall shape first (swept back
+  and full over the ears, or hanging to the jaw): the wrong silhouette hides every right feature.
+  Hold a full-size still beside the portrait: someone who has seen the portrait should know who it
+  is. A beard is most of a bearded likeness: give a bearded real person the toon head's `beard`
+  (styles below, "Beards, hats and period clothes") in the colour of their portrait, never a switch
+  to another style; a beard their portrait shows that no style matches is a new row in toon.js's
+  TOON_BEARD (a few numbers), checked turned as well as front on.
 - **The right period and role.** Clothing, hats, hairstyles and props are researched like any fact
-  (the era, the country, the job) and noted in `docs/sources.md`. A coat has lapels, buttons, pockets
-  and a hem with thickness; a shirt has a collar and cuffs; trousers break over the shoe; shoes have a
-  sole. Supporting figures and crowds are dressed for the same time and place.
-- **A face that reads at phone size.** Eyes (white, iris, a dark pupil and a highlight), brows,
-  nose, mouth and ears placed on the front of the head, with the eyes about halfway down it. Hair
-  covers the crown, sides and back of the skull with volume, never a cap on top; facial hair sits
-  below the nose and never covers the eyes; a hat sits above the brows. In the shots where the person
+  (the era, the country, the job) and noted in `docs/sources.md`. Today's clothes are the body's: pick
+  a body (assets/bodies, README) whose clothes fit, in the person's `outfit` colours. Older clothes
+  (a frock coat, a three-piece suit, a long dress, a waistcoat, a tie or cravat) and a hat are added
+  over the body from the person's json ("Beards, hats and period clothes" below); a period garment
+  none of those covers is added to garments.js the same way, or a body that wears it is added (CC0
+  or a licence that allows commercial use and changes). Supporting figures and crowds are dressed
+  for the same time and place.
+- **A face that reads at phone size.** Eyes with a highlight, brows, nose and mouth placed on the
+  front of the head; hair covers the crown, sides and back with volume, never a cap on top; a hat sits
+  above the brows. A stare (white showing all round the iris) or a glassy double highlight reads as
+  uncanny: one soft highlight, the iris filling most of the opening. In the shots where the person
   matters the face is lit and turned at least three-quarters to the camera.
-- **Of one piece with the world.** Matt materials: cloth at roughness 0.6 or more, skin and hair
-  0.5 or more with a little variation, never glossy, leather and metal props as themselves; lit by the scene's `w.lightRig` key and
-  rim like every other object, with `w.contact` under the feet and shadows cast. Stylised, not
-  photoreal: proportion, clothing, pose and light make a figure read as a person; a figure that is
-  flatter, brighter or simpler than the world around it reads as a toy.
-
-## The engine's person builder (engine/human)
-
-For a person seen at full size or close (a face that matters, hands on a prop), build them with
-`python3 engine/human/build_human.py people/<name>.json media/<name>.glb` (the spec options are at the
-top of that file) and load the glb as a rigged model. It starts from the CC0 MakeHuman body, so anatomy,
-skeleton and skin weights are right; clothes are cut from the body, so nothing passes through skin.
-Set `"look": "stylised"` in every spec. What makes a stylised person appealing, not a toy or a game
-figure:
-
-- **A stylised face base.** A real face smoothed never stops reading uncanny, however it is tuned; draw
-  the head the other way round. Set `"face_base": {"model": "male"|"female"}` and the builder moves the
-  MakeHuman head onto a stylised base head (Quaternius's Universal Base Characters, CC0, packed into
-  `engine/human/ubc.npz` by `prepare_ubc.py`), while MakeHuman keeps the rig, eyes, mouth, expressions and
-  clothes, so talking, blinking and smiling work as before. `"amount"` below 1 (about 0.8) keeps some of the
-  MakeHuman face, for an older face the base would make young. Fit the kit's sculpted masses with it:
-  `"hair": {"mesh": "SimpleParted"|"Long"|"Buzzed"|"Buns"|"BuzzedFemale"}` (with `"scale"` for fuller hair),
-  `"brow_mesh": "male"|"female"`, and `"beard": {"mesh": "Beard"}` for a short trimmed beard (a long full
-  beard is better built: `"style": "full"` with the lips showing). What carries over to any base or kit:
-  weld a kit's meshes before smoothing them (seams crack open otherwise); brows and beards ride the face's
-  own bones (brows lift, the jaw opens under the beard); a heroic brow dips at its inner end and reads as a
-  frown, so lift the inner end; when one surface is drawn onto another, only where both face the same way
-  (the inside of the lips drawn out shows as a dark hole when the mouth opens); lashes ride the lid they grow
-  from; paint the scalp under a hair mesh only in a tight band, or silver hair gets a grey halo.
-- **Adult proportions.** Eyes only a little larger, a simpler nose and mouth, a real jaw and chin, the
-  head at its true size. A big round head with low-set features reads as a child.
-- **Hair and beards as sculpted masses**, matt, a few soft locks, never strands or stripes, never shiny.
-  Dark hair stays dark under a cool rim: pick its colour a step darker than the reference. The builder
-  fuses big locks into one mass (grooves where they meet, a silhouette of its own: volume on top, a
-  fringe with thickness); a cap painted on the scalp reads as a helmet, separate lock shapes as plates.
-  A full beard is the same: locks from the cheek line down over the jaw, hanging below the chin as a
-  rounded mass, with the moustache's two drooping locks fused into it (a moustache laid on a slab reads
-  as a knot); sideburns stop in front of the ear, and the beard starts just under the lower lip, so only the
-  lip shows between it and the moustache (a band of bare chin there reads as a slot). Lock ends sink into the
-  skin, so the beard's top edge is one soft line, not a row of points. Long hair is cut nearly level at its
-  ends, blunt, not tapered: hanging locks that end at different heights in points read as dripping claws.
-- **Skin painted, not lit like plastic.** Under the filmic tone map bright warm skin washes out to grey:
-  the skin shader holds its saturation and warms the shadow side. Keep rim lights on faces gentle (a
-  rim strong enough to separate a dark coat bleaches a cheek); light the face with a fill instead.
-- **Eyes that are open and alive**: lids lifted a little, a catchlight in each eye, brows as flat
-  painted strokes that sit on the skin (a raised brow strip reads as a stuck-on piece).
-- **A face that is easy on the eyes** is simplified, not detailed. What reads as uncanny: sclera showing
-  all round the iris (a stare; the iris fills most of the opening), a glassy double highlight (one soft
-  catchlight), dark rings under the eyes and a deep socket shadow (keep the lids and the skin below a
-  little lighter), lumpy cheeks and nose-to-mouth folds (smooth them into broad planes), thin lips and
-  pinched nostrils, and an even flat skin colour, which reads as a mannequin. Give the skin the pigment
-  of real skin (warmer nose, cheeks, ears and lips, a soft mottling) with its pores and fine creases blurred
-  away: real pores on a simplified face read as a mask. Paint the brows into the skin's texture, at its
-  resolution, not the mesh's (a brow painted per vertex has a jagged edge): full and rounded at the inner
-  end, the arch two thirds out, the tail thinning to a point, about one eye-height above the lid, with a
-  faint breakup of fine hairs at the edge. A brow that is a thin even stripe set high reads as make-up.
-  Fade a brow's tail into the skin rather than ending it at a hard tip, and match its weight to the
-  reference (a heavy dark brow on a man who has one: a pale thin brow makes a strong face young and soft).
-- **Clothes with real edges and a cut.** Collars and lapels are solid with thickness (never single
-  sheets that show their backs), a neckline has a rolled band. A shoe is a made thing: an upper on a
-  sole a little wider than it, a block heel with the arch lifted, the toe springing off the ground; a
-  rounded loft round the foot reads as a clog. A tailored coat is fitted to its waist with the skirts
-  flaring from there (the skirts start under the bodice's hem all the way round, following it where it
-  dips at the back, so the seam shows no gap and no ledge), buttons down its closing edge, its sleeves end open over the shirt cuff, and it is open enough at the chest to
-  show the lapels and the shirt. A layer under a coat never comes out through it. Cloth bridges the
-  body's hollows instead of following them: between the legs at the fork, under and between the bust,
-  so knit tops and trousers never shade the body's shape through them. A coat's skirts hang close and
-  nearly straight (a little ease, a small flare): a wide cone reads as a lampshade, a step out at the
-  seam as a shelf. A shoe's cross-sections run smoothly toe to heel (smooth each measured station with
-  its neighbours), and a sneaker is made too: a thick sole, laces and a stripe on the upper.
-- **One clear value step per figure** (top, trousers, shoes not all the same value), and an expression
-  that fits the line: talking shows the mouth open, a smile reaches the eyes. An open mouth is dark inside,
-  with teeth and a tongue (the builder adds them from the mesh's helpers); lips parted over bare skin read as
-  a flat plate.
-- **Hands on props.** Place a held prop from the finger joints (between the first and third finger),
-  then check a close still that the fingers wrap it and nothing passes through. Curl the fingers to the
-  prop's size (a cup about 8 cm across takes about two thirds of a fist; a full fist sinks the fingertips
-  into it) and check from above too: from the front, fingers wrapped round a cup look laid across it. Hold a thing by the part
-  a hand can close on (a hat by its crown, against the palm, the fingers round it): resting on the
-  fingertips it reads as balanced, not held. In a scene, the person's `palm(side)` gives the palm's
-  centre, normal and finger direction in the world: seat the prop against the palm along the normal, then
-  `grasp(side, sdf)` closes each finger and the thumb until it touches the prop's surface (`person.sdf`
-  has shapes such as `cylinder` for a cup or a hat's crown), so the fingers wrap any size of prop without
-  passing through it. Turn the palm so the camera sees the fingers round the prop, not the back of the hand
-  or the palm edge-on; a hat hangs from its crown at the side, brim down, palm turned out.
-- **Hair and beards as soft masses of locks**: broad rounded locks with narrow soft partings and fine
-  strands running with them. Lines that cross a lock, or ridges of even depth, read as carved wood.
-  Paint the hairline into the skin's texture as a soft graded edge in the hair's colour (stronger for
-  dark hair), so the hair grows from the scalp instead of sitting on it as a cap with a hard rim; and
-  light the underside of the locks a little, so a fringe casts no black line on the forehead. A full
-  beard grows from the cheek line and draws in below the chin (a spade, not a block); the moustache is
-  big enough to cover the upper lip and meet the beard, so no strip of chin or lip shows between them.
-  For a likeness, match the hair's overall shape first (swept back and full over the ears, or hanging
-  to the jaw): the wrong silhouette hides every right feature.
-- **Clean faces close up.** A face that reads well at full size can still fail in a close-up on a
-  few small marks, and each one reads as a flaw: anything floating off the skin (a kit brow mesh carries
-  its own lashes, which float off another head's lids as dark flaps: keep only the brow), a pale line
-  where a smoothed or filled area meets a held one (ease every hold over a centimetre or more and relax
-  the change itself, never stop it on a few millimetres), and a hollow under the eye (fill it outward to
-  the level of the cheek; a hollow lit from above throws a crescent that reads as tired or ill). Give
-  every eye a solid dark lash line: a thin strip held close to the lid's edge, thick at the outer corner
-  and fading at the inner, with a painted line under it. A painted line alone tucks into the lid's margin
-  and the eye reads dead; a strip standing off the lid, or running past the corner on a man, reads as
-  eyeliner. A female base face needs more smoothing than a male one (its small forms print as lumps round
-  the mouth and the nose): smooth the base's displacement further and relax the face a little more. A
-  long thin nose with a pinched tip is the commonest reason a stylised face reads as uncanny: shorten it
-  and round its tip and wings (the builder's `face_base.nose`).
-- **Beards that grow, not strap on.** A full moustache fills the whole upper lip, from just under the
-  nose to the mouth's line, and the beard starts just under the lower lip; bare skin between any of them
-  reads as a beard strapped on. A long beard is shaded as soft clumps at low contrast; fine strands at
-  full contrast over a long mass read as carved wood grain. Match a portrait's beard in breadth and
-  length (wider than the jaw if the portrait's is), since a beard is most of a bearded likeness.
-- **Clean cloth and hair edges.** Where an outer layer cuts an inner one, drop the islands the cut
-  leaves (a few triangles standing on edge read as pale shards along a neckline or a cuff), and move a
-  solid collar's two faces together (pulled apart, its back face stands out past its edge as a strip). A
-  hair layer cut short is cut, not squashed (a lock's end flattened level stands out as a thin fin), and
-  its cut edge tucks under the layer over it. Silver or grey hair only shades the skin at its edge; tinted
-  toward the hair, the edge reads as a cold halo.
+- **One clear value step per figure** (top, trousers, shoes not all the same value), and an
+  expression that fits the line: talking shows the mouth open (dark inside, with teeth and a tongue),
+  a smile reaches the eyes.
+- **Hands on props.** A held prop sits in the hand the body's skeleton closes round it (`hand:
+  'cup'`); check a close still from the front and from above that the fingers wrap it and nothing
+  passes through. Hold a thing by the part a hand can close on (a hat by its crown, against the palm):
+  resting on the fingertips it reads as balanced, not held. Turn the palm so the camera sees the
+  fingers round the prop, not the back of the hand or the palm edge-on.
+- **Of one piece with the world.** Lit by the scene's light rig like every other object, with a soft
+  shadow under the feet; gentle rim on faces (a rim strong enough to separate a dark top bleaches a
+  cheek: light the face with a fill instead); dark hair a step darker than the reference, so it stays
+  dark under a cool rim. A figure lit evenly all across, or brighter than the world, reads as a
+  sticker or a toy (see "Light a flat figure as part of the scene" below).
 - **A portrait beside a character** is dimmed to sit in the scene, so it never outshines the person.
 
-The code-built figure below is for crowds and small background people, where a light figure is enough.
+## Posing and acting
 
-## Building a character in code
-
-Put the builder in the video's `components.js` as one function that takes options (clothing
-colours, hair, facial hair, hat, build, age, accessories) and returns `{ g, joints, set(pose) }`, so
-the main character, supporting figures and the crowd all come from it.
-
-- **A rig of joints.** A hierarchy of `T.Group`s: hips → spine → chest → neck → head; chest →
-  shoulder → elbow → wrist → hand on each side; hips → hip joint → knee → ankle → toe on each side.
-  Every joint rotates; the meshes hang off the joints, so a pose is a set of angles. Pivots sit at the
-  real joint (the shoulder pivot inside the top of the arm, not at its centre).
-- **Body parts from proper shapes.** The torso and pelvis as `T.LatheGeometry` profiles (waist,
-  chest, shoulders; hip, seat) scaled flat front to back; upper and lower limbs as tapered lathes or
-  capsules that overlap at the joint so no gap opens when it bends; head as a lathe or scaled sphere
-  with a jaw and chin; hands with a palm and a thumb (fingers as one or two mitts, or four when hands
-  are close to camera); shoes with a sole and a toe cap. Clothing as separate shells over the body: a
-  coat's lapels and skirts, a waistcoat, a collar, sleeves that end in a cuff, a skirt as an open cone
-  with `DoubleSide`. 24–32 segments around, so silhouettes stay smooth at full size, and the kit's
-  bevels on anything boxy.
-- **Poses as data.** A pose is an object of joint angles (lean, twist, head pitch and yaw, crouch,
-  each arm's raise, spread and elbow bend, wrist, each leg's step and knee bend, a prop's state). Keep
-  a neutral pose, build each action the story needs as key poses, and blend between them at times
-  taken from the cues: `poseAt(t, [[t0, NEUTRAL], [at('beat', 'signal') - 0.2, SIGNAL, 0.35], …])`
-  with an ease over each blend. Every pose is a pure function of `t`.
+- **Poses as data.** A pose is an object of angles (the hips' shift and tilt, each arm's `a`, `e`,
+  `f`, hand and rest, each leg's foot place, the head's turn, roll and pitch, the face's smile and
+  brow; details under "Toon people" below). Keep a neutral pose, build each action the story needs
+  as key poses, and blend between them at times taken from the cues: `poseAt(t, [[t0, NEUTRAL],
+  [at('beat', 'signal') - 0.2, SIGNAL, 0.35], …])` with an ease over each blend. Every pose is a pure
+  function of `t`.
 - **List the actions in the brief.** Under "World and hero", name each person, what they look like
   and wear, and what they do on which line (waves, points, braces, looks up, steps back, bows, cuts
   the rope). Each gets its key poses, and the shot is framed for it.
@@ -234,16 +111,18 @@ the main character, supporting figures and the crowd all come from it.
 - **Staging.** Big actions are staged across the camera, not toward it: a swing, a throw or a pull
   reads in profile or three-quarter and is lost along the lens axis. Move the camera to suit the
   action, and hold the key pose long enough to read (at least 0.3 s).
-- **Hands and props.** A held prop is parented to the hand joint, so it moves with the arm. Hands
-  meet what they touch and never pass through the body or the prop.
+- **Hands and props.** A held prop moves with the hand (`flatPoint(fig, p, cam, 'hand.l')` gives the
+  hand in the world). Hands meet what they touch and never pass through the body or the prop.
 
 ### Supporting figures and crowds
 
-- Use the same builder with varied clothing, hair, height, age and build from `hash(i)`; mix men
-  and women where the scene had both.
-- For more than about twenty people, a lighter version of the same figure (fewer segments, simpler
-  faces) or `w.instances`, posed with a few shared parameters (looking up, cheering, stepping back)
-  offset per person by `hash(i)`, so they never move in unison.
+- Toon people too: vary hair style and colour, outfit colours, height, build and body model from
+  `hash(i)`; mix men and women where the scene had both. Adults only, as in the cast.
+- Each figure is a whole rigged body drawn per frame, so keep a crowd to the people the shot needs
+  and check a still's render time before adding more; fill the rest of a big crowd with depth (fog,
+  depth of field, figures further back) rather than dozens of figures. Pose them with a few shared
+  parameters (looking up, cheering, stepping back) offset per person by `hash(i)`, so they never
+  move in unison.
 - Keep crowds out of the line between the camera and the subject: a crowd frames the action, it
   never hides it.
 
@@ -251,7 +130,7 @@ the main character, supporting figures and the crowd all come from it.
 
 When the story centres on a real person, show both:
 
-1. **The character**: modelled from the portrait, acting out the story.
+1. **The character**: a toon person with their likeness from the portrait, acting out the story.
 2. **Their real portrait**: a photograph, painting or engraving of them, public domain or CC BY
    (credited), found with `lockstep find <slug> photo "<name> portrait"`. Full frame or on a board in
    the world (`w.picture`) for at least 2.5 s, moving, with a `nameTag` (name and the role or year that
@@ -268,8 +147,9 @@ the real people of the story are shown; never imply someone said or endorsed wha
 **In look-dev**, before the character goes into any scene: render it alone on the video's lit stage
 from the front, three-quarter and side, at full size, and once in its key action pose.
 
-- Proportions against the reference images; no gaps at the joints, no part through another.
-- Hair covering the back and sides of the head; facial hair and hats clear of the eyes.
+- Proportions against the reference images; no part through another (a hand through the clothes,
+  a prop through the fingers).
+- Hair covering the back and sides of the head; hats clear of the eyes.
 - Beside the real portrait, if there is one: recognisably the same person.
 - At a third of the frame's height, viewed at phone size: the face, the pose and who-and-when
   (period, role) all read.
@@ -282,17 +162,15 @@ checks plus C1 and C2 (qa.md, "Appeal").
 
 ## Toon people (flat.js, toon.js, rigbody.js)
 
-Tested Dec 2026 on look-reference's 14 character stills against the 3D people. Two fresh reviews
-found the flat faces clearly better (none uncanny; the 3D faces were), and the drawn bodies weaker
-(stiffer turnarounds, hands and props). The drawn bodies were then replaced by artist-rigged bodies
-(below), and these toon people became the default; the 3D route stays as an opt-in.
+Tested Dec 2026 on look-reference's 14 character stills against the engine's 3D people. Two fresh
+reviews found the flat faces clearly better (none uncanny; the 3D faces were), and the drawn bodies
+weaker (stiffer turnarounds, hands and props). The drawn bodies were then replaced by artist-rigged
+bodies (below), and the 3D people were removed: toon people are the one style.
 
-- **Switch:** `"characters"` in style.json is `"flat"` by default (toon people); `"3d"` picks the
-  engine's 3D people. A scene that has people keeps both paths: with flat it skips building the 3D
-  person and props, calls `view3d` as usual, then `flatStage(ctx, view, people, { lookY })` on top.
-  Toon people need the 3D world (their bodies are 3D models), so they are always drawn over a
-  `view3d` frame. Try a look without editing style.json: `render.js <video> still --style
-  other.json 12.5s`.
+- **In a scene:** load each person once in the world's setup (`await flatPerson(name)`), call
+  `view3d` as usual, then `flatStage(ctx, view, people, { lookY })` on top. Toon people need the 3D
+  world (their bodies are 3D models), so they are always drawn over a `view3d` frame. There is no
+  style switch for people: style.json's look changes the world, never the style of the people.
 - **A person is data:** `people/flat/<name>.json` with `"design": "toon"` (build, height, skin,
   eyes, brows, hair style and colour, outfit top/bottom/shoes, props, and the rigged body in
   `body3d`). Hair is a named style in toon.js (TOON_HAIR); a new style is a hairline table and a
@@ -545,3 +423,52 @@ faces 4, appeal 4 against round 18's 2, 2, 2, 3, 2 with a fresh reviewer. So for
 - **Check:** the same 14 look-reference stills; a hand on a hoodie must show its forearm, and the
   neck should not read long under the chin.
 
+## Beards, hats and period clothes
+
+Added Dec 2026 (Rahul: "add them, make no mistakes"), so a story's real people from 1850 to 1950 look
+their period on the one style: toon heads on rigged bodies. All are set in `people/flat/<name>.json`.
+
+- **Beards** (`"beard": { "style", "color" }`, toon.js TOON_BEARD): `stubble`, `short`, `boxed`,
+  `full`, `long`, `goatee`, `moustache` (a moustache alone). Each brings its own moustache
+  (TOON_MOUS: `short`, `full`, `walrus`, `handlebar`; override with `"mous"`, or `null` for none).
+  The colour defaults to the hair's, a shade darker. One mass in the beard's colour, grown out from
+  the skin below a cheek line that meets the hair as a sideburn; the length hangs under the chin.
+- **Hats** (`"hat": { "style", "color", "bandColor" }`, toon.js TOON_HAT): `top` (top hat),
+  `bowler`, `fedora`, `boater`, `cap` (a flat cap). The hat hides the hair and skull above its brim;
+  `y`, `tilt`, `brim` and the crown table tune one.
+- **Period clothes** (`outfit.coat`, `outfit.vest`, `outfit.dress`, `outfit.neck`; garments.js):
+  - `coat`: `{ "type": "frock" | "suit", "color", "lapel", "buttons", "length", "vest" }`. A frock
+    coat to the knee, buttoned high; a suit jacket to the hip, buttoned at the waist. A waistcoat
+    goes under it unless `"vest": false`.
+  - `vest`: `{ "color", "buttons", "buttonColor" }` (on its own, or the one under a coat).
+  - `dress`: `{ "color", "length", "flare", "collar", "trim", "sleeves": "long" | "short",
+    "buttons", "buttonColor" }`, long and belled from the waist, with a sash, cuffs and collar in
+    `trim`. Not with a coat.
+  - `neck`: `{ "type": "tie" | "bow" | "cravat", "color" }`.
+  Use them on `vroid-man-shirt.vrm` for men (trousers in `outfit.bottom`, a white shirt in
+  `outfit.top` shows at the collar and cuffs) and `pixiv-woman.vrm` for women in a dress.
+- **How they are made:** each garment is cut from the body's own rest-pose surface (slices round
+  the torso and each arm, grown out by an ease), skinned to the body's bones from the nearest body
+  points, and shaded like the body (two tones and the dark outline). So it turns, bends and holds
+  poses with the body, and a hand on the belly or a held cup lies on the cloth.
+- **Lessons from the review** (keep them, they are general):
+  - A skirt or coat hangs from the hips: below them it never goes back in. Fitting it to thin
+    slices of the thighs pinched it in at the crotch, a notch beside the hanging hands. Its pull
+    from the legs starts at nothing, or the cloth steps where the pull begins.
+  - A long skirt bells slowly at first and widens toward the hem, so hanging hands stay outside it.
+  - Fit the collar and lapels round the neck only: shoulder points in the top slices made wide
+    white straps at the shoulders.
+  - The coat outside the waistcoat everywhere, finer than it (more rows), or the waistcoat shows
+    through at the shoulders.
+  - The body's own skin pokes through shoes and trouser legs (pale patches on dark shoes, streaks
+    on the shins); rigbody.js leaves out the foot's skin below the shoe's opening and the shin's
+    skin inside a body's own trouser legs, measured from the body, not from what the spec calls
+    the bottom (a skirt's bare legs stay, and a bare ankle still runs into its shoe).
+  - A full beard follows the jaw up to the ear and thins there; grown straight down at the sides,
+    a turned head showed a dark slab hanging from the ear. A goatee grows on the chin's front only.
+  - Stubble is a soft shade with a feathered top edge, light enough not to read as dirt.
+  - A hat sits on the hair, its brim at the forehead, and hides everything above the brim; the band
+    is drawn only on the side facing the camera, and the brim casts a soft shadow on the face.
+- **Check:** front, turned and posed stills of each new outfit and every beard and hat (the first
+  version was checked on 20 head stills and 12 body stills), and the 14 look-reference stills, which
+  should change only where clothes were changed.

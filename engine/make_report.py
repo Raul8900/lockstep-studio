@@ -119,8 +119,9 @@ w("```")
 w(pacing_table(T["beats"], words, T["meta"]["duration"], T["meta"].get("speed")))
 w("```\n")
 if ASR and "wer_percent" in asr_final:
+    diffs = "; ".join(d.strip("[]").replace("'", "") for d in asr_final.get("diffs", [])) or "none"   # outside the f-string: Python before 3.12 cannot reuse its quotes inside
     w(f"The narration was transcribed back by an independent recogniser (Whisper small.en) on the clean voice track and on the finished mix: "
-      f"{ASR['wer_percent']} % and {asr_final['wer_percent']} % word error. Differences on the final mix: {'; '.join(d.strip("[]").replace("'", "") for d in asr_final.get('diffs', [])) or 'none'}.\n")
+      f"{ASR['wer_percent']} % and {asr_final['wer_percent']} % word error. Differences on the final mix: {diffs}.\n")
 
 w("## 4. Caption synchronisation\n")
 w("- Caption timing comes from the voice model’s own phoneme durations, not from word counts.")

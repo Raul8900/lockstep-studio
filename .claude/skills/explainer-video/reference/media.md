@@ -28,7 +28,7 @@ are the person's own accounts: if the video needs modern footage and no key is s
 the rest and say in the report where to get one (pexels.com/api, pixabay.com/api/docs).
 
 Pictures and film are for evidence — the real person, place, event or document; animation is built
-in code (reference/shots.md), people included (reference/characters.md), so most videos need only a
+in code (reference/shots.md), and people are toon people (reference/characters.md), so most videos need only a
 handful of them. Light and surfaces are the
 exception: Poly Haven's HDRIs, PBR textures and props are CC0 and lift every 3D shot, so look there
 first for `hdri`, `texture` and `model` (reference/look.md).

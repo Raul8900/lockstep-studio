@@ -292,7 +292,7 @@ async function still(args) {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--safe') continue;
     if (args[i] === '--out') { outDir = path.resolve(args[++i]); continue; }
-    if (args[i] === '--style') { STYLE_OVERRIDE = path.resolve(args[++i]); continue; }   // try another look (or characters: 'flat') without editing style.json
+    if (args[i] === '--style') { STYLE_OVERRIDE = path.resolve(args[++i]); continue; }   // try another look without editing style.json
     specs.push(args[i]);
   }
   if (!specs.length) { console.error('still: give at least one frame number or time, e.g. 12.5s'); process.exit(1); }

@@ -98,14 +98,16 @@ def main():
         sys.exit(f"expected {total} frames, found {len(frames)} — render first")
 
     audio, arep = master_audio()
+    # the audio padded with silence to the video's exact length (ffmpeg 9 dropped -fflags +shortest, which trimmed it before)
+    pad = f"apad=whole_dur={total / 30:.6f}"
     print("audio master:", json.dumps(arep))
     if args.audio_only:
         return
     if args.remux:
         tmp = args.out + ".remux.mp4"
         subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", args.out, "-i", str(audio),
-                        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", "apad", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-                        "-movflags", "+faststart", "-shortest", "-fflags", "+shortest", "-max_interleave_delta", "100M",
+                        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", pad, "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
+                        "-movflags", "+faststart", "-shortest",
                         "-map_metadata", "0", tmp], check=True)
         Path(tmp).replace(args.out)
         json.dump(arep, open(ROOT / "data/master_report.json", "w"), indent=1)
@@ -117,13 +119,13 @@ def main():
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-stats", "-y",
            "-framerate", "30", "-start_number", "0", "-i", str(ROOT / "out/frames/f%05d.jpg"),
            "-i", str(audio),
-           "-vf", vf, "-af", "apad",
+           "-vf", vf, "-af", pad,
            "-c:v", "libx264", "-preset", args.preset, "-crf", args.crf, "-profile:v", "high", "-level:v", "4.2",
            "-pix_fmt", "yuv420p", "-x264-params", "aq-mode=3:aq-strength=0.9:keyint=60:min-keyint=30:deblock=-1,-1",
            "-maxrate", "16M", "-bufsize", "32M",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-           "-movflags", "+faststart", "-shortest", "-fflags", "+shortest", "-max_interleave_delta", "100M",
+           "-movflags", "+faststart", "-shortest",
            "-metadata", "title=" + cfg.get("title", ROOT.name),
            "-metadata", "comment=" + _credit_comment(cfg),
            args.out]

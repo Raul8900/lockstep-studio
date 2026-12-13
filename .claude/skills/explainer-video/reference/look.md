@@ -49,7 +49,8 @@ People are characters held to the same bar as the rest of the frame (reference/c
 proportions from reference images, period clothing with real detail (collars, lapels, cuffs, soles),
 a face that reads at phone size, matt cloth and skin lit by the rig's key and rim, contact shadows
 under the feet, and motion with weight. A figure that is flatter, brighter or simpler than the world
-around it reads as a toy: build it up, or use a licensed rigged glTF (`w.model`) that fits.
+around it reads as a toy. People have one style, toon people (reference/characters.md); light them as
+part of the scene.
 
 ## Light and surfaces from free assets
 
