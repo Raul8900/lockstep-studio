@@ -111,6 +111,8 @@ async function rigBodyLoad(fig) {
     cup.visible = false; root.add(cup);
   }
   fig.rb = { vrm, v0, meshes: mats, root, scale: s, rest, hb, cup, cache: {}, cupR: 0.04 / s };
+  /* each foot's resting turn in model space: a VRM 0.x body's comes with the loader's half turn, so the feet are posed from it, not from none */
+  fig.rb.footQ = { left: _rbQ(fig.rb, hb('leftFoot')), right: _rbQ(fig.rb, hb('rightFoot')) };
   return fig;
 }
 
@@ -200,7 +202,7 @@ function _rbLegs(rb, pose, H) {
   for (const [k, side] of [['l', 'right'], ['r', 'left']]) {
     const F = rb.hb(side + 'Foot'); _rbUpd(rb);
     const sg = side === 'left' ? 1 : -1, yaw = sg * ((legs[k] || {}).splay || 0.15) * 30 * _rbD;
-    const want = new T.Quaternion().setFromEuler(new T.Euler(0, yaw, 0));
+    const want = new T.Quaternion().setFromEuler(new T.Euler(0, yaw, 0)).multiply(rb.footQ[side]);
     F.quaternion.copy(_rbQ(rb, F.parent).invert().multiply(want));
   }
 }
