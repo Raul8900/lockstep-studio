@@ -49,14 +49,18 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
   two signature items (a hat, a tool, a uniform). Match the hair's overall shape first (swept back
   and full over the ears, or hanging to the jaw): the wrong silhouette hides every right feature.
   Hold a full-size still beside the portrait: someone who has seen the portrait should know who it
-  is. A beard is most of a bearded likeness; the toon head draws none yet, so a bearded real person
-  needs a beard added to toon.js (one hair-like shape from the cheek line, the moustache meeting it,
-  the mouth still showing) before their video, never a switch to another style.
+  is. A beard is most of a bearded likeness: give a bearded real person the toon head's `beard`
+  (styles below, "Beards, hats and period clothes") in the colour of their portrait, never a switch
+  to another style; a beard their portrait shows that no style matches is a new row in toon.js's
+  TOON_BEARD (a few numbers), checked turned as well as front on.
 - **The right period and role.** Clothing, hats, hairstyles and props are researched like any fact
-  (the era, the country, the job) and noted in `docs/sources.md`. The clothes are the body's: pick a
-  body (assets/bodies, README) whose clothes fit the period and the job, or add one that does (CC0 or
-  a licence that allows commercial use and changes); colours come from the person's `outfit`.
-  Supporting figures and crowds are dressed for the same time and place.
+  (the era, the country, the job) and noted in `docs/sources.md`. Today's clothes are the body's: pick
+  a body (assets/bodies, README) whose clothes fit, in the person's `outfit` colours. Older clothes
+  (a frock coat, a three-piece suit, a long dress, a waistcoat, a tie or cravat) and a hat are added
+  over the body from the person's json ("Beards, hats and period clothes" below); a period garment
+  none of those covers is added to garments.js the same way, or a body that wears it is added (CC0
+  or a licence that allows commercial use and changes). Supporting figures and crowds are dressed
+  for the same time and place.
 - **A face that reads at phone size.** Eyes with a highlight, brows, nose and mouth placed on the
   front of the head; hair covers the crown, sides and back with volume, never a cap on top; a hat sits
   above the brows. A stare (white showing all round the iris) or a glassy double highlight reads as
@@ -419,3 +423,52 @@ faces 4, appeal 4 against round 18's 2, 2, 2, 3, 2 with a fresh reviewer. So for
 - **Check:** the same 14 look-reference stills; a hand on a hoodie must show its forearm, and the
   neck should not read long under the chin.
 
+## Beards, hats and period clothes
+
+Added Dec 2026 (Rahul: "add them, make no mistakes"), so a story's real people from 1850 to 1950 look
+their period on the one style: toon heads on rigged bodies. All are set in `people/flat/<name>.json`.
+
+- **Beards** (`"beard": { "style", "color" }`, toon.js TOON_BEARD): `stubble`, `short`, `boxed`,
+  `full`, `long`, `goatee`, `moustache` (a moustache alone). Each brings its own moustache
+  (TOON_MOUS: `short`, `full`, `walrus`, `handlebar`; override with `"mous"`, or `null` for none).
+  The colour defaults to the hair's, a shade darker. One mass in the beard's colour, grown out from
+  the skin below a cheek line that meets the hair as a sideburn; the length hangs under the chin.
+- **Hats** (`"hat": { "style", "color", "bandColor" }`, toon.js TOON_HAT): `top` (top hat),
+  `bowler`, `fedora`, `boater`, `cap` (a flat cap). The hat hides the hair and skull above its brim;
+  `y`, `tilt`, `brim` and the crown table tune one.
+- **Period clothes** (`outfit.coat`, `outfit.vest`, `outfit.dress`, `outfit.neck`; garments.js):
+  - `coat`: `{ "type": "frock" | "suit", "color", "lapel", "buttons", "length", "vest" }`. A frock
+    coat to the knee, buttoned high; a suit jacket to the hip, buttoned at the waist. A waistcoat
+    goes under it unless `"vest": false`.
+  - `vest`: `{ "color", "buttons", "buttonColor" }` (on its own, or the one under a coat).
+  - `dress`: `{ "color", "length", "flare", "collar", "trim", "sleeves": "long" | "short",
+    "buttons", "buttonColor" }`, long and belled from the waist, with a sash, cuffs and collar in
+    `trim`. Not with a coat.
+  - `neck`: `{ "type": "tie" | "bow" | "cravat", "color" }`.
+  Use them on `vroid-man-shirt.vrm` for men (trousers in `outfit.bottom`, a white shirt in
+  `outfit.top` shows at the collar and cuffs) and `pixiv-woman.vrm` for women in a dress.
+- **How they are made:** each garment is cut from the body's own rest-pose surface (slices round
+  the torso and each arm, grown out by an ease), skinned to the body's bones from the nearest body
+  points, and shaded like the body (two tones and the dark outline). So it turns, bends and holds
+  poses with the body, and a hand on the belly or a held cup lies on the cloth.
+- **Lessons from the review** (keep them, they are general):
+  - A skirt or coat hangs from the hips: below them it never goes back in. Fitting it to thin
+    slices of the thighs pinched it in at the crotch, a notch beside the hanging hands. Its pull
+    from the legs starts at nothing, or the cloth steps where the pull begins.
+  - A long skirt bells slowly at first and widens toward the hem, so hanging hands stay outside it.
+  - Fit the collar and lapels round the neck only: shoulder points in the top slices made wide
+    white straps at the shoulders.
+  - The coat outside the waistcoat everywhere, finer than it (more rows), or the waistcoat shows
+    through at the shoulders.
+  - The body's own skin pokes through shoes and trouser legs (pale patches on dark shoes, streaks
+    on the shins); rigbody.js leaves out the foot's skin below the shoe's opening and the shin's
+    skin inside a body's own trouser legs, measured from the body, not from what the spec calls
+    the bottom (a skirt's bare legs stay, and a bare ankle still runs into its shoe).
+  - A full beard follows the jaw up to the ear and thins there; grown straight down at the sides,
+    a turned head showed a dark slab hanging from the ear. A goatee grows on the chin's front only.
+  - Stubble is a soft shade with a feathered top edge, light enough not to read as dirt.
+  - A hat sits on the hair, its brim at the forehead, and hides everything above the brim; the band
+    is drawn only on the side facing the camera, and the brim casts a soft shadow on the face.
+- **Check:** front, turned and posed stills of each new outfit and every beard and hat (the first
+  version was checked on 20 head stills and 12 body stills), and the 14 look-reference stills, which
+  should change only where clothes were changed.

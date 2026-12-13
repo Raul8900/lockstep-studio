@@ -20,7 +20,11 @@
      - the pose is toon.js's pose, read for a skeleton: shift and tilt move the hips over a standing leg (the feet
        stay planted: the legs are solved to them), arms { a, e, f } hang, swing and bend, and the hands that
        hold or rest are placed and solved, not swung: hand 'cup' closes the fingers round the cup's front,
-       rest 'belly' lays the hand on the belly, fingers down and in; hand 'point' points the index.
+       rest 'belly' lays the hand on the belly, fingers down and in; hand 'point' points the index;
+     - the body's skin is left out where clothes cover it and it would poke through (the feet in shoes, the shins
+       in the body's own trouser legs);
+     - period clothes in the person's outfit (coat, vest, dress, neck) are cut from the body and skinned to it
+       by garments.js (garmentsBuild), so they pose with it.
    ===================================================================== */
 const _RB = { files: {}, scene: null, key: null, gm: null, v: null };
 
@@ -75,6 +79,38 @@ async function rigBodyLoad(fig) {
     o.material = Array.isArray(o.material) ? nm : nm[0];
     if (o.isSkinnedMesh && nm.some((m) => m.visible)) mats.push(o);
   });
+  /* skin hidden under clothes: the body's own skin pokes through where it is posed (a dark shoe or trouser leg shows it as
+     pale patches and streaks). On a body that wears shoes the skin moved only by the feet and toes is not drawn, below
+     the shoe's opening (so a bare ankle still runs into the shoe, with no gap), and on
+     a body whose own bottom garment has legs down the shins (trousers; not shorts or a skirt, whatever the spec calls
+     them), nor is the shin's skin as far down as those legs reach */
+  const each = (fn) => { for (const o of mats) {
+    const g = o.geometry, list = Array.isArray(o.material) ? o.material : [o.material];
+    if (!g.index || !g.attributes.skinIndex) continue;
+    const groups = g.groups.length ? g.groups : [{ start: 0, count: g.index.count, materialIndex: 0 }];
+    for (const gr of groups) { const m = list[gr.materialIndex]; if (m && m.visible) fn(o, g, gr, m.userData.role); }
+  } };
+  const bones = (names) => new Set(names.map((n) => vrm.humanoid.getRawBoneNode(n)).filter(Boolean));
+  const footB = bones(['leftFoot', 'rightFoot', 'leftToes', 'rightToes']), shinB = bones(['leftLowerLeg', 'rightLowerLeg', 'leftFoot', 'rightFoot', 'leftToes', 'rightToes']);
+  const wOn = (o, i, set) => { const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; let w = 0; for (let k = 0; k < 4; k++) if (set.has(o.skeleton.bones[si.getComponent(i, k)])) w += sw.getComponent(i, k); return w; };
+  let shod = false, shoeTop = -Infinity, legLow = Infinity, legN = 0;                   // (legLow: how far down the bottom garment's legs reach, in the model's rest pose)
+  each((o, g, gr, role) => {
+    if (role === 'shoes') { shod = true; for (let i = gr.start; i < gr.start + gr.count; i++) shoeTop = Math.max(shoeTop, g.attributes.position.getY(g.index.getX(i))); }
+    if (role !== 'bottom') return;
+    for (let i = gr.start; i < gr.start + gr.count; i++) { const v = g.index.getX(i); if (wOn(o, v, shinB) > 0.5) { legN++; legLow = Math.min(legLow, g.attributes.position.getY(v)); } }
+  });
+  const legged = legN > 60;
+  if (shod || legged) each((o, g, gr, role) => {
+    if (role !== 'skin') return;
+    const idx = g.index, pos = g.attributes.position;
+    const hidden = (i) => (shod && wOn(o, i, footB) > 0.25 && pos.getY(i) < shoeTop - 0.035) || (legged && wOn(o, i, shinB) > 0.5 && pos.getY(i) > legLow + 0.005);
+    let n = 0;
+    for (let i = gr.start; i < gr.start + gr.count; i += 3) {
+      const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+      if (hidden(a) && hidden(b) && hidden(c)) { idx.setX(i + 1, a); idx.setX(i + 2, a); n++; }   // (a degenerate triangle: the groups' ranges stay as they are)
+    }
+    if (n) idx.needsUpdate = true;
+  });
   /* the outline: the same skinned surface drawn back-faced, pushed out a little along its normals, a darker tone of its colour */
   for (const o of mats) {
     const ol = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => {
@@ -95,6 +131,9 @@ async function rigBodyLoad(fig) {
   root.scale.setScalar(s);
   const rest = {};
   for (const n of Object.keys(vrm.humanoid.humanBones)) { const x = hb(n); if (x) rest[n] = x.position.clone(); }
+  /* period clothes, cut from the body in this rest pose (garments.js) */
+  fig.rb = { vrm, v0, meshes: mats, root, scale: s, rest, hb };
+  garmentsBuild(fig);
   /* a cup (props.cup), held in the hand: paper cup, sleeve, lid */
   let cup = null;
   const pc = (sp.props || {}).cup;
