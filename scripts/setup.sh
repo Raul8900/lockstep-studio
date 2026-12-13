@@ -99,7 +99,7 @@ else note "not installed — voice and final-mix transcription checks will be sk
 
 echo "== fonts"
 FONTDIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/lockstep"
-has_font() { fc-list 2>/dev/null | grep -qi "$1"; }
+has_font() { python3 "$REPO/engine/installed_fonts.py" 2>/dev/null | grep -qi "$1"; }   # fc-list, or the Windows font folders
 if [ "$CHECK" = 0 ] && command -v fc-list >/dev/null 2>&1; then
   if ! has_font "Inter Display"; then
     T="$(mktemp -d)"; mkdir -p "$FONTDIR"

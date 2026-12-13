@@ -10,12 +10,12 @@ shadow, one key word in yellow). FAIL rows stop the build; warn rows need a deci
 """
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import REPO, project_dir  # noqa: E402
+import installed_fonts  # noqa: E402
 
 if len(sys.argv) > 2 and sys.argv[1] == "--style":
     STYLE_PATH = Path(sys.argv[2])
@@ -103,10 +103,7 @@ if HEX.match(str(key)) and HEX.match(str(fill)) and contrast(key, fill) < 1.25:
 
 # ---- fonts
 index = json.load(open(REPO / "assets/fonts/index.json")) if (REPO / "assets/fonts/index.json").exists() else {}
-try:
-    installed = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True).stdout
-except FileNotFoundError:
-    installed = ""
+installed = installed_fonts.families()
 fonts = {"display": "Poppins", "body": "Inter", "mono": "JetBrains Mono"}
 fonts.update(S.get("fonts", {}))
 for role, fam in fonts.items():
