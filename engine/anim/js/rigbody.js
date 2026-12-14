@@ -573,6 +573,7 @@ function _rbPose(fig, pose, act, t) {
     rb.root.position.set(0, 0, 0); rb.root.quaternion.identity();
     _rbReset(rb); if (rb.cup) rb.cup.visible = false;
     _rbAct(rb, L0);
+    if (pose && pose.plant) _rbPlant(fig, pose.plant);
     if (armQ) _RB_ARMS.forEach((n, i) => { const x = rb.hb(n); if (x && armQ[i]) x.quaternion.slerp(armQ[i], Math.min(1, armW)); });
     if (pose && pose.reach) _rbReach(fig, pose.reach);
     rb.headAng = _rbHeadAngles(rb);
@@ -596,6 +597,72 @@ function _rbPose(fig, pose, act, t) {
   rb.cache[key] = { q: nodes.map((x) => x.quaternion.clone()), p: nodes.map((x) => x.position.clone()),
     cup: rb.cup ? { v: rb.cup.visible, p: rb.cup.position.clone(), q: rb.cup.quaternion.clone() } : { v: false } };
   rb.root.position.copy(pos0); rb.root.quaternion.copy(q0);
+}
+
+/* pose.plant: the feet stay planted on the floor while a clip plays. A captured body sways, bounces and shifts its
+   weight over its feet; a clip pinned in place (act.pin), two clips cross-faded, or a person turned by p.face moves the
+   hips, and the feet go with them and skate on the floor, which reads at once as wrong. Planted, each foot on the floor
+   is held at a fixed spot (the stock idle's stance, the same every frame, so frames render apart and still agree) and
+   the leg bends to reach it, the knee kept where the clip had it; a foot the clip lifts is let go in proportion.
+     pose.plant = true                     both feet at the standing stance under the person, as they face
+     pose.plant = { stance: act }          the feet where the act (a clip entry or a list, as person.act) puts them, not the
+                                           idle's: a braced push or a wide stance, held while clips blend into and out of it
+     pose.plant = { face }                 the feet keep facing world angle `face` while the body turns by p.face:
+                                           a turn of the shoulders and hips over still feet (keep it within ±35°)
+     pose.plant = { left: { at, face, lift }, right: { … } }
+                                           each foot's own spot: that foot's stance placed at world [x, z] `at`, turned to
+                                           `face`, raised by `lift` (m). A step is the scene moving one foot's spot in an arc
+                                           (plantStep) while the person's p.at moves between the feet
+   For people who stand or step in place; a walk plays a walking clip instead. */
+function _rbStance(rb, act) {
+  const key = act ? JSON.stringify(act) : 'idle';
+  rb.stances = rb.stances || {};
+  if (rb.stances[key]) return rb.stances[key];
+  const T = T3, keep = Object.keys(rb.vrm.humanoid.humanBones).map((n) => rb.hb(n)).filter(Boolean).map((x) => [x, x.quaternion.clone(), x.position.clone()]);
+  _rbReset(rb);
+  if (act) _rbAct(rb, (Array.isArray(act) ? act : [act]).map((a) => Object.assign({ w: 1 }, a)));
+  else if (_RBA.clips && _RBA.clips.Idle_Loop) _rbAct(rb, [{ clip: 'Idle_Loop', time: 0, w: 1 }]);
+  _rbUpd(rb);
+  const st = rb.stances[key] = {};
+  for (const side of ['left', 'right']) st[side] = { p: _rbP(rb, side + 'Foot'), q: _rbQ(rb, rb.hb(side + 'Foot')) };
+  keep.forEach(([x, q, p]) => { x.quaternion.copy(q); x.position.copy(p); });
+  _rbUpd(rb);
+  return st;
+}
+function _rbPlant(fig, plant) {
+  const T = T3, rb = fig.rb, st = _rbStance(rb, plant && plant.stance), s = rb.scale || 1, P = fig._place || { at: [0, 0], face: 0 };
+  const liftGo = ((plant && plant.letGo) || 0.12) / s, Y = new T.Vector3(0, 1, 0);
+  _rbUpd(rb);
+  for (const side of ['left', 'right']) {
+    const F = rb.hb(side + 'Foot'); if (!F || !rb.hb(side + 'UpperLeg') || !rb.hb(side + 'LowerLeg')) continue;
+    const spec = (plant && plant[side]) || {}, face = spec.face != null ? spec.face : plant && plant.face != null ? plant.face : P.face || 0;
+    const at = spec.at || P.at, d = face - (P.face || 0);
+    /* the foot's spot in the body's model space: its stance turned by the difference of facings, moved by the spot's offset */
+    const off = new T.Vector3((at[0] - P.at[0]) / s, 0, (at[1] - P.at[1]) / s).applyAxisAngle(Y, -(P.face || 0));
+    const tgt = st[side].p.clone().applyAxisAngle(Y, d).add(off);
+    tgt.y += (spec.lift || 0) / s;
+    const f = _rbP(rb, side + 'Foot'), h = f.y - st[side].p.y;
+    /* a foot the clip lifts high is let go (a kick, a stamp); one a step lifts is taken there */
+    const w = spec.lift != null ? 1 : 1 - smooth(clamp((h - 0.02 / s) / liftGo));
+    if (w < 1e-3) continue;
+    const goal = f.clone().lerp(tgt, w);
+    if (spec.lift == null) goal.y = Math.max(f.y, tgt.y);
+    const hip = _rbP(rb, side + 'UpperLeg'), knee = _rbP(rb, side + 'LowerLeg');
+    const pole = knee.sub(hip).add(new T.Vector3(0, 0, 0.06 / s).applyAxisAngle(Y, d));
+    _rbIK(rb, side + 'UpperLeg', side + 'LowerLeg', side + 'Foot', goal, pole);
+    _rbUpd(rb);
+    const want = new T.Quaternion().setFromAxisAngle(Y, d).multiply(st[side].q);
+    const qF = _rbQ(rb, F).slerp(want, w);
+    F.quaternion.copy(_rbQ(rb, F.parent).invert().multiply(qF));
+  }
+  _rbUpd(rb);
+}
+/* a step for pose.plant: the foot's spot and lift at t, moving from `from` to `to` ([x, z]) between t0 and t0 + d,
+   heel first, the toe clearing the floor by `h` at mid-step */
+function plantStep(t, t0, d, from, to, o = {}) {
+  const k = clamp((t - t0) / d), e = k * k * (3 - 2 * k), h = o.h != null ? o.h : 0.07;
+  return { at: [lerp(from[0], to[0], e), lerp(from[1], to[1], e)], face: o.face != null ? (Array.isArray(o.face) ? lerp(o.face[0], o.face[1], e) : o.face) : undefined,
+    lift: h * Math.sin(Math.PI * k) };
 }
 
 /* pose.reach = { l: { to: [x, y, z], w }, r: … }: put that wrist at a WORLD point (a rope, a handle, a wheel's rim) by
@@ -623,6 +690,15 @@ function rigBodyDraw(fc, view, p, a) {
   _rbPose(fig, a.pose, p.act, p.t);
   rb.root.position.set(p.at[0], 0, p.at[1]); rb.root.rotation.set(0, p.face || 0, 0); rb.root.visible = true;
   rb.vrm.update(0); rb.root.updateMatrixWorld(true);
+  /* lockstep motion: each drawn person's joints in the world, frame by frame, for the motion check (feet that slide
+     while planted, hands short of what they hold, joints that jump between frames) */
+  if (window.MOTION_PROBE) {
+    const g = (n) => { const x = rb.hb(n); if (!x) return null; const v = x.getWorldPosition(new T.Vector3()); return [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]; };
+    const rc = a.pose && a.pose.reach;
+    window.MOTION_PROBE.push({ who: fig.name || (fig.sp && fig.sp.name) || '?', at: p.at, y: p.y || 0, face: p.face || 0,
+      joints: Object.fromEntries(['hips', 'head', 'leftFoot', 'rightFoot', 'leftToes', 'rightToes', 'leftHand', 'rightHand', 'leftLowerArm', 'rightLowerArm', 'leftLowerLeg', 'rightLowerLeg'].map((n) => [n, g(n)])),
+      reach: rc ? Object.fromEntries(['l', 'r'].filter((k) => rc[k] && rc[k].to).map((k) => [_rbSide(k), { to: rc[k].to, w: rc[k].w == null ? 1 : rc[k].w }])) : null });
+  }
   /* the light from the upper left of the frame, as the toon figures are lit */
   const rt = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
   const back = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 2);

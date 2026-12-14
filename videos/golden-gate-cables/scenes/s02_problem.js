@@ -27,10 +27,12 @@
     const wz = zEnd + 0.35, a = 40 * Math.PI / 180, rr = 0.46 + 0.07, hx = B.cx + rr * Math.cos(a), hy = B.cy + rr * Math.sin(a);
     const w = tw(t, push + 0.12, push + 0.42, E.ioSine);
     const reach = w > 0 ? { l: { to: [hx, hy - 0.02, wz + 0.16], w }, r: { to: [hx, hy + 0.02, wz - 0.17], w } } : null;
-    return { fig: ggFig('gus'), at: [B.cx + 1.0, wz], y: B.deck + 0.12, face: -1.65, t, still: false,
+    return { fig: ggFig('gus'), at: [B.cx + 0.85, wz], y: B.deck + 0.12, face: -1.65, t, still: false,
       act: (() => { const k = 0.55 * tw(t, push - 0.2, push + 0.35, E.ioSine);          // the push only part way in: a lean, not the actor's full dive
         return [{ clip: 'Idle_Loop', time: t + 0.7, w: 1 - k, arms: k > 0 ? 'pose' : undefined }, { clip: 'cmu_push_heavy', time: 1.7 + Math.max(0, t - push) * 0.55, pin: 1, arms: 'pose', w: k }]; })(),
-      pose: { arms: { l, r }, reach, face: { smile: -0.4 * tw(t, push + 0.2, push + 0.6) } } };
+      /* the feet stay where the braced push puts them, from the first frame: blending idle into the push would skate them */
+      pose: { arms: { l, r }, reach, face: { smile: -0.4 * tw(t, push + 0.2, push + 0.6) },
+        plant: { stance: [{ clip: 'Idle_Loop', time: 0, w: 0.45 }, { clip: 'cmu_push_heavy', time: 1.7, pin: 1, w: 0.55 }] } } };
   };
 
   /* one camera through the beat: a slow push on the cut end, then the crane up to the span */

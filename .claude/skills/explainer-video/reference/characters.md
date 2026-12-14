@@ -190,11 +190,36 @@ me this bullshit." Every flaw below was in that clip. The fixes are in the engin
   head on screen. Put the people on the camera's side of its path (the nearest one big in front
   reads as depth); moving the camera up or down rarely helps when the thing and the heads are at
   the same depth.
+- **Feet that stay planted: `pose.plant`.** A pinned clip, two clips cross-fading, or a person
+  turned by `face` moves the hips, and the feet skate with them (the opening crew's feet slid up to
+  36 cm through the cheer; the shoe worker's pivoted 15 cm as he turned). Give every standing person
+  `pose.plant: true` (both feet held at the idle stance under them; a foot the clip lifts is let go),
+  `{ stance: act }` to hold the feet where another clip puts them (a braced push, from the first
+  frame of the blend), or `{ left: { at, face, lift }, right: … }` to move each foot's spot: that is
+  a step. Twist the body over still feet by `face` up to about ±0.35 rad; past that, step.
+- **Within reach, or step:** a person reaching for two things far apart (a wheel overhead, then a
+  shoe at hip height a metre away) cannot do both from one spot: the arm goes straight and the hand
+  stops short. Stand them within about 0.4 m of each hand target, measured from the shoulder, and
+  sidestep between the two (lead foot on the side they move to, hips following between the steps),
+  turned side-on to the thing they work on so their body never hides it from the camera.
+- **A cut is a clean start:** a staged action's 'before' state must end before the shot's first
+  frame, not on it, or the first frame shows the end pose and the second jumps to the start.
+- **Measure the motion, don't eyeball it:** `node engine/render.js videos/<slug> motion A:B [C:D…]
+  --out=data/motion.json` records every drawn person's joints frame by frame (frames A to B), then
+  `python3 engine/motion.py videos/<slug>` lists planted feet that slide or creep, hands that miss
+  what they hold (`reach`), joints that pop between two frames and people whose spot jumps. Run it
+  over every stretch with people; it must say 0 issues before the stills review. It reads the
+  numbers stills cannot show (a foot creeping 5 cm over a second, a hand 11 cm off a cable).
+- **Machines follow their physics too:** a travelling wheel carrying a loop of wire is a pulley: the
+  loop wraps the half facing the way it travels and both legs leave the groove's top and bottom
+  back toward where it came from; the wheel rolls on the still leg, so it spins at speed / radius.
+  Work out what bears on what before drawing it.
 - **Big gestures clear of neighbours:** the person nearest the camera keeps their gesture low and
   close (a fist pump) so it never covers the people behind; the ones behind raise their arm on the
   open side, away from the next head. Check every person is wholly in frame through the gesture.
 
-**The review gate (before anything goes to Rahul):** render stills every 0.25 s through every shot
+**The review gate (before anything goes to Rahul):** run the motion check (`motion` then
+`engine/motion.py`) until it reports 0 issues, then render stills every 0.25 s through every shot
 with people, look at each at full size, and list each flaw against this checklist: feet on the floor
 and not sliding; faces visible and clear of captions; no hand, arm, prop or machine through or
 grazing a body or head; hands on what they touch; the action legible at phone size; no two people

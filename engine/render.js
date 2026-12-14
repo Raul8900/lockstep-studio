@@ -308,6 +308,35 @@ async function still(args) {
   });
 }
 
+/* lockstep motion: draw frames A..B with the motion probe on and write every drawn person's joints per frame to
+   data/motion.json, then report (engine/motion.py) feet that slide while planted, hands short of their reach
+   targets and joints that jump between frames */
+async function motion(args) {
+  const specs = args.filter((a) => !a.startsWith('--'));
+  const step = +(args.find((a) => a.startsWith('--step=')) || '--step=1').split('=')[1];
+  fs.mkdirSync(DATA, { recursive: true });
+  const out = [];
+  await withPage(false, async (page) => {
+    if (!args.includes('--draw')) await page.evaluate(() => { window.MOTION_FAST = true; });   // --draw: draw each frame too (slow)
+    const t0 = Date.now();
+    for (const spec of specs) {
+      const [a, b] = spec.split(':').map(parseFrame);
+      for (let i = a; i <= b; i += step) {
+        const rec = await page.evaluate(async (f) => {
+          if (!window._probeWrapped && window.MOTION_FAST) { const R = T3.WebGLRenderer.prototype; R.render = function () {}; R.clear = function () {}; R.readRenderTargetPixels = function () {}; }   // joints only: nothing drawn
+          if (!window._probeWrapped) { const rf = window.renderFrame; window.renderFrame = function (k) { window.MOTION_PROBE = []; return rf.apply(this, arguments); }; window._probeWrapped = true; }   // a redraw keeps only its own people
+          window.MOTION_PROBE = []; await renderFrameReady(f); const r = window.MOTION_PROBE; window.MOTION_PROBE = null; return r; }, i);
+        out.push({ f: i, t: +(i / FPS).toFixed(3), people: rec });
+      }
+    }
+    console.log(`probed ${out.length} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  });
+  const o = args.find((a) => a.startsWith('--out='));
+  const file = o ? path.resolve(o.slice(6)) : path.join(DATA, 'motion.json');
+  fs.writeFileSync(file, JSON.stringify(out));
+  console.log('-> ' + file);
+}
+
 async function meta() {
   fs.mkdirSync(DATA, { recursive: true });
   await withPage(false, async (page) => {
@@ -569,6 +598,7 @@ async function video(args) {
 (async () => {
   if (mode === 'still') await still(rest);
   else if (mode === 'meta') await meta();
+  else if (mode === 'motion') await motion(rest);
   else if (mode === 'look') await look(rest);
   else if (mode === 'preview') await preview(rest);
   else if (mode === 'scan') await scan();
