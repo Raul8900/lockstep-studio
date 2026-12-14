@@ -154,6 +154,53 @@ anything on screen plays a captured clip; angle poses are for exact holds the cl
   head), and the big number or label above the heads, not over them. Give each person of a group a
   different clip or offset and a change on a different beat, so they never move as one.
 
+### Capture that holds up: what the Golden Gate review taught (Dec 2026)
+
+Rahul on the first mocap test: "Bro these are even worse, look at them and review them before showing
+me this bullshit." Every flaw below was in that clip. The fixes are in the engine; the checks are yours.
+
+- **Vet a clip before you pick it:** `python3 scripts/bvh_scan.py <file.bvh> 0.25` prints, every
+  quarter second, how high each hand is, the yaw, the hips' drift and how far the feet moved. A clip
+  for someone who stays put needs `footMove` near 0 over the stretch you play (pick the offset from
+  the scan): a clip that steps reads as walking even with `pin: 1`, and a pinned stepper slides.
+  Wave and laugh clips often step; `cmu_very_happy` (79_69) and `cmu_happy` (80_43, from 4.3 s) stand.
+- **Feet:** the engine drops the hips each frame until the lower foot sits on the floor (no float,
+  no sink). Still check the stills: a narrow 3/4 stance or crossed legs mean the wrong clip.
+- **Heads:** the toon head follows the clip's head, capped (turn ±30°, pitch -12°..18°, roll ±12°)
+  so a capture actor looking down at their shoes never tips the big head off the neck.
+- **Raised hands:** capture's raised hands stop at the toon head's ears and read as a hand on the
+  head. Cheers, waves and punches are keyed arms on top of the clip: `arms: 'pose'` on the act
+  entry and `rigArmKeys([[t, {a, e, f, hand}], …], t)` for each arm, with a wind-up, an overshoot
+  and a settle, each person on a different beat and a different gesture (a wave, a punch, a fist
+  pump), never three of the same. `a` is the angle from the body (180 straight up, but with the big
+  head 125-150 already reads as high), `e` the elbow bend, `f` the swing forward round the body's
+  vertical (small f keeps the hand at the side; f 30+ brings it across the chest). Hands: `open`,
+  `point`, `fist`. `cup` also brings out the cup prop: never use it for a grip.
+- **Faces:** `face: { smile, open }` gives a grin with the mouth open for a shout or a laugh.
+- **Hands that touch something use IK:** `pose.reach = { l: { to: [x, y, z], w }, r: … }` moves
+  each wrist to a world point (weight w fades it in) on top of the clip and the keyed arms. Aim at
+  the surface plus a palm's depth (about 7 cm), shoulder width apart, and keep the point within
+  arm's reach of the shoulder (log the hand and the target if it falls short: the arm goes straight
+  and the hand floats). A push puts the palms on the object's near upper side; a carry follows the
+  object; a hand-off lerps from one grip to the next.
+- **Stage handled things in front of or beside the person, never behind:** people are drawn over
+  the 3D world with no depth test, so anything behind them is covered by them, and a hand reaching
+  back toward the camera reads as reaching at the viewer. Turn the person three-quarter toward it.
+- **Heads clear of the machinery:** a wheel, beam or load passing above a group must not graze a
+  head on screen. Put the people on the camera's side of its path (the nearest one big in front
+  reads as depth); moving the camera up or down rarely helps when the thing and the heads are at
+  the same depth.
+- **Big gestures clear of neighbours:** the person nearest the camera keeps their gesture low and
+  close (a fist pump) so it never covers the people behind; the ones behind raise their arm on the
+  open side, away from the next head. Check every person is wholly in frame through the gesture.
+
+**The review gate (before anything goes to Rahul):** render stills every 0.25 s through every shot
+with people, look at each at full size, and list each flaw against this checklist: feet on the floor
+and not sliding; faces visible and clear of captions; no hand, arm, prop or machine through or
+grazing a body or head; hands on what they touch; the action legible at phone size; no two people
+moving as one; everyone in frame. Fix, re-render the frames that changed, and look again. Then
+render the shots as clips and watch them in motion (or as consecutive-frame strips) before sending.
+
 ### Supporting figures and crowds
 
 - Toon people too: vary hair style and colour, outfit colours, height, build and body model from
