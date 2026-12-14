@@ -43,7 +43,11 @@
     const v = view3d(ctx, world, t, cam, { motion: 'slow' });
     if (!v) return;
     const fig = ggFig('gus');
-    if (fig && t < c.end) {
+    /* he goes with the cut end: once the crane swings the end out of the frame he leaves too, so he never stands
+       on empty water at the frame's edge */
+    const ce = v.project([B.cx, B.cy, zEnd]), W = ctx.canvas.width;
+    const endInView = ce && isFinite(ce[0]) && ce[0] > -0.1 * W && ce[0] < 0.95 * W && ce[2];
+    if (fig && t < c.end && endInView) {
       /* the worker stands on the deck; the camera lowered by the deck's height puts his feet on it */
       ggStage(ctx, v, [worker(t)], { lookY: 1.2, light: [0.7, -0.6] });
     }
