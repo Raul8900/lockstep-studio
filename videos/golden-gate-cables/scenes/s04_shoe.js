@@ -35,8 +35,8 @@
         const fig = ggFig(Wk.name);
         if (!v || !fig) return;
         const ph = ggShoePhase(t, c);
+        if (ph.lift > 0 && ph.drop < 0.85) ggShoeLoopOverlay(ctx, v);   // only while the bight is in his hands; drawn first so the wire runs behind his arms and head
         flatStage(ctx, v, [ggShoeWorker(fig, t, ph)], { lookY: 1.3, light: [0.8, -0.6] });
-        if (ph.lift > 0 && ph.drop < 0.85) ggShoeLoopOverlay(ctx, v);   // only while the bight is in his hands, in front of him
       } },
       { at: c.getting - 0.2, draw: (ctx, t) => {
         view3d(ctx, bridge, t, cam2, { motion: 'slow' });

@@ -631,7 +631,7 @@ function ggShoeLoopOverlay(ctx, v) {
     const a = pts[i], b = pts[i + 1];
     const d = (a[0] - cp.x) * fwd.x + (a[1] - cp.y) * fwd.y + (a[2] - cp.z) * fwd.z;
     /* only the stretch near him and in front of his body (the hands' grip): elsewhere the 3D wire is already seen */
-    if (d > dW - 0.02 || Math.abs((a[0] + b[0]) / 2 - Wk.at[0]) > 0.6 || (a[1] + b[1]) / 2 < 0.6) continue;
+    if (d > dW - 0.02 || Math.abs((a[0] + b[0]) / 2 - Wk.at[0]) > 0.6 || (a[1] + b[1]) / 2 < 0.6 || Math.max(a[1], b[1]) > 1.32) continue;   // never over his head or face
     const pa = v.project(a), pb = v.project(b), px = (0.034 * H) / (2 * d * tanF);
     ctx.strokeStyle = 'rgba(255,230,180,0.25)'; ctx.lineWidth = px * 2.4; ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
     ctx.strokeStyle = '#fff6e6'; ctx.lineWidth = Math.max(2, px); ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
