@@ -11,7 +11,7 @@
   sfx(c.three - 0.05, 'pop', 0.5);
   sfx(c.far - 0.3, 'riser', 0.45);
 
-  /* the worker beside the cut end: he stands easy while the size lands, then on "far" sets his feet, lays both hands
+  /* the worker beside the cut end: he stands easy, looking the cable over while the size lands, then on "far" sets his feet, lays both hands
      flat on the cable's side and shoves with his whole weight, and it does not move. The body is captured (a man
      pushing a heavy object, slowed: the lean, the bent knees, the strain); the arms are keyed so his palms land on
      the cable's surface and stay there, not in the air or through it. */
@@ -20,8 +20,11 @@
   const armK = (d) => [[push - 0.3, Rr], [push + 0.12, O(80, 60, 80)], [push + 0.42 + d, O(118, 8, 88)], [push + 3, O(118, 8, 88)]];
   const kl = armK(0), kr = armK(0.05);
   const worker = (t) => {
-    const strain = t > push + 0.4 ? 1.5 * Math.sin((t - push) * 23) : 0;          // a small shake in the arms as he strains
-    const l = rigArmKeys(kl, t), r = rigArmKeys(kr, t); if (l.e != null) { l.e += strain; r.e -= strain; }
+    const l = rigArmKeys(kl, t), r = rigArmKeys(kr, t);
+    /* where he looks: at the cable, sizing it up, while its thickness is given (not at the camera); then down at his
+       hands as he leans in. A fast tremble in the arms read as a machine, not effort, so there is none */
+    const hk = tw(t, push - 0.25, push + 0.3, E.ioSine), look = tw(t, 0.15, 0.9, E.ioSine);
+    const head = { turn: lerp(0, 24, look) * (1 - hk) + 14 * hk, pitch: lerp(0, 4, look) * (1 - hk) + 10 * hk };
     /* the palms are put on the cable (IK on the wrists): the near upper side, 40 degrees up the curve, the wrist a
        palm's depth off the surface, shoulder width apart; they settle there as the shove starts and hold */
     const wz = zEnd + 0.35, a = 40 * Math.PI / 180, rr = 0.46 + 0.07, hx = B.cx + rr * Math.cos(a), hy = B.cy + rr * Math.sin(a);
@@ -31,7 +34,7 @@
       act: (() => { const k = 0.55 * tw(t, push - 0.2, push + 0.35, E.ioSine);          // the push only part way in: a lean, not the actor's full dive
         return [{ clip: 'Idle_Loop', time: t + 0.7, w: 1 - k, arms: k > 0 ? 'pose' : undefined }, { clip: 'cmu_push_heavy', time: 1.7 + Math.max(0, t - push) * 0.55, pin: 1, arms: 'pose', w: k }]; })(),
       /* the feet stay where the braced push puts them, from the first frame: blending idle into the push would skate them */
-      pose: { arms: { l, r }, reach, face: { smile: -0.4 * tw(t, push + 0.2, push + 0.6) },
+      pose: { arms: { l, r }, reach, head, face: { smile: -0.4 * tw(t, push + 0.2, push + 0.6) },
         plant: { stance: [{ clip: 'Idle_Loop', time: 0, w: 0.45 }, { clip: 'cmu_push_heavy', time: 1.7, pin: 1, w: 0.55 }] } } };
   };
 

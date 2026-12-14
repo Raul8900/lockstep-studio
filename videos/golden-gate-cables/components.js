@@ -600,7 +600,7 @@ function ggShoeSpot(ph) {
 }
 function ggShoeFace(ph) {
   const back = ph.free || 0;
-  return lerp(lerp(lerp(lerp(0.2, 0.55, ph.reach), 0.05, ph.lift), -0.95, ph.drop), -0.5, back);
+  return lerp(lerp(lerp(lerp(0.45, 0.55, ph.reach), 0.05, ph.lift), -0.95, ph.drop), -0.5, back);
 }
 /* his hands, world points: two grips on the bight's lower curve round the wheel's groove, at his chest, on the shoe's
    top as the loop drops round its groove. The bight follows his hands from the lift (ggShoeWorld). */
@@ -639,7 +639,12 @@ function ggShoePose(ph) {
   const k = (a, b, c, d, e) => lerp(lerp(lerp(lerp(a, b, ph.reach), c, ph.lift), d, ph.drop), e, ph.free || 0);
   const armL = { a: k(8, 120, 80, 70, 10), f: k(10, 70, 85, 80, 10), e: k(18, 30, 60, 40, 22), hand: ph.reach > 0.7 && ph.drop < 0.6 ? 'fist' : ph.drop >= 0.6 && (ph.free || 0) < 0.5 ? 'open' : undefined };
   const armR = { a: k(5, 125, 80, 70, 6), f: k(8, 70, 82, 78, 8), e: k(14, 30, 60, 40, 16), hand: ph.reach > 0.7 && ph.drop < 0.6 ? 'fist' : ph.drop >= 0.6 && (ph.free || 0) < 0.5 ? 'open' : undefined };
-  return { shift: 0.012, tilt: 2, head: { pitch: k(-4, -22, -2, 12, -2) }, face: { smile: 0.3 }, arms: { l: armL, r: armR }, legs: { l: { x: -0.07 }, r: { x: 0.08, z: 0.04 } } };
+  /* where he looks: up the rope, waiting for the wheel, and at it as it comes in (not at the camera), at the bight in his hands, down at the shoe as
+     he seats it, then up after the wheel as it heads back */
+  const ar = ph.arrive || 0, bk = ph.back || 0;
+  const pitch = lerp(k(lerp(-20, -18, ar), -22, 12, 14, -2), -18, bk);
+  const turn = lerp(lerp(lerp(lerp(lerp(26, 22, ar), 14, ph.reach), 10, ph.lift), -24, ph.drop), 16, bk);
+  return { shift: 0.012, tilt: 2, head: { pitch, turn }, face: { smile: 0.3 }, arms: { l: armL, r: armR }, legs: { l: { x: -0.07 }, r: { x: 0.08, z: 0.04 } } };
 }
 function ggShoeLoopOverlay(ctx, v, ph) {
   const pts = GG_SHOE.loop; if (!v || !pts) return;
@@ -1131,46 +1136,45 @@ function ggEarthWorld(o = {}) {
 /* THE HOOK'S CREW AND FIRST CAMERA, shared by hook (s01) and loop (s08): the loop ends on exactly the hook's first
    frame, so both read them from here. ggHookCrew(t) → the three people at hook time t (t < 0 for the loop's run-up);
    ggHookCamA(t) → the hook's first camera.
-   The crew move as people do (motion-captured clips): chatting while the wheel rolls off, then on "last" Frank throws
-   his arms up, Walt claps and Gus, who has been waving it on its way, joins in. Each lands on its own beat so the
-   three never move as one. Placed so all three faces read from the camera, none hiding another. */
+   Placed so all three faces read from the camera, none hiding another. */
 function ggHookCrew(t) {
-  /* the three cheer the last wire in, each their own way and a beat apart, so they never move as one. Bodies play
-     capture that stands in place (bvh_scan: feet still, little turning), so weight and bounce are real and no feet
-     slide; the cheering arms are keyed (rigArmKeys), because capture's raised hands stop at the toon head's ears. */
-  const num = at('hook', '27,572'), back = num + 2.2;
-  const CREW = [['frank', 530.1, -0.95, -2.5], ['walt', 532.5, -1.5, -1.95], ['gus', 530.85, -1.2, -2.3]];   // all three on the near side of the wheel's line, so the passing wheel never meets a head
-  const R = { a: 6, e: 12 };
-  /* Frank: fists drawn in, then both thrown up (overshoot, settle), pumped once more, held, lowered */
-  /* the fists go up in a V, out from the shoulders and a little forward, so they stay clear of the big toon head */
-  const F = (a, e, f = 18) => ({ a, e, f, hand: 'fist' });
-  /* Frank stands nearest the camera, so his cheer stays low and close: both fists pulled down beside his chest, elbows in ("yes!"),
-     pumped twice, so his arms never cover the two behind him */
-  const pump = (d, s) => [[-0.5, R], [-0.12, F(28, 96, 4)], [0.08, F(18 * s, 132, 4)], [0.28, F(42, 105, 12)],
-    [0.48, F(16 * s, 134, 4)], [0.7, F(36, 112, 10)], [1.7, F(26, 124, 6)], [2.35, R]].map(([k, v]) => [num + d + k, v]);
-  const fl = pump(0.0, 1.15), fr = pump(0.07, 1);
-  /* Walt (blue shirt): one fist punched up a beat late, the other hand by his side */
-  const wr = [[-0.2, R], [0.14, F(30, 100, 26)], [0.36, F(130, 6, 12)], [0.52, F(124, 16, 12)],      // a fist punched up and out beside his head, not over it
-    [0.85, F(108, 50, 14)], [1.1, F(130, 10, 12)], [1.8, F(124, 22, 12)], [2.4, R]].map(([k, v]) => [num + k, v]);
-  /* Gus: one open hand up and waving side to side (a hand-tuned wave: capture waves step and turn), the other at rest */
-  const O = (a, e, f = 14) => ({ a, e, f, hand: 'open' });
-  const gw = [[-0.4, R], [-0.05, O(60, 70, 24)], [0.2, O(138, 40)]];
-  for (let i = 0; i < 8; i++) gw.push([0.42 + i * 0.2, i % 2 ? O(140, 40, 8) : O(150, 22, 18)]);
-  gw.push([2.1, O(132, 44)], [2.6, R]);
-  const gr = gw.map(([k, v]) => [num + 0.1 + k, v]);
-  const AR = { frank: (t) => ({ l: rigArmKeys(fl, t), r: rigArmKeys(fr, t) }), walt: (t) => ({ l: rigArmKeys(wr, t), r: { a: 14, e: 34, hand: 'fist' } }),
-    gus: (t) => ({ l: { a: 10, e: 20 }, r: rigArmKeys(gr, t) }) };
+  /* three men at the end of a long job, nothing staged: they stand easy, weight on one leg, and watch the wheel roll
+     away overhead with the last wire. Heads follow it, each a beat behind the next. On "last" Frank turns to Walt
+     and gives a small nod, Walt turns and nods back, and Gus, still watching it go, glances over with a smile. No
+     arms thrown up, no waving: the moment is quiet satisfaction, the way a crew takes the end of a shift. */
+  const last = at('hook', 'last'), num = at('hook', '27,572');
+  /* bodies turned three-quarter toward the wheel's way (screen right), each a little differently, faces still reading */
+  const CREW = [['frank', 530.1, -0.95, -1.5], ['walt', 532.5, -1.5, -0.7], ['gus', 530.85, -1.2, -1.4]];
+  /* head keys: [time, turn (deg, + toward screen right, where the wheel is), pitch (deg, - up)], eased between */
+  const H = (keys) => (tt) => {
+    if (tt <= keys[0][0]) return { turn: keys[0][1], pitch: keys[0][2] };
+    for (let i = 1; i < keys.length; i++) if (tt < keys[i][0]) {
+      const [t0, a0, p0] = keys[i - 1], [t1, a1, p1] = keys[i], k = E.ioSine(clamp((tt - t0) / (t1 - t0)));
+      return { turn: lerp(a0, a1, k), pitch: lerp(p0, p1, k) };
+    }
+    const z = keys[keys.length - 1]; return { turn: z[1], pitch: z[2] };
+  };
+  const look = {
+    /* Frank (nearest): watching it go; on "last" he lowers his eyes from it with a small smile and nods once to himself
+       on the number (turned to Walt, the toon face cheats round to the camera and reads as talking to us), then
+       looks back up after it */
+    frank: H([[-3, 4, -14], [0.8, 8, -18], [last - 0.1, 10, -20], [last + 0.45, 6, -6], [num + 0.05, 6, -5], [num + 0.32, 5, 5], [num + 0.62, 5, -4], [num + 1.7, 6, -6], [num + 2.4, 8, -16]]),
+    /* Walt (middle): watching, a beat late to look back over his shoulder at Frank, nods back */
+    walt: H([[-3, 2, -15], [1.0, 6, -18], [last + 0.25, 8, -20], [last + 0.75, 30, 4], [num + 0.35, 30, 4], [num + 0.6, 30, 12], [num + 0.9, 29, 3], [num + 2.4, 6, -14]]),
+    /* Gus (far): keeps watching the wheel longest, then lowers his eyes to the other two and smiles */
+    gus: H([[-3, 2, -12], [1.4, 6, -17], [num + 0.2, 8, -20], [num + 0.7, 16, 2], [num + 1.8, 16, 3], [num + 2.5, 6, -15]]),
+  };
+  const SM = { frank: [last + 0.1, 0.32, 0.62], walt: [last + 0.5, 0.3, 0.6], gus: [num + 0.55, 0.3, 0.58] };
   const ACT = {
-    frank: (t) => rigActMix({ clip: 'Idle_Talking_Loop', time: t + 0.4 }, { clip: 'cmu_very_happy', time: t - num + 3.25, pin: 1, arms: 'pose' }, t, num - 0.6, 0.4),
-    walt: (t) => rigActMix({ clip: 'Idle_Loop', time: t + 1.3 }, { clip: 'cmu_very_happy', time: t - num + 0.9, pin: 1, arms: 'pose' }, t, num - 0.2, 0.5),   // feet planted (laughing2 steps)
-    gus: (t) => t < back + 0.3 ? rigActMix({ clip: 'Idle_Loop', time: t + 2.6 }, { clip: 'cmu_happy', time: t - num + 4.6, pin: 1, arms: 'pose' }, t, num - 0.3, 0.4)   // 80_43 from 4.3 s: feet planted (141_16 steps)
-      : rigActMix({ clip: 'cmu_happy', time: t - num + 4.6, pin: 1, arms: 'pose' }, { clip: 'Idle_Loop', time: t + 2.6 }, t, back + 0.3, 0.6) };
+    frank: (t) => ({ clip: 'Idle_Loop', time: t + 0.4 }),
+    walt: (t) => ({ clip: 'Idle_Loop', time: t + 1.3, w: 1 }),
+    gus: (t) => ({ clip: 'Idle_Loop', time: t + 2.6 }),
+  };
   return CREW.map(([n, x, dz, faceA]) => { const f = ggFloor(x, -1, dz);
-    const arms = AR[n] ? AR[n](t) : null;
-    /* the cheer is on their faces too: a grin that opens wide with the shout, each a beat apart */
-    const d = { frank: 0, walt: 0.2, gus: 0.1 }[n], g = tw(t, num - 0.3 + d, num + d, E.ioSine) * (1 - tw(t, num + 1.9 + d, num + 2.4 + d, E.ioSine));
-    const face = { smile: 0.45 + 0.55 * g, open: 0.75 * g * (0.85 + 0.15 * Math.sin((t - num) * 9 + d * 7)) };
-    return { fig: ggFig(n), at: [f[0], f[2]], y: f[1], face: faceA, t, still: false, act: ACT[n](t), pose: Object.assign(arms ? { arms } : {}, { face, plant: true }) }; });   // feet held on the deck: the cheer clips are pinned in place, and pinned capture skates
+    const h = look[n](t), sm = SM[n], g = tw(t, sm[0], sm[0] + 0.5, E.ioSine);
+    const face = { smile: lerp(sm[1], sm[2], g), open: 0 };
+    return { fig: ggFig(n), at: [f[0], f[2]], y: f[1], face: faceA, t, still: false, act: ACT[n](t),
+      pose: { face, head: { turn: h.turn, pitch: h.pitch }, plant: true } }; });
 }
 function ggHookCamA(t) {
   const k = tw(t, 0, at('hook', 'wires'), E.ioSine), x = lerp(527.0, 527.7, k);

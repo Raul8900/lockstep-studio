@@ -217,6 +217,17 @@ me this bullshit." Every flaw below was in that clip. The fixes are in the engin
 - **Big gestures clear of neighbours:** the person nearest the camera keeps their gesture low and
   close (a fist pump) so it never covers the people behind; the ones behind raise their arm on the
   open side, away from the next head. Check every person is wholly in frame through the gesture.
+- **Act like people, not performers:** every movement needs a reason a real person in that job would
+  have. Workers watching a machine stand easy and watch it; a moment of success is a look, a nod or a
+  small smile, not a cheer, a wave or a fist pump, unless the story is a celebration. No idle hand
+  fidgets, no shaking to show effort (a lean and a planted stance read as effort), no talking loops
+  nobody is listening to. When unsure, cut the movement: stillness with a purposeful look beats
+  motion for its own sake.
+- **Eyes on the work, never on the camera:** a head looks at what the person is doing or watching:
+  the thing in their hands, the machine coming in, where it goes next. Turn the body three-quarter
+  toward that thing too, so the head turn reads. A face that points at the lens reads as addressing
+  the viewer. Because the toon face cheats toward the camera, a head turned toward someone behind
+  also reads as looking at the lens; show a reaction to them with a lowered gaze and a nod instead.
 
 **The review gate (before anything goes to Rahul):** run the motion check (`motion` then
 `engine/motion.py`) until it reports 0 issues, then render stills every 0.25 s through every shot
