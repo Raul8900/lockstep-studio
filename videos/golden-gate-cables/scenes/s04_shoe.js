@@ -20,7 +20,7 @@
   /* shot 1: square-on to the shoe, a slow push in while he works, held still-ish as the wheel goes */
   const cam1 = (t) => {
     const k = tw(t, c.t0, c.hooked + 0.4, E.ioSine), h = tw(t, c.hooked + 0.4, c.getting, E.ioSine);
-    return { from: [lerp(0.05, -0.12, k) - 0.06 * h, lerp(2.1, 1.95, k), lerp(5.3, 4.6, k) - 0.15 * h], to: [lerp(-0.12, -0.2, k), lerp(1.72, 1.68, k), 0], fov: 44, focus: lerp(5.0, 4.3, k) };
+    return { from: [lerp(0.15, 0.0, k) - 0.06 * h, lerp(2.1, 1.95, k), lerp(5.3, 4.6, k) - 0.15 * h], to: [lerp(0.0, -0.08, k), lerp(1.48, 1.44, k), 0], fov: 44, focus: lerp(5.0, 4.3, k) };
   };
   /* shot 2: alongside the wheel at mid-span, on the Pacific side, drifting with it */
   const cam2 = (t) => {
@@ -35,8 +35,8 @@
         const fig = ggFig(Wk.name);
         if (!v || !fig) return;
         const ph = ggShoePhase(t, c);
-        flatStage(ctx, v, [{ fig, at: Wk.at, face: ggShoeFace(ph), look: ggShoeFace(ph) * 0.7, pose: ggShoePose(ph), t, still: false, act: { clip: 'Idle_Loop', time: t + 1.1, arms: 'pose', pin: 1 } }], { lookY: 1.3, light: [0.8, -0.6] });
-        ggShoeLoopOverlay(ctx, v);
+        flatStage(ctx, v, [ggShoeWorker(fig, t, ph)], { lookY: 1.3, light: [0.8, -0.6] });
+        if (ph.lift > 0 && ph.drop < 0.85) ggShoeLoopOverlay(ctx, v);   // only while the bight is in his hands, in front of him
       } },
       { at: c.getting - 0.2, draw: (ctx, t) => {
         view3d(ctx, bridge, t, cam2, { motion: 'slow' });

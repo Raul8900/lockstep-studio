@@ -319,6 +319,7 @@ function _rbArm(rb, k, ap, H) {
   _rbR(rb, Hd, 0, 0, 0);
   if (hand === 'point') { _rbCurl(rb, side, 75, 35, { Index: 4 }); _rbR(rb, Hd, 0, 0, s * 8 * _rbD); }
   else if (hand === 'open') _rbCurl(rb, side, 8, 12);
+  else if (hand === 'fist') _rbCurl(rb, side, 88, 45);
   else _rbCurl(rb, side, 24, 18);
 }
 
@@ -451,10 +452,23 @@ function _rbClipTime(c, time, loop) {
 function _rbActList(act, t) {
   const L = (typeof act === 'string' ? [{ clip: act }] : Array.isArray(act) ? act : [act]).map((a) => typeof a === 'string' ? { clip: a } : a);
   const out = L.map((a) => ({ clip: a.clip, time: a.time != null ? a.time : (t || 0) * (a.speed || 1) + (a.offset || 0), w: a.w != null ? a.w : 1, loop: a.loop,
-    anchor: a.anchor, pin: a.pin }))
+    anchor: a.anchor, pin: a.pin, arms: a.arms }))
     .filter((a) => a.w > 1e-4);
   const sw = out.reduce((s, a) => s + a.w, 0) || 1; out.forEach((a) => { a.w /= sw; });
   return out;
+}
+/* an arm keyed like an animator keys it: keys [[time, { a, e, f, hand }], ...] (times in seconds, a pose's arm values),
+   eased between with a soft in and out, so a move has its start, its overshoot and its settle where the keys put them.
+   For the arms of a person whose body plays a clip (act entry arms: 'pose'): the body breathes and shifts its weight
+   from capture, the arms hit the poses the story needs, legible at phone size (capture's arms often aren't). */
+function rigArmKeys(keys, t) {
+  if (t <= keys[0][0]) return Object.assign({}, keys[0][1]);
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) {
+    const [t0, A] = keys[i - 1], [t1, B] = keys[i], u = (t - t0) / (t1 - t0), e = u * u * (3 - 2 * u), o = Object.assign({}, u < 0.5 ? A : B);
+    for (const k of ['a', 'e', 'f']) if (A[k] != null || B[k] != null) o[k] = lerp(A[k] || 0, B[k] || 0, e);
+    return o;
+  }
+  return Object.assign({}, keys[keys.length - 1][1]);
 }
 /* a cross-fade from one act entry to the next: weights for clip a and clip b at time t, b taking over from t0 over d seconds */
 function rigActMix(a, b, t, t0, d = 0.35) {
@@ -515,6 +529,24 @@ function _rbAct(rb, list) {
     const r0 = rb.rest.hips, k = r0.y;                           // the source's hip height maps to this body's
     rb.hb('hips').position.set(r0.x + (rb.v0 ? -1 : 1) * hip.x * k, r0.y + hip.y * k, r0.z + (rb.v0 ? -1 : 1) * hip.z * k);
   }
+  _rbGround(rb);
+}
+/* the feet on the floor: a clip's pelvis is the actor's, not this body's, so the body is lowered or raised until its
+   lowest contact point (a heel or a toe, each against where it rests in the standing pose) touches the floor. Without
+   it a person floats above their shadow or sinks into the deck. */
+const _RB_SOLE = ['leftFoot', 'rightFoot', 'leftToes', 'rightToes'];
+function _rbGround(rb) {
+  const hips = rb.hb('hips'); if (!hips) return;
+  if (!rb.soleRest) {                                              // the contact points' heights standing at rest, once
+    const keep = Object.keys(rb.vrm.humanoid.humanBones).map((n) => rb.hb(n)).filter(Boolean).map((x) => [x, x.quaternion.clone(), x.position.clone()]);
+    _rbReset(rb); _rbUpd(rb);
+    rb.soleRest = Object.fromEntries(_RB_SOLE.filter((n) => rb.hb(n)).map((n) => [n, _rbP(rb, n).y]));
+    keep.forEach(([x, q, p]) => { x.quaternion.copy(q); x.position.copy(p); });
+  }
+  _rbUpd(rb);
+  let d = Infinity;
+  for (const [n, y0] of Object.entries(rb.soleRest)) d = Math.min(d, _rbP(rb, n).y - y0);
+  if (Number.isFinite(d)) hips.position.y -= d;
 }
 /* the head's turn (degrees, + toward the figure's left), nod (pitch, + down) and tilt (roll), from its bone relative to the chest's facing */
 function _rbHeadAngles(rb) {
@@ -530,7 +562,8 @@ function _rbPose(fig, pose, act, t) {
   if (act) {                                                         // a clip: played, not solved (and not cached: it moves)
     /* act entries with arms: 'pose' layer the two: the clip moves the body (weight, breath, legs, head) and the pose's
        solved arms ride on it, for hands that must meet things in the scene (a held rope, a lever) */
-    const keep = pose && pose.arms && (Array.isArray(act) ? act : [act]).some((a) => a && a.arms === 'pose');
+    const L0 = _rbActList(act, t), armW = L0.reduce((w, a) => w + (a.arms === 'pose' ? a.w : 0), 0);   // the pose's arms in by the weight of the entries that ask for them, so they fade in and out with the clip
+    const keep = pose && pose.arms && armW > 1e-4;
     let armQ = null;
     if (keep) {
       _rbPose(fig, pose, null, t);
@@ -539,8 +572,9 @@ function _rbPose(fig, pose, act, t) {
     const pos0 = rb.root.position.clone(), q0 = rb.root.quaternion.clone();
     rb.root.position.set(0, 0, 0); rb.root.quaternion.identity();
     _rbReset(rb); if (rb.cup) rb.cup.visible = false;
-    _rbAct(rb, _rbActList(act, t));
-    if (armQ) _RB_ARMS.forEach((n, i) => { const x = rb.hb(n); if (x && armQ[i]) x.quaternion.copy(armQ[i]); });
+    _rbAct(rb, L0);
+    if (armQ) _RB_ARMS.forEach((n, i) => { const x = rb.hb(n); if (x && armQ[i]) x.quaternion.slerp(armQ[i], Math.min(1, armW)); });
+    if (pose && pose.reach) _rbReach(fig, pose.reach);
     rb.headAng = _rbHeadAngles(rb);
     rb.root.position.copy(pos0); rb.root.quaternion.copy(q0);
     return;
@@ -564,9 +598,28 @@ function _rbPose(fig, pose, act, t) {
   rb.root.position.copy(pos0); rb.root.quaternion.copy(q0);
 }
 
+/* pose.reach = { l: { to: [x, y, z], w }, r: … }: put that wrist at a WORLD point (a rope, a handle, a wheel's rim) by
+   two-bone IK, over whatever the clip and the pose's arms did, by weight w (0..1, default 1), the elbow out and down.
+   It needs where the person stands, which the stage's callers give as fig._place = { at, face, y } */
+function _rbReach(fig, reach) {
+  const rb = fig.rb, P = fig._place; if (!P) return;
+  const T = T3, s = rb.scale || 1, c = Math.cos(-(P.face || 0)), sn = Math.sin(-(P.face || 0));
+  for (const k of ['l', 'r']) {
+    const R = reach[k]; if (!R || !R.to) continue;
+    const w = R.w == null ? 1 : clamp(R.w, 0, 1); if (w < 1e-3) continue;
+    const side = _rbSide(k), sx = side === 'left' ? 1 : -1;
+    const dx = R.to[0] - P.at[0], dy = R.to[1] - (P.y || 0), dz = R.to[2] - P.at[1];
+    const tgt = new T.Vector3((dx * c + dz * sn) / s, dy / s, (-dx * sn + dz * c) / s);
+    _rbUpd(rb);
+    const cur = _rbP(rb, side + 'Hand');
+    _rbIK(rb, side + 'UpperArm', side + 'LowerArm', side + 'Hand', cur.lerp(tgt, w), new T.Vector3(sx * 0.8, -0.6, -0.35));
+  }
+}
+
 /* draw person p (flatStage's) with a rigged body into fc: the toon head's back, the body, the head's front */
 function rigBodyDraw(fc, view, p, a) {
   const T = T3, fig = p.fig, rb = fig.rb, r = _3.renderer, cam = view.camera;
+  fig._place = { at: p.at, face: p.face || 0, y: p.y || 0 };
   _rbPose(fig, a.pose, p.act, p.t);
   rb.root.position.set(p.at[0], 0, p.at[1]); rb.root.rotation.set(0, p.face || 0, 0); rb.root.visible = true;
   rb.vrm.update(0); rb.root.updateMatrixWorld(true);
@@ -590,7 +643,10 @@ function rigBodyDraw(fc, view, p, a) {
   /* a clip's head turns, nods and tilts the toon head with it (on top of any turn the pose or a look gives) */
   if (rb.headAng) {
     const hp = Object.assign({}, (a.pose && a.pose.head) || {}), A = rb.headAng;
-    hp.turn = (hp.turn || 0) + A.turn; hp.pitch = (hp.pitch || 0) + A.pitch; hp.roll = (hp.roll || 0) + A.roll;
+    /* capped: the toon face is drawn, not modelled, and turned or tipped far it reads as a blank ball (a clip's actor
+       looks down at their feet, away over a shoulder); the body still carries the gesture */
+    const cap = (v, a, b) => clamp(v, a, b);
+    hp.turn = (hp.turn || 0) + cap(A.turn, -30, 30); hp.pitch = (hp.pitch || 0) + cap(A.pitch, -12, 18); hp.roll = (hp.roll || 0) + cap(A.roll, -12, 12);
     a = Object.assign({}, a, { pose: Object.assign({}, a.pose, { head: hp }) });
   }
   const at = [h0[0], h0[1] + a.s * (fig.sp.body3d.chinDrop != null ? fig.sp.body3d.chinDrop : 0.035)];
@@ -613,6 +669,7 @@ function _rbHead(ctx, fig, o, pass) {
    holds one), 'head', 'chest'; for flatPoint */
 function rigBodyPoint(fig, p, name) {
   const T = T3, rb = fig.rb, pose = Object.assign({}, fig.sp.pose || {}, p.pose || {});
+  fig._place = { at: p.at, face: p.face || 0, y: p.y || 0 };
   _rbPose(fig, pose, p.act, p.t);
   rb.root.position.set(p.at[0], 0, p.at[1]); rb.root.rotation.set(0, p.face || 0, 0); rb.vrm.update(0); rb.root.updateMatrixWorld(true);
   const m = /^hand\.(l|r)$/.exec(name);

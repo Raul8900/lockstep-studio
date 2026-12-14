@@ -331,7 +331,8 @@ class ToonFigure {
     /* the mouth */
     {
       const mw = F.mouthW * (0.45 + 0.55 * Math.abs(c)), mc = P(this._surf(0, F.mouthY, 0.005));
-      const mm = _mouthAt(this.track, t);
+      /* pose.face.open (0..1): a held open mouth (a grin, a shout, a laugh) when no line is being spoken */
+      const mm = (fx.open > 0.08 && !(_mouthAt(this.track, t) || {}).open) ? { open: fx.open, wide: 1, round: 0, teeth: 1 } : _mouthAt(this.track, t);
       const lipC = mixToHex(sp.lips || '#c46a62', '#3a1a1c', 0.35);
       if (!mm || mm.open < 0.08) {
         const sm = smile * 0.035;

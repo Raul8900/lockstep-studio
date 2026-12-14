@@ -564,28 +564,62 @@ function ggMainWorld() {
    ggShoeWorld(o): o.key, o.phase(t) (default: nothing happens), o.film.
    ggShoeLoopOverlay(ctx, view): the part of the loop in front of the worker, drawn again over him (call after flatStage). */
 const GG_SHOE = {
-  shoe: [-0.42, 1.18, 0], R: 0.3, wall: -1.3, up: 0.48,                // pin position, groove radius, wall plane, the cable's rise (rad)
-  rope0: [12, 7.0, -0.32], rope1: [-1.05, 2.55, -0.32], drop: 0.74,       // tram rope from its far end to the sheave; the wheel hangs drop below it
-  wheelX: 0.22, wheelR: 0.46,
-  worker: { name: 'frank', at: [0.55, 0.45] },
+  shoe: [-0.42, 0.98, 0], R: 0.3, wall: -1.3, up: 0.48,                // pin position, groove radius, wall plane, the cable's rise (rad)
+  rope0: [12, 7.0, 0.15], rope1: [-1.05, 2.55, 0.15], drop: 1.15,       // tram rope from its far end to the sheave; the wheel hangs drop below it
+  wheelX: 0.3, wheelR: 0.46,
+  worker: { name: 'frank', at: [0.02, 0.25] },                             // in front of both: the wheel stops up to his right (screen), the shoe low to his left
   pencil: [1.55, 0.1237, 1.25],                                            // the pencil and the loose wire on the platform (wire beat)
 };
-/* which way the worker faces (world angle, 0 = toward the camera): up at the wheel, then toward the shoe as he drops it */
-function ggShoeFace(ph) { return lerp(lerp(lerp(-0.3, -0.35, ph.reach), -0.5, ph.lift), -0.9, ph.drop) * (1 - 0.45 * clamp((ph.back - 0.1) * 3)); }
+/* where the wheel's centre hangs when the carriage stands at x (on the rope) */
+function ggShoeWheelC(x) {
+  const ang = Math.atan2(GG_SHOE.rope0[1] - GG_SHOE.rope1[1], GG_SHOE.rope0[0] - GG_SHOE.rope1[0]);
+  return [x + GG_SHOE.drop * Math.sin(ang), ggShoeRopeY(x) - GG_SHOE.drop * Math.cos(ang), GG_SHOE.rope0[2]];
+}
+/* which way the worker faces (world angle, 0 = toward the camera, + toward +x): up at the wheel (in front of him, to his
+   left), square to us as he holds the bight at his chest, toward the shoe (to his right on screen) as he lays it on,
+   then back toward us as the wheel goes */
+function ggShoeFace(ph) {
+  const back = ph.free || 0;
+  return lerp(lerp(lerp(lerp(0.2, 0.55, ph.reach), 0.05, ph.lift), -0.42, ph.drop), -0.1, back);
+}
+/* his hands, world points: two grips on the bight's lower curve round the wheel's groove, at his chest, on the shoe's
+   top as the loop drops round its groove. The bight follows his hands from the lift (ggShoeWorld). */
+function ggShoeHands(ph) {
+  const C = ggShoeWheelC(GG_SHOE.wheelX), r = GG_SHOE.wheelR + 0.05;
+  const ang = Math.atan2(GG_SHOE.rope0[1] - GG_SHOE.rope1[1], GG_SHOE.rope0[0] - GG_SHOE.rope1[0]);
+  const on = (a) => [C[0] + r * (Math.cos(a) * Math.cos(ang) - Math.sin(a) * Math.sin(ang)), C[1] + r * (Math.cos(a) * Math.sin(ang) + Math.sin(a) * Math.cos(ang)), C[2] + 0.1];
+  const g = { l: on(Math.PI + 0.7), r: on(Math.PI + 1.05) };                 // the bight's lower left, where it hangs off the wheel
+  const W = GG_SHOE.worker.at, f = ggShoeFace(ph);
+  const mid = [W[0] + 0.34 * Math.sin(f) + 0.16 * (1 - ph.drop), 1.12, W[1] + 0.34 * Math.cos(f)];   // held to his right of centre, so the bight comes down beside his face, not across it
+  const chest = { l: [mid[0] - 0.15, mid[1] + 0.02, mid[2]], r: [mid[0] + 0.15, mid[1] - 0.02, mid[2]] };
+  const S = GG_SHOE.shoe, shoe = { l: [S[0] - 0.14, S[1] + 0.35, S[2] + 0.05], r: [S[0] + 0.02, S[1] + 0.37, S[2] + 0.05] };   // both on the groove's top, clear of his body on screen
+  const L3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+  const w = ph.reach * (1 - (ph.free || 0));
+  const pt = (k) => L3(L3(g[k], chest[k], ph.lift), shoe[k], ph.drop);
+  return { l: { to: pt('l'), w }, r: { to: pt('r'), w } };
+}
+/* the worker as the stage draws him at t: an idle clip for weight and breath, his arms from ggShoePose, his wrists taken
+   to the bight by IK (ggShoeHands), so his hands really carry the loop */
+function ggShoeWorker(fig, t, ph) {
+  const pose = Object.assign(ggShoePose(ph), { reach: ph.anchored ? null : ggShoeHands(ph) });
+  return { fig, at: GG_SHOE.worker.at, face: ggShoeFace(ph), look: ggShoeFace(ph) - 0.15 * ph.drop * (1 - (ph.free || 0)), pose, t, still: false,
+    act: { clip: 'Idle_Loop', time: t + 1.1, arms: 'pose', pin: 1 } };
+}
 function ggShoeRopeY(x) { const a = GG_SHOE.rope0, b = GG_SHOE.rope1; return lerp(b[1], a[1], (x - b[0]) / (a[0] - b[0])); }
 function ggShoePhase(t, c) {
-  if (c.anchored != null && t < c.anchored) return { arrive: 1, reach: 1, lift: 1, drop: 1, back: 1, anchored: 1 };
+  if (c.anchored != null && t < c.anchored) return { arrive: 1, reach: 1, lift: 1, drop: 1, back: 1, free: 1, anchored: 1 };
   return {
-    arrive: tw(t, c.arrive, c.arrive + 0.9, E.ioSine), reach: tw(t, c.reach, c.reach + 0.6, E.ioSine), lift: tw(t, c.lift, c.lift + 0.7, E.ioSine),
-    drop: tw(t, c.drop, c.drop + 0.8, E.ioSine), back: tw(t, c.back, c.back + 2.6, E.ioSine),
+    arrive: tw(t, c.arrive, c.arrive + 0.9, E.ioSine), reach: tw(t, c.reach, c.reach + 0.6, E.ioSine), lift: tw(t, c.lift, c.lift + 0.6, E.ioSine),
+    drop: tw(t, c.drop, c.drop + 0.75, E.ioSine), back: tw(t, c.back, c.back + 2.6, E.ioSine),
+    free: c.free != null ? tw(t, c.free, c.free + 0.55, E.ioSine) : tw(t, c.back, c.back + 0.4, E.ioSine),
   };
 }
 function ggShoePose(ph) {
   /* rest → reach up to the wheel → hold the bight at the chest → lower it onto the shoe (to his right) → let go, arms down */
-  const k = (a, b, c, d, e) => lerp(lerp(lerp(lerp(a, b, ph.reach), c, ph.lift), d, ph.drop), e, clamp((ph.back - 0.1) * 2.5));
-  const armL = { a: k(8, 150, 74, 48, 10), f: k(10, 45, 85, 80, 10), e: k(18, 12, 55, 22, 22) };
-  const armR = { a: k(5, 155, 78, 52, 6), f: k(8, 40, 82, 78, 8), e: k(14, 14, 58, 26, 16) };
-  return { shift: 0.012, tilt: 2, head: { pitch: k(-4, -24, -4, 14, -2) }, face: { smile: 0.3 }, arms: { l: armL, r: armR }, legs: { l: { x: -0.07 }, r: { x: 0.08, z: 0.04 } } };
+  const k = (a, b, c, d, e) => lerp(lerp(lerp(lerp(a, b, ph.reach), c, ph.lift), d, ph.drop), e, ph.free || 0);
+  const armL = { a: k(8, 120, 80, 70, 10), f: k(10, 70, 85, 80, 10), e: k(18, 30, 60, 40, 22), hand: ph.reach > 0.7 && ph.drop < 0.6 ? 'fist' : ph.drop >= 0.6 && (ph.free || 0) < 0.5 ? 'open' : undefined };
+  const armR = { a: k(5, 125, 80, 70, 6), f: k(8, 70, 82, 78, 8), e: k(14, 30, 60, 40, 16), hand: ph.reach > 0.7 && ph.drop < 0.6 ? 'fist' : ph.drop >= 0.6 && (ph.free || 0) < 0.5 ? 'open' : undefined };
+  return { shift: 0.012, tilt: 2, head: { pitch: k(-4, -22, -2, 12, -2) }, face: { smile: 0.3 }, arms: { l: armL, r: armR }, legs: { l: { x: -0.07 }, r: { x: 0.08, z: 0.04 } } };
 }
 function ggShoeLoopOverlay(ctx, v) {
   const pts = GG_SHOE.loop; if (!v || !pts) return;
@@ -724,9 +758,9 @@ function ggShoeWorld(o = {}) {
       car.updateMatrixWorld(true);
       const wc = new T.Vector3(); wheel.getWorldPosition(wc);
       /* the bight: round the wheel's groove, in his hands, round the shoe's groove */
-      let C = wc.clone(), r = WR + 0.03, ang = ropeAng + Math.PI;        // ang: the way the bight's legs leave it (toward where it came from)
+      let C = wc.clone().add(new T.Vector3(0, 0, 0.06)), r = WR + 0.05, ang = ropeAng + Math.PI;   // in front of the rim, so it reads as hung on the wheel        // ang: the way the bight's legs leave it (toward where it came from)
       if (!ph.anchored && fig && (ph.lift > 0 || ph.drop > 0)) {
-        const p = { fig, at: Wk.at, face: ggShoeFace(ph), pose: ggShoePose(ph) };
+        const p = ggShoeWorker(fig, t, ph);                         // the same body the stage draws (clip, pose arms, feet on the floor), so the bight sits in his hands
         const hl = V3(flatPoint(fig, p, null, 'hand.l')), hr = V3(flatPoint(fig, p, null, 'hand.r'));
         const Hm = hl.clone().add(hr).multiplyScalar(0.5).add(new T.Vector3(0, -0.03, 0.04));
         C.lerp(Hm, ph.lift); r = lerp(r, 0.15, ph.lift);
@@ -755,7 +789,7 @@ function ggShoeWorld(o = {}) {
 function ggShoeMain() {
   if (ggShoeMain.r) return ggShoeMain.r;
   const t0 = beatOf('shoe').t0 - 0.5;
-  const c = { anchored: t0, arrive: t0, reach: at('shoe', 'worker') - 0.1, lift: at('shoe', 'hooks') + 0.05, drop: at('shoe', 'onto'), back: at('shoe', 'heads') };
+  const c = { anchored: t0, arrive: t0, reach: at('shoe', 'worker') - 0.4, lift: at('shoe', 'hooks') - 0.02, drop: at('shoe', 'onto') + 0.05, free: at('shoe', 'shoe') + 0.25, back: at('shoe', 'heads') };
   ggShoeMain.r = { c, world: ggShoeWorld({ key: 'shoe-main', phase: (t) => ggShoePhase(t, c) }) };
   return ggShoeMain.r;
 }
@@ -1080,22 +1114,34 @@ function ggEarthWorld(o = {}) {
    his arms up, Walt claps and Gus, who has been waving it on its way, joins in. Each lands on its own beat so the
    three never move as one. Placed so all three faces read from the camera, none hiding another. */
 function ggHookCrew(t) {
-  const c = { wheel: at('hook', 'wheel'), last: at('hook', 'last') }, cheer = c.last - 0.25;
-  const CREW = [['frank', 531.64, 0.08, -2.55], ['walt', 531.99, -1.76, -1.95], ['gus', 531.13, -1.2, -2.3]];
+  /* the three cheer the last wire in, each their own way and a beat apart, so they never move as one. Bodies play
+     capture that stands in place (bvh_scan: feet still, little turning), so weight and bounce are real and no feet
+     slide; the cheering arms are keyed (rigArmKeys), because capture's raised hands stop at the toon head's ears. */
+  const num = at('hook', '27,572'), back = num + 2.2;
+  const CREW = [['frank', 531.9, 0.28, -2.5], ['walt', 531.99, -1.4, -1.95], ['gus', 530.85, -0.95, -2.3]];
+  const R = { a: 6, e: 12 };
+  /* Frank: fists drawn in, then both thrown up (overshoot, settle), pumped once more, held, lowered */
+  /* the fists go up in a V, out from the shoulders and a little forward, so they stay clear of the big toon head */
+  const F = (a, e, f = 18) => ({ a, e, f, hand: 'fist' });
+  const pump = (d) => [[-0.5, R], [-0.16, F(24, 95, 30)], [0.06, F(134, 4, 10)], [0.22, F(126, 12, 10)],
+    [0.5, F(104, 55, 14)], [0.72, F(132, 6, 10)], [0.9, F(126, 14, 10)], [1.7, F(122, 20, 10)], [2.35, R]].map(([k, v]) => [num + d + k, v]);
+  const fl = pump(0.0), fr = pump(0.06);
+  /* Walt: one fist punched up a beat late, the other hand by his side */
+  const wr = [[-0.2, R], [0.14, F(30, 100, 30)], [0.36, F(150, 8, 22)], [0.52, F(142, 20, 22)],
+    [0.85, F(126, 50, 22)], [1.1, F(146, 14, 22)], [1.8, F(138, 26, 22)], [2.4, R]].map(([k, v]) => [num + k, v]);
+  const AR = { frank: (t) => ({ l: rigArmKeys(fl, t), r: rigArmKeys(fr, t) }), walt: (t) => ({ l: { a: 8, e: 18 }, r: rigArmKeys(wr, t) }) };
   const ACT = {
-    frank: (t) => rigActMix({ clip: 'Idle_Talking_Loop', time: t + 0.4 }, { clip: 'cmu_very_happy', time: t - cheer + 2.3, pin: 1 }, t, cheer, 0.45),
-    walt: (t) => rigActMix({ clip: 'Idle_Loop', time: t + 1.3 }, { clip: 'cmu_happy', time: t - cheer + 0.2, pin: 1 }, t, cheer + 0.3, 0.45),
-    gus: (t) => t < c.wheel + 0.1
-      ? rigActMix({ clip: 'Idle_Loop', time: t + 2.6 }, { clip: 'cmu_traffic_point', time: t - c.wheel + 0.9, pin: 1 }, t, c.wheel - 0.5, 0.5)
-      : rigActMix({ clip: 'cmu_traffic_point', time: t - c.wheel + 0.9, pin: 1 }, { clip: 'cmu_laughing2', time: t - cheer, pin: 1 }, t, cheer + 0.55, 0.5),
-  };
-  return CREW.map(([n, x, dz, face]) => {
-    const f = ggFloor(x, -1, dz);
-    return { fig: ggFig(n), at: [f[0], f[2]], y: f[1], face, t, still: false, act: ACT[n](t) };
-  });
+    frank: (t) => rigActMix({ clip: 'Idle_Talking_Loop', time: t + 0.4 }, { clip: 'cmu_very_happy', time: t - num + 3.25, pin: 1, arms: 'pose' }, t, num - 0.6, 0.4),
+    walt: (t) => rigActMix({ clip: 'Idle_Loop', time: t + 1.3 }, { clip: 'cmu_laughing2', time: t - num + 0.5, pin: 1, arms: 'pose' }, t, num - 0.2, 0.5),
+    gus: (t) => t < back ? rigActMix({ clip: 'Idle_Loop', time: t + 2.6 }, { clip: 'cmu_wave_hello', time: t - num + 0.35, pin: 1 }, t, num - 0.3, 0.35)
+      : rigActMix({ clip: 'cmu_wave_hello', time: t - num + 0.35, pin: 1 }, { clip: 'Idle_Loop', time: t + 2.6 }, t, back - 0.2, 0.6) };
+  return CREW.map(([n, x, dz, faceA]) => { const f = ggFloor(x, -1, dz);
+    const arms = AR[n] ? AR[n](t) : null;
+    /* the cheer is on their faces too: a grin that opens wide with the shout, each a beat apart */
+    const d = { frank: 0, walt: 0.2, gus: 0.1 }[n], g = tw(t, num - 0.3 + d, num + d, E.ioSine) * (1 - tw(t, num + 1.9 + d, num + 2.4 + d, E.ioSine));
+    const face = { smile: 0.45 + 0.55 * g, open: 0.75 * g * (0.85 + 0.15 * Math.sin((t - num) * 9 + d * 7)) };
+    return { fig: ggFig(n), at: [f[0], f[2]], y: f[1], face: faceA, t, still: false, act: ACT[n](t), pose: Object.assign(arms ? { arms } : {}, { face }) }; });
 }
-/* a medium shot of the crew from just in front of them at eye height, the wheel and its flags rolling on past them
-   toward the tower behind; a slow push in up to "wires" */
 function ggHookCamA(t) {
   const k = tw(t, 0, at('hook', 'wires'), E.ioSine), x = lerp(527.0, 527.7, k);
   const f = ggFloor(x, -1);

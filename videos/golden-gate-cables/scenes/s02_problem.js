@@ -11,11 +11,22 @@
   sfx(c.three - 0.05, 'pop', 0.5);
   sfx(c.far - 0.3, 'riser', 0.45);
 
-  /* the worker beside the cut end: he stands easy while the size lands, then on "far" squats, gets his hands under
-     the cable and heaves (a motion-captured bend-and-lift), and it does not move */
-  const lift = c.thick - 0.1;
-  const worker = (t) => ({ fig: ggFig('gus'), at: [B.cx + 1.05, zEnd + 0.35], y: B.deck + 0.12, face: -1.75, t, still: false,
-    act: rigActMix({ clip: 'Idle_Loop', time: t + 0.7 }, { clip: 'cmu_bend_lift', time: t - lift + 0.85, pin: 1 }, t, lift, 0.5) });
+  /* the worker beside the cut end: he stands easy while the size lands, then on "far" sets his feet, lays both hands
+     flat on the cable's side and shoves with his whole weight, and it does not move. The body is captured (a man
+     pushing a heavy object, slowed: the lean, the bent knees, the strain); the arms are keyed so his palms land on
+     the cable's surface and stay there, not in the air or through it. */
+  const push = c.far - 0.35;
+  const O = (a, e, f) => ({ a, e, f, hand: 'open' }), Rr = { a: 6, e: 14 };
+  const armK = (d) => [[push - 0.3, Rr], [push + 0.12, O(80, 60, 80)], [push + 0.42 + d, O(118, 8, 88)], [push + 3, O(118, 8, 88)]];
+  const kl = armK(0), kr = armK(0.05);
+  const worker = (t) => {
+    const strain = t > push + 0.4 ? 1.5 * Math.sin((t - push) * 23) : 0;          // a small shake in the arms as he strains
+    const l = rigArmKeys(kl, t), r = rigArmKeys(kr, t); if (l.e != null) { l.e += strain; r.e -= strain; }
+    return { fig: ggFig('gus'), at: [B.cx + 1.1, zEnd + 0.35], y: B.deck + 0.12, face: -1.65, t, still: false,
+      act: (() => { const k = 0.55 * tw(t, push - 0.2, push + 0.35, E.ioSine);          // the push only part way in: a lean, not the actor's full dive
+        return [{ clip: 'Idle_Loop', time: t + 0.7, w: 1 - k, arms: k > 0 ? 'pose' : undefined }, { clip: 'cmu_push_heavy', time: 1.7 + Math.max(0, t - push) * 0.55, pin: 1, arms: 'pose', w: k }]; })(),
+      pose: { arms: { l, r }, face: { smile: -0.4 * tw(t, push + 0.2, push + 0.6) } } };
+  };
 
   /* one camera through the beat: a slow push on the cut end, then the crane up to the span */
   const P0 = { from: [B.cx + 0.8, 3.3, zEnd - 5.9], to: [B.cx + 0.72, 2.25, zEnd], fov: 44 };
@@ -31,10 +42,11 @@
       /* the worker stands on the deck; the camera lowered by the deck's height puts his feet on it */
       ggStage(ctx, v, [worker(t)], { lookY: 1.2, light: [0.7, -0.6] });
     }
-    /* the dimension bar beside the cut end: up the left of the cable, on "three feet" */
-    const k = tw(t, c.three - 0.15, c.three + 0.45, E.out3) * (1 - tw(t, c.thick + 0.25, c.thick + 0.6));
+    /* the dimension bar across the cut end, bottom to top, on "three feet" */
+    const k = tw(t, c.three - 0.15, c.three + 0.45, E.out3) * (1 - tw(t, c.heavy, c.heavy + 0.35));
     if (k > 0) {
-      const xb = B.cx + 0.64, a = v.project([xb, B.cy - 0.46, zEnd]), b = v.project([xb, B.cy + 0.46, zEnd]);
+      const xb = B.cx,                     // straight across the cut face: the diameter itself, clear of the worker's push
+      a = v.project([xb, B.cy - 0.46, zEnd - 0.02]), b = v.project([xb, B.cy + 0.46, zEnd - 0.02]);
       const e0 = v.project([B.cx, B.cy - 0.46, zEnd]), e1 = v.project([B.cx, B.cy + 0.46, zEnd]);
       const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], h = (a[1] - b[1]) / 2 * k;
       ctx.save(); ctx.globalAlpha = Math.min(1, k * 1.5); ctx.strokeStyle = COL.accent; ctx.lineWidth = 6; ctx.lineCap = 'round';
@@ -48,7 +60,7 @@
         ctx.globalAlpha = Math.min(1, k * 1.5); ctx.lineWidth = 6; void p;
       }
       ctx.restore();
-      pointer(ctx, mid[0], mid[1] - h, mid[0] + 60, mid[1] - h - 260, '3 FT', { p: k, color: COL.accent, size: 84, t });
+      pointer(ctx, mid[0], mid[1] - h, mid[0] - 40, mid[1] - h - 230, '3 FT', { p: k, color: COL.accent, size: 84, t });
     }
   });
 });

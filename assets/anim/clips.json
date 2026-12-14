@@ -13,5 +13,8 @@
  "cmu_bend_lift": "cmu/26_10.json",
  "cmu_coil_rope": "cmu/62_21.json",
  "cmu_hammer": "cmu/62_07.json",
- "cmu_lift_up": "cmu/74_07.json"
+ "cmu_lift_up": "cmu/74_07.json",
+ "cmu_fists_up": "cmu/56_02.json",
+ "cmu_wave_hello": "cmu/141_16.json",
+ "cmu_push_heavy": "cmu/82_06.json"
 }
