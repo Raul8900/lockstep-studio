@@ -1,0 +1,17 @@
+{
+ "_about": "motion-capture clips: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, free for any use), BVH release by B. Hahne (github.com/una-dinosauria/cmu-mocap), converted by scripts/bvh_to_clip.py",
+ "cmu_very_happy": "cmu/79_69.json",
+ "cmu_laughing": "cmu/79_70.json",
+ "cmu_happy": "cmu/80_43.json",
+ "cmu_laughing2": "cmu/80_44.json",
+ "cmu_wait": "cmu/137_28.json",
+ "cmu_traffic_point": "cmu/13_27.json",
+ "cmu_traffic_point2": "cmu/14_24.json",
+ "cmu_talk_hands": "cmu/18_08.json",
+ "cmu_look_around": "cmu/77_01.json",
+ "cmu_reach_forward": "cmu/15_06.json",
+ "cmu_bend_lift": "cmu/26_10.json",
+ "cmu_coil_rope": "cmu/62_21.json",
+ "cmu_hammer": "cmu/62_07.json",
+ "cmu_lift_up": "cmu/74_07.json"
+}

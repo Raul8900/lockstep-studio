@@ -11,14 +11,17 @@
   sfx(c.three - 0.05, 'pop', 0.5);
   sfx(c.far - 0.3, 'riser', 0.45);
 
-  const worker = (t) => ({ fig: ggFig('gus'), at: [B.cx + 1.5, zEnd + 0.3], y: B.deck + 0.12, face: -2.75, look: -2.95, t, still: true,
-    pose: { shift: 0.015, tilt: 2, head: { pitch: -2 }, face: { smile: 0.4 }, arms: { l: { a: 10, e: 20 }, r: { a: 6, e: 16 } }, legs: { l: { x: -0.06 }, r: { x: 0.06 } } } });
+  /* the worker beside the cut end: he stands easy while the size lands, then on "far" squats, gets his hands under
+     the cable and heaves (a motion-captured bend-and-lift), and it does not move */
+  const lift = c.thick - 0.1;
+  const worker = (t) => ({ fig: ggFig('gus'), at: [B.cx + 1.05, zEnd + 0.35], y: B.deck + 0.12, face: -1.75, t, still: false,
+    act: rigActMix({ clip: 'Idle_Loop', time: t + 0.7 }, { clip: 'cmu_bend_lift', time: t - lift + 0.85, pin: 1 }, t, lift, 0.5) });
 
   /* one camera through the beat: a slow push on the cut end, then the crane up to the span */
   const P0 = { from: [B.cx + 0.8, 3.3, zEnd - 5.9], to: [B.cx + 0.72, 2.25, zEnd], fov: 44 };
   const P1 = { from: [B.cx + 0.74, 3.15, zEnd - 5.0], to: [B.cx + 0.7, 2.25, zEnd], fov: 44 };
   const P2 = { from: [B.cx - 28, 40, zEnd - 40], to: [120, 172, -10], fov: 50 };
-  const cam = (t) => camPath(t, [[c.t0, P0], [c.far - 0.4, P1], [c.end + 0.5, P2]], { ease: E.ioSine });
+  const cam = (t) => camPath(t, [[c.t0, P0], [c.heavy + 0.15, P1], [c.end + 0.5, P2]], { ease: E.ioSine });
 
   addScene('problem', function (ctx, t) {
     const v = view3d(ctx, world, t, cam, { motion: 'slow' });
@@ -29,7 +32,7 @@
       ggStage(ctx, v, [worker(t)], { lookY: 1.2, light: [0.7, -0.6] });
     }
     /* the dimension bar beside the cut end: up the left of the cable, on "three feet" */
-    const k = tw(t, c.three - 0.15, c.three + 0.45, E.out3) * (1 - tw(t, c.far - 0.5, c.far - 0.1));
+    const k = tw(t, c.three - 0.15, c.three + 0.45, E.out3) * (1 - tw(t, c.thick + 0.25, c.thick + 0.6));
     if (k > 0) {
       const xb = B.cx + 0.64, a = v.project([xb, B.cy - 0.46, zEnd]), b = v.project([xb, B.cy + 0.46, zEnd]);
       const e0 = v.project([B.cx, B.cy - 0.46, zEnd]), e1 = v.project([B.cx, B.cy + 0.46, zEnd]);

@@ -35,7 +35,7 @@
         const fig = ggFig(Wk.name);
         if (!v || !fig) return;
         const ph = ggShoePhase(t, c);
-        flatStage(ctx, v, [{ fig, at: Wk.at, face: ggShoeFace(ph), look: ggShoeFace(ph) * 0.7, pose: ggShoePose(ph), t, still: true }], { lookY: 1.3, light: [0.8, -0.6] });
+        flatStage(ctx, v, [{ fig, at: Wk.at, face: ggShoeFace(ph), look: ggShoeFace(ph) * 0.7, pose: ggShoePose(ph), t, still: false, act: { clip: 'Idle_Loop', time: t + 1.1, arms: 'pose', pin: 1 } }], { lookY: 1.3, light: [0.8, -0.6] });
         ggShoeLoopOverlay(ctx, v);
       } },
       { at: c.getting - 0.2, draw: (ctx, t) => {

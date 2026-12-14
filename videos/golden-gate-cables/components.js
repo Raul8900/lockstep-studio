@@ -1072,3 +1072,32 @@ function ggEarthWorld(o = {}) {
   }, { film: Object.assign({ samples: 12, aperture: 0, focus: 5, near: 0.01, far: 2000, saturation: 1.08, contrast: 1.08, bloom: 0.16, threshold: 1.2, vignette: 0.34 }, o.film || {}) });
   return _GGE[key];
 }
+
+/* THE HOOK'S CREW AND FIRST CAMERA, shared by hook (s01) and loop (s08): the loop ends on exactly the hook's first
+   frame, so both read them from here. ggHookCrew(t) → the three people at hook time t (t < 0 for the loop's run-up);
+   ggHookCamA(t) → the hook's first camera.
+   The crew move as people do (motion-captured clips): chatting while the wheel rolls off, then on "last" Frank throws
+   his arms up, Walt claps and Gus, who has been waving it on its way, joins in. Each lands on its own beat so the
+   three never move as one. Placed so all three faces read from the camera, none hiding another. */
+function ggHookCrew(t) {
+  const c = { wheel: at('hook', 'wheel'), last: at('hook', 'last') }, cheer = c.last - 0.25;
+  const CREW = [['frank', 531.64, 0.08, -2.55], ['walt', 531.99, -1.76, -1.95], ['gus', 531.13, -1.2, -2.3]];
+  const ACT = {
+    frank: (t) => rigActMix({ clip: 'Idle_Talking_Loop', time: t + 0.4 }, { clip: 'cmu_very_happy', time: t - cheer + 2.3, pin: 1 }, t, cheer, 0.45),
+    walt: (t) => rigActMix({ clip: 'Idle_Loop', time: t + 1.3 }, { clip: 'cmu_happy', time: t - cheer + 0.2, pin: 1 }, t, cheer + 0.3, 0.45),
+    gus: (t) => t < c.wheel + 0.1
+      ? rigActMix({ clip: 'Idle_Loop', time: t + 2.6 }, { clip: 'cmu_traffic_point', time: t - c.wheel + 0.9, pin: 1 }, t, c.wheel - 0.5, 0.5)
+      : rigActMix({ clip: 'cmu_traffic_point', time: t - c.wheel + 0.9, pin: 1 }, { clip: 'cmu_laughing2', time: t - cheer, pin: 1 }, t, cheer + 0.55, 0.5),
+  };
+  return CREW.map(([n, x, dz, face]) => {
+    const f = ggFloor(x, -1, dz);
+    return { fig: ggFig(n), at: [f[0], f[2]], y: f[1], face, t, still: false, act: ACT[n](t) };
+  });
+}
+/* a medium shot of the crew from just in front of them at eye height, the wheel and its flags rolling on past them
+   toward the tower behind; a slow push in up to "wires" */
+function ggHookCamA(t) {
+  const k = tw(t, 0, at('hook', 'wires'), E.ioSine), x = lerp(527.0, 527.7, k);
+  const f = ggFloor(x, -1);
+  return { from: [x, f[1] + lerp(1.75, 1.65, k), -GG.CZ - lerp(2.6, 2.4, k)], to: [x + 5, f[1] + lerp(2.4, 2.55, k), -GG.CZ - 0.5], fov: 54 };
+}

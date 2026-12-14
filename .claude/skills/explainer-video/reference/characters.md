@@ -83,6 +83,8 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
 
 ## Posing and acting
 
+- **Capture first.** A person who moves plays a motion-captured clip (`act`, next section); poses are
+  for exact holds and for the arms of a person working with something in the scene.
 - **Poses as data.** A pose is an object of angles (the hips' shift and tilt, each arm's `a`, `e`,
   `f`, hand and rest, each leg's foot place, the head's turn, roll and pitch, the face's smile and
   brow; details under "Toon people" below). Keep a neutral pose, build each action the story needs
@@ -113,6 +115,44 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
   action, and hold the key pose long enough to read (at least 0.3 s).
 - **Hands and props.** A held prop moves with the hand (`flatPoint(fig, p, cam, 'hand.l')` gives the
   hand in the world). Hands meet what they touch and never pass through the body or the prop.
+
+## Motion from capture: `act` (the default for people who move)
+
+Dec 2026, Rahul on the Golden Gate crew in angle poses: "they look extremely bad, animation should
+be a bit natural, movements and all. See how other creators move their characters." Popular 3D
+explainer Shorts (Zack D. Films and the like) put a rigged character on screen playing motion
+capture or Mixamo-style clips, framed big, never a figure held in a pose. So a person who does
+anything on screen plays a captured clip; angle poses are for exact holds the clip cannot give.
+
+- **How:** give the person `act` (it replaces `pose` for the body): `act: 'Idle_Loop'`, or
+  `{ clip, time | speed, offset, w, loop, anchor, pin, arms }`, or a list of these blended by weight.
+  `rigActMix(a, b, t, t0, d = 0.35)` cross-fades from entry a to entry b at `t0` (smoothstep over d
+  seconds): chain them to act out a line (`chat → cheer on "last"`). Time each change to its word
+  with `at()`. The toon head turns, nods and tilts with the clip's head; add `still: false` so the
+  face blinks and breathes too. flatPerson loads the clips with the body.
+- **pin:** captured actors wander and turn. `pin: 1` holds the hips over the spot and keeps the
+  person facing their `face` (use it for any clip that is not meant to travel); `anchor` (the clip's
+  second) sets where an unpinned clip starts from, `anchor: false` lets it wander as recorded.
+- **arms: 'pose':** layers the two, the clip moving the body (weight, breath, legs, head) and the
+  pose's solved arms riding on it, for hands that must meet something in the scene (a held rope, a
+  lever, a loop of wire). Use it instead of a bare pose wherever a person works with their hands.
+- **The clips** (`assets/anim/`, CC0 and free CMU capture, credits in its README): the Quaternius
+  Universal Animation Library's 46 game clips (`Idle_Loop`, `Idle_Talking_Loop`, `Interact`,
+  `Fixing_Kneeling`, `PickUp_Table`, `Push_Loop`, `Walk_Loop`, `Walk_Formal_Loop`, `Sitting_*`,
+  `Crouch_*`, `Jog`, `Sprint`, `Jump_*`, `Hit_*`, `Dance_Loop` …) with fingers, and CMU motion
+  capture converted by `scripts/bvh_to_clip.py` and listed in `assets/anim/clips.json`
+  (`cmu_very_happy`, `cmu_happy`, `cmu_laughing`, `cmu_laughing2`, `cmu_talk_hands`,
+  `cmu_traffic_point`, `cmu_look_around`, `cmu_reach_forward`, `cmu_bend_lift`, `cmu_lift_up`,
+  `cmu_coil_rope`, `cmu_hammer`, `cmu_wait` …). CMU clips carry no finger data: the hands get a
+  relaxed half-curl. To add one, convert a BVH from the CMU set (`python3 scripts/bvh_to_clip.py
+  in.bvh assets/anim/cmu/<id>.json --from S --to T`), add it to clips.json, and bench it.
+- **Bench before use:** play the candidate clips side by side on two people in a plain medium shot
+  and tile draft stills every 0.8 s; pick by what reads at phone size. A clip whose actor walks off,
+  turns away or doubles over at the moment the line lands is the wrong clip, or the wrong offset.
+- **Framing for acting:** a person who acts gets a medium shot where they fill a third of the frame
+  or more, all faces readable, none hidden behind another (check the line from the camera to each
+  head), and the big number or label above the heads, not over them. Give each person of a group a
+  different clip or offset and a change on a different beat, so they never move as one.
 
 ### Supporting figures and crowds
 
