@@ -22,10 +22,15 @@
   const worker = (t) => {
     const strain = t > push + 0.4 ? 1.5 * Math.sin((t - push) * 23) : 0;          // a small shake in the arms as he strains
     const l = rigArmKeys(kl, t), r = rigArmKeys(kr, t); if (l.e != null) { l.e += strain; r.e -= strain; }
-    return { fig: ggFig('gus'), at: [B.cx + 1.1, zEnd + 0.35], y: B.deck + 0.12, face: -1.65, t, still: false,
+    /* the palms are put on the cable (IK on the wrists): the near upper side, 40 degrees up the curve, the wrist a
+       palm's depth off the surface, shoulder width apart; they settle there as the shove starts and hold */
+    const wz = zEnd + 0.35, a = 40 * Math.PI / 180, rr = 0.46 + 0.07, hx = B.cx + rr * Math.cos(a), hy = B.cy + rr * Math.sin(a);
+    const w = tw(t, push + 0.12, push + 0.42, E.ioSine);
+    const reach = w > 0 ? { l: { to: [hx, hy - 0.02, wz + 0.16], w }, r: { to: [hx, hy + 0.02, wz - 0.17], w } } : null;
+    return { fig: ggFig('gus'), at: [B.cx + 1.0, wz], y: B.deck + 0.12, face: -1.65, t, still: false,
       act: (() => { const k = 0.55 * tw(t, push - 0.2, push + 0.35, E.ioSine);          // the push only part way in: a lean, not the actor's full dive
         return [{ clip: 'Idle_Loop', time: t + 0.7, w: 1 - k, arms: k > 0 ? 'pose' : undefined }, { clip: 'cmu_push_heavy', time: 1.7 + Math.max(0, t - push) * 0.55, pin: 1, arms: 'pose', w: k }]; })(),
-      pose: { arms: { l, r }, face: { smile: -0.4 * tw(t, push + 0.2, push + 0.6) } } };
+      pose: { arms: { l, r }, reach, face: { smile: -0.4 * tw(t, push + 0.2, push + 0.6) } } };
   };
 
   /* one camera through the beat: a slow push on the cut end, then the crane up to the span */
