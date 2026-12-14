@@ -1126,15 +1126,22 @@ function ggHookCrew(t) {
   const pump = (d) => [[-0.5, R], [-0.16, F(24, 95, 30)], [0.06, F(134, 4, 10)], [0.22, F(126, 12, 10)],
     [0.5, F(104, 55, 14)], [0.72, F(132, 6, 10)], [0.9, F(126, 14, 10)], [1.7, F(122, 20, 10)], [2.35, R]].map(([k, v]) => [num + d + k, v]);
   const fl = pump(0.0), fr = pump(0.06);
-  /* Walt: one fist punched up a beat late, the other hand by his side */
-  const wr = [[-0.2, R], [0.14, F(30, 100, 30)], [0.36, F(150, 8, 22)], [0.52, F(142, 20, 22)],
-    [0.85, F(126, 50, 22)], [1.1, F(146, 14, 22)], [1.8, F(138, 26, 22)], [2.4, R]].map(([k, v]) => [num + k, v]);
-  const AR = { frank: (t) => ({ l: rigArmKeys(fl, t), r: rigArmKeys(fr, t) }), walt: (t) => ({ l: { a: 8, e: 18 }, r: rigArmKeys(wr, t) }) };
+  /* Walt (blue shirt): one fist punched up a beat late, the other hand by his side */
+  const wr = [[-0.2, R], [0.14, F(30, 100, 26)], [0.36, F(130, 6, 12)], [0.52, F(124, 16, 12)],      // a fist punched up and out beside his head, not over it
+    [0.85, F(108, 50, 14)], [1.1, F(130, 10, 12)], [1.8, F(124, 22, 12)], [2.4, R]].map(([k, v]) => [num + k, v]);
+  /* Gus: one open hand up and waving side to side (a hand-tuned wave: capture waves step and turn), the other at rest */
+  const O = (a, e, f = 14) => ({ a, e, f, hand: 'open' });
+  const gw = [[-0.4, R], [-0.05, O(60, 70, 24)], [0.2, O(138, 40)]];
+  for (let i = 0; i < 8; i++) gw.push([0.42 + i * 0.2, i % 2 ? O(140, 40, 8) : O(150, 22, 18)]);
+  gw.push([2.1, O(132, 44)], [2.6, R]);
+  const gr = gw.map(([k, v]) => [num + 0.1 + k, v]);
+  const AR = { frank: (t) => ({ l: rigArmKeys(fl, t), r: rigArmKeys(fr, t) }), walt: (t) => ({ l: { a: 14, e: 34, hand: 'fist' }, r: rigArmKeys(wr, t) }),
+    gus: (t) => ({ l: { a: 10, e: 20 }, r: rigArmKeys(gr, t) }) };
   const ACT = {
     frank: (t) => rigActMix({ clip: 'Idle_Talking_Loop', time: t + 0.4 }, { clip: 'cmu_very_happy', time: t - num + 3.25, pin: 1, arms: 'pose' }, t, num - 0.6, 0.4),
-    walt: (t) => rigActMix({ clip: 'Idle_Loop', time: t + 1.3 }, { clip: 'cmu_laughing2', time: t - num + 0.5, pin: 1, arms: 'pose' }, t, num - 0.2, 0.5),
-    gus: (t) => t < back ? rigActMix({ clip: 'Idle_Loop', time: t + 2.6 }, { clip: 'cmu_wave_hello', time: t - num + 0.35, pin: 1 }, t, num - 0.3, 0.35)
-      : rigActMix({ clip: 'cmu_wave_hello', time: t - num + 0.35, pin: 1 }, { clip: 'Idle_Loop', time: t + 2.6 }, t, back - 0.2, 0.6) };
+    walt: (t) => rigActMix({ clip: 'Idle_Loop', time: t + 1.3 }, { clip: 'cmu_very_happy', time: t - num + 0.9, pin: 1, arms: 'pose' }, t, num - 0.2, 0.5),   // feet planted (laughing2 steps)
+    gus: (t) => t < back + 0.3 ? rigActMix({ clip: 'Idle_Loop', time: t + 2.6 }, { clip: 'cmu_happy', time: t - num + 4.6, pin: 1, arms: 'pose' }, t, num - 0.3, 0.4)   // 80_43 from 4.3 s: feet planted (141_16 steps)
+      : rigActMix({ clip: 'cmu_happy', time: t - num + 4.6, pin: 1, arms: 'pose' }, { clip: 'Idle_Loop', time: t + 2.6 }, t, back + 0.3, 0.6) };
   return CREW.map(([n, x, dz, faceA]) => { const f = ggFloor(x, -1, dz);
     const arms = AR[n] ? AR[n](t) : null;
     /* the cheer is on their faces too: a grin that opens wide with the shout, each a beat apart */
