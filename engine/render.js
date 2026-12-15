@@ -571,18 +571,24 @@ async function video(args) {
     const first = opts.from != null ? Math.floor(opts.from * FPS / CHUNK) : 0;
     const last = opts.to != null ? Math.min(nChunks, Math.ceil(opts.to * FPS / CHUNK)) : nChunks;
     const queue = [];
-    for (let c = first; c < last; c++) queue.push(c);
+    for (let c = first; c < last; c++) queue.push([c * CHUNK, Math.min(total, (c + 1) * CHUNK)]);
+    /* LOCKSTEP_RESUME=<file>: skip frames written after that file, so a render cut short (a restart) picks up where it stopped */
+    if (process.env.LOCKSTEP_RESUME) {
+      const since = fs.statSync(process.env.LOCKSTEP_RESUME).mtimeMs, fresh = (i) => { try { return fs.statSync(path.join(FRAMES, `f${String(i).padStart(5, '0')}.jpg`)).mtimeMs > since; } catch (e) { return false; } };
+      const runs = [];
+      for (const [a, b] of queue) { let s = -1; for (let i = a; i <= b; i++) { const need = i < b && !fresh(i); if (need && s < 0) s = i; if (!need && s >= 0) { runs.push([s, i]); s = -1; } } }
+      queue.length = 0; queue.push(...runs);
+    }
     if (opts.from == null && opts.to == null) {       // full render: drop frames left over from a longer earlier cut
       for (const f of fs.readdirSync(FRAMES)) { const m = /^f(\d+)\.jpg$/.exec(f); if (m && parseInt(m[1], 10) >= total) fs.unlinkSync(path.join(FRAMES, f)); }
     }
     console.log(`rendering chunks ${first}..${last - 1} of ${nChunks} (${total} frames total) with ${opts.workers} workers`);
     const t0 = Date.now(); let doneFrames = 0;
-    const todo = queue.reduce((s, c) => s + Math.min(CHUNK, total - c * CHUNK), 0);
+    const todo = queue.reduce((s, [a, b]) => s + b - a, 0);
     async function worker() {
       const page = await openPage(browser, port, false);
       while (queue.length) {
-        const c = queue.shift();
-        const a = c * CHUNK, b = Math.min(total, a + CHUNK);
+        const [a, b] = queue.shift();
         await page.evaluate(([x, y]) => renderRange(x, y), [a, b]);
         doneFrames += b - a;
         const el = (Date.now() - t0) / 1000;
