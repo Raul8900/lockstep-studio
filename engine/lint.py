@@ -68,7 +68,7 @@ SETTLED_PX = 30      # text that moves further than this between samples is pass
 LEGACY = {"white": "ink", "cyan": "subject", "amber": "accent", "violet": "data", "coral": "alert", "mint": "good",
           "cyanDeep": "subjectDeep", "violetDeep": "dataDeep", "amberDeep": "accentDeep"}
 ROLES = "COL.subject, COL.accent, COL.data, COL.alert, COL.good, COL.ink"
-SOUNDS = sorted(set(re.findall(r'typ == "(\w+)"', (ENGINE / "audio/make_audio.py").read_text())))
+SOUNDS = sorted(set(re.findall(r'typ == "(\w+)"', (ENGINE / "audio/make_audio.py").read_text() + (ENGINE / "audio/foley.py").read_text())))
 ICONS = set((REPO / "assets/icons/names.txt").read_text().split())
 GL_NAMES = {x["name"].lower(): x["name"] for x in json.load(open(ENGINE / "anim/vendor/gl-transitions/transitions.json"))["transitions"]}
 _CORE = (ENGINE / "anim/js/core.js").read_text()
@@ -284,6 +284,12 @@ def check_static(sources, words):
                 s.flag("error", "transition", m.start(), f"'gl:{m.group(2)}' is not a shader transition"
                        f"{suggest(m.group(2), GL_NAMES.values())} (lockstep transitions --all shows them)")
 
+        for pos, a in s.calls("useCG"):
+            name = lit(a[0]) if a else None
+            have = sorted(p.stem for p in (ROOT / "cg").glob("*.py") if not p.name.startswith("_"))
+            if name is not None and name not in have:
+                s.flag("error", "media", pos, f"useCG('{name}'): there is no path-traced shot cg/{name}.py{suggest(name, have)}")
+
         for fn, kinds in (("useImage", ("photo",)), ("useVideo", ("video",)), ("w.model", ("model",)), ("w.sky", ("hdri",)), ("w.texture", ("photo", "texture")), ("w.picture", ("photo",))):
             for pos, a in s.calls(fn):
                 name = lit(a[0]) if a else None
@@ -349,8 +355,8 @@ def narration_differs():
         return f"script.py or data/takes.json cannot be read ({type(e).__name__}: {e})"
     want = []
     for beat in script.BEATS:
-        for text, pause in beat["takes"]:
-            plain = re.sub(r"\[([^\]]+)\]\(/[^)]*/\)", r"\1", re.sub(r"\{p:([0-9.]+)\}", "", text.replace("*", "")))
+        for text, pause, *_ in beat["takes"]:
+            plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", re.sub(r"\{p:([0-9.]+)\}", "", text.replace("*", "")))
             want.append((beat["id"], re.sub(r"\s+", " ", plain).strip(), round(float(pause), 3)))
     have = [(t["beat"], t["text"], round(float(t["pause_after"]), 3)) for t in rec["takes"]]
     for i, (w, h) in enumerate(zip(want, have)):
@@ -411,6 +417,35 @@ def check_project():
 
 
 # ------------------------------------------------------------------ what the frames show
+OPENERS = r"(have you|did you|do you|what if|imagine|in this video|today|hi|hey|hello|welcome|let's|but|however|despite|so)\b"
+
+
+def check_hook(words):
+    """The opening and the last line, on what can be measured (reference/story.md, "Unskippable"). A hint, not a judge."""
+    if not words:
+        return
+    first = [w for w in words if w["beat"] == words[0]["beat"] and w["take"] == words[0]["take"]]
+    n = next((i + 1 for i, w in enumerate(first) if re.search(r"[.!?]['\"”’]?$", w["w"])), len(first))
+    line = " ".join(w["w"] for w in first[:n])
+    if first[0]["t0"] > 0.45:
+        add("warn", "hook", f"the first word is spoken at {first[0]['t0']:.2f} s: start talking in the first third of a second (LEAD_IN in script.py)", t=0)
+    if n > 14:
+        add("warn", "hook", f"the first sentence is {n} words: 12 or fewer lands before the thumb moves", text=line, t=0)
+    if line.rstrip("\"'”’").endswith("?"):
+        add("warn", "hook", "the video opens on a question: open on the fact that makes them ask it", text=line, t=0)
+    elif re.match(OPENERS, line.lower()):
+        add("warn", "hook", f"the first line opens on “{first[0]['w']}”: start on the thing itself", text=line, t=0)
+    # one thought held too long without a breath is where attention goes
+    run, start = 0, 0
+    for i, w in enumerate(words):
+        run += 1
+        if re.search(r"[.!?]['\"”’]?$", w["w"]) or i + 1 == len(words):
+            if run > 24:
+                add("warn", "hook", f"a {run}-word sentence: split it, or cut what the picture already says", mmss(words[start]["t0"]),
+                    text=" ".join(x["w"] for x in words[start:i + 1]), t=words[start]["t0"])
+            run, start = 0, i + 1
+
+
 def check_runtime(static_cue_errors):
     if RT_JSON:
         r = subprocess.CompletedProcess([], 0, Path(RT_JSON).read_text(), "")
@@ -593,6 +628,7 @@ def main():
     words = check_project()
     files = ([ROOT / "components.js"] if (ROOT / "components.js").exists() else []) + sorted((ROOT / "scenes").glob("*.js"))
     check_static([Source(p) for p in files], words)
+    check_hook(words)
     cue_errors = any(f["rule"] == "cue" for f in findings)
     if not STATIC_ONLY and words is not None and not any(f["rule"] == "captions" for f in findings):
         check_runtime(cue_errors)

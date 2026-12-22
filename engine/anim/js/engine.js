@@ -15,6 +15,10 @@ const SCENES = [];        // {id, name, t0, t1, draw(ctx,t), trans:{type,fx,fy}}
 let CAPS = [];
 const SFX = [];           // sound cues collected from scenes: {t, type, gain, pan}
 const sfx = (t, type, gain = 1, extra = {}) => { SFX.push(Object.assign({ t: +t.toFixed(3), type, gain }, extra)); };
+/* the music drops out from t0 and returns at t1, on the reveal: the loudest thing a score can do is stop.
+   extra: out (0.35 s to fade away), back (0.06), db (-40) */
+const HUSH = [];
+const hush = (t0, t1, extra = {}) => { HUSH.push(Object.assign({ t0: +t0.toFixed(3), t1: +t1.toFixed(3) }, extra)); };
 
 const cleanWord = (s) => s.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
 

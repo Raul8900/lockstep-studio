@@ -13,10 +13,13 @@ Outputs
   data/words.json             [{w, t0, t1, beat, take, cls}]
   data/takes.json             per-take and per-beat timing
 """
+import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import threading
 import warnings
 from pathlib import Path
 
@@ -43,6 +46,16 @@ S = load_script(ROOT)
 need(MODELS / "kokoro-v1.0-dur.onnx", "run scripts/setup.sh to download and patch the voice model")
 SR = 24000
 FRAME = 600  # samples per duration frame
+
+# The acted voices (engine/tts/actor.py): Qwen3-TTS, directed in words, several tries of each line, the best kept.
+ACTORS = {
+    "aiden": "American English, male: bright, close, quick to turn from a whisper to wonder, the default for a new video",
+    "ryan": "American English, male: deeper and steadier, for grave or grand subjects",
+}
+ACTOR_PY = Path(os.environ.get("LOCKSTEP_VOICE", MODELS / "voice/bin/python"))
+DIRECTION = ("Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, "
+             "and lean on the surprising words.")
+WPM = 172          # words a minute at speed 1.0
 
 sess = ort.InferenceSession(str(MODELS / "kokoro-v1.0-dur.onnx"),
                             providers=["CPUExecutionProvider"])
@@ -128,6 +141,61 @@ def synth_take(text, voice, speed):
     return audio.astype(np.float32), words, pause_after
 
 
+def actor_takes(voice, speed, tries):
+    """Have the acted voice record every take -> {(beat, n): (audio, words, pause_after)}."""
+    if not ACTOR_PY.exists():
+        sys.exit(f"the acted voice {voice!r} is not installed: scripts/setup.sh --with-voice (about 6 GB), or use VOICE = \"af_heart\"")
+    store = ROOT / "data/takes"                     # committed: a performance is recorded once and kept
+    jobs, index = [], {}
+    for beat in S.BEATS:
+        for n, (text, _pause, *rest) in enumerate(beat["takes"]):
+            shown, spoken, pauses = [], [], []
+            for i, part in enumerate(PAUSE_RE.split(text.replace("*", ""))):
+                if i % 2:
+                    pauses.append((len(shown) - 1, float(part)))
+                    continue
+                # [shown](spoken) says one thing and captions another; a /phonetic/ override is for the other voices
+                part = re.sub(r"\[([^\]]+)\]\(/[^)]*/\)", r"\1", part)
+                said = re.sub(r"\[([^\]]+)\]\(([^)]*)\)", lambda m: m.group(2).replace(" ", "\u00a0"), part).split(" ")
+                show = re.sub(r"\[([^\]]+)\]\(([^)]*)\)", lambda m: m.group(1).replace(" ", "\u00a0"), part).split(" ")
+                shown += [w for w in show if w.strip()]
+                spoken += [w for w in said if w.strip()]
+            assert len(shown) == len(spoken), f"{beat['id']}: shown and spoken words differ in number: {text!r}"
+            line = " ".join(spoken).replace("\u00a0", " ")
+            how = " ".join(x for x in (getattr(S, "DIRECTION", DIRECTION), beat.get("direction", ""), *(r for r in rest if isinstance(r, str))) if x)
+            wpm = round(WPM * float(beat.get("speed", speed)))
+            key = hashlib.sha1(json.dumps([voice, line, how, wpm]).encode()).hexdigest()[:16]
+            jobs.append({"key": key, "text": line, "words": [w.replace("\u00a0", " ") for w in spoken], "direction": how, "wpm": wpm})
+            index[beat["id"], n] = (key, [w.replace("\u00a0", " ") for w in shown], pauses)
+    if any(not (store / (j["key"] + ".json")).exists() for j in jobs):
+        print(f"recording {voice}: up to {tries} tries of each new line, the best one kept (about {'half a minute' if tries < 2 else 'two minutes'} a line on a CPU)", flush=True)
+        env = {**os.environ, "HF_HOME": os.environ.get("HF_HOME", str(MODELS / "hf")), "PYTHONWARNINGS": "ignore", "TRANSFORMERS_VERBOSITY": "error"}
+        p = subprocess.Popen([str(ACTOR_PY), str(Path(__file__).with_name("actor.py"))], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+        err = []
+        th = threading.Thread(target=lambda: err.extend(p.stderr), daemon=True)
+        th.start()
+        p.stdin.write(json.dumps({"voice": voice, "out": str(store), "models": str(MODELS), "tries": tries, "takes": jobs}))
+        p.stdin.close()
+        for ln in p.stdout:
+            if ln.startswith("  "):
+                print(ln, end="", flush=True)
+        if p.wait():
+            sys.exit("the voice failed:\n" + "".join(err[-12:]))
+    keep = {j["key"] for j in jobs}
+    for f in store.glob("*.*"):                     # takes of lines that are no longer in the script
+        if f.stem not in keep and f.suffix in (".flac", ".json"):
+            f.unlink()
+    out = {}
+    for k, (key, shown, pauses) in index.items():
+        a, _ = sf.read(store / f"{key}.flac", dtype="float32")
+        times = json.load(open(store / f"{key}.json", encoding="utf-8"))["times"]
+        words = [{"text": w, "s0": int(t0 * SR), "s1": min(len(a), int(t1 * SR))} for w, (t0, t1) in zip(shown, times)]
+        e = np.sqrt(np.convolve(a * a, np.ones(1200) / 1200, "same"))
+        a = a * (0.11 / max(1e-4, float(np.sqrt(np.mean(e[e > e.max() * 0.12] ** 2)))))         # every take equally loud
+        out[k] = (a, words, pauses)
+    return out
+
+
 def trim_bounds(audio, words, pad=0.045):
     """Cut the silence the model adds before the first and after the last word."""
     thr = 10 ** (-42 / 20)
@@ -194,19 +262,23 @@ def main():
         speed = float(sys.argv[3]) if len(sys.argv) > 3 else getattr(S, "SPEED", 1.15)
     out_tag = ""
     if voice == "list":
-        print("Voices this pipeline uses (the best Kokoro has, by its authors' own grades):")
+        print("Acted voices, directed in words (DIRECTION in script.py, \"direction\" per beat); several tries of each line, the best kept:")
+        for v, desc in ACTORS.items():
+            print(f"  {v:<10} {desc}" + ("" if ACTOR_PY.exists() else "   (not installed: scripts/setup.sh --with-voice)"))
+        print("Quick voices: a minute of narration in seconds, less alive (the best Kokoro has, by its authors' own grades):")
         for v, (grade, desc) in BEST.items():
             print(f"  {v:<10} {grade:<3} {desc}")
         print("The other Kokoro voices are graded C+ or lower and sound synthetic; they are not offered.")
         return
-    if voice not in BEST:
-        sys.exit(f"voice {voice!r} is not one of the best voices ({', '.join(BEST)}): the others are graded B- or lower by "
+    if voice not in BEST and voice not in ACTORS:
+        sys.exit(f"voice {voice!r} is not one of the voices worth using ({', '.join([*ACTORS, *BEST])}): the other Kokoro voices are graded B- or lower by "
                  "Kokoro's authors and sound noticeably synthetic. `lockstep voice <video> list` shows the choice.")
     if not 0.9 <= speed <= 1.3:
         sys.exit(f"speed {speed}: keep it between 0.9 and 1.3 (1.1-1.2 gives the 190-210 words a minute short-form narration runs at)")
     ids = [b["id"] for b in S.BEATS]
     assert len(ids) == len(set(ids)), "beat ids in script.py must be unique"
 
+    acted = actor_takes(voice, speed, int(getattr(S, "TRIES", 3))) if voice in ACTORS else None
     pieces = [np.zeros(int(getattr(S, "LEAD_IN", 0.30) * SR), np.float32)]
     cursor = len(pieces[0])
     all_words, takes, beats = [], [], []
@@ -216,9 +288,9 @@ def main():
         bspeed = float(beat.get("speed", speed))          # a beat can be slower (the explanation) or faster (the setup)
         if not 0.9 <= bspeed <= 1.3:
             sys.exit(f"beat {beat['id']!r}: speed {bspeed} is outside 0.9-1.3")
-        for text, pause in beat["takes"]:
+        for n, (text, pause, *_) in enumerate(beat["takes"]):
             tts_text = text.replace("*", "")
-            audio, words, pause_after = synth_take(tts_text, voice, bspeed)
+            audio, words, pause_after = acted[beat["id"], n] if acted else synth_take(re.sub(r"\[([^\]]+)\]\((?!/)[^)]*\)", r"\1", tts_text), voice, bspeed)
             audio, words = enforce_pauses(audio, words, pause_after)
             head, tail = trim_bounds(audio, words)
             clip = fade(audio[head:tail])
@@ -237,7 +309,7 @@ def main():
                 b0 = all_words[-len(words)]["t0"]
             pieces.append(clip)
             cursor += len(clip)
-            plain = re.sub(r"\[([^\]]+)\]\(/[^)]*/\)", r"\1", PAUSE_RE.sub("", tts_text))
+            plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", PAUSE_RE.sub("", tts_text))
             plain = re.sub(r"\s+", " ", plain).strip()
             takes.append({"take": take_no, "beat": beat["id"], "text": plain,
                           "t0": all_words[-len(words)]["t0"], "t1": all_words[-1]["t1"],

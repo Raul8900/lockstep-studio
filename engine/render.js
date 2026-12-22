@@ -138,11 +138,45 @@ function prepareClip(spec) {
 }
 const clampN = (x, a, b) => (x < a ? a : x > b ? b : (x === x ? x : a));
 
+/* ---------- path-traced shots (engine/blender/run.py) ----------
+   What is rendered of cg/<shot>.py: the frames of each tier whose stamp still matches the shot's code and the
+   narration's timing. A final render refuses a shot that is missing frames or out of date. */
+function cgStamp(shot) {
+  const h = require('crypto').createHash('sha1'), dir = path.join(PROJECT, 'cg');
+  h.update(fs.readFileSync(path.join(dir, shot + '.py')));
+  for (const f of fs.readdirSync(dir).filter((f) => /^_.*\.py$/.test(f)).sort()) h.update(fs.readFileSync(path.join(dir, f)));
+  try { h.update(fs.readFileSync(path.join(DATA, 'words.json'))); } catch (e) { /* no narration yet */ }
+  return h.digest('hex').slice(0, 16);
+}
+function cgInfo(shot) {
+  if (!/^\w[\w.-]*$/.test(shot) || !fs.existsSync(path.join(PROJECT, 'cg', shot + '.py'))) throw new Error(`no path-traced shot cg/${shot}.py`);
+  const dir = path.join(OUT, 'cg', shot), js = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { return null; } };
+  const info = js('cg.json'), now = cgStamp(shot), tiers = {};
+  let stale = false;
+  for (const t of ['draft', 'final', 'best']) {
+    let fr = []; try { fr = fs.readdirSync(path.join(dir, t)).filter((f) => /^\d{5}\.jpg$/.test(f)).map((f) => +f.slice(0, 5)); } catch (e) { /* none */ }
+    if (fr.length && info && (info.stamps || {})[t] !== now) { stale = true; if (mode === 'video') fr = []; }
+    tiers[t] = fr.filter((f) => info && f >= info.first && f <= info.last);
+  }
+  const need = info ? info.last - info.first + 1 : 1, good = new Set([...tiers.final, ...tiers.best]);
+  if (mode === 'video' && good.size < need) {
+    const all = new Set([...good, ...tiers.draft]);
+    if (process.env.LOCKSTEP_CG !== 'draft') throw new Error(`cg/${shot}.py: ${info ? good.size + ' of ' + need + ' final frames' : 'nothing'} rendered${stale ? ' (older ones are out of date)' : ''} -> lockstep cg ${path.basename(PROJECT)} ${shot}   (LOCKSTEP_CG=draft renders with the drafts)`);
+    if (!all.size) throw new Error(`cg/${shot}.py: no frames at all -> lockstep cg ${path.basename(PROJECT)} ${shot} --tier draft`);
+  }
+  return { first: info && info.first, last: info && info.last, start: info && info.start, end: info && info.end, tiers, stale, draft: good.size < need, anchors: js('anchors.json') };
+}
+
 function startServer(opts = {}) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://localhost');
       if (opts.extra && opts.extra(req, res, url, decodeURIComponent(url.pathname))) return;
+      if (url.pathname === '/cg-info') {
+        try { const b = JSON.stringify(cgInfo(url.searchParams.get('shot') || '')); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(b); }
+        catch (e) { res.writeHead(409); res.end(e.message); }
+        return;
+      }
       if (req.method === 'POST' && url.pathname === '/prepare-media') {
         const chunks = [];
         req.on('data', (c) => chunks.push(c));
@@ -349,6 +383,7 @@ async function meta() {
       media: [...MEDIA.values()].map((m) => ({ name: m.name, kind: m.kind.toLowerCase(), cutout: !!m.o.cutout, ...(m.kind === 'Video' ? { frames: m.frames } : {}) })),
       worlds: WORLDS.length,
       sfx: SFX,
+      ...(HUSH.length ? { hush: HUSH } : {}),
       caps: CAPS.map((c) => ({ text: c.text, show0: c.show0, show1: c.show1, t0: c.t0, t1: c.t1, lines: c.lines.length, width: Math.max(...c.lines.map((l) => l.w)) * c.scale })),
       ...(CAP_HIDE.length ? { caption_hidden: CAP_HIDE } : {}),          // stretches where the scene's own type says the words
     }));

@@ -41,6 +41,8 @@ shutil.copytree(REPO / "templates/video", dest, ignore=shutil.ignore_patterns("o
 if not example:
     shutil.copy(REPO / "templates/creative_brief.md", dest / "docs/creative_brief.md")
     (dest / "style.json").unlink()
+    sc = dest / "script.py"                  # the example uses the quick voice; a real video gets the acted one
+    sc.write_text(sc.read_text(encoding="utf-8").replace('VOICE = "af_heart" ', 'VOICE = "aiden" ', 1), encoding="utf-8")
 for p in dest.rglob("*"):
     if p.is_file() and p.suffix in (".json", ".py", ".md", ".js"):
         s = p.read_text(encoding="utf-8")

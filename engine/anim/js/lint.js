@@ -111,7 +111,7 @@ async function lintLayout(step) {
       }
       /* which real pictures and clips fill the frame (photo, photoPath, film): engine/lint.py measures
          how long each stays on screen and how much of that time the narration talks over it */
-      const sh = [...MEDIA.values()].filter((m) => m.lastFrameAt === i && !m.o.cutout).map((m) => (m.kind === 'Video' ? 'film:' : 'photo:') + m.name);
+      const sh = [...MEDIA.values()].filter((m) => m.lastFrameAt === i && !m.o.cutout).map((m) => (m.kind === 'Video' ? 'film:' : m.kind === 'CG' ? 'cg:' : 'photo:') + m.name);
       if (sh.length) shown.push([+t.toFixed(2), [...new Set(sh)]]);
       if (!rec) continue;
       const items = dedupe(rec);

@@ -36,6 +36,8 @@ from scipy.ndimage import minimum_filter1d
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import load_config, need, project_dir  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import foley  # noqa: E402
 
 ROOT = project_dir()
 CFG = load_config(ROOT)
@@ -321,6 +323,10 @@ def build_music():
 def sfx_event(e):
     typ, g, pitch, dur = e["type"], e.get("gain", 1.0), e.get("pitch", 1.0), e.get("dur", None)
     p = ((sum(map(ord, typ)) * 31 + int(round(e["t"] * 10)) * 17) % 100 / 100 - 0.5) * 0.5   # small deterministic pan
+    if typ in foley.TYPES:                       # real things: struck, scraped, sprung (engine/audio/foley.py)
+        y, gain, send = foley.make(typ, e, np.random.default_rng([sum(map(ord, typ)), int(round(e["t"] * 1000))]))
+        x = e.get("x")                           # where it is on screen, 0 left .. 1 right: heard from there
+        return pan(y, (x - 0.5) * 1.1 if x is not None else 0 if typ in ("boom", "drop", "beat", "suck") else p * 0.6), gain * g, send
     if typ == "tick":
         n = int(0.05 * SR)
         y = sine(1900 * pitch, n) * env_ar(n, 0.001, 0.012, 4)
@@ -613,8 +619,27 @@ def main():
     fade[:fi] = np.linspace(0.0 if soft else 0.25, 1, fi)
     fo = int(1.6 * SR)
     fade[-fo:] *= np.linspace(1, 0, fo) ** 1.5
+    if CFG.get("loop"):                          # the last line runs into the first: only enough fade to join without a click
+        k = int(0.12 * SR)
+        fade[:] = 1.0
+        fade[:k], fade[-k:] = np.linspace(0, 1, k), np.linspace(1, 0, k)
+    # hush(t0, t1) in a scene: the music leaves the room before a reveal, and comes back with it
+    for h in TL.get("hush", []):
+        t = np.arange(N) / SR
+        out, back = h.get("out", 0.35), h.get("back", 0.06)
+        k = np.clip((t - h["t0"]) / out, 0, 1) * np.clip((h["t1"] + back - t) / back, 0, 1)
+        fade *= db(h.get("db", -40) * k)
+    # and gives way for a moment under every heavy hit, so the hit is heard and not just added
+    for e in TL["sfx"]:
+        depth = {"boom": -8, "impact": -6, "clunk": -5, "jam": -4, "drop": -4, "stamp": -3, "thump": -2}.get(e["type"])
+        if depth:
+            i, j = int(e["t"] * SR), int((e["t"] + 0.7) * SR)
+            i, j = max(0, i), min(N, j)
+            if j > i:
+                fade[i:j] *= db(depth * min(1.0, e.get("gain", 1.0)) * np.exp(-np.arange(j - i) / (0.16 * SR)))
     music *= fade[:, None]
-    sfx[-int(0.5 * SR):] *= np.linspace(1, 0, int(0.5 * SR))[:, None]
+    tail = int((0.06 if CFG.get("loop") else 0.5) * SR)
+    sfx[-tail:] *= np.linspace(1, 0, tail)[:, None]
 
     mixcfg = CFG.get("mix", {})                    # optional overrides in video.json
     music_lvl, sfx_lvl = db(mixcfg.get("music_db", -4.0)), db(mixcfg.get("sfx_db", -0.5))

@@ -39,6 +39,9 @@ function useImage(name, o = {}) { return _spec(name, 'Image', o); }
 /* a film clip from media/; from/to: seconds of the source to use (frames are extracted once, at 30 fps) */
 function useVideo(name, o = {}) { return _spec(name, 'Video', o); }
 
+/* a path-traced shot: videos/<slug>/cg/<name>.py, rendered by `lockstep cg` (reference/cinema.md). Drawn with cg() */
+function useCG(name, o = {}) { return _spec(name, 'CG', Object.assign({ grade: false }, o)); }
+
 function _file(name, kind, o) {
   const c = CREDITS[name];
   if (kind === 'Image' && o.cutout) return `${name}.cut.png`;
@@ -77,6 +80,7 @@ async function loadMedia() {
   CREDITS = await fetch('project/media/credits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const videos = [];
   await Promise.all([...MEDIA.values()].map(async (m) => {
+    if (m.kind === 'CG') { await _loadCG(m); return; }
     const file = _file(m.name, m.kind, m.o);
     if (m.kind === 'Image') {
       const im = await _loadImg('project/media/' + file).catch(() => {
@@ -99,6 +103,50 @@ async function loadMedia() {
   if (typeof load3D === 'function') await load3D();       // world3d.js: three.js and the 3D worlds
 }
 
+/* what `lockstep cg` has rendered of a shot: for every frame its best tier, and where each anchor is on screen */
+async function _loadCG(m) {
+  const r = await fetch('/cg-info?shot=' + encodeURIComponent(m.name));
+  if (!r.ok) throw new Error(await r.text());
+  const j = await r.json();
+  Object.assign(m, { first: j.first, last0: j.last, start: j.start, end: j.end, anchors: j.anchors, w: W, h: H, stale: j.stale, draft: j.draft });
+  const best = new Map();
+  for (const tier of ['draft', 'final', 'best']) for (const f of j.tiers[tier] || []) best.set(f, tier);
+  m.have = [...best.keys()].sort((a, b) => a - b); m.frames = 1e9;
+  m.url = (f) => `project/out/cg/${m.name}/${best.get(f)}/${String(f).padStart(5, '0')}.jpg`;
+  /* where a named point of the 3D shot is on screen at time t: [x, y, seen] (seen 0: behind something or off camera) */
+  m.at = (name, t) => {
+    if (!m.anchors) return [CX, H / 2, 0];
+    const row = m.anchors.at, f = clamp(t * FPS - m.anchors.first, 0, row.length - 1), a = row[Math.floor(f)][name], b = row[Math.ceil(f)][name];
+    if (!a || !b) throw new Error(`cg shot ${m.name} has no anchor '${name}' (it has: ${m.anchors.names.join(', ') || 'none'})`);
+    const k = f - Math.floor(f);
+    return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), a[2] && b[2] ? 1 : 0];
+  };
+}
+/* A path-traced shot at time t (the video's own seconds: the shot was rendered on the same clock). o.alpha,
+   o.shake as for photo(); o.zoom and o.focus [x, y] (0..1) crop in on it (1.0–1.25: it is rendered at the frame's
+   size). Outside its START..END the first or last frame holds. Returns { at(name) } for pinning overlays. */
+function cg(ctx, m, t, o = {}) {
+  const want = Math.round(clamp(t * FPS, m.first == null ? 0 : m.first, m.last0 == null ? 0 : m.last0));
+  const z = o.zoom || 1, fc = o.focus || [0.5, 0.5];
+  const place = { at: (name) => { const [x, y, s] = m.at(name, t), [X, Y, dw, dh] = _cover(W, H, z, fc[0], fc[1]); return [X + x / W * dw, Y + y / H * dh, s]; } };
+  if (!m.have || !m.have.length) {
+    ctx.save(); ctx.globalAlpha *= o.alpha == null ? 1 : clamp(o.alpha); ctx.fillStyle = '#20242c'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#8b93a3'; ctx.textAlign = 'center'; ctx.font = fontCSS(600, 44, F.ui);
+    ctx.fillText(`cg/${m.name}: not rendered yet`, CX, 860); ctx.fillText('lockstep cg <video> --tier draft', CX, 925); ctx.restore();
+    return place;
+  }
+  let lo = 0, hi = m.have.length - 1;                          // the frame itself, or the nearest one rendered (a sparse draft)
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (m.have[mid] < want) lo = mid + 1; else hi = mid; }
+  let k = lo; if (k > 0 && want - m.have[k - 1] < m.have[k] - want) k--;
+  const f = m.have[k], key = m.id + ':' + f;
+  const im = VCACHE.get(key);
+  if (!im) { VMISS.push([m, f]); return place; }
+  VCACHE.delete(key); VCACHE.set(key, im);
+  _drawCovered(ctx, im, im.width, im.height, { z, x: fc[0], y: fc[1] }, o);
+  m.ahead = m.have.slice(k + 1, k + 4); m.lastFrameAt = CUR_FRAME;
+  return place;
+}
+
 /* one film frame, if loaded; otherwise the render notes the miss (renderFrameReady loads it and draws again) */
 function _videoFrame(m, idx) {
   idx = Math.max(0, Math.min(m.frames - 1, idx));
@@ -112,7 +160,7 @@ async function _loadFrames(list) {
   await Promise.all(list.map(async ([m, idx]) => {
     const k = m.id + ':' + idx;
     if (VCACHE.has(k)) return;
-    const im = await _loadImg(`project/out/media/${m.id}/${String(idx + 1).padStart(5, '0')}.jpg`);
+    const im = await _loadImg(m.url ? m.url(idx) : `project/out/media/${m.id}/${String(idx + 1).padStart(5, '0')}.jpg`);
     VCACHE.set(k, _graded(im, im.naturalWidth, im.naturalHeight, m.o));
   }));
   while (VCACHE.size > 160) VCACHE.delete(VCACHE.keys().next().value);       // oldest first
@@ -129,6 +177,7 @@ async function renderFrameReady(i) {
   }
   const ahead = [];                                    // the next frames of every clip on screen, for the next render
   for (const m of MEDIA.values()) if (m.kind === 'Video' && m.lastFrameAt === i) for (let k = 1; k <= 3; k++) ahead.push([m, m.last + k]);
+  for (const m of MEDIA.values()) if (m.kind === 'CG' && m.lastFrameAt === i) for (const f of m.ahead || []) ahead.push([m, f]);
   if (ahead.length) _loadFrames(ahead.filter(([m, x]) => x < m.frames)).catch(() => {});
 }
 

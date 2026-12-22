@@ -45,6 +45,9 @@ lockstep <command> [<video>] [options]
   pacing <video>                each beat's length, words a minute and held (silent) time, against the brief's plan
 
  pictures
+  cg <video> [shot...] [--tier draft|final|best] [--still 3.2s ...] [--every N] [--from s --to s] [--status] [--check]
+                                render the path-traced shots in cg/*.py (Blender Cycles): real light, reflections,
+                                glass, focus and motion blur -> out/cg/<shot>/; frames already done are kept
   preview <video> [--port 4173] [--host 0.0.0.0]
                                 play and scrub the video in a browser, with audio; reloads itself when files change
   lint <video> [--static]       check the scenes before rendering: cues, sounds, media names and licences,
@@ -58,6 +61,7 @@ lockstep <command> [<video>] [options]
   still <video> [--safe] T...   render single frames, e.g. 3.2s 12s 450   -> out/stills/
   sheet <video> [--cols N] T... render frames and tile them into out/sheet.jpg for review
   scan <video>                  draw every 2nd frame; report script errors and near-black frames
+  motion <video> A:B...         people: feet that slide, hands that miss, joints that jump -> data/motion.json
   filmstrip <video> A:B[:n]...  rows of consecutive frames from out/frames -> out/filmstrip.jpg (motion check)
 
  finishing
@@ -92,6 +96,13 @@ style_gate() {   # the look must be legible before anything is rendered with it
   local out
   out=$(python3 "$E/style_check.py" "$1") || { echo "$out"; exit 1; }
   echo "$out" | grep -v -e '  PASS' -e '^$' || true
+}
+
+cg() {   # path-traced shots run in Blender's own Python (scripts/setup.sh --with-blender)
+  local V; V=$(resolve "${1:-}"); shift
+  local py="${LOCKSTEP_BLENDER:-$REPO/models/blender/bin/python}"
+  [ -x "$py" ] || { echo "path-traced shots need Blender: scripts/setup.sh --with-blender (about 400 MB)" >&2; exit 1; }
+  { "$py" "$E/blender/run.py" "$V" "$@" 2>&1; echo "exit $?"; } | grep --line-buffered -v -e 'EGL Error' -e 'HIPEW' -e 'CUEW' -e 'gpu.vulkan' -e '| Saved:' | { rc=0; while IFS= read -r l; do case "$l" in "exit "*) rc=${l#exit } ;; *) echo "$l" ;; esac; done; return "$rc"; }
 }
 
 cmd="${1:-help}"; [ $# -gt 0 ] && shift
@@ -157,6 +168,7 @@ case "$cmd" in
     [ ${#EXTRA[@]} -gt 0 ] && ARGS+=("${EXTRA[@]}")
     [ ${#NAMES[@]} -gt 0 ] && ARGS+=(--names "$(IFS=,; echo "${NAMES[*]}")")
     node "$E/render.js" "${ARGS[@]}" ;;
+  cg)           cg "$@" ;;
   preview)      V=$(resolve "${1:-}"); shift; exec node "$E/render.js" "$V" preview "$@" ;;
   still)        V=$(resolve "${1:-}"); shift; node "$E/render.js" "$V" still "$@" ;;
   scan)         V=$(resolve "${1:-}"); node "$E/render.js" "$V" scan ;;
@@ -166,6 +178,7 @@ case "$cmd" in
     rm -rf "$V/out/sheet_stills"
     node "$E/render.js" "$V" still --out "$V/out/sheet_stills" "$@"
     python3 "$E/sheet.py" "$V/out/sheet_stills/*.jpg" "$V/out/sheet.jpg" "$COLS" 360 ;;
+  motion)       V=$(resolve "${1:-}"); shift; node "$E/render.js" "$V" motion "$@" && python3 "$E/motion.py" "$V" ;;
   filmstrip)    V=$(resolve "${1:-}"); shift; python3 "$E/filmstrip.py" "$V" "$V/out/filmstrip.jpg" "$@" ;;
   audio)        V=$(resolve "${1:-}"); python3 "$E/audio/make_audio.py" "$V" ;;
   score)
@@ -188,6 +201,7 @@ case "$cmd" in
     [ -f "$V/data/words.json" ] || { echo "no narration yet: run 'lockstep voice $(basename "$V")' first" >&2; exit 1; }
     mkdir -p "$V/out"
     echo "== captions"; python3 "$E/make_captions.py" "$V"
+    if ls "$V"/cg/*.py >/dev/null 2>&1; then echo "== path-traced shots"; cg "$V"; fi
     echo "== lint";     python3 "$E/lint.py" "$V"
     echo "== meta";     node "$E/render.js" "$V" meta
     echo "== scan";     node "$E/render.js" "$V" scan
