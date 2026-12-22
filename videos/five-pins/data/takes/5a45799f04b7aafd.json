@@ -1,0 +1,84 @@
+{
+ "voice": "aiden",
+ "text": "And suddenly, nothing is in the way.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Awed relief, a smile in the voice.",
+ "rate": 0.993,
+ "words": [
+  "And",
+  "suddenly,",
+  "nothing",
+  "is",
+  "in",
+  "the",
+  "way."
+ ],
+ "times": [
+  [
+   0.115,
+   0.285
+  ],
+  [
+   0.35,
+   0.965
+  ],
+  [
+   1.625,
+   2.035
+  ],
+  [
+   2.08,
+   2.165
+  ],
+  [
+   2.2,
+   2.275
+  ],
+  [
+   2.32,
+   2.405
+  ],
+  [
+   2.44,
+   2.73
+  ]
+ ],
+ "chosen": 5916027,
+ "tries": [
+  {
+   "heard": "And suddenly, nothing is in the way.",
+   "wrong": 0.0,
+   "range": 8.575,
+   "hole": 0.185,
+   "wpm": 150.0,
+   "floor": -54.175,
+   "clip": 0.0,
+   "conf": 0.252,
+   "score": 7.862,
+   "seed": 5916025
+  },
+  {
+   "heard": "And suddenly, nothing is in the way.",
+   "wrong": 0.0,
+   "range": 14.62,
+   "hole": 0.125,
+   "wpm": 151.351,
+   "floor": -64.801,
+   "clip": 0.0,
+   "conf": 0.26,
+   "score": 9.106,
+   "seed": 5916026
+  },
+  {
+   "heard": "And suddenly, nothing is in the way.",
+   "wrong": 0.0,
+   "range": 15.4,
+   "hole": 0.065,
+   "wpm": 182.213,
+   "floor": -64.929,
+   "clip": 0.0,
+   "conf": 0.28,
+   "score": 9.967,
+   "seed": 5916027
+  }
+ ]
+}

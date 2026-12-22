@@ -1,0 +1,119 @@
+{
+ "voice": "aiden",
+ "text": "Springs shove the top pieces down, into the part that turns, and jam it.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Leaning in, showing something small and violent.",
+ "rate": 1.024,
+ "words": [
+  "Springs",
+  "shove",
+  "the",
+  "top",
+  "pieces",
+  "down,",
+  "into",
+  "the",
+  "part",
+  "that",
+  "turns,",
+  "and",
+  "jam",
+  "it."
+ ],
+ "times": [
+  [
+   0.115,
+   0.585
+  ],
+  [
+   0.67,
+   0.915
+  ],
+  [
+   0.96,
+   1.05
+  ],
+  [
+   1.085,
+   1.29
+  ],
+  [
+   1.38,
+   1.765
+  ],
+  [
+   1.81,
+   2.24
+  ],
+  [
+   2.485,
+   2.685
+  ],
+  [
+   2.72,
+   2.8
+  ],
+  [
+   2.855,
+   3.045
+  ],
+  [
+   3.11,
+   3.245
+  ],
+  [
+   3.315,
+   3.85
+  ],
+  [
+   4.09,
+   4.245
+  ],
+  [
+   4.33,
+   4.615
+  ],
+  [
+   4.66,
+   4.725
+  ]
+ ],
+ "chosen": 13351234,
+ "tries": [
+  {
+   "heard": "Springs shove the top pieces down into the part that turns and jam it",
+   "wrong": 0.0,
+   "range": 18.82,
+   "hole": 0.225,
+   "wpm": 169.869,
+   "floor": -53.773,
+   "clip": 0.0,
+   "conf": 0.984,
+   "score": 9.683,
+   "seed": 13351233
+  },
+  {
+   "heard": "Springs shove the top pieces down into the part that turns and jam it.",
+   "wrong": 0.0,
+   "range": 17.02,
+   "hole": 0.09,
+   "wpm": 176.842,
+   "floor": -64.169,
+   "clip": 0.0,
+   "conf": 0.81,
+   "score": 9.884,
+   "seed": 13351234
+  },
+  {
+   "heard": "Springs shove the top pieces down into the part that turns and jam it.",
+   "wrong": 0.0,
+   "range": 18.875,
+   "hole": 0.1,
+   "wpm": 152.45,
+   "floor": -67.164,
+   "clip": 0.0,
+   "conf": 0.937,
+   "score": 9.142,
+   "seed": 13351235
+  }
+ ]
+}

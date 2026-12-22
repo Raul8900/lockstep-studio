@@ -32,7 +32,8 @@ from common import project_dir  # noqa: E402
 
 FPS = 30
 #        width, height, samples, noise threshold (GPU: the second row)
-TIERS = {"draft": (540, 960, 5, 0.1), "final": (810, 1440, 10, 0.04), "best": (1080, 1920, 24, 0.02)}
+# CPU "final" was chosen by eye against 810 x 1440 at 10 samples: no difference at full size, 37 % of the time
+TIERS = {"draft": (540, 960, 4, 0.1), "final": (720, 1280, 6, 0.04), "best": (1080, 1920, 24, 0.02)}
 GPU_TIERS = {"draft": (540, 960, 16, 0.05), "final": (1080, 1920, 64, 0.015), "best": (1080, 1920, 192, 0.008)}
 
 
@@ -120,6 +121,12 @@ def settings(S, tier, threads=0):
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 8, 3, 4, 8, 8
     c.caustics_reflective = c.caustics_refractive = False
     c.blur_glossy, c.sample_clamp_indirect, c.sample_clamp_direct = 0.6, 6.0, 0.0
+    if c.device == "CPU" and tier != "best":      # each costs a CPU a fifth of the frame and is not seen at this size
+        c.use_light_tree = False
+        for m in bpy.data.materials:
+            for nd in (m.node_tree.nodes if m.node_tree else []):
+                if nd.type == "TEX_NOISE":
+                    nd.inputs["Detail"].default_value = min(3, nd.inputs["Detail"].default_value)
     if threads:
         r.threads_mode, r.threads = "FIXED", threads
     sc.view_settings.view_transform = "AgX"

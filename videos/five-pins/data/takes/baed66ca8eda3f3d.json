@@ -1,0 +1,74 @@
+{
+ "voice": "aiden",
+ "text": "One. Two. Three. Four. Five.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Quiet and tense, building anticipation, slower.",
+ "rate": 1.18,
+ "words": [
+  "One.",
+  "Two.",
+  "Three.",
+  "Four.",
+  "Five."
+ ],
+ "times": [
+  [
+   0.105,
+   0.37
+  ],
+  [
+   0.895,
+   1.225
+  ],
+  [
+   1.82,
+   2.12
+  ],
+  [
+   2.7,
+   2.965
+  ],
+  [
+   3.72,
+   3.925
+  ]
+ ],
+ "chosen": 12250471,
+ "tries": [
+  {
+   "heard": "1, 2, 3, 4, 5",
+   "wrong": 0.0,
+   "range": 16.745,
+   "hole": 0,
+   "wpm": 97.561,
+   "floor": -69.922,
+   "clip": 0.0,
+   "conf": 0.987,
+   "score": 7.165,
+   "seed": 12250470
+  },
+  {
+   "heard": "1, 2, 3, 4, 5.",
+   "wrong": 0.0,
+   "range": 15.8,
+   "hole": 0,
+   "wpm": 99.01,
+   "floor": -63.283,
+   "clip": 0.0,
+   "conf": 0.948,
+   "score": 7.239,
+   "seed": 12250471
+  },
+  {
+   "heard": "1, 2, 3, 4, 5,",
+   "wrong": 0.0,
+   "range": 19.03,
+   "hole": 0,
+   "wpm": 91.324,
+   "floor": -58.688,
+   "clip": 0.0,
+   "conf": 0.969,
+   "score": 6.826,
+   "seed": 12250472
+  }
+ ]
+}

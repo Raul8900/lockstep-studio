@@ -1,0 +1,74 @@
+{
+ "voice": "aiden",
+ "text": "Slide in the wrong key.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Playful suspense, then the disappointment.",
+ "rate": 1.104,
+ "words": [
+  "Slide",
+  "in",
+  "the",
+  "wrong",
+  "key."
+ ],
+ "times": [
+  [
+   0.115,
+   0.565
+  ],
+  [
+   0.6,
+   0.675
+  ],
+  [
+   0.72,
+   0.805
+  ],
+  [
+   0.84,
+   1.185
+  ],
+  [
+   1.29,
+   1.73
+  ]
+ ],
+ "chosen": 6182735,
+ "tries": [
+  {
+   "heard": "Slide in the wrong key.",
+   "wrong": 0.0,
+   "range": 15.9,
+   "hole": 0.105,
+   "wpm": 168.539,
+   "floor": -29.834,
+   "clip": 0.0,
+   "conf": 0.313,
+   "score": 8.534,
+   "seed": 6182735
+  },
+  {
+   "heard": "slide in the wrong key",
+   "wrong": 0.0,
+   "range": 10.225,
+   "hole": 0.065,
+   "wpm": 221.402,
+   "floor": -20.608,
+   "clip": 0.0,
+   "conf": 0.149,
+   "score": 6.796,
+   "seed": 6182736
+  },
+  {
+   "heard": "Slide in the wrong key.",
+   "wrong": 0.0,
+   "range": 18.54,
+   "hole": 0.065,
+   "wpm": 226.415,
+   "floor": -28.728,
+   "clip": 0.0,
+   "conf": 0.444,
+   "score": 7.955,
+   "seed": 6182737
+  }
+ ]
+}

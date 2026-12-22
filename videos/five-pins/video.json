@@ -1,0 +1,49 @@
+{
+  "title": "Five Pins Hold Your Door Shut",
+  "output": "five_pins_vertical",
+  "max_seconds": 70,
+  "chapters": [
+    {
+      "id": "hook",
+      "mood": "mystery"
+    },
+    {
+      "id": "cuts",
+      "mood": "mechanical"
+    },
+    {
+      "id": "wrong",
+      "mood": "tense"
+    },
+    {
+      "id": "right",
+      "mood": "build"
+    },
+    {
+      "id": "turn",
+      "mood": "triumph"
+    },
+    {
+      "id": "yale",
+      "mood": "wonder"
+    },
+    {
+      "id": "twist",
+      "mood": "dark"
+    },
+    {
+      "id": "loop",
+      "mood": "mystery"
+    }
+  ],
+  "loop": true,
+  "music": {
+    "palette": "dark",
+    "bpm": "auto",
+    "rel_db": -8.0
+  },
+  "mix": {
+    "sfx_db": 1.5,
+    "duck_sfx_db": -3.0
+  }
+}

@@ -1,0 +1,104 @@
+{
+ "voice": "aiden",
+ "text": "Right now, five tiny pins are keeping your front door locked.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Start immediately, intense and intimate, as if you just noticed something unsettling.",
+ "rate": 1.124,
+ "words": [
+  "Right",
+  "now,",
+  "five",
+  "tiny",
+  "pins",
+  "are",
+  "keeping",
+  "your",
+  "front",
+  "door",
+  "locked."
+ ],
+ "times": [
+  [
+   0.115,
+   0.325
+  ],
+  [
+   0.36,
+   0.65
+  ],
+  [
+   1.12,
+   1.405
+  ],
+  [
+   1.465,
+   1.845
+  ],
+  [
+   1.89,
+   2.135
+  ],
+  [
+   2.16,
+   2.26
+  ],
+  [
+   2.32,
+   2.565
+  ],
+  [
+   2.6,
+   2.73
+  ],
+  [
+   2.82,
+   3.005
+  ],
+  [
+   3.07,
+   3.265
+  ],
+  [
+   3.35,
+   3.625
+  ]
+ ],
+ "chosen": 1497789,
+ "tries": [
+  {
+   "heard": "Right now, five tiny pins are keeping your front door locked.",
+   "wrong": 0.0,
+   "range": 13.33,
+   "hole": 0.105,
+   "wpm": 176.235,
+   "floor": -55.906,
+   "clip": 0.0,
+   "conf": 0.943,
+   "score": 9.418,
+   "seed": 1497789
+  },
+  {
+   "heard": "Right now, 5 tiny pins are keeping your front door locked.",
+   "wrong": 0.0,
+   "range": 10.9,
+   "hole": 0.225,
+   "wpm": 147.486,
+   "floor": -45.606,
+   "clip": 0.0,
+   "conf": 0.963,
+   "score": 8.142,
+   "seed": 1497790
+  },
+  {
+   "heard": "Right now, five tiny pins are keeping your front door locked.",
+   "wrong": 0.0,
+   "range": 12.765,
+   "hole": 0.125,
+   "wpm": 166.877,
+   "floor": -47.375,
+   "clip": 0.0,
+   "conf": 0.951,
+   "score": 9.145,
+   "seed": 1497791
+  }
+ ]
+}

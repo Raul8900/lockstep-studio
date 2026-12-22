@@ -1,0 +1,131 @@
+{
+ "palette": "dark",
+ "key": "C minor",
+ "bpm": 81,
+ "motif": {
+  "steps": [
+   0,
+   1,
+   2,
+   4
+  ],
+  "beats": [
+   0.0,
+   1.0,
+   2.0,
+   3.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 8.037,
+   "mood": "mystery",
+   "bpm": 82.1,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "i",
+    "bVI",
+    "iv"
+   ]
+  },
+  {
+   "id": "cuts",
+   "t0": 8.037,
+   "t1": 13.792,
+   "mood": "mechanical",
+   "bpm": 83.4,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "i",
+    "i"
+   ]
+  },
+  {
+   "id": "wrong",
+   "t0": 13.792,
+   "t1": 27.455,
+   "mood": "tense",
+   "bpm": 79.0,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "i",
+    "bII",
+    "i",
+    "bII",
+    "i"
+   ]
+  },
+  {
+   "id": "right",
+   "t0": 27.455,
+   "t1": 39.225,
+   "mood": "build",
+   "bpm": 81.6,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "iv",
+    "bVI",
+    "bVII",
+    "V"
+   ]
+  },
+  {
+   "id": "turn",
+   "t0": 39.225,
+   "t1": 43.587,
+   "mood": "triumph",
+   "bpm": 82.5,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "bVI",
+    "bVII"
+   ]
+  },
+  {
+   "id": "yale",
+   "t0": 43.587,
+   "t1": 46.788,
+   "mood": "wonder",
+   "bpm": 75.0,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "i"
+   ]
+  },
+  {
+   "id": "twist",
+   "t0": 46.788,
+   "t1": 55.186,
+   "mood": "dark",
+   "bpm": 78.6,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "i",
+    "i",
+    "iv"
+   ]
+  },
+  {
+   "id": "loop",
+   "t0": 55.186,
+   "t1": 59.481,
+   "mood": "mystery",
+   "bpm": 83.8,
+   "key": "C minor",
+   "palette": "dark",
+   "chords": [
+    "i",
+    "bVI"
+   ]
+  }
+ ]
+}

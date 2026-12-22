@@ -1,0 +1,119 @@
+{
+ "voice": "aiden",
+ "text": "But the lock never saw your key. It only felt five pins line up.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Lower your voice: the unsettling part, said slowly and close, letting it sink in.",
+ "rate": 0.9,
+ "words": [
+  "But",
+  "the",
+  "lock",
+  "never",
+  "saw",
+  "your",
+  "key.",
+  "It",
+  "only",
+  "felt",
+  "five",
+  "pins",
+  "line",
+  "up."
+ ],
+ "times": [
+  [
+   0.1,
+   0.195
+  ],
+  [
+   0.245,
+   0.325
+  ],
+  [
+   0.36,
+   0.565
+  ],
+  [
+   0.68,
+   1.105
+  ],
+  [
+   1.15,
+   1.365
+  ],
+  [
+   1.41,
+   1.63
+  ],
+  [
+   1.685,
+   2.13
+  ],
+  [
+   2.625,
+   2.685
+  ],
+  [
+   2.72,
+   2.94
+  ],
+  [
+   2.98,
+   3.17
+  ],
+  [
+   3.38,
+   3.71
+  ],
+  [
+   3.8,
+   4.165
+  ],
+  [
+   4.23,
+   4.525
+  ],
+  [
+   4.65,
+   4.745
+  ]
+ ],
+ "chosen": 465282,
+ "tries": [
+  {
+   "heard": "But the lock never saw your key. It only felt five pins line up.",
+   "wrong": 0.0,
+   "range": 13.385,
+   "hole": 0.18,
+   "wpm": 212.928,
+   "floor": -63.777,
+   "clip": 0.0,
+   "conf": 0.962,
+   "score": 9.188,
+   "seed": 465281
+  },
+  {
+   "heard": "But the lock never saw your key. It only felt five pins line up.",
+   "wrong": 0.0,
+   "range": 17.31,
+   "hole": 0.19,
+   "wpm": 206.135,
+   "floor": -55.516,
+   "clip": 0.0,
+   "conf": 0.949,
+   "score": 9.35,
+   "seed": 465282
+  },
+  {
+   "heard": "But the lock never saw your key. It only felt five pins line up.",
+   "wrong": 0.0,
+   "range": 9.15,
+   "hole": 0.155,
+   "wpm": 202.166,
+   "floor": -56.837,
+   "clip": 0.0,
+   "conf": 0.974,
+   "score": 8.45,
+   "seed": 465283
+  }
+ ]
+}

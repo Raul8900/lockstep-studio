@@ -41,7 +41,8 @@ of bricks cracks and bursts).
 ## Time
 
 - `t` is seconds from the start of the video — the same clock as the word timings.
-- A scene **starts 0.5 s before its beat's first word** (the first at 0) and ends where the next
+- A scene **starts 0.5 s before its beat's first word** (the first at 0; `addScene(id, draw, { at: c.word - 0.12 })`
+  cuts at a moment of your own, later when the beat before ends on a held moment) and ends where the next
   begins. During a transition both scenes are drawn, each with the real `t`: have the frame full
   and already moving at the scene's first instant.
 - `beatOf('id')` → `{ id, title, t0, t1 }`; `DATA.words` → `[{ w, t0, t1, beat, take, cls }]`;

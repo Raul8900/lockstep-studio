@@ -14,11 +14,12 @@ let VIDEO = { title: '', tag: '', chapters: [] };      // the video's video.json
 const SCENES = [];        // {id, name, t0, t1, draw(ctx,t), trans:{type,fx,fy}}
 let CAPS = [];
 const SFX = [];           // sound cues collected from scenes: {t, type, gain, pan}
-const sfx = (t, type, gain = 1, extra = {}) => { SFX.push(Object.assign({ t: +t.toFixed(3), type, gain }, extra)); };
+const _cueTime = (what, ...ts) => { if (!ts.every(Number.isFinite)) throw new Error(`${what} has no time (${ts.join(', ')}): a word looked up under a name that was never set?`); };
+const sfx = (t, type, gain = 1, extra = {}) => { _cueTime(`sfx '${type}'`, t); SFX.push(Object.assign({ t: +t.toFixed(3), type, gain }, extra)); };
 /* the music drops out from t0 and returns at t1, on the reveal: the loudest thing a score can do is stop.
    extra: out (0.35 s to fade away), back (0.06), db (-40) */
 const HUSH = [];
-const hush = (t0, t1, extra = {}) => { HUSH.push(Object.assign({ t0: +t0.toFixed(3), t1: +t1.toFixed(3) }, extra)); };
+const hush = (t0, t1, extra = {}) => { _cueTime('hush', t0, t1); HUSH.push(Object.assign({ t0: +t0.toFixed(3), t1: +t1.toFixed(3) }, extra)); };
 
 const cleanWord = (s) => s.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
 
@@ -297,7 +298,12 @@ function chapterName(id) {
 
 /* ---------- scenes + transitions ---------- */
 let TR = 0.84;       // transition length (s); style.json -> transition.duration
-function addScene(id, draw, trans = { type: STYLE.transition.default, params: STYLE.transition.params }) { SCENES.push({ id, draw, trans }); }
+/* trans: { type, params, … } (the style's default without a type) and { at: seconds }, the moment this scene takes over:
+   half a second before its first word unless given. Cut later to let the held moment before it play out. */
+function addScene(id, draw, trans = {}) {
+  if (!trans.type) trans = Object.assign({ params: STYLE.transition.params }, trans, { type: STYLE.transition.default });
+  SCENES.push({ id, draw, trans });
+}
 
 function finalizeScenes() {
   if (!SCENES.length) throw new Error('no scenes registered: every scenes/*.js must call addScene(beatId, draw, transition)');
@@ -307,7 +313,9 @@ function finalizeScenes() {
     const b = DATA.beats.find((x) => x.id === SCENES[i].id);
     if (!b) throw new Error('no beat for scene ' + SCENES[i].id);
     if (i > 0 && b.t0 <= DATA.beats.find((x) => x.id === SCENES[i - 1].id).t0) throw new Error('scenes are out of order: ' + SCENES[i - 1].id + ' is registered before ' + SCENES[i].id + ' (name the files s01_, s02_, ... in narration order)');
-    SCENES[i].t0 = i === 0 ? 0 : +(b.t0 - 0.5).toFixed(3);
+    const own = (SCENES[i].trans || {}).at;
+    if (own != null && i > 0 && !(own > SCENES[i - 1].t0 && own < b.t1)) throw new Error(`scene ${b.id}: { at: ${own} } is not between the scene before it and the end of its own beat`);
+    SCENES[i].t0 = i === 0 ? 0 : +(own != null ? own : b.t0 - 0.5).toFixed(3);
     SCENES[i].beat = b;
   }
   for (let i = 0; i < SCENES.length; i++) SCENES[i].t1 = i < SCENES.length - 1 ? SCENES[i + 1].t0 : DATA.dur;

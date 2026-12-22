@@ -1,0 +1,94 @@
+{
+ "voice": "aiden",
+ "text": "It's the same trick Linus Yale drew in 1861.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Impressed, matter of fact.",
+ "rate": 1.137,
+ "words": [
+  "It's",
+  "the",
+  "same",
+  "trick",
+  "Linus",
+  "Yale",
+  "drew",
+  "in",
+  "1861."
+ ],
+ "times": [
+  [
+   0.105,
+   0.21
+  ],
+  [
+   0.285,
+   0.335
+  ],
+  [
+   0.36,
+   0.595
+  ],
+  [
+   0.64,
+   0.82
+  ],
+  [
+   0.85,
+   1.215
+  ],
+  [
+   1.24,
+   1.455
+  ],
+  [
+   1.48,
+   1.685
+  ],
+  [
+   1.73,
+   1.88
+  ],
+  [
+   1.905,
+   2.91
+  ]
+ ],
+ "chosen": 5431536,
+ "tries": [
+  {
+   "heard": "It's the same trick Linus Yale drew in 1861.",
+   "wrong": 0.0,
+   "range": 14.695,
+   "hole": 0.07,
+   "wpm": 169.811,
+   "floor": -20.984,
+   "clip": 0.0,
+   "conf": 0.497,
+   "score": 7.679,
+   "seed": 5431536
+  },
+  {
+   "heard": "It's the same trick Linus Yale drew in 1861.",
+   "wrong": 0.0,
+   "range": 8.8,
+   "hole": 0.125,
+   "wpm": 141.732,
+   "floor": -18.938,
+   "clip": 0.0,
+   "conf": 0.579,
+   "score": 5.491,
+   "seed": 5431537
+  },
+  {
+   "heard": "It's the same trick Linus Yale drew in 1861.",
+   "wrong": 0.0,
+   "range": 10.46,
+   "hole": 0.08,
+   "wpm": 144.385,
+   "floor": -23.1,
+   "clip": 0.0,
+   "conf": 0.568,
+   "score": 6.498,
+   "seed": 5431538
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "voice": "aiden",
+ "text": "Now, your key.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Quiet and tense, building anticipation, slower.",
+ "rate": 1.18,
+ "words": [
+  "Now,",
+  "your",
+  "key."
+ ],
+ "times": [
+  [
+   0.105,
+   0.525
+  ],
+  [
+   0.57,
+   0.725
+  ],
+  [
+   0.78,
+   1.17
+  ]
+ ],
+ "chosen": 8197630,
+ "tries": [
+  {
+   "heard": "Now, you are key.",
+   "wrong": 0.2,
+   "range": 14.35,
+   "hole": 0.07,
+   "wpm": 118.421,
+   "floor": -60.227,
+   "clip": 0.0,
+   "conf": 0.94,
+   "score": 1.334,
+   "seed": 8197629
+  },
+  {
+   "heard": "Now your key.",
+   "wrong": 0.0,
+   "range": 19.125,
+   "hole": 0.055,
+   "wpm": 142.857,
+   "floor": -27.27,
+   "clip": 0.0,
+   "conf": 0.07,
+   "score": 7.856,
+   "seed": 8197630
+  },
+  {
+   "heard": "Now your key.",
+   "wrong": 0.0,
+   "range": 8.39,
+   "hole": 0.085,
+   "wpm": 138.996,
+   "floor": -32.563,
+   "clip": 0.0,
+   "conf": 0.945,
+   "score": 6.916,
+   "seed": 8197631
+  }
+ ]
+}

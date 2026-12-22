@@ -1,0 +1,114 @@
+{
+ "voice": "aiden",
+ "text": "One pin off by four sheets of paper, and the lock won't budge.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Playful suspense, then the disappointment.",
+ "rate": 1.058,
+ "words": [
+  "One",
+  "pin",
+  "off",
+  "by",
+  "four",
+  "sheets",
+  "of",
+  "paper,",
+  "and",
+  "the",
+  "lock",
+  "won't",
+  "budge."
+ ],
+ "times": [
+  [
+   0.11,
+   0.415
+  ],
+  [
+   0.46,
+   0.665
+  ],
+  [
+   0.75,
+   0.88
+  ],
+  [
+   0.98,
+   1.305
+  ],
+  [
+   1.38,
+   1.685
+  ],
+  [
+   1.77,
+   2.095
+  ],
+  [
+   2.14,
+   2.2
+  ],
+  [
+   2.29,
+   2.725
+  ],
+  [
+   3.18,
+   3.255
+  ],
+  [
+   3.28,
+   3.375
+  ],
+  [
+   3.42,
+   3.63
+  ],
+  [
+   3.695,
+   3.97
+  ],
+  [
+   4.03,
+   4.435
+  ]
+ ],
+ "chosen": 8788281,
+ "tries": [
+  {
+   "heard": "One pin off by four sheets of paper and the lock won't budge.",
+   "wrong": 0.0,
+   "range": 14.355,
+   "hole": 0.11,
+   "wpm": 175.874,
+   "floor": -57.79,
+   "clip": 0.0,
+   "conf": 0.966,
+   "score": 9.72,
+   "seed": 8788281
+  },
+  {
+   "heard": "One pin off by four sheets of paper and the lock won't budge.",
+   "wrong": 0.0,
+   "range": 19.86,
+   "hole": 0.13,
+   "wpm": 195.98,
+   "floor": -47.626,
+   "clip": 0.0,
+   "conf": 0.962,
+   "score": 9.481,
+   "seed": 8788282
+  },
+  {
+   "heard": "One pin off by four sheets of paper and the lock won't budge.",
+   "wrong": 0.0,
+   "range": 22.715,
+   "hole": 0.08,
+   "wpm": 210.526,
+   "floor": -46.164,
+   "clip": 0.0,
+   "conf": 0.973,
+   "score": 8.266,
+   "seed": 8788283
+  }
+ ]
+}

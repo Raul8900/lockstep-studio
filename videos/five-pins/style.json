@@ -1,0 +1,9 @@
+{
+  "name": "brass-noir",
+  "about": "One lit object in the dark: warm key light on brass, a cool rim on steel, everything else falling into near-black. White captions, the key word in the brass's own gold; red only for jammed, green only for free.",
+  "palette": { "bg": "#07090D", "accent": "#FFC64A", "alert": "#FF5A4A", "good": "#5DF2A0", "subject": "#FFD68A", "data": "#8FC4FF" },
+  "grade": { "contrast": 1.05, "saturate": 0.9, "brightness": 0.92, "sepia": 0.12 },
+  "captions": { "key": "#FFC64A", "size": 74, "y": 1330 },
+  "post": { "bloom": 0.12, "vignette": 0.45 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

@@ -1,0 +1,129 @@
+{
+ "voice": "aiden",
+ "text": "Every cut has to land on one line. This one's too high. This one's too low.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Playful suspense, then the disappointment.",
+ "rate": 0.965,
+ "words": [
+  "Every",
+  "cut",
+  "has",
+  "to",
+  "land",
+  "on",
+  "one",
+  "line.",
+  "This",
+  "one's",
+  "too",
+  "high.",
+  "This",
+  "one's",
+  "too",
+  "low."
+ ],
+ "times": [
+  [
+   0.13,
+   0.48
+  ],
+  [
+   0.5,
+   0.735
+  ],
+  [
+   0.76,
+   0.9
+  ],
+  [
+   0.945,
+   1.035
+  ],
+  [
+   1.06,
+   1.305
+  ],
+  [
+   1.35,
+   1.445
+  ],
+  [
+   1.59,
+   1.745
+  ],
+  [
+   1.79,
+   2.235
+  ],
+  [
+   2.64,
+   2.785
+  ],
+  [
+   2.85,
+   3.055
+  ],
+  [
+   3.11,
+   3.265
+  ],
+  [
+   3.3,
+   3.715
+  ],
+  [
+   4.08,
+   4.245
+  ],
+  [
+   4.33,
+   4.57
+  ],
+  [
+   4.64,
+   4.865
+  ],
+  [
+   4.91,
+   5.33
+  ]
+ ],
+ "chosen": 15657063,
+ "tries": [
+  {
+   "heard": "Every cut has to land on one line. This one's too high. This one's too low.",
+   "wrong": 0.0,
+   "range": 16.58,
+   "hole": 0.125,
+   "wpm": 192.771,
+   "floor": -63.512,
+   "clip": 0.0,
+   "conf": 0.449,
+   "score": 9.821,
+   "seed": 15657063
+  },
+  {
+   "heard": "Every cut has to land on one line. This one's too high. This one's too low.",
+   "wrong": 0.0,
+   "range": 10.5,
+   "hole": 0.145,
+   "wpm": 197.125,
+   "floor": -50.265,
+   "clip": 0.0,
+   "conf": 0.459,
+   "score": 9.185,
+   "seed": 15657064
+  },
+  {
+   "heard": "Every cut has to land on one line! This one's too high! This one's too low!",
+   "wrong": 0.0,
+   "range": 25.54,
+   "hole": 0.075,
+   "wpm": 219.429,
+   "floor": -61.008,
+   "clip": 0.0,
+   "conf": 0.441,
+   "score": 7.212,
+   "seed": 15657065
+  }
+ ]
+}

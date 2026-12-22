@@ -27,9 +27,9 @@ Choose per shot, in the brief's shot plan (write "path-traced" in the Media colu
 - A whole video may be path-traced if one object carries it. Do not cut back and forth between the
   two looks inside one beat; change look where the story changes place.
 
-**What it costs.** Frames render at 810 × 1440 and are enlarged to 1080 × 1920 on a CPU, at full size
-on a GPU. On a 4-core cloud machine a frame takes a few seconds, so a minute of video is an
-unattended job of hours, not minutes: time one still of your heaviest shot, multiply by its frames,
+**What it costs.** Frames render at 720 × 1280 and are enlarged to 1080 × 1920 on a CPU, at full size
+on a GPU. On a 4-core cloud machine a frame takes 5–10 seconds, so a minute of video is an
+unattended job of three to four hours: time one still of your heaviest shot, multiply by its frames,
 and write the figure in the brief before committing to it. Start the final render as soon as the
 script is locked and the stills pass; draw overlays, sound and captions meanwhile. Drafts are cheap:
 all judging of movement happens there.
