@@ -67,9 +67,10 @@ millimetres: real proportions are half of looking real).
 | `S.mat(kind, color, rough, wear, brushed, …)` | metals `brass gold copper bronze steel chrome aluminium nickel iron gunmetal`; `glass frosted water glow wood concrete`; `plastic rubber ceramic paint matte paper velvet bone wax leaf flesh`; any Principled BSDF input by name |
 | `S.textured(name, scale)`, `S.hdri(name)` | Poly Haven textures and light from `media/` |
 | `S.rig('studio' \| 'noir' \| 'bright' \| 'gold' \| 'cold', center, size)` | a key, a rim, a fill, a front card, a backdrop and a floor in proportion to `size` |
-| `S.light(at, to, power, color, size)`, `S.motes(n)` | more light; dust in it |
+| `S.light(at, to, power, color, size)`, `S.motes(n)` | more light; dust in it (sparingly: on a phone a sharp speck is a dead pixel) |
 | `S.camera(keys, hand=)`, `S.shake(t0, amp, dur)` | the move: glides through its keys; `hand` is a held camera's drift; `blur` is the aperture |
 | `S.track(owner, 'default_value')`, `S.socket(mat, name)` | animate a light's strength or a material's input from `pose` |
+| `S.wipe(mat, color, edge=)` | draw a thing in, or burn it away, along its length behind a bright edge |
 | `S.exposure, S.look, S.bloom, S.shutter` | the photograph: stops, AgX look, glow, motion blur |
 
 In the scene file:
@@ -120,6 +121,18 @@ These are what separates a render from a photograph, in the order they usually g
    part that leaves goes out of frame; a part that waits hidden waits where it will come in from.
 13. **Assert what the narration says.** If the line is "five cuts, one straight line", the model file
    checks it (`assert`), so a wrong length or angle stops the render instead of reaching the comments.
+14. **Dark behind bright.** A polished pin in a bright bore mirrors its own colour from every side and
+    reads as a glass vial of amber. Give the inside of holes a dark, rough material of their own.
+    Polished metal wants roughness 0.23–0.28 with `brushed` turning marks, never below 0.2; `wear` near
+    0.02 on a key or a face, or it reads as concrete.
+15. **Light that marks a place lies on the thing.** A level line floating in front of the parts looks
+    drawn on; the same line as a wire that hugs each pin's front (`S.wire`, `S.wipe`) looks lit.
+16. **Never fade an object out.** Half-transparent metal is mud. Wipe it along its length (`S.wipe`), and
+    leave its outline for as long as the explanation needs it.
+17. **Show what makes the object itself.** A key is its handle: open wide enough, or from behind it, to
+    show the whole thing before going close. A crop of the blade is a grey plate.
+18. **The payoff needs a frame nobody has seen yet.** If the answer is framed like the question, it does
+    not feel like an answer. Keep one angle back for it.
 
 ## Working order
 

@@ -27,17 +27,19 @@ def build(S):
     S._mesh(bm, "sheet", 0, 180, mat=mat)
     # one real pin, gold below, steel above, lying beside its own drawing
     g = S.empty(at=P(.70, .335, 5.2))
-    for part in (S.lathe([(0, 0), (1.6, 0), (5, 3.6), (5, 22), (0, 22)], mat=S.mat("gold", "#ffb938", .17), bevel=.3), S.lathe([(0, 22.5), (5, 22.5), (5, 38), (3.6, 40), (0, 40)], mat=S.mat("steel", "#dfe5ee", .15), bevel=.3)):
+    for part in (S.lathe([(0, 0), (1.6, 0), (5, 3.6), (5, 22), (0, 22)], mat=S.mat("gold", "#f0a92e", .25, wear=.02, brushed=.55), bevel=.3), S.lathe([(0, 22.5), (5, 22.5), (5, 38), (3.6, 40), (0, 40)], mat=S.mat("steel", "#cfd6e0", .23, wear=.02, brushed=.55), bevel=.3)):
         part.parent = g
     g.rotation_euler = (0, -pi / 2, -.3)
-    S.anchor("date", None, P(.70, .105))
+    S.anchor("date0", None, P(.548, .129)); S.anchor("date1", None, P(.874, .127))      # both ends of "Patented Jan. 29, 1861."
+    # his Fig. 8: with the key in, the cuts of its pins meet along one line. The same green, laid over the ink
+    S.anchor("cut0", None, P(.614, .4165)); S.anchor("cut1", None, P(.614, .3785))
     top, fig = P(.58, .10), P(.60, .435)
     # the figures were drawn sideways on the sheet: read them from its right-hand side, then swing round to the date
     S.camera([
-        (START,        dict(eye=fig + Vector((38, 6, 76)), to=fig + Vector((1, 6, 0)), lens=46, blur=.004)),
-        (trick + .3,   dict(eye=fig + Vector((40, -4, 82)), to=fig + Vector((0, 2, 0)), lens=46)),
+        (START,        dict(eye=fig + Vector((22, 9, 62)), to=fig + Vector((-3, 9, 0)), lens=46, blur=.004)),
+        (trick + .45,  dict(eye=fig + Vector((19, 10, 50)), to=fig + Vector((-2, 10, 0)), lens=46)),
         (year,         dict(eye=top + Vector((2, -84, 182)), to=top + Vector((5, -25, 0)), lens=40)),
-        (END + .1,     dict(eye=top + Vector((8, -72, 160)), to=top + Vector((11, -20, 0)), lens=40)),
+        (END + .1,     dict(eye=top + Vector((4, -72, 160)), to=top + Vector((7, -20, 0)), lens=40)),
     ], hand=.15)
     return None
 

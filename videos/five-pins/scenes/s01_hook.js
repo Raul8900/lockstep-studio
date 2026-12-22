@@ -15,6 +15,6 @@
   for (let i = 0; i < 5; i++) sfx(markAt(i), 'tap', 0.55, { of: 'glass', pitch: [0.9, 1.15, 0.84, 1.22, 1.0][i], x: 0.25 + 0.12 * i });
   addScene('hook', (ctx, t) => {
     const v = cg(ctx, shot, t), gone = tw(t, c.end - 0.25, c.end - 0.1);
-    withAlpha(ctx, 1 - gone, () => { for (let i = 0; i < 5; i++) { const [x, y] = v.at('cut' + i); cutMark(ctx, x, y - 26, prog(t, markAt(i), markAt(i) + 0.3), COL.accent, 104); } });
+    withAlpha(ctx, 1 - gone, () => { for (let i = 0; i < 5; i++) { const [x, y] = v.at('cut' + i); cutMark(ctx, x, y - 26, prog(t, markAt(i), markAt(i) + 0.3), COL.accent, 84); } });
   });
 });

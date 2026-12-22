@@ -18,5 +18,5 @@ def build(S):
         k = tw(t, GO, DONE, lambda x: E.io3(x) if x < 1 else 1)
         L.set("mine", turn=90 * k + settle(t, DONE, 1.6, 6, .1), cylinder=True)
         L.light("green", .55 + .8 * pulse(t, GO, .05, .7) + 1.0 * pulse(t, DONE, .04, .9))
-        for g in L.glow: g.default_value = .35
+        for i, g in enumerate(L.glow): g.default_value = .3 + 1.0 * pulse(t, lerp(GO + .3, DONE - .1, i / 4), .08, .9)      # the halves it takes along
     return pose

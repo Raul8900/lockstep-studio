@@ -5,10 +5,11 @@ START, END = so - 0.10, at('loop', 'because', 1, 't1') + 0.30
 DONE = at('loop', 'because', 1, 't1') + 0.05 + 0.10               # the video's last frame: the pause and TAIL in script.py
 
 def build(S):
-    world(S); L = Lock(S, ()); inside = S.track(face(S).data, 'energy')
+    world(S); L = Lock(S, ()); inside = face(S)
     S.camera([
-        (START,      dict(eye=(17, -43, 9), to=(13.6, 0, 4.0), lens=58, blur=.003, focus=(13, -1.4, 5))),
-        (walk,       dict(eye=(10, -54, 11), to=(12.6, 0, 3.5), lens=58)),
+        (START,      dict(eye=(-47, -31, 20), to=(4, 0, 2.2), lens=53, blur=.003, focus=(2, -4, 3))),            # where the twist left us
+        (lock + .1,  dict(eye=(-32, -42, 16), to=(6.5, 0, 2.6), lens=53, focus=(4, -3, 4))),
+        (walk,       dict(eye=(-16, -45, 12), to=(9, 0, 3.2), lens=54, focus=(8, -1.4, 4))),
         (think - .1, dict(eye=(-27, -50, 12), to=(7, 0, 2.6), lens=62, focus=(2, -4, 2))),
         (DONE - .45, HOLE_IN),
         (DONE,       HOLE),
@@ -21,7 +22,7 @@ def build(S):
         L.set(None, turn=90 * (1 - tw(t, so - .05, lock + .08, E.io2)), lift=lift, cylinder=1 - tw(t, lock + .04, shut + .1, E.in2),
               open_=1 - tw(t, walk + .05, think + .25, E.ioSine))
         L.light("green", .55 * (1 - tw(t, lock, lock + .12)))
-        L.light("red", .6 * tw(t, shut + .1, shut + .25) * (1 - tw(t, walk, walk + .3)))
-        inside.energy = 900 * tw(t, think + .1, DONE - .1)
+        L.light("red", .9 * tw(t, lock + .1, shut + .1) * (1 - tw(t, walk, walk + .3)))
+        inside(tw(t, think + .1, DONE - .1))
         for g in L.glow: g.default_value = .3 * (1 - tw(t, shut, shut + .3))
     return pose

@@ -669,6 +669,35 @@ class Stage:
         """A material's input, tracked, to change in pose(t): s = S.socket(m, 'Emission Strength'); s.default_value = ..."""
         return self.track(mat.node_tree.nodes["Principled BSDF"].inputs[name])
 
+    def wipe(self, mat, color="#ffffff", value=0.0, lo=None, hi=None, edge=0.0, axis="x"):
+        """Show a material only between lo and hi along a world axis, to draw something in or burn it away along its
+        length (an object fading as a whole goes to mud). edge: a bright rim that wide at the lo side, glowing in
+        `color` with strength `value`; edge=0 makes the whole of it glow. Gives back (strength, lo, hi), to set in
+        pose(t): lo.default_value = x. Use it on a material of its own: everything sharing it is wiped too."""
+        nt = mat.node_tree
+        b, L = nt.nodes["Principled BSDF"], nt.links.new
+        def num(v):
+            n = nt.nodes.new("ShaderNodeValue")
+            n.outputs[0].default_value = v
+            return self.track(n.outputs[0])
+        def op(kind, a, c):
+            n = nt.nodes.new("ShaderNodeMath")
+            n.operation = kind
+            for i, v in enumerate((a, c)):
+                if isinstance(v, (int, float)):
+                    n.inputs[i].default_value = v
+                else:
+                    L(v, n.inputs[i])
+            return n.outputs[0]
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        L(nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"], sep.inputs[0])
+        at_ = sep.outputs["xyz".index(axis)]
+        k, l, h = num(value), num(-1e6 if lo is None else lo), num(1e6 if hi is None else hi)
+        L(op("MULTIPLY", op("GREATER_THAN", at_, l), op("LESS_THAN", at_, h)), b.inputs["Alpha"])
+        b.inputs["Emission Color"].default_value = (*_rgb(color), 1)
+        L(op("MULTIPLY", k, op("LESS_THAN", at_, op("ADD", l, edge))) if edge else k, b.inputs["Emission Strength"])
+        return k, l, h
+
     def anchor(self, name, obj=None, offset=(0, 0, 0)):
         """A named point (on an object, following it, or fixed in the world) whose place on screen is written for every
         frame: overlays in the JS scene are pinned to it with cg.at(name, t)."""

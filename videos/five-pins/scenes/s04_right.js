@@ -5,7 +5,7 @@
   const w = (x, n, e) => at('right', x, n, e);
   const c = { now: w('now'), each: w('each'), n: [w('one', 2), w('two'), w('three'), w('four'), w('five')], end: w('five', 1, 't1'), one: w('one', 3), line: w('line') };
   const shot = useCG('s5_right');
-  const home = c.each - 0.1, t0 = c.now - 0.1;                       // the key's travel in cg/s5_right.py: 42 mm, sine in and out
+  const home = c.each - 0.1, t0 = c.now + 0.1;                       // the key's travel in cg/s5_right.py: 42 mm, sine in and out
   const backAt = (mm) => t0 + (home - t0) * Math.acos(1 - 2 * (1 - mm / 42)) / Math.PI;
   sfx(c.now - 0.1, 'air', 0.6, { dur: 1.0 }); sfx(c.now + 0.2, 'ting', 0.35, { of: 'brass', pitch: 1.5 });   // the light runs over it
   sfx(backAt(26), 'scrape', 0.85, { of: 'brass', dur: home - backAt(26) });
@@ -18,6 +18,6 @@
   hideCaptions(c.n[0], c.end);
   addScene('right', (ctx, t) => {
     const v = cg(ctx, shot, t), out = tw(t, c.end + 0.25, c.end + 0.6);
-    withAlpha(ctx, 1 - out, () => c.n.forEach((tt, i) => { const [x, y] = v.at('line' + i); countDigit(ctx, i + 1, x, y - 210, t, tt); }));
+    withAlpha(ctx, 1 - out, () => c.n.forEach((tt, i) => { const [x, y] = v.at('line' + i); withAlpha(ctx, clamp((x - 70) / 90), () => countDigit(ctx, i + 1, x, y - 210, t, tt)); }));
   }, { at: c.now - 0.12 });
 });

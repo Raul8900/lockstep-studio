@@ -4,10 +4,10 @@
   const w = (x, n, e) => at('wrong', x, n, e);
   const c = { slide: w('slide'), every: w('every'), land: w('land'), high: w('high'), low: w('low'), miss: w('one', 2), four: w('four'), paper: w('paper'), gone: w('lock'), budge: w('budge') };
   const key = useCG('s3_wrong'), paper = useCG('s4_paper');
-  const home = c.every - 0.12, t0 = c.slide - 0.35;                   // the key's travel in cg/s3_wrong.py: 26 mm, sine in and out
-  const backAt = (mm) => t0 + (home - t0) * Math.acos(1 - 2 * (1 - mm / 26)) / Math.PI;   // when it is still mm out
+  const home = c.every - 0.12, t0 = c.slide - 0.35;                   // the key's travel in cg/s3_wrong.py: 38 mm, sine in and out
+  const backAt = (mm) => t0 + (home - t0) * Math.acos(1 - 2 * (1 - mm / 38)) / Math.PI;   // when it is still mm out
   sfx(c.slide - 0.1, 'air', 0.55, { dur: 1.2 });
-  sfx(c.slide - 0.1, 'scrape', 0.9, { dur: home - c.slide + 0.1 });
+  sfx(backAt(26), 'scrape', 0.9, { dur: home - backAt(26) });
   [20.2, 15.87, 11.9, 7.93, 3.97].forEach((mm, k) => { for (let i = 0; i <= Math.min(k, 3); i++) sfx(backAt(mm) + i * 0.012, 'click', 0.5 - 0.08 * i, { pitch: 1.0 + 0.09 * ((k + i * 2) % 4), x: 0.3 + 0.1 * i }); });   // each pin dropping off a tooth
   sfx(home, 'clack', 0.7, { pitch: 0.85 });
   sfx(c.land, 'ting', 0.4, { of: 'steel', pitch: 0.8 });
@@ -25,8 +25,8 @@
     { at: c.miss - 0.12, draw: (ctx, t) => {
       const v = cg(ctx, paper, t), [gx, gy] = v.at('gap');
       withAlpha(ctx, 1 - tw(t, c.gone - 0.1, c.gone + 0.2), () => {
-        const k = prog(t, c.paper - 0.1, c.paper + 0.4);
-        if (k > 0) pointer(ctx, gx - 40, gy, clamp(gx - 130, 440, 620), gy - 330, '0.38 mm', { p: k, color: 'alert', size: 70, t });
+        const k = prog(t, c.four + 0.1, c.four + 0.45);
+        if (k > 0) pointer(ctx, gx - 40, gy, clamp(gx - 130, 440, 620), gy + 330, '0.38 mm', { p: k, color: 'alert', size: 70, t });
       });
     } },
   ], { end: at('right', 'now') }), { at: c.slide - 0.1 });
