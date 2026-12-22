@@ -36,6 +36,7 @@ def build(S):
         L.keys["mine"].rotation_euler.x = math.radians(-75 * (1 - tw(t, START - .5, key - .1, E.io2)))      # it rolls upright, the light running over it
         x = lerp(-.6, 27.4, tw(t, a, b, E.io2))
         L.light("red", .42 * (1 if t < b else 0), a=max(-.6, x))
+        L.lines["red"][0].location.y = .03 if t > a - .03 else 0       # a hair behind the green while both show: two surfaces in one place hide each other
         L.light("green", (.9 + .5 * pulse(t, b, .05, 1.0)) if t > a else 0, b=x)
         for i, g in enumerate(L.glow):
             g.default_value = 1.3 * pulse(t, count[i], .05, .7) + .32 * tw(t, count[i], count[i] + .2) + .7 * pulse(t, lerp(a, b, (XS[i] + .6) / 28), .05, .9)
