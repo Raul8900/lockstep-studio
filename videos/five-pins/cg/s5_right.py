@@ -8,17 +8,24 @@ OUT = 42.0
 
 def build(S):
     world(S); L = Lock(S, ("mine",))
-    S.light((-34, 30, 20), to=(-26, 0, 0), power=0.45, color="#a9c8ff", size=16)        # behind the key: a cool edge against the dark
-    S.light((-30, -34, 26), to=(-24, 0, 0), power=0.35, color="#ffe6c4", size=22)
+    S.light((-34, 30, 20), to=(-26, 0, 0), power=0.6, color="#a9c8ff", size=16)        # behind the key: a cool edge against the dark
+    S.light((-30, -34, 26), to=(-24, 0, 0), power=0.6, color="#ffe6c4", size=22)
+    # the count: tight on the first pin, and a step back with every number, until all five stand on one line
+    step = [((-1, -21, 8.6), (6.3, 0, 5.2)), ((2, -25, 8.7), (7.9, 0, 5.0)), ((5.5, -31, 8.8), (9.9, 0, 4.8)), ((9, -39, 9), (11.9, 0, 4.5)), ((12.3, -53, 9.7), (13.7, 0, 4.1))]
+    counting = []
+    for i, (eye, to) in enumerate(step):
+        k = dict(eye=eye, to=to, lens=60, blur=.004, focus=(XS[i], -1.4, 5.4))
+        near = dict(k, eye=Vector(to) + (Vector(eye) - Vector(to)) * .97)
+        counting += [(count[i] + .10, k), ((count[i + 1] if i < 4 else onel) - .24, near)]
     S.camera([
-        (START,          dict(eye=(12, -29, 17), to=(-31, 0, -2.5), lens=36, blur=.003, focus=(-24, -1, 0))),    # the whole key, coming at us
-        (now + .5,       dict(eye=(8, -31, 15), to=(-26, 0, -1.8), lens=38, focus=(-20, -1, 0))),
+        (START,          dict(eye=(9, -31, 17), to=(-33, 0, -3.5), lens=44, blur=.003, focus=(-28, -1, 0))),    # the whole key, coming at us
+        (now + .5,       dict(eye=(6, -32, 15), to=(-28, 0, -2.6), lens=43, focus=(-22, -1, 0))),
         (key,            dict(eye=(-4, -33, 9.5), to=(-9, 0, .2), lens=47, focus=(-6, -1.2, 0))),
         (key + .7,       dict(eye=(4, -33, 7.5), to=(7, 0, 2.8), lens=56, focus=(8, -1.2, 2))),
-        (IN,             dict(eye=(12, -38, 7), to=(13.4, 0, 3.4), lens=58, focus=(14, -1.3, 3.4))),
-        (count[0] - .1,  dict(eye=(5, -35, 8.5), to=(8.6, 0, 4.6), lens=60, focus=(7, -1.4, 5.8))),
-        (count[4],       dict(eye=(17, -35, 8.5), to=(17.0, 0, 4.6), lens=60, focus=(20, -1.4, 5.8))),
-        (onel - .05,     dict(eye=(4, -47, 11), to=(12, 0, 4.4), lens=54, blur=.003, focus=(12, -1.4, 6.2))),
+        (IN,             dict(eye=(11, -31, 5.5), to=(11.4, 0, 2.6), lens=58, focus=(11, -1.3, 2.6))),
+        (notch + .1,     dict(eye=(8.5, -17.5, 3.4), to=(8.9, 0, 1.7), lens=58, blur=.005, focus=(9.8, -1.3, 1.5))),        # one tooth, one pin
+        (count[0] - .5,  dict(eye=(8.0, -17.0, 3.6), to=(8.6, 0, 1.8), lens=58, focus=(9.8, -1.3, 1.5))),
+        *counting,
         (line + .1,      dict(eye=(-15, -31, 9.6), to=(8.6, 0, 5.4), lens=52, focus=(6, -1.4, LINE))),            # and down, to look along the line
         (END + .1,       dict(eye=(-17, -27, 9.0), to=(7.8, 0, 5.6), lens=54, focus=(6, -1.4, LINE))),
     ], hand=.12)

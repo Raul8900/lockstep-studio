@@ -39,7 +39,7 @@ function countDigit(ctx, n, x, y, t, t0) {
 /* a line of light over a picture, with a white core */
 function glowLine(ctx, x0, y0, x1, y1, col, w = 7) {
   ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-  ctx.globalCompositeOperation = 'multiply'; ctx.strokeStyle = 'rgba(20,60,35,0.75)'; ctx.lineWidth = w * 3.4; ctx.stroke();
+  ctx.globalCompositeOperation = 'multiply'; ctx.strokeStyle = rgba(COL.onAccent, 0.75); ctx.lineWidth = w * 3.4; ctx.stroke();
   ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = col; ctx.shadowBlur = 28; ctx.strokeStyle = col; ctx.lineWidth = w * 1.6; ctx.stroke();
   ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = w * 0.5; ctx.stroke(); ctx.restore();
 }

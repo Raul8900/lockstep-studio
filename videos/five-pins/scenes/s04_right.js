@@ -18,6 +18,6 @@
   hideCaptions(c.n[0], c.end);
   addScene('right', (ctx, t) => {
     const v = cg(ctx, shot, t), out = tw(t, c.end + 0.25, c.end + 0.6);
-    withAlpha(ctx, 1 - out, () => c.n.forEach((tt, i) => { const [x, y] = v.at('line' + i); withAlpha(ctx, clamp((x - 70) / 90), () => countDigit(ctx, i + 1, x, y - 210, t, tt)); }));
+    withAlpha(ctx, 1 - out, () => c.n.forEach((tt, i) => { const [x, y] = v.at('line' + i); withAlpha(ctx, clamp((x - 40) / 40), () => countDigit(ctx, i + 1, x, y - 210, t, tt)); }));
   }, { at: c.now - 0.12 });
 });

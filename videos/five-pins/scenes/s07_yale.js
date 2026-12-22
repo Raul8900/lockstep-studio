@@ -10,8 +10,8 @@
   sfx(c.year, 'tap', 0.8, { of: 'wood' });
   addScene('yale', (ctx, t) => {
     const v = cg(ctx, shot, t), [ax, ay] = v.at('cut0'), [bx, by] = v.at('cut1');
-    const g = tw(t, c.trick - 0.05, c.trick + 0.35), out = tw(t, c.linus - 0.1, c.linus + 0.25);
-    if (g > 0 && out < 1) withAlpha(ctx, 1 - out, () => glowLine(ctx, ax, ay, lerp(ax, bx, g), lerp(ay, by, g), COL.good));
+    const g = tw(t, c.trick - 0.05, c.trick + 0.35), out = tw(t, c.linus + 0.15, c.linus + 0.4);
+    if (g > 0 && out < 1) withAlpha(ctx, 1 - out, () => glowLine(ctx, ax, ay, lerp(ax, bx, g), lerp(ay, by, g), COL.good, 10));
     const [px, py] = v.at('date0'), [qx, qy] = v.at('date1'), k = prog(t, c.year - 0.05, c.year + 0.4);
     if (k > 0) {
       ctx.save(); ctx.translate((px + qx) / 2, (py + qy) / 2); ctx.rotate(Math.atan2(qy - py, qx - px));

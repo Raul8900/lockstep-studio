@@ -7,7 +7,7 @@ P = lambda u, v, z=0: Vector(((u - .5) * PW, (.5 - v) * PH, z))
 
 def build(S):
     r = S.rig("studio", center=(0, 0, 0), size=150, floor_z=-2.2, key="#ffdcae")
-    S.exposure, S.look, S.bloom = -1.7, "High Contrast", 0.12
+    S.exposure, S.look, S.bloom = -2.25, "High Contrast", 0.12
     n, m = 60, 90
     curl = lambda u, v: 9 * max(0, u - .72) ** 2 * 6 + 5 * max(0, .22 - v) ** 2 * 9 + .5 * math.sin(u * 7 + v * 3)
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("uv")
@@ -39,7 +39,7 @@ def build(S):
         (START,        dict(eye=fig + Vector((22, 9, 62)), to=fig + Vector((-3, 9, 0)), lens=46, blur=.004)),
         (trick + .45,  dict(eye=fig + Vector((19, 10, 50)), to=fig + Vector((-2, 10, 0)), lens=46)),
         (year,         dict(eye=top + Vector((2, -84, 182)), to=top + Vector((5, -25, 0)), lens=40)),
-        (END + .1,     dict(eye=top + Vector((4, -72, 160)), to=top + Vector((7, -20, 0)), lens=40)),
+        (END + .1,     dict(eye=top + Vector((8, -72, 160)), to=top + Vector((13, -20, 0)), lens=37)),
     ], hand=.15)
     return None
 
