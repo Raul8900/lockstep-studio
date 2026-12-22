@@ -46,3 +46,26 @@ def need(path, hint):
     if not Path(path).exists():
         sys.exit(f"missing {path}\n  -> {hint}")
     return Path(path)
+
+
+def voice_facts(meta):
+    """(who spoke, how the words were timed) for the documents, from takes.json's meta: the acted voices have plain
+    names (aiden), Kokoro's have a prefix (af_heart)."""
+    if "_" in meta["voice"]:
+        return (f"Kokoro-82M neural TTS (Apache-2.0), voice `{meta['voice']}`, speed {meta['speed']:.2f}, synthesised locally",
+                "phoneme durations reported by the voice model, 25 ms resolution")
+    return (f"Qwen3-TTS neural TTS (Apache-2.0), voice `{meta['voice']}`, directed line by line, the best of several takes kept, synthesised locally",
+            "each take aligned to its own words by a speech model")
+
+
+def music_facts(cfg, plan_file):
+    """The engine's own music in one phrase, as it was made (data/music_plan.json for the composed score)."""
+    mus = cfg.get("music", {})
+    try:
+        plan = json.load(open(plan_file, encoding="utf-8")) if mus.get("engine", "score") == "score" else None
+    except (OSError, json.JSONDecodeError):
+        plan = None
+    if plan:
+        return f"Original score in {plan['key']}, about {plan['bpm']:g} BPM ({plan['palette']} palette), written from the moods in video.json and played through the GeneralUser GS sample bank (FluidSynth)"
+    bpm = mus.get("bpm", 100)
+    return f"Original, synthesised at {bpm if isinstance(bpm, (int, float)) else 100:g} BPM ({mus.get('kit', 'synth')} kit), arranged per chapter from the moods in video.json"

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_config, need, project_dir  # noqa: E402
+from common import load_config, music_facts, need, project_dir, voice_facts  # noqa: E402
 from pacing import table as pacing_table  # noqa: E402
 
 ROOT = project_dir()
@@ -75,9 +75,12 @@ w("")
 w("## 2. How it was made\n")
 w("| Stage | Method |")
 w("|---|---|")
-w(f"| Narration | {len(words)} words, recorded with Kokoro-82M (Apache-2.0 neural TTS, voice `{T['meta']['voice']}`, speed {T['meta']['speed']:.2f}) running locally. |")
-w("| Word timing | Read from the voice model’s own phoneme durations: every word boundary is exact to one 25 ms model frame. |")
-w(f"| Pictures | {len(TL['scenes'])} scenes of real photographs, film and 3D, composed on an HTML Canvas (3D by three.js); every frame is a pure function of time and of the narration’s word timings. |")
+w(f"| Narration | {len(words)} words, {voice_facts(T['meta'])[0]}. |")
+w(f"| Word timing | Measured on the recording, never estimated from word counts: {voice_facts(T['meta'])[1]}. |")
+CG = sorted(p.stem for p in (ROOT / "cg").glob("*.py") if not p.stem.startswith("_"))
+if CG:
+    w(f"| Path-traced shots | {len(CG)} ({', '.join(CG)}): built in code and rendered with Blender Cycles, on the narration’s word times. |")
+w(f"| Pictures | {len(TL['scenes'])} scenes, composed on an HTML Canvas from {'path-traced shots, ' if any((ROOT / 'cg').glob('*.py')) else ''}3D (three.js), drawings and any photographs and film listed under Media; every frame is a pure function of time and of the narration’s word timings. |")
 w(f"| Rendering | Headless Chromium, 1080 × 1920 native, {TL['total']} frames, each leaving the page as a JPEG (q 0.97). |")
 MUS = CFG.get("music", {})
 ST = TL.get("style") or {}
@@ -87,11 +90,10 @@ if MUS.get("track"):
     w(f"| Music | Licensed track: “{_tc.get('title', MUS['track'])}” by {_tc.get('author', 'unknown')} ({_tc.get('licence', 'licence not recorded')}), "
       f"from {_tc.get('source', 'its source').capitalize()}, from {MUS.get('start', 0):g} s; levelled against the voice, ducked under speech, faded in. Chosen from its description, not by ear. |")
 else:
-    w(f"| Music | Original, synthesised at {MUS.get('bpm', 100):g} BPM ({MUS.get('kit', 'synth')} kit" + (f", transposed {MUS['transpose']:+g} semitones" if MUS.get("transpose") else "")
-      + "), arranged per chapter from the moods in video.json, ending on a held major chord. |")
-w(f"| Sound design | {A['sfx_cues']} synthesised cues, emitted by the animation code at the same cue times as the visuals. |")
+    w(f"| Music | {music_facts(CFG, D / 'music_plan.json')}. |")
+w(f"| Sound design | {A['sfx_cues']} cues, synthesised (real objects from their physics), emitted by the animation code at the times of the visuals. |")
 MEDIA_CR = json.load(open(ROOT / "media/credits.json", encoding="utf-8")) if (ROOT / "media/credits.json").exists() else {}
-USED = list(dict.fromkeys(m["name"] for m in TL.get("media") or []))
+USED = [n for n in dict.fromkeys(m["name"] for m in TL.get("media") or []) if n not in CG]      # path-traced shots are the video's own work
 if USED:
     lic = {}
     for n in USED:
@@ -124,7 +126,7 @@ if ASR and "wer_percent" in asr_final:
       f"{ASR['wer_percent']} % and {asr_final['wer_percent']} % word error. Differences on the final mix: {diffs}.\n")
 
 w("## 4. Caption synchronisation\n")
-w("- Caption timing comes from the voice model’s own phoneme durations, not from word counts.")
+w(f"- Caption timing is measured on the recording ({voice_facts(T['meta'])[1]}), not estimated from word counts.")
 if cc:
     w(f"- Cross-check against a second, unrelated model (Zipformer transducer): {cc.get('matched_words')} of {len(words)} words matched; "
       f"after removing that recogniser’s constant {abs(cc.get('median_offset_ms', 0))} ms emission delay, the mean deviation is {cc.get('mean_abs_dev_ms')} ms "

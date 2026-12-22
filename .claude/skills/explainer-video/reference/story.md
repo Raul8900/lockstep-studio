@@ -209,7 +209,7 @@ HIGHLIGHT = {"mould": "k", "dishes": "k"}   # the key word of a sentence, in the
 - A beat is a stretch of the story with its own scene file; a take is one or two sentences the
   voice records in one pass (natural prosody needs whole sentences). A beat's optional `"speed"`
   (0.9–1.3) overrides `SPEED` for that beat.
-- `{p:0.3}` inside a take forces a pause; `[word](/IPA/)` fixes a pronunciation.
+- `{p:0.3}` inside a take makes a pause at least that long, `{p:=0.3}` exactly that long (silence the performance left is cut: a list or a count that drags); `[word](/IPA/)` fixes a pronunciation.
 - `[what the caption shows](what the voice says)` when they differ: `[0.38 mm](a third of a millimetre)`.
 - `HIGHLIGHT`: one key word per sentence at most — the word the sentence is about.
 - After any change: `lockstep voice <slug>` then `lockstep captions <slug>`.

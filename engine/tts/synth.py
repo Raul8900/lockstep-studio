@@ -63,7 +63,12 @@ voices = np.load(MODELS / "voices-v1.0.bin")
 VOCAB = get_vocab()
 g2p = en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
 
-PAUSE_RE = re.compile(r"\{p:([0-9.]+)\}")
+PAUSE_RE = re.compile(r"\{p:(=?[0-9.]+)\}")          # {p:0.3} at least this long; {p:=0.3} exactly: a longer silence is cut
+
+
+def pause_of(s):
+    """The seconds of a pause marker; negative when they are exact."""
+    return -float(s[1:]) if s[0] == "=" else float(s)
 
 
 def phonemize(text):
@@ -78,7 +83,7 @@ def phonemize(text):
     for i in range(0, len(parts), 2):
         segments.append(parts[i].strip())
         if i + 1 < len(parts):
-            pauses.append(float(parts[i + 1]))
+            pauses.append(pause_of(parts[i + 1]))
     clean = " ".join(s for s in segments if s)
     _, mtokens = g2p(clean)
 
@@ -152,7 +157,7 @@ def actor_takes(voice, speed, tries):
             shown, spoken, pauses = [], [], []
             for i, part in enumerate(PAUSE_RE.split(text.replace("*", ""))):
                 if i % 2:
-                    pauses.append((len(shown) - 1, float(part)))
+                    pauses.append((len(shown) - 1, pause_of(part)))
                     continue
                 # [shown](spoken) says one thing and captions another; a /phonetic/ override is for the other voices
                 part = re.sub(r"\[([^\]]+)\]\(/[^)]*/\)", r"\1", part)
@@ -214,12 +219,26 @@ def fade(x, n_in=96, n_out=480):
 
 
 def enforce_pauses(audio, words, pause_after):
-    """Stretch the gap after a word to the requested minimum by inserting silence."""
+    """Stretch the gap after a word to the requested minimum by inserting silence, or (a negative gap: exactly that
+    long) also cut silence out of it, as an editor tightens a performance."""
     for idx, min_gap in sorted(pause_after, reverse=True):
         if idx + 1 >= len(words):
             continue
         a, b = words[idx]["s1"], words[idx + 1]["s0"]
-        gap = (b - a) / SR
+        gap, exact = (b - a) / SR, min_gap < 0
+        min_gap = abs(min_gap)
+        if exact and gap > min_gap:                     # out of the middle of the silence: the end of one word and the breath before the next stay
+            n, k = b - a - round(min_gap * SR), 120
+            csum = np.concatenate([[0], np.cumsum(np.abs(audio[a:b]))])
+            i = a + int(np.argmin(csum[n:] - csum[:-n]))
+            left, right = audio[:i].copy(), audio[i + n:].copy()
+            left[-k:] *= np.linspace(1, 0, k, dtype=np.float32)
+            right[:k] *= np.linspace(0, 1, k, dtype=np.float32)
+            audio = np.concatenate([left, right])
+            for w in words[idx + 1:]:
+                w["s0"] -= n
+                w["s1"] -= n
+            continue
         if gap >= min_gap:
             continue
         # insert at the quietest point of the existing gap

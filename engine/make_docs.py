@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_config, load_module, load_script, need, project_dir  # noqa: E402
+from common import load_config, load_module, load_script, need, project_dir, voice_facts  # noqa: E402
 
 ROOT = project_dir()
 CFG = load_config(ROOT)
@@ -64,9 +64,9 @@ def narration_md():
     out.append(f"**Final recorded length:** {meta['duration']:.2f} s (speech ends at {meta['speech_end']:.2f} s, then a {meta['duration'] - meta['speech_end']:.1f} s end card)  \n"
                f"**Word count:** {len(words)} spoken words · **Average pace:** {len(words) / speech * 60:.0f} wpm while speaking, "
                f"{len(words) / meta['speech_end'] * 60:.0f} wpm overall  \n"
-               f"**Voice:** Kokoro-82M neural TTS (Apache-2.0), voice `{meta['voice']}`, speed {meta['speed']:.2f}, synthesised locally  \n"
+               f"**Voice:** {voice_facts(meta)[0]}  \n"
                "**Timing source:** every timestamp below is measured from the recorded audio "
-               "(phoneme durations reported by the voice model, 25 ms resolution), not estimated from word counts.\n")
+               f"({voice_facts(meta)[1]}), not estimated from word counts.\n")
     out.append("Legend: **bold** = stressed / on-screen highlighted term · `‖ 0.3 s` = pause after the line · "
                "an em dash or ellipsis inside a line is a short breath, not a full stop.\n")
     out.append("---\n")

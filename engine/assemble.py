@@ -20,7 +20,7 @@ from scipy.ndimage import minimum_filter1d
 from scipy.signal import lfilter, lfilter_zi, resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_config, need, project_dir  # noqa: E402
+from common import load_config, need, project_dir, voice_facts  # noqa: E402
 
 ROOT = None            # the video folder, set in main()
 TARGET_LUFS, CEILING_DB = -14.0, -1.5
@@ -144,7 +144,11 @@ def _credit_comment(cfg):
             music = f"Music: \u201c{c.get('title', track)}\u201d by {c.get('author', 'unknown')}, {c.get('licence', '')}."
         except (OSError, KeyError, json.JSONDecodeError):
             music = f"Music: {track} (see docs/credits.md)."
-    return f"Programmatically rendered (HTML Canvas + three.js + FFmpeg). Voice: Kokoro TTS. {music} Sound design: original synthesis."
+    try:
+        voice = voice_facts(json.load(open(ROOT / "data/takes.json"))["meta"])[0].split(" neural")[0]
+    except (OSError, KeyError, json.JSONDecodeError):
+        voice = "neural text to speech"
+    return f"Programmatically rendered (HTML Canvas + three.js + FFmpeg). Voice: {voice}. {music} Sound design: original synthesis."
 
 
 if __name__ == "__main__":
