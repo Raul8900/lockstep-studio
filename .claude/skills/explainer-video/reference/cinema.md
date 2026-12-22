@@ -1,0 +1,120 @@
+# Path-traced shots: when a shot has to look real
+
+three.js draws the video's world at about a frame a second and is right for most shots. Some shots
+live or die by light: metal, glass, liquid, skin of a fruit, a mechanism the viewer has to believe
+is there. Those are rendered with Blender Cycles, a path tracer (light bounces, reflects and refracts
+as it really does), built in code like everything else and cued from the same words. Nothing is AI-
+generated and nothing is bought: Blender is free and runs in this repository's own Python.
+
+```bash
+bin/lockstep setup --with-blender        # once: about 1.2 GB in models/ (or setup --full: everything)
+bin/lockstep cg <slug> --check           # builds every shot and its animation, renders nothing (seconds)
+bin/lockstep cg <slug> <shot> --still 3.2s 4s   # single frames -> out/cg/<shot>/stills/
+bin/lockstep cg <slug> --tier draft      # half size, for timing and movement
+bin/lockstep cg <slug>                   # final frames; carries on where it stopped; run it in the background
+bin/lockstep cg <slug> --status          # what is rendered, missing or out of date
+```
+
+## Which shots
+
+Choose per shot, in the brief's shot plan (write "path-traced" in the Media column):
+
+- **Path-trace** the hook, the mechanism and the payoff when the hero is an object: machined metal,
+  glass, liquid, translucent or polished things, macro views, anything where the viewer's reaction
+  should be "is that real?". One shot that looks filmed is worth ten that look drawn.
+- **Keep three.js** for people (reference/characters.md), crowds, cities, big landscapes, space,
+  anything abstract, and any shot that must change often while you work.
+- A whole video may be path-traced if one object carries it. Do not cut back and forth between the
+  two looks inside one beat; change look where the story changes place.
+
+**What it costs.** Frames render at 810 × 1440 and are enlarged to 1080 × 1920 on a CPU, at full size
+on a GPU. On a 4-core cloud machine a frame takes a few seconds, so a minute of video is an
+unattended job of hours, not minutes: time one still of your heaviest shot, multiply by its frames,
+and write the figure in the brief before committing to it. Start the final render as soon as the
+script is locked and the stills pass; draw overlays, sound and captions meanwhile. Drafts are cheap:
+all judging of movement happens there.
+
+## A shot file
+
+`videos/<slug>/cg/<shot>.py`. Helpers shared by several shots go in `cg/_name.py` (`from _name import *`).
+
+```python
+from stage import *
+START, END = at('hook', 'right') - 0.25, at('wrong', 'push')     # seconds of the narration
+
+def build(S):
+    S.rig('studio', center=(0, 0, 1), size=4)                    # light, backdrop, floor
+    pin = S.lathe([(0, 0), (.2, 0), (.2, 1.4), (0, 1.4)], mat=S.mat('brass', brushed=.4), bevel=.03)
+    S.anchor('pin', pin, (0, 0, .7))                             # a point an overlay can be pinned to
+    S.camera([(START, dict(eye=(3, -9, 4), to=(0, 0, 1), lens=60, blur=.004)),
+              (END,   dict(eye=(1, -7, 3)))])
+    def pose(t):                                                 # a pure function of t
+        pin.location.z = .8 * tw(t, at('hook', 'pins'), at('hook', 'pins') + .5, E.outBack)
+    return pose
+```
+
+`at, tw, prog, lerp, clamp, pulse, win, settle, rng, E.*` are the same as in a scene file, with the
+same answers. x is right, y away from the camera, z up; any unit (say the real object's
+millimetres: real proportions are half of looking real).
+
+| Call | Makes |
+|---|---|
+| `S.box ball cyl tube lathe` | solids; `bevel=` rounds the edges |
+| `S.prism(outline, depth, axis=, holes=)` | any flat outline given thickness: keys, gears, plates |
+| `S.spring(r, wire, turns, long, short)` | a coil; `.stretch(length)` in `pose` |
+| `S.wire(points, r)`, `S.text(…)`, `S.glb(name)` | a rod along a path; solid letters; a model from `media/` |
+| `S.cut(part, *cutters)` then `S.finish(part, bevel)` | bores, slots, cutaways (checked: it stops if a cut failed) |
+| `S.mat(kind, color, rough, wear, brushed, …)` | metals `brass gold copper bronze steel chrome aluminium nickel iron gunmetal`; `glass frosted water glow wood concrete`; `plastic rubber ceramic paint matte paper velvet bone wax leaf flesh`; any Principled BSDF input by name |
+| `S.textured(name, scale)`, `S.hdri(name)` | Poly Haven textures and light from `media/` |
+| `S.rig('studio' \| 'noir' \| 'bright' \| 'gold' \| 'cold', center, size)` | a key, a rim, a fill, a front card, a backdrop and a floor in proportion to `size` |
+| `S.light(at, to, power, color, size)`, `S.motes(n)` | more light; dust in it |
+| `S.camera(keys, hand=)`, `S.shake(t0, amp, dur)` | the move: glides through its keys; `hand` is a held camera's drift; `blur` is the aperture |
+| `S.track(owner, 'default_value')`, `S.socket(mat, name)` | animate a light's strength or a material's input from `pose` |
+| `S.exposure, S.look, S.bloom, S.shutter` | the photograph: stops, AgX look, glow, motion blur |
+
+In the scene file:
+
+```js
+const shot = useCG('hook');                                      // setup code
+addScene('hook', (ctx, t) => {
+  const v = cg(ctx, shot, t);                                    // the frame for this moment, full screen
+  const [x, y, seen] = v.at('pin');                              // where S.anchor('pin') is now
+  if (seen) pointer(ctx, x, y, 700, 500, '4 mm', { p: tw(t, c.pins, c.pins + .5) });
+});
+```
+
+A shot's `START`–`END` must cover the time the scene draws it, plus the length of the cut into and
+out of it (0.4 s is enough). `render` refuses final frames that are missing or out of date.
+
+## What makes it look filmed
+
+These are what separates a render from a photograph, in the order they usually go wrong:
+
+1. **Real size, real parts.** Look up the dimensions (a datasheet, the patent) and model to them.
+   Give the thing the parts it really has, screws and seams included, and leave out what it does not.
+2. **Bevel everything.** No real edge is sharp; the bright line along a rounded edge is what tells
+   the eye "metal".
+3. **Light the edges, not the middle.** Dark things need something bright to reflect: a big soft
+   card beside or behind the object. If a metal part looks black, it is reflecting darkness: move or
+   add a card, do not raise the exposure.
+4. **Two temperatures.** A warm key and a cool rim (or the reverse). Name the parts by colour when
+   the viewer must tell them apart (gold below, steel above), and keep every other part neutral.
+5. **Shallow focus, on the thing the line is about.** `blur` 0.002–0.006 for macro; move `focus`
+   on the word that names the next part.
+6. **One move with a reason.** Start in motion on frame one. Arrive on the word. Never spin round an
+   object to show it off.
+7. **Less wear than you think.** `wear` 0.1–0.35. Smudges that read as smoke, or a floor busier than
+   the hero, are the most common fault in a first still.
+8. **Mechanisms move because something pushed them.** Compute each part's position from the part
+   that drives it (the pin from the key's profile under it), never from a separate animation curve.
+
+## Working order
+
+1. `--check`, then one draft still per shot at its key moment. Fix light and framing there.
+2. `--tier draft --every 6` of the whole video and watch the sheet: does each shot arrive on its word?
+3. The overlays, pinned with `v.at()`. Few: a path-traced picture needs less help, and every label
+   covers something real.
+4. One final-tier still per shot, opened at full size, through the reviewer (reference/qa.md).
+5. `bin/lockstep cg <slug>` in the background. Then `build` (it runs `cg` first and finds it done).
+
+If only a comment or an anchor changed, `--keep` accepts the frames already rendered.

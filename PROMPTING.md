@@ -13,7 +13,10 @@ A fuller request gets a better video. In order of how much it helps:
 4. **Tone.** Dramatic, curious, funny, calm.
 5. **Must include / must avoid.** Facts, names, sources, claims to stay away from.
 6. **Music mood.** A score is composed for the video from its moods; name a mood or a feel if you have one (or ask for a licensed track).
-7. **What needs time.** The pace is decided per scene: the explanation and the real footage get
+7. **What must look real.** Name the object or mechanism that should look filmed ("the inside of the
+   lock, macro"): it is path-traced. It adds hours of unattended rendering on a computer without a GPU.
+8. **The voice.** How it should be told: "like a secret", "a calm nature documentary", "amused".
+9. **What needs time.** The pace is decided per scene: the explanation and the real footage get
    time and a held moment, paid for by a brisker setup, not a longer video. Name the moments you
    want held if you have them in mind.
 
@@ -32,6 +35,8 @@ Tone: [dramatic / curious / funny / calm / urgent]
 Visuals: animation built in code with three.js; real photos or footage only where the real
 thing matters ([e.g. the real scientist, the real ship, the real place]).
 The one thing the animation should show: [e.g. "the cell wall cracking and the cell bursting"]
+Should look filmed: [e.g. "the pins inside the lock"]
+Voice: [how it is told, e.g. "like a gripping secret to one friend"]
 Give time to: [the moments that must not be rushed, e.g. "the real footage; the burst"]
 Music: [mood, e.g. "tense, building" — the score is composed to match]
 

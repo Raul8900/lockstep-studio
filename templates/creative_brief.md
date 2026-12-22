@@ -34,7 +34,8 @@ TODO
 ## Hook
 
 <!-- Three candidate openings, each a picture AND a line that both land inside 2 seconds. Pick one
-and say why. Name the question the hook opens and the beat that answers it. -->
+and say why. Name the question the hook opens and the beat that answers it. Then the results of
+the nine tests (story.md, "Unskippable") and the script doctor's rounds: what it swiped on, what changed. -->
 TODO
 
 ## World and hero
@@ -53,7 +54,8 @@ TODO
 <!-- One line per beat: what fills the frame (photo / film / 3D / type), the camera move (push in,
 pan, orbit, dolly, whip), the overlay if any (number, pointer, circle, stamp), and the media it needs
 as a search: `find photo "Alexander Fleming laboratory"` -> taken as fleming-lab (wikimedia, public
-domain). The camera never stops; a hard cut is a choice, not a default. Mark the close calls
+domain). Mark the shots that are path-traced (cinema.md) with their frames and the render time you
+measured on one still. The camera never stops; a hard cut is a choice, not a default. Mark the close calls
 between candidates (the choice and the runner-up), and any gap no free source could fill. -->
 TODO
 
@@ -77,7 +79,7 @@ TODO
 
 ## Sound and voice
 
-<!-- The voice and its speed (and why), the music's mood arc, the character of the effects
+<!-- The voice, how it is directed, beat by beat (story.md, "Directing the voice"), the music's mood arc, the character of the effects
 (whooshes on camera moves, hits on reveals, risers into the twist). -->
 TODO
 

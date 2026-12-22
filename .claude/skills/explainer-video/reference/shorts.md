@@ -69,8 +69,10 @@ viewer hears one continuous thought and often does not notice the restart.
 5. **Check it:** `lockstep sheet <slug> <last frame time> 0s` puts the last and first frames side
    by side; read the two lines aloud as one.
 
-The composed score fades out over its last 1.6 s and in over its first 0.8 s, so the music seam is
-audible; the voice carries the loop. Say so in the report rather than calling the loop seamless.
+Set `"loop": true` in `video.json`: the score then runs to the last frame and starts at full level,
+with only a 0.12 s join, instead of fading out and in. The chord at the end is not the chord at the
+start, so the seam can still be heard by someone listening for it; the voice carries the loop. Say so
+in the report rather than calling the loop seamless.
 
 ## Titles
 

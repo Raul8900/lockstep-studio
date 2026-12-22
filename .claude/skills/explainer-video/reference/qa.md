@@ -116,6 +116,21 @@ the code and sees what it meant, not what is there). A key still passes at 4 or 
 check; below that, apply its fixes and score again. After two rounds, keep the better version and
 note what still falls short in the report: the build never waits on a score.
 
+### New is not better until it wins
+
+A second version often trades one fault for another. When a shot, a line, a take or a mix has been
+redone, compare the two before replacing the first: put the old and the new still side by side in one
+image, unlabelled, and ask a fresh reviewer which one they would stop for and why. Keep the new one only
+if it wins; a tie keeps the old. Keep the earlier still or file until then.
+
+### How much checking
+
+- Two rounds of review on any one thing, then move on. A third rarely finds what two missed.
+- Check what the change could have broken, not everything: one scene's code needs that scene's stills
+  and `lint --static`; a sound needs `audio` and the verdict; only an engine change needs the selftest.
+- The full `build` runs once, at the end, and again only if something it measures changed.
+- Never skip: the first frame, the reveal, the last frame beside the first, and the verdict.
+
 ### The reviewer
 
 A separate subagent (the Agent tool) with a fresh context: no scene code, no research, no history.
@@ -180,6 +195,7 @@ is animation) and need a decision:
 | `low-contrast` | at least 5 % of a label's box is something drawn in nearly its colour — usually its own icon, a line or a glow | move it clear, or give it a plate (`pill`) or an outline |
 | `off-frame` | text cut off by the frame's edge | bring it in |
 | `text-overlap` | two different texts on top of each other | lay out from measured widths (`measure`) |
+| `hook` | the first word comes late, the first sentence is over 14 words, or it opens on a question or a warm-up word; any sentence over 24 words | rewrite the line (story.md, "Unskippable") |
 | `pacing` | real footage on screen under 4 s, or talked over from start to end; a real photograph under 2 s | give it time from a setup beat and a longer pause after the take that introduces it (story.md, "Pacing") — not a longer video |
 
 To accept a warning, end its line with `// lint-ignore` (or `// lint-ignore typed-time`), or list
@@ -252,10 +268,22 @@ it is acceptable.
 - [ ] A `## Retrospective` section appended to `docs/creative_brief.md`: what worked, what did not.
 - [ ] The user gets the MP4 itself, not only a path in a container that will be discarded.
 
+### The viewer's test
+
+After the first full build, before delivery, one fresh subagent gets the contact sheet, a filmstrip of
+the first three seconds, the subtitles, and only this: *"You are scrolling Shorts. At each second,
+would you still be here? Give the second you would leave and why, the frame you would screenshot, and
+what you would tell a friend it was about."* If it leaves before the payoff, fix that second. If it
+cannot say what it was about in one sentence, the script is at fault, not the pictures.
+
 ## Pitfalls already paid for
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| A path-traced metal part is black | It reflects darkness | A bright card beside or behind it (cinema.md, rule 3), not more exposure |
+| A path-traced surface looks smoky or dirty | `wear` too high on a dark or floor material | `wear=0` on dark floors, 0.1–0.35 on metals |
+| `cg` frames are refused by `render` | The shot, a `cg/_*.py` helper or the narration changed after they were rendered | `lockstep cg <slug>` again; `--keep` if the picture did not change |
+| A heavy sound vanishes on a phone | All of it is under 150 Hz | Layer something with body (`clunk`, `clack`) over a `boom` |
 | Empty or near-empty frame at a scene change | Incoming scene fades its content in after the cut | Content present and moving from 0.4 s before the scene's start; no fade-in of the base layout |
 | "Static holds" in a pause between sentences | Only small elements moving | Slow `withCam` push-in, pulsing glow, a second pass of the animation — something large |
 | Two captions flash by | One- or two-word phrases under 0.35 s | Merge with a neighbour |

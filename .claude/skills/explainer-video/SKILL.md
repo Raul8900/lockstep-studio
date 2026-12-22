@@ -59,6 +59,13 @@ frame by frame (reference/story.md, reference/shots.md):
 - **A camera that never stops.** Every shot fills the frame and moves: dollies, orbits and
   push-ins in 3D, pans across photographs, film that plays. There are no title cards, chapter
   bars, panels or diagrams on flat colour.
+- **Real enough to touch, where it matters.** When the hero is an object (metal, glass, liquid, a
+  mechanism), the hook, the mechanism and the payoff are path-traced: light that behaves like light,
+  built in code and cued from the same words (reference/cinema.md).
+- **A voice that acts.** The narration is directed line by line like an actor, several takes of each
+  line, the best kept (reference/story.md, "Directing the voice").
+- **Unskippable, tested.** The script passes the tests in reference/story.md ("Unskippable") and a
+  fresh reader's STAY or SWIPE before it is recorded.
 - **The narration is the clock.** The voice is recorded first; every cut, move, overlay, sound
   and caption is looked up from the moment a word is spoken. Nothing is timed by hand.
 
@@ -129,7 +136,8 @@ the person or the brief says otherwise.
 
 ```bash
 bin/lockstep doctor              # what is installed
-bin/lockstep setup --with-asr    # install whatever is MISSING (3–5 min; needs PyPI and github.com)
+bin/lockstep setup --full        # install whatever is MISSING: speech checks, the acted voice, Blender (about 8 GB)
+bin/lockstep setup --with-asr    # the light version: Kokoro voice, three.js only
 bin/lockstep sources             # the media sources; Pexels and Pixabay need a free key each
 ```
 
@@ -152,7 +160,7 @@ carry on with the keyless sources and say in the report how to add one (`PEXELS_
 | 2 | **Story and shots** | `docs/creative_brief.md` | reference/shorts.md, reference/story.md, reference/shots.md |
 | 3 | **Media** | `media/` + `media/credits.json` | `find`, `take`, `cutout`, `look` → reference/media.md |
 | 4 | Look | `style.json` | `look`, `style-check`, `brief` → reference/shots.md "The look" |
-| 5 | Script | `script.py` | reference/story.md |
+| 5 | Script | `script.py`, tested | reference/story.md "Unskippable" |
 | 6 | Voice and captions | narration, word timings, `caption_phrases.json` | `voice`, `check-voice`, `words`, `captions` |
 | 7 | Music | moods (+ palette) in `video.json` | `score` → reference/audio.md |
 | 8 | **Look-dev, then scenes** | locked style frames in `look/`, then `scenes/sNN_<beat>.js`, characters in `people/flat/` | subagents; `still --tier draft`, `lint`, `sheet` → reference/look.md, reference/scene-api.md, reference/characters.md |
@@ -215,15 +223,18 @@ ending"), the outcome held back until the demonstration shows it, `SPEED` 1.1–
 1–2.5 s pauses for the held moments (after the line that introduces the real footage, at the peak
 of the mechanism); `"speed": 1.0–1.05` on the explanation beat. Read it aloud in your head against
 the shot plan: every line must have a picture, and every important picture time to be seen.
+Then run the nine tests in story.md ("Unskippable") and the script doctor, two rounds at most,
+before recording anything. Write the direction for each beat while the intention is fresh.
 
 ### 6. Voice and captions
 ```bash
-bin/lockstep voice <slug>             # records with af_heart (or af_bella): the two best-graded voices
+bin/lockstep voice <slug>             # aiden / ryan: acted, about a minute a line, in the background; af_heart: seconds
 bin/lockstep check-voice <slug>       # transcribes it back; lists every word heard differently
 bin/lockstep words <slug>             # every word with its start time — your cue sheet
 bin/lockstep captions <slug> --draft  # then edit: 2–4 words a phrase, a number with its unit
 ```
-Only the best voices are offered (`lockstep voice <slug> list`); the others sound synthetic.
+Only the best voices are offered (`lockstep voice <slug> list`); the others sound synthetic. The
+acted takes are kept in `data/takes/`: commit them, they are the performance.
 Fix mispronunciations with a phoneme override and re-record. Read `lockstep words` for stray
 punctuation the recogniser attached to words (quote marks, dashes) and strip it from
 `data/words.json` before drafting captions; do it again after every re-record. `voice` ends with the pacing table
@@ -297,6 +308,12 @@ bin/lockstep still <slug> --safe 6s               # one full frame with the plat
 `bin/lockstep preview <slug>` serves a live preview (narration, scrubbing, reload on save) if
 someone wants to watch it take shape; nothing waits on it.
 
+**8c. Path-traced shots** (reference/cinema.md). The shots the plan marks "path-traced" are written in
+`cg/<shot>.py`, checked with `lockstep cg <slug> --check` and draft stills, reviewed like any style
+frame, and then rendered in the background with `lockstep cg <slug>` while the scenes, sound and
+captions are built. Start it as soon as the narration and the stills are settled: it is the longest
+step. The scene shows each one with `useCG` / `cg(ctx, shot, t)`.
+
 ### 9. Self-review before the full render
 A full render takes an hour or more; it is never the first time a shot is seen. Work through
 reference/qa.md "Pass 1b" yourself: render key stills of every beat — the first frame, each
@@ -313,7 +330,7 @@ re-render those stills, and only then build.
 ```bash
 bin/lockstep build <slug>
 ```
-direction → captions → lint → meta → scan → audio → render → assemble → srt → validate → docs →
+direction → captions → cg (path-traced shots, if any) → lint → meta → scan → audio → render → assemble → srt → validate → docs →
 credits → report, then the verdict. Run it in the background and keep working. Where a single
 process may be cut off (a time limit on the session), render in chunks so an interruption loses
 only one chunk: `lockstep render <slug> --to 30` then `--from 30`, with `LOCKSTEP_CHUNK=30` for
@@ -337,6 +354,7 @@ reference/qa.md. After a fix, re-run only what changed:
 |---|---|
 | Drawing code in one scene | `render <slug> --from A --to B` → `assemble` → `validate` |
 | `style.json` | full `render` → `assemble` → `validate` |
+| A path-traced shot | `cg <slug> <shot>` → `render --from A --to B` → `assemble` → `validate` |
 | A sound cue, a mood | `meta` → `audio` → `assemble <slug> --remux` → `validate` |
 | Caption chunking | `meta` → `render` → `assemble` → `validate` |
 | The script | `voice` → `captions` → `meta` (every cue must still exist) → full `build` |
@@ -379,9 +397,11 @@ videos/<slug>/
   script.py              narration: BEATS -> takes; HIGHLIGHT key words
   caption_phrases.json   caption chunking
   scenes/sNN_<beat>.js   one scene per beat (the beat id is the scene id)
+  cg/<shot>.py           optional: path-traced shots (reference/cinema.md); cg/_*.py shared helpers
   components.js          optional: drawing code shared by this video's scenes
   storyboard.py          optional: sequences for docs/visual_storyboard.md
   docs/                  sources.md, report_notes.md (yours); credits.md and the rest generated
+  data/takes/            the acted voice's chosen takes (committed)
   data/ audio/ out/      generated
   dist/                  the MP4, subtitles.srt, contact sheet, mobile previews
 ```

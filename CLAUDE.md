@@ -7,7 +7,12 @@ HDRIs, textures and props; the people in the story as characters in one style, t
 people (a toon head drawn in code on an artist-rigged body), modelled from their portraits; nothing AI-generated), with real photographs and film from free,
 licensed sources only as evidence (a real person's portrait included).
 The narration is recorded first and every cut, camera move, overlay, sound and caption is timed
-from its measured word timings.
+from its measured word timings. Shots that must look real (metal, glass, liquid, a mechanism) are
+path-traced with Blender Cycles, built in code like the rest; the voice is acted and directed.
+
+**The goal of every video:** a stranger scrolling stops at the first frame, stays to the last line,
+and tells someone one thing from it. When a rule and that goal disagree, say so in the brief and
+serve the goal.
 
 ## When asked to make or change a video
 
@@ -24,6 +29,15 @@ Pacing is decided per beat, never one speed for the whole video: brisk through t
 explanation and the real footage get time and held moments (the voice silent while the picture
 plays), paid for by a shorter setup, not by a longer video. `bin/lockstep pacing <slug>` measures
 it; `lint` warns when real footage is rushed.
+
+Three rules for raising quality without going in circles:
+
+- **Fresh eyes judge.** Whoever made a script, a still or a video does not grade it: a subagent with a
+  clean context does (the script doctor, the reviewer and the viewer's test in the skill). Two
+  rounds at most on any one thing.
+- **A new version replaces the old only if it wins** a side-by-side comparison. A tie keeps the old.
+- **Check what the change could break, not everything.** A sound does not need a render; a caption does
+  not need the selftest. The full `build` runs once, at the end.
 
 Media rules: only free, properly licensed media (public domain, CC0, CC BY, the Pexels and Pixabay
 licences; never NC or ND; share-alike only if the person accepts it), every file credited in
@@ -42,8 +56,9 @@ each choice itself, reviews its own key stills before the full render, and repor
 - `bin/lockstep` — the only entry point. `bin/lockstep help` lists the commands.
 - `engine/` — shared by every video: renderer (`render.js`, `anim/js/`: `media.js` pictures and
   film, `world3d.js` three.js worlds, `kit3d.js` things built in code, `overlays.js`, `text.js`,
-  `gl.js`), media sourcing (`media.py`), voice (`tts/`), pacing (`pacing.py`), score and mix
-  (`audio/`), encode (`assemble.py`), QA (`lint.py`, `validate.py`, `summary.py`), documents.
+  `gl.js`), path-traced shots (`blender/`: `stage.py` what a shot is built with, `run.py` the
+  render), media sourcing (`media.py`), voice (`tts/`: `actor.py` the acted voices, `align.py` word
+  timing, `synth.py`), pacing (`pacing.py`), score, sounds and mix (`audio/`), encode (`assemble.py`), QA (`lint.py`, `validate.py`, `summary.py`), documents.
 - `templates/video/` — what `bin/lockstep new` copies: a runnable 17-second example with its media
   (a NASA photograph, a 3D Earth and Moon, Apollo film with a held moment); its brief and style are
   replaced by `templates/creative_brief.md` and nothing, so each video decides its own.
@@ -69,15 +84,15 @@ engine and `main` is legacy: do not commit or push to either.
 
 ## Conventions
 
-- First thing in a new session: `bin/lockstep doctor`; run `bin/lockstep setup --with-asr` if
-  anything is missing. In a fresh clone, `bin/lockstep media <slug> restore` downloads a video's
-  media again from its credits, and `bin/lockstep voice <slug>` re-records its narration (audio is
-  not committed; the same script records the same audio) before any rebuild.
+- First thing in a new session: `bin/lockstep doctor`; run `bin/lockstep setup --full` if
+  anything is missing (`--with-asr` is the light version: quick voice, no path tracing). In a fresh clone, `bin/lockstep media <slug> restore` downloads a video's
+  media again from its credits, and `bin/lockstep voice <slug>` rebuilds its narration before any rebuild (an acted voice from its
+  committed takes in `data/takes/`; Kokoro by recording the same audio again).
 - Long steps run in the background: a full `build` of a minute of 3D takes 15–20 minutes, `lint`
-  a few minutes. Keep working meanwhile.
+  a few minutes, path-traced frames (`cg`) hours on a CPU; `cg` and `render` resume where they stopped. Keep working meanwhile.
 - The container is discarded after the session: give the person the finished MP4 itself (a
   phone-size copy with SendUserFile when available), with `docs/credits.md`.
-- Topic-specific drawing code goes in `videos/<slug>/components.js` or the scene files, and a
+- Topic-specific drawing code goes in `videos/<slug>/components.js`, the scene files or `cg/`, and a
   topic-specific look in `videos/<slug>/style.json`, not in `engine/`. Change the engine only for
   something every video should get.
 - Overlays use colour roles (`COL.subject`, `COL.accent`, `COL.data`, `COL.alert`, `COL.good`,

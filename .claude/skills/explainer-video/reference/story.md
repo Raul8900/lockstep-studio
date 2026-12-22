@@ -80,6 +80,41 @@ Avoid: any question ("Have you ever wondered…?"), a definition, the topic's na
 opens mid-thought ("But…", "Despite…"), an abstract analogy, a slow establishing shot, a promise
 ("In this video…").
 
+## Unskippable: the tests a script passes before it is recorded
+
+A viewer decides again every few seconds whether to stay. Write the script, then put it through
+these, line by line, in the brief. A line that fails is rewritten or cut; a fact that is only
+interesting is not a reason to keep it.
+
+1. **The mute test.** With the sound off, does the first frame alone show something the viewer has
+   not seen before, already moving? If the picture needs the sentence to be interesting, it is the
+   wrong first picture.
+2. **The one-breath test.** The first sentence is at most 12 words, says one thing, and names
+   something the viewer owns, has touched or already knows. The second makes it stranger; it never
+   explains it.
+3. **The gap.** After every sentence, write the question now in the viewer's head. No question, no
+   sentence. The next line may answer it only by opening another; the largest one stays open until the
+   payoff.
+4. **"But" and "so", never "and then".** Join each pair of beats aloud. If the only honest joint is
+   "and then" or "also", the second beat is a list item: cut it, or find what it causes.
+5. **The cut-anywhere test.** Stop at any sentence. Would the viewer be annoyed to be stopped there?
+   Mark the first place they would not: that is where they leave. Fix that place first.
+6. **Physical verbs.** "The top halves stab into the cylinder and jam it", not "this prevents
+   rotation". Every verb is something the picture can do on that word.
+7. **Stakes the size of a person.** Turn the number into something held in a hand: "four sheets of
+   paper", not "0.38 millimetres" (which goes on the screen).
+8. **Something to take away.** One thing they could show a friend tonight. Say what it is in the
+   brief; if there is none, the angle is wrong.
+9. **Read it aloud as speech.** Contractions, short words, uneven sentence lengths: a long one, then
+   two words. Three sentences of the same length in a row is a list.
+
+**The script doctor.** The writer cannot hear their own flat patches. Give the script, and nothing
+else (no brief, no research), to one subagent with a fresh context and this prompt: *"You are
+scrolling on your phone. Read this one line at a time. After each line say in under ten words what
+you are wondering, and STAY or SWIPE. Then name the weakest line and the line you would tell a
+friend."* Rewrite the first SWIPE and the weakest line, and ask a new one. Two rounds at most; if the second
+version did not do better, keep the first.
+
 ## Pacing: the time goes where the attention is
 
 A short is short, but it must never feel rushed. The pace is decided **per beat**, not once for
@@ -145,8 +180,8 @@ out of the "ribbon" setup — the same total length.
 | 60 s | 175–195 |
 | 90 s | 265–290 |
 
-`SPEED` 1.1–1.2 in `script.py` gives about 200 words a minute while speaking with the best voice
-(`af_heart`); a beat can set its own (`"speed": 1.0` for the explanation). Pauses after takes:
+`SPEED` 1.1–1.2 in `script.py` gives about 190–205 words a minute while speaking; a beat can set its
+own (`"speed": 1.0` for the explanation). Pauses after takes:
 0.15–0.35 s between sentences; 0.5–1 s before a reveal; 1–2.5 s where the picture should be watched
 (Pacing, above). `lockstep voice` prints each beat's length, words a minute and held time
 (`lockstep pacing <slug>` again later); `docs/production_report.md` measures the whole.
@@ -154,10 +189,11 @@ out of the "ribbon" setup — the same total length.
 ### `script.py`
 
 ```python
-VOICE = "af_heart"   # or "af_bella" — the only voices offered: the rest sound synthetic
-SPEED = 1.15
+VOICE = "aiden"      # acted, directed in words: "aiden" or "ryan". Quick and even, no setup: "af_heart", "af_bella"
+SPEED = 1.12
+DIRECTION = "Tell it like a gripping secret to one friend: close to the microphone, confident and quick."
 BEATS = [
-    {"id": "hook", "title": "The accident", "takes": [
+    {"id": "hook", "title": "The accident", "direction": "Start immediately, as if you just noticed something wrong.", "takes": [
         ("In 1928, a scientist came back from holiday to a sink full of dirty dishes.", 0.25),
     ]},
     {"id": "burst", "title": "How it kills", "speed": 1.0, "takes": [   # the explanation: a little slower
@@ -174,8 +210,29 @@ HIGHLIGHT = {"mould": "k", "dishes": "k"}   # the key word of a sentence, in the
   voice records in one pass (natural prosody needs whole sentences). A beat's optional `"speed"`
   (0.9–1.3) overrides `SPEED` for that beat.
 - `{p:0.3}` inside a take forces a pause; `[word](/IPA/)` fixes a pronunciation.
+- `[what the caption shows](what the voice says)` when they differ: `[0.38 mm](a third of a millimetre)`.
 - `HIGHLIGHT`: one key word per sentence at most — the word the sentence is about.
 - After any change: `lockstep voice <slug>` then `lockstep captions <slug>`.
+
+### Directing the voice
+
+`aiden` and `ryan` act. They follow direction written as you would give it to a person, so the
+script carries it: `DIRECTION` for the whole video, `"direction"` for a beat, and a third element for
+one line, `("Five cuts. One straight line.", 1.3, "almost a whisper")`.
+
+- Direct the **intention**, not the sound: "as if you just noticed something unsettling", "impressed,
+  matter of fact", "dry and teasing". "High pitch, fast" gives a caricature.
+- Change it where the story turns. One mood from start to end is what makes a voice sound read.
+- The words do most of it: punctuation is breath, a comma is a beat, a short sentence lands harder than an
+  adverb.
+- Each line is recorded several times (`TRIES`, 3), judged on whether every word is right, how much the
+  pitch moves, pace, gaps and noise, and the best is kept in `data/takes/` and committed, so a good
+  performance is never lost to a re-record. Only a line whose words, direction or voice change is
+  recorded again. About a minute a line on a CPU.
+- To try again on one line, change its direction. `lockstep voice` prints each line's score and pitch
+  range: under about 9 semitones is flat.
+- `aiden` moves more; `ryan` is steadier and deeper. Kokoro (`af_heart`) needs no extra setup and
+  records in seconds: use it for a draft, or where the voice environment is not installed.
 
 ### Captions
 

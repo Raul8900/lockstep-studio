@@ -17,12 +17,15 @@ captions — on one machine, with no paid services.
   AI-generated for the animation. Real photographs and film come in only as evidence (the real
   person, place or event). The camera keeps moving; overlays are few: a number that counts, a
   ring, a pointer, a circle, a stamp, a name.
+- **Path-traced where it counts:** shots that have to look filmed (metal, glass, liquid, the inside of
+  a mechanism) are rendered with Blender Cycles from a short Python file, on the narration's clock,
+  with labels pinned to points of the 3D scene. Free, local, resumable; a GPU is used if there is one.
 - **Story first, paced per scene:** scripts follow what was learned from a frame-by-frame study of
   five successful science and history shorts — a mystery in the first line, a protagonist,
   escalation, a payoff that calls back to the start. The setup is brisk; the explanation and the
   real footage get time and held moments, without making the video longer.
-- **The narration is the clock:** the voice is recorded first (Kokoro, only its two best-graded
-  voices); every cut, camera move, overlay, sound and caption is timed from the moment a word is
+- **The narration is the clock:** the voice is recorded first, acted and directed in words (Qwen3-TTS:
+  several takes of each line, the best kept; or Kokoro's two best voices for a quick one); every cut, camera move, overlay, sound and caption is timed from the moment a word is
   spoken.
 - **Made to be driven by Claude Code:** the repository carries a skill that holds the whole
   production process. You ask for a video; it researches, writes the story, finds the pictures,
@@ -63,8 +66,11 @@ Needs Python 3.10+, Node 18+ with Playwright and Chromium, FFmpeg, and network a
 GitHub release downloads and the media sources.
 
 ```bash
-bin/lockstep setup --with-asr
+bin/lockstep setup --full
 ```
+
+That is everything: speech checks, the acted voice and Blender (about 8 GB). `--with-asr` alone is the
+light version, with the quick voice and three.js only.
 
 ```bash
 bin/lockstep doctor
@@ -90,6 +96,7 @@ bin/lockstep words <video> [beat]           every spoken word with its time
 bin/lockstep pacing <video>                 each beat's length, words a minute and held time
 bin/lockstep captions <video>               check (or --draft) the caption chunking
 bin/lockstep lint <video>                   check the scenes: cues, media and licences, where text lands
+bin/lockstep cg <video> [shot]              render the path-traced shots (--check, --still, --tier draft, --status)
 bin/lockstep still|sheet|scan <video>       review frames while designing
 bin/lockstep preview <video>                play and scrub in a browser with sound; reloads on every save
 bin/lockstep transitions <video>            scene transitions: built-ins and 223 GPU shaders

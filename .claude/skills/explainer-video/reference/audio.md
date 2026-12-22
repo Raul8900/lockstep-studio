@@ -173,6 +173,34 @@ that drives the picture. `gain` scales the type's preset level; 0.4–1.0 is the
 
 An unknown type stops the audio build with its name and time.
 
+### Sounds of real things
+
+The types above are designed sounds. When the picture shows a real object doing something, use what
+it would really make: these are built from physics (`engine/audio/foley.py`: struck things ring in
+the modes of their shape and material, scrapes are thousands of small contacts), vary a little from
+one to the next, and are the same on every build. They take `of` (the material: `steel brass iron
+glass ceramic stone wood plastic paper`), `pitch` (smaller = higher), and `x` (where it is on screen,
+0–1: it is heard from there).
+
+| Type | Sounds like | Use for |
+|---|---|---|
+| `click` | a small part seats | a pin, a switch, a clasp; a rising row of them is a count |
+| `clack` | a harder, larger contact | a part hitting its stop |
+| `clunk` | a heavy bolt goes home | a door, a latch, a gear engaging |
+| `jam` | tries to move and is stopped | blocked, stuck |
+| `tap`, `ting` | one touch; a thin thing left ringing | a marker landing; glass, a blade, a coin |
+| `scrape` | one thing drawn along another (`dur`) | a key going in, a blade, a bolt |
+| `spring`, `sheet` | a coil let go; paper over paper | |
+| `air`, `rush` | the camera moves; a fast fly-through (`dur`) | felt more than heard: 0.4–0.7 |
+| `suck` → `boom` | the breath before a hit, then the hit | the one or two biggest moments of the video |
+| `drop`, `beat` | the floor falls away; a heartbeat | dread |
+
+### Silence
+
+`hush(t0, t1)` in a scene's setup code takes the music out from `t0` and brings it back at `t1`. The
+strongest thing a score can do is stop: use it once, before the reveal, with nothing but the real
+sound of the object in the gap. The score also gives way by itself for a moment under every heavy hit.
+
 ### Using them well
 
 - Every visible event gets a sound; no sound without a visible cause.
@@ -183,6 +211,8 @@ An unknown type stops the audio build with its name and time.
 - **Protect short words.** A loud percussive cue exactly on the first consonant of a one- or
   two-word sentence can mask it. Place the cue 50–80 ms before the word and keep its gain at
   0.5–0.6, or let the cue land in the pause.
+- **Texture before beeps.** For a physical object, foley first; add a designed sound only where the
+  picture has a graphic (a number, a label).
 - The reference video uses 235 cues in 162 s — roughly three every two seconds. Fewer than one
   per second usually means there are visual events without sound.
 
