@@ -13,7 +13,7 @@ def build(S):
     S.camera([
         (START,       dict(eye=(-88, -17, 15), to=(-24, 0, -1.5), lens=46, blur=.003, focus=(-50, -1.2, -1))),    # over the key, as the hand sees it
         (slide + .45, dict(eye=(-78, -21, 14), to=(-16, 0, -1.0), lens=46, focus=(-30, -1.2, 0))),
-        (key + .15,   dict(eye=(-13, -34, 9), to=(1.5, 0, 1.4), lens=52, blur=.004, focus=(4, -1.2, 1))),        # and in with its teeth
+        (key + .15,   dict(eye=(-9, -34, 9), to=(5.0, 0, 1.6), lens=50, blur=.004, focus=(4, -1.2, 1))),        # and in with its teeth
         (IN,          dict(eye=(7.5, -31, 8), to=(10.6, 0, 3.8), lens=56, focus=(11, -1.4, 4))),
         (line - .1,   dict(eye=(17.5, -47, 8), to=(13.8, 0, 4), lens=58)),
         (this1 + .3,  dict(eye=(19, -27, 9), to=(17.2, 0, 6.0), lens=62, blur=.005, focus=(17.8, -1.4, 7))),

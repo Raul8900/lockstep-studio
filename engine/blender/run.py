@@ -118,7 +118,7 @@ def settings(S, tier, threads=0):
         c.denoising_quality = "HIGH" if tier == "best" else "BALANCED"
     except (AttributeError, TypeError):
         pass
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 8, 3, 4, 8, 8
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 8, 3, 4, 8, 32
     c.caustics_reflective = c.caustics_refractive = False
     c.blur_glossy, c.sample_clamp_indirect, c.sample_clamp_direct = 0.6, 6.0, 0.0
     if c.device == "CPU" and tier != "best":      # each costs a CPU a fifth of the frame and is not seen at this size

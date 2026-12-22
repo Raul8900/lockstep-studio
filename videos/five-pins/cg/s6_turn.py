@@ -5,13 +5,13 @@ START, END = at('turn', 'and') - 0.30, at('yale', "it's") - 0.12
 GO, DONE = nothing + 0.12, way + 0.75
 
 def build(S):
-    world(S); L = Lock(S, ("mine",))
+    r = world(S); r["rim"].data.energy *= .5; r["top"].data.energy *= .3; L = Lock(S, ("mine",))
     S.camera([
         (START,       dict(eye=(-6, -44, 15), to=(9, 0, 4.2), lens=52, blur=.003, focus=(8, -5, 6))),           # along the clean line
         (GO,          dict(eye=(-34, -47, 20), to=(0, 0, 2.0), lens=46, focus=(0, -5, 3))),                   # round to the front
         (GO + .55,    dict(eye=(-44, -40, 21), to=(-3.6, 0, 1.4), lens=46, focus=(-2, -5, 2))),                 # with the turn
-        (DONE,        dict(eye=(-50, -30, 24), to=(-3.8, 0, 1.0), lens=47, focus=(-1, -4, 2))),
-        (END + .1,    dict(eye=(-52, -26, 25), to=(-3.4, 0, 1.2), lens=49, focus=(0, -4, 2))),
+        (DONE,        dict(eye=(-49, -31, 29), to=(-3.8, 0, 1.0), lens=47, focus=(-1, -4, 2))),
+        (END + .1,    dict(eye=(-51, -27, 31), to=(-3.4, 0, 1.2), lens=49, focus=(0, -4, 2))),
     ], hand=.12)
     S.shake(DONE - .03, .006, .35)
     def pose(t):

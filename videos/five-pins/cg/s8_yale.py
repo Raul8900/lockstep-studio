@@ -27,19 +27,22 @@ def build(S):
     S._mesh(bm, "sheet", 0, 180, mat=mat)
     # one real pin, gold below, steel above, lying beside its own drawing
     g = S.empty(at=P(.70, .335, 5.2))
-    for part in (S.lathe([(0, 0), (1.6, 0), (5, 3.6), (5, 22), (0, 22)], mat=S.mat("gold", "#f0a92e", .25, wear=.02, brushed=.55), bevel=.3), S.lathe([(0, 22.5), (5, 22.5), (5, 38), (3.6, 40), (0, 40)], mat=S.mat("steel", "#cfd6e0", .23, wear=.02, brushed=.55), bevel=.3)):
+    for part in (S.lathe([(0, 0), (1.6, 0), (5, 3.6), (5, 22), (0, 22)], mat=S.mat("gold", "#f0a92e", .25, wear=.02, brushed=.55), bevel=.3), S.lathe([(0, 22.5), (5, 22.5), (5, 40), (0, 40)], mat=S.mat("steel", "#cfd6e0", .23, wear=.02, brushed=.55), bevel=.3)):
         part.parent = g
     g.rotation_euler = (0, -pi / 2, -.3)
     S.anchor("date0", None, P(.548, .129)); S.anchor("date1", None, P(.874, .127))      # both ends of "Patented Jan. 29, 1861."
     # his Fig. 8: with the key in, the cuts of its pins meet along one line. The same green, laid over the ink
-    S.anchor("cut0", None, P(.614, .4165)); S.anchor("cut1", None, P(.614, .3785))
+    at_ = lambda x, y: P((y + 668.6) / 1592, (1456 - x) / 2600)              # a place in Fig. 8, measured on the scan turned upright
+    S.anchor("cut0", None, at_(376, 309)); S.anchor("cut1", None, at_(464, 309))
+    for i, (l, r, t0, t1) in enumerate(((381, 394, 246, 355), (402, 417, 232, 345), (423, 438, 227, 334), (444, 459, 233, 342))):     # its pins
+        for n, (x, y) in enumerate(((l, t0), (r, t0), (l, 309), (r, 309), (l, t1), (r, t1))): S.anchor(f"p{i}{n}", None, at_(x, y))
     top, fig = P(.58, .10), P(.60, .435)
-    # the figures were drawn sideways on the sheet: read them from its right-hand side, then swing round to the date
+    # the figures lie sideways on the sheet: from this side its springs are on top, like ours; then round to the date
     S.camera([
-        (START,        dict(eye=fig + Vector((22, 9, 62)), to=fig + Vector((-3, 9, 0)), lens=46, blur=.004)),
-        (trick + .45,  dict(eye=fig + Vector((19, 10, 50)), to=fig + Vector((-2, 10, 0)), lens=46)),
-        (year,         dict(eye=top + Vector((2, -84, 182)), to=top + Vector((5, -25, 0)), lens=40)),
-        (END + .1,     dict(eye=top + Vector((8, -72, 160)), to=top + Vector((13, -20, 0)), lens=37)),
+        (START,        dict(eye=fig + Vector((-24, 11, 60)), to=fig + Vector((1, 11, 0)), lens=46, blur=.004)),
+        (trick + .45,  dict(eye=fig + Vector((-21, 12, 48)), to=fig + Vector((0, 12, 0)), lens=46)),
+        (year,         dict(eye=top + Vector((6, -92, 176)), to=top + Vector((9, -37, 0)), lens=37)),
+        (END + .1,     dict(eye=top + Vector((8, -82, 158)), to=top + Vector((11, -33, 0)), lens=37)),
     ], hand=.15)
     return None
 

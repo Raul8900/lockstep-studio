@@ -4,7 +4,7 @@ five, tiny, pins, front, locked, every, them, cut, two = at('hook', 'five'), at(
 START, END = 0.0, at('cuts', 'springs') - 0.12
 
 def build(S):
-    world(S); L = Lock(S, ()); inside = face(S)
+    world(S); L = Lock(S, (), door=True); inside = face(S)
     S.camera([
         (-0.45,         HOLE_IN),
         (0.0,           HOLE),
@@ -19,7 +19,7 @@ def build(S):
     S.shake(locked + .02, .007, .35)
     def pose(t):
         gap = 0.95 * tw(t, cut - 0.02, cut + 0.16, E.outBack) + settle(t, cut + .1, .06, 9, .12)
-        L.set(open_=tw(t, 0.05, pins + 0.05, E.ioSine), part=gap, lift=[abs(settle(t, -.03 + .03 * i, 1.5, 3.2, .17)) for i in range(5)])      # something in there just moved
+        L.set(open_=tw(t, 0.05, pins + 0.05, E.ioSine), part=gap, lift=[abs(settle(t, .03 * i, 1.7, 3.2, .17)) for i in range(5)])      # something in there just moved
         L.rotor.rotation_euler.x = math.radians(settle(t, locked + .02, 2.8, 5, .13))      # someone tries the door
         inside(1 - tw(t, .12, .6))
         for i, g in enumerate(L.glow):

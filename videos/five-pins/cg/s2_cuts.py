@@ -7,12 +7,12 @@ def build(S):
     world(S); L = Lock(S, ())
     S.camera([
         (START,        dict(eye=(7, -31, 13), to=(11, 0, 9.2), lens=60, blur=.0045, focus=(10, -1.4, 9.5))),
-        (top,          dict(eye=(12, -35, 13), to=(13.4, 0, 8.6), lens=60, focus=(13.5, -1.4, 8))),
-        (down + .1,    dict(eye=(14.5, -41, 9), to=(13.8, 0, 5.2), lens=60, focus=(13.8, -1.4, 5))),
+        (top,          dict(eye=(12, -35, 13), to=(13.4, 0, 7.2), lens=60, focus=(13.5, -1.4, 8))),
+        (down + .1,    dict(eye=(14.5, -41, 9), to=(13.8, 0, 3.8), lens=60, focus=(13.8, -1.4, 5))),
         (part_ + .1,    dict(eye=(-21, -35, 12), to=(5.5, 0, 2.6), lens=52, blur=.003, focus=(3, -1.4, 4))),
-        (turns + .2,    dict(eye=(-19, -32, 11.5), to=(5.0, 0, 3.0), lens=54, focus=(4, -1.4, 5))),       # the end of the cylinder: it wants to turn
-        (jam + .1,     dict(eye=(-9, -27, 11), to=(7.4, 0, 4.7), lens=56, focus=(7, -1.4, LINE))),
-        (END + .1,     dict(eye=(0, -23.5, 10.4), to=(9.0, 0, 5.3), lens=58, focus=(9.8, -1.4, LINE))),
+        (turns + .1,    dict(eye=(-15, -30, 11.5), to=(5.9, 0, 3.6), lens=55, focus=(5, -1.4, 5))),       # the end of the cylinder: it wants to turn
+        (jam + .1,     dict(eye=(1.0, -24.5, 10.8), to=(9.2, 0, 5.3), lens=58, focus=(8.5, -1.4, LINE))),   # and on to what stops it
+        (END + .1,     dict(eye=(5.5, -21.5, 9.8), to=(10.6, 0, 5.6), lens=58, focus=(9.8, -1.4, LINE))),
     ], hand=.12)
     for i in range(5): S.shake(down + i * .055, .0035, .22)
     S.shake(jam, .007, .35)

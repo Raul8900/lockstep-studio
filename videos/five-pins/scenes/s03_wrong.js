@@ -23,10 +23,10 @@
       cutMark(ctx, lo[0], lo[1], prog(t, c.low - 0.12, c.low + 0.15), COL.alert, 130); verdict(ctx, 'TOO LOW', lo[0], lo[1] + 150, prog(t, c.low - 0.08, c.low + 0.22), COL.alert, 1);
     } },
     { at: c.miss - 0.12, draw: (ctx, t) => {
-      const v = cg(ctx, paper, t), [gx, gy] = v.at('gap');
+      const v = cg(ctx, paper, t), [gx, gy] = v.at('g0'), [, hy] = v.at('g1');
       withAlpha(ctx, 1 - tw(t, c.gone - 0.1, c.gone + 0.2), () => {
         const k = prog(t, c.four + 0.1, c.four + 0.45);
-        if (k > 0) pointer(ctx, gx - 40, gy, clamp(gx - 130, 440, 620), gy + 240, '0.38 mm', { p: k, color: 'alert', size: 70, t });
+        if (k > 0) { pointer(ctx, gx, gy, clamp(gx, 300, 620), gy + 220, '0.38 mm', { p: k, color: 'alert', size: 70, t }); bracket(ctx, gx, hy, gy, k, COL.alert); }
       });
     } },
   ], { end: at('right', 'now') }), { at: c.slide - 0.1 });

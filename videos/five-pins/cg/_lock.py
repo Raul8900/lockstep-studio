@@ -55,7 +55,7 @@ def round_the_pins(r=PR + 0.10, y=-0.10, a=-0.6, b=27.4):
 
 
 class Lock:
-    def __init__(S_, S, keys=("mine",), front=True, line=0.075):
+    def __init__(S_, S, keys=("mine",), front=True, line=0.075, door=False):
         S_.S = S
         shell_m, plug_m = S.mat("gunmetal", "#4a4f59", 0.36, wear=0.03, brushed=0.35), S.mat("brass", "#d3a050", 0.28, wear=0.03, brushed=0.45)
         # housing: a round body with the tower the springs live in
@@ -74,6 +74,10 @@ class Lock:
         shell = S.prism(outline[::-1], 27.0, at=(13.5, 0, 0), axis="x", mat=shell_m, name="shell")
         S.cut(shell, S.cyl(R + 0.03, 60, at=(13, 0, 0), axis="x"), *[S.cyl(PR + 0.07, CAP - 2, at=(x, 0, (CAP + 2) / 2)) for x in XS])
         S_.shell_back, S_.shell_front = halves(shell, "shell")
+        for h in (S_.shell_back, S_.shell_front):                             # its top is dull: seen from above it mirrored the rim light, white
+            h.data.materials.append(S.mat("matte", "#14181f", 0.9, wear=0))
+            for f in h.data.polygons:
+                if f.normal.z > .9 and f.center.z > 20: f.material_index = len(h.data.materials) - 1
         plug = S.cyl(R, 26.6, at=(13.3, 0, 0), axis="x", mat=plug_m, name="plug")
         slot = S.prism([(-1.08, -8), (1.08, -8), (1.08, -4.1), (0.55, -3.6), (0.55, -2.7), (1.08, -2.2), (1.08, 2.35), (-1.08, 2.35)], 80, at=(13, 0, 0), axis="x")
         S.cut(plug, slot, *[S.cyl(PR + 0.07, 12, at=(x, 0, REST + 6)) for x in XS])
@@ -81,13 +85,23 @@ class Lock:
         bore = S.mat("bronze", "#1d1712", 0.55, wear=0)                       # oiled and dark inside: a bright bore makes the pins look like glass
         for h in (S_.plug_back, S_.plug_front):
             h.data.materials.append(bore); k = len(h.data.materials) - 1
+            on_bore = lambda v: abs(v.y) < PR + .1 and any(abs(math.hypot(v.x + 13.3 - x, v.y) - PR - .07) < .02 for x in XS)
             for f in h.data.polygons:
-                q = h.data.vertices[f.vertices[0]].co
-                if abs(f.normal.z) < .5 and any(abs(math.hypot(h.data.vertices[v].co.x + 13.3 - x, h.data.vertices[v].co.y) - PR - .07) < .02 for x in XS for v in f.vertices[:1]) and all(any(abs(math.hypot(h.data.vertices[v].co.x + 13.3 - x, h.data.vertices[v].co.y) - PR - .07) < .02 for x in XS) for v in f.vertices):
+                vs = [h.data.vertices[i].co for i in f.vertices]
+                if abs(f.normal.z) < .5 and all(map(on_bore, vs)) and max(abs(v.y) for v in vs) > .05:      # not the brass between them, which ends on the same edges
                     f.material_index = k
         face = S.lathe([(R + 0.25, 0), (9.4, 0), (10.2, 0.5), (10.2, 1.2), (R + 0.25, 1.2), (R + 0.25, 0)], at=(-1.2, 0, 0), axis="x", mat=plug_m, bevel=0.08, name="rose")
         S_.rose = face
         S_.front = S.empty(name="front"); S_.shell_front.parent = S_.front; S_.rose.parent = S_.front
+        # the front door itself, in two halves that part around the lock: a skin the ring sits on, and the wood behind it
+        S_.door, paint = [], S.mat("paint", "#0f2438", 0.6, wear=0.5, **{"Coat Roughness": 0.45})
+        for side in (1, -1) if door else ():
+            g = S.empty(name="door")
+            skin = S.cut(S.box((0.88, 100, 190), at=(-0.46, side * 50, 4), mat=paint, name="skin"), S.cyl(9.6, 8, at=(0, 0, 0), axis="x"))
+            wood = S.cut(S.box((9, 100, 190), at=(4.52, side * 50, 4), mat=S.mat("matte", "#0c1118", 0.95, wear=0), name="wood"), S.cyl(10.7, 30, at=(4, 0, 0), axis="x"), S.box((30, 10.6, 24), at=(4, 0, 10)))
+            for o in (skin, wood):
+                S.finish(o, 0, 30); o.parent = g
+            S_.door.append((g, side))
         S_.rotor = S.empty(name="rotor")
         S_.plug_back.parent = S_.plug_front.parent = S_.rotor
         S_.pins, S_.drivers, S_.springs, S_.glow = [], [], [], []
@@ -96,7 +110,7 @@ class Lock:
             L = LEN[i]
             p = S.lathe([(0, 0), (0.42, 0.0), (PR, 1.0), (PR, L), (0, L)], at=(x, 0, 0), mat=m, bevel=0.15, seg=72, name=f"pin{i}")
             p.parent = S_.rotor
-            d = S.lathe([(0, 0), (PR, 0), (PR, DRIVER - 0.5), (PR * 0.72, DRIVER), (0, DRIVER)], at=(x, 0, 0), mat=S.mat("steel", "#cfd6e0", 0.23, wear=0.02 + i * 1e-3, brushed=0.55), bevel=0.15, seg=72, name=f"driver{i}")
+            d = S.lathe([(0, 0), (PR, 0), (PR, DRIVER), (0, DRIVER)], at=(x, 0, 0), mat=S.mat("steel", "#aeb7c4", 0.27, wear=0.02 + i * 1e-3, brushed=0.55), bevel=0.15, seg=72, name=f"driver{i}")
             s = S.spring(1.18, 0.17, 7.5, 12.5, 3.6, at=(x, 0, 0), mat=S.mat("steel", rough=0.2, wear=0.1))
             S_.pins.append(p); S_.drivers.append(d); S_.springs.append(s)
             sk = S.socket(m, "Emission Strength"); m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (0.42, 0.17, 0.015, 1)
@@ -122,12 +136,14 @@ class Lock:
         S.cut(blade, S.box((40, 1.0, 0.85), at=(8.0, -1.2, -3.15)), S.box((40, 1.0, 0.7), at=(8.0, 1.2, -4.6)))
         S.finish(blade, 0.09, 25, 3)
         ring = lambda rx, rz, cx, cz, n, sg=1: [(cx + rx * math.cos(sg * TAU * i / n), cz + rz * math.sin(sg * TAU * i / n)) for i in range(n)]
-        bow = S.prism(ring(11.5, 10.5, -14.0, -2.0, 96), 2.3, axis="y", mat=m, holes=[ring(2.6, 2.6, -21.0, -2.0, 48, -1)], name=name + "_bow")
+        bow = S.prism(ring(11.5, 10.5, -14.0, -2.0, 96), 2.3, axis="y", mat=m, holes=[ring(1.9, 1.9, -21.9, -2.0, 48, -1)], name=name + "_bow")
         S.finish(bow, 0.35, 30, 4)
-        inner = S.prism(ring(8.4, 7.4, -13.0, -2.0, 96), 2.75, axis="y", mat=m, name=name + "_boss"); S.finish(inner, 0.2, 30, 3)
+        inner = S.prism(ring(7.0, 7.0, -11.8, -2.0, 96), 2.75, axis="y", mat=m, name=name + "_boss"); S.finish(inner, 0.2, 30, 3)
         g = S.empty(name=name)
         g.parent = S_.rotor
-        for o in (blade, bow, inner):
+        words, size = {"mine": ("HOME", 3.9), "wrong": ("DO NOT\nDUPLICATE", 1.95), "nearly": ("DO NOT\nDUPLICATE", 1.95)}[name]
+        stamp = S.text(words, size, depth=0.16, at=(-11.8, -1.42, -2.0), mat=m, bevel=0.04, name=name + "_stamp")
+        for o in (blade, bow, inner, stamp):
             o.parent = g
         g["cuts"] = cuts
         return g
@@ -156,6 +172,9 @@ class Lock:
         # the near half comes towards us, then lifts away out of the top of the frame
         off = Vector((-4 * open_, -13 * E.out2(clamp(open_ * 2.2)), 75 * E.in2(clamp((open_ - 0.18) / 0.82))))
         S_.front.location = off
+        for g, side in S_.door:
+            g.location.y = side * 80 * E.io2(clamp(open_ * 1.15))
+            for o in g.children: o.hide_render = open_ > 0.99
         for o in (S_.shell_front, S_.rose):
             o.hide_render = open_ > 0.99
         k = float(cylinder)
@@ -172,26 +191,26 @@ class Lock:
 
 
 def face(S):
-    """Light for the shots that look at the lock's front: a big soft card for the face to reflect, and a warm glow deep
-    in the keyhole, as if something were alive in there. The first frame of the video and its last."""
-    S.light((-46, -44, 34), to=(0, 0, 0), power=0.24, color="#ffe6c4", size=34)
-    S.light((-60, 30, 6), to=(0, 0, 0), power=0.34, color="#a9c8ff", size=26)
-    a = S.track(S.light((9, 0, 5.4), to=(-4, 0, -1), power=0, color="#ff9a2e", size=1.6).data, "energy")
-    m = S.mat("glow", "#ffb347", **{"Emission Strength": 0.0}); g = S.socket(m, "Emission Strength")
-    back = S.cyl(6.0, 0.2, at=(27.4, 0, 0), axis="x", mat=m, name="lamp")       # behind the pins, seen only through the keyhole
+    """Light for the shots that look at the lock's front: a big soft card for the face to reflect, kept low so the hole
+    is the darkest thing in the frame, and in the hole one glint on the first pin. The video's first frame and its last."""
+    S.light((-46, -44, 34), to=(0, 0, 0), power=0.15, color="#ffe6c4", size=34)
+    S.light((-60, 30, 6), to=(0, 0, 0), power=0.22, color="#a9c8ff", size=26)
+    pin = S.track(S.light((1.6, -0.5, -4.2), to=(5.9, 0, 0), power=0, color="#fff1dc", size=0.9).data, "energy")
+    deep = S.track(S.light((9, 0, 5.4), to=(-4, 0, -1), power=0, color="#ff9a2e", size=1.6).data, "energy")
     def lit(k):
         """How bright it is in there, 0..1."""
-        a.energy, g.default_value, back.hide_render = 2600 * k, 9 * k, k < .01
+        pin.energy, deep.energy = 260 * k, 260 * k
     return lit
 
 
 # the keyhole, passed through at speed: the end of the loop and the start of the hook are one move
-HOLE_IN = dict(eye=(-52, -3.2, 1.6), to=(0, 0, -1.4), lens=82, blur=.0035, focus=(-1, 0, 0))
-HOLE = dict(eye=(-43, -5, 2.5), to=(0, 0, -1.2), lens=82, blur=.0035, focus=(-1, 0, 0))
+HOLE_IN = dict(eye=(-52, -3.2, 1.6), to=(0, 0, -3.4), lens=82, blur=.0035, focus=(-1, 0, 0))
+HOLE = dict(eye=(-43, -5, 2.5), to=(0, 0, -3.2), lens=82, blur=.0035, focus=(-1, 0, 0))
 
 
 def world(S, floor=True):
     """The set every shot shares: one warm key, one cool rim, a low fill, a dark matt ground."""
     r = S.rig("studio", center=(13, 0, 5), size=30, floor_z=-16, floor=floor, floor_mat=S.mat("matte", "#050608", 0.7, wear=0, **{"Specular IOR Level": 0.12}))
+    r["floor"].scale.x = 6                            # wide enough that its end never shows
     S.exposure, S.look, S.bloom = 0.15, "High Contrast", 0.30
     return r

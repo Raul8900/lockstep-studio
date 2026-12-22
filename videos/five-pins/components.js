@@ -43,3 +43,15 @@ function glowLine(ctx, x0, y0, x1, y1, col, w = 7) {
   ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = col; ctx.shadowBlur = 28; ctx.strokeStyle = col; ctx.lineWidth = w * 1.6; ctx.stroke();
   ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = w * 0.5; ctx.stroke(); ctx.restore();
 }
+/* ink over a drawing: colour that lets the lines through. pts: the corners in order */
+function inkFill(ctx, pts, col) {
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = col; ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+/* the size of a gap: a bar from edge to edge with a tick at each end */
+function bracket(ctx, x, y0, y1, k, col, w = 30) {
+  const m = (y0 + y1) / 2, h = (y1 - y0) / 2 * E.out3(clamp(k));
+  ctx.save(); ctx.lineCap = 'butt'; ctx.beginPath();
+  ctx.moveTo(x, m - h); ctx.lineTo(x, m + h); for (const y of [m - h, m + h]) { ctx.moveTo(x - w, y); ctx.lineTo(x + w, y); }
+  ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 14; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 12; ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.stroke(); ctx.restore();
+}
