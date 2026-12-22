@@ -26,7 +26,8 @@ think about it, because" runs into "Right now, five tiny pins…".
 
 ## Hook
 
-- Picture: a keyhole filling the frame; the camera dives round it as the lock splits open and five pins light up.
+- Picture: a brass keyhole in a blue front door, filling the frame, one pin stirring in the dark of it; the door parts, the
+  camera dives round the ring as the lock splits open and five pins light up.
   Line: "Right now, five tiny pins are keeping your front door locked." Chosen: the picture moves in frame one, the
   "you" is in the first two seconds, and the lock opening up is the promise of the video in one move.
 - A hand trying a key that will not turn. A familiar feeling, but it opens no question.
@@ -49,25 +50,29 @@ One world: a door lock floating in the dark, lit like a watch advert, built to t
 cylinder and path traced, so brass looks like brass. The heroes are the five pins: gold below the cut, steel above
 it, so "the cut" is a colour change a phone can show. The line they must clear is a real thin line of light: red when
 blocked, green when free. "Four sheets of paper" is four real sheets slid beside the pin that misses. The one real document
-is Yale's 1861 patent. No people, no door frames, no padlock icons, nothing about picking.
+is Yale's 1861 patent. The front door is there for the first second and the last. No people, no padlock icons, nothing about picking.
 
 ## Shot plan
 
-- hook: path traced. Frame one is the keyhole, close enough to fill the width. The camera swings from the front to the
+- hook: path traced. Frame one is the keyhole in its door, close enough to fill the width, the hole the darkest thing in it. The camera swings from the front to the
   side as the near half of the lock slides away; the pins light one after another on "five tiny pins". Then a push in to
   the cuts on "cut in two": the steel and gold pieces part by a hair, and in the held second each cut is marked at its own height.
 - cuts: path traced, close on the springs. They draw the steel pieces back, drive them down on "down", and a red line
   draws the edge they now cross on "the part that turns". The cylinder tries to turn and knocks.
-- wrong: path traced. The key slides in and the pins ride its teeth (the real motion, computed from the profile). The line flashes on
-  "land on one line". Push in to the pin that is too high, then the one too low. Four sheets of paper slide in beside the gap.
-- right: path traced. The right key, slower, closer, the camera travelling with its tip. One to five: each pin lights as
-  it is counted. On "one straight line" the red line turns green from left to right. Held.
+- wrong: path traced. The key from behind its handle (DO NOT DUPLICATE), as the hand sees it; it slides in and the pins ride its teeth (the real motion, computed from the profile). The line flashes on
+  "land on one line". Push in to the pin that is too high, then the one too low. Four sheets of paper slide in beside the
+  gap, seen level and from far off, so that the two sizes can be compared.
+- right: path traced. The right key, slower, closer, the camera travelling with its tip. The key says HOME. One to five: tight on
+  the first pin, a step back with every number, until all five stand in the frame. On "one straight line" the camera is exactly level with it and
+  the red line turns green from left to right. Held.
 - turn: path traced, from the front three-quarter: the cylinder and key turn, gold pieces going with it, steel pieces
   staying behind. Held: the most satisfying move in the video is not talked over.
 - yale: path traced, the real document: US patent 31,278 (public domain, from the patent office) as a sheet of paper under the same
-  lamp. Its drawing of the pins and springs on "the same trick", then the date, circled on "1861".
-- twist: path traced. The key fades out of the cylinder; the pins stay lined up on nothing; the cylinder turns by itself.
-- loop: path traced. The cylinder turns back, the pins drop, the lock closes round them, and the camera returns to the keyhole: the
+  lamp. Its Fig. 8, springs on top like ours: his pins take our two metals and the line lights green on "the same trick";
+  then the date, circled on "1861".
+- twist: path traced. The key burns away from its handle to its tip and leaves only its outline, which is all the pins ever felt;
+  the outline goes too, and the cylinder turns by itself, its keyhole lit and empty.
+- loop: path traced. The cylinder turns back, the pins drop, the lock and then the door close round them, and the camera returns to the keyhole: the
   last frame is the first.
 
 ## Pacing

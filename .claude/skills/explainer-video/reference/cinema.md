@@ -133,6 +133,14 @@ These are what separates a render from a photograph, in the order they usually g
     show the whole thing before going close. A crop of the blade is a grey plate.
 18. **The payoff needs a frame nobody has seen yet.** If the answer is framed like the question, it does
     not feel like an answer. Keep one angle back for it.
+19. **To show that things are level, be level.** Put the camera at the line's own height (`eye` z = the
+    line's z): every point on it then falls on one straight line on the screen, from any side.
+20. **Compare two sizes at one distance.** A stack held in front of a gap looks bigger than the gap.
+    Same depth, a long lens from far off (130 mm, twice as far), the camera level with the two.
+21. **A hole must be dark to read as a hole.** Light in a keyhole looked clever and lost the blind
+    comparison: strangers saw a reflection. One glint on the part inside, the rest black.
+22. **Put the thing back where it lives, for a second.** A lock floating in the dark is a render; the same
+    lock in a painted door is *your* front door. One plain part, in the first and last shot, was enough.
 
 ## Working order
 
