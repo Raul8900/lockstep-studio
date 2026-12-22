@@ -7,6 +7,7 @@
   const shot = useCG('s7_twist'), go = c.lines - 0.05, done = c.opens + 0.5;
   sfx(c.but - 0.3, 'drop', 0.55, { dur: 1.5 });
   for (let i = 0; i < 5; i++) sfx(lerp(c.felt, c.pins + 0.15, i / 4), 'click', 0.6, { pitch: 0.8 * Math.pow(2, [0, 2, 4, 7, 9][i] / 12), x: 0.2 + 0.15 * i });
+  sfx(go - 0.5, 'air', 0.5, { dur: 0.5 }); sfx(go - 0.08, 'clack', 0.6, { of: 'brass', pitch: 0.8 });       // the cylinder closes
   sfx(go + 0.05, 'scrape', 0.7, { of: 'steel', dur: Math.max(0.4, done - go - 0.1), pitch: 0.6 });
   sfx(done - 0.03, 'clunk', 1.0); sfx(done, 'boom', 0.6, { dur: 2.0 });
   hush(c.but - 0.2, done, { out: 0.4, db: -26 });

@@ -40,7 +40,7 @@
   "music": {
     "palette": "dark",
     "bpm": "auto",
-    "rel_db": -8.0
+    "rel_db": -9.0
   },
   "mix": {
     "sfx_db": 1.5,

@@ -72,9 +72,9 @@ is Yale's 1861 patent. No people, no door frames, no padlock icons, nothing abou
 
 ## Pacing
 
-About 50 s. hook 7 s brisk; cuts 5 s; wrong 13 s; right 11 s slow; turn 4 s; yale 3 s brisk; twist 7 s slow; loop 4 s brisk.
-Held moments: the five marks (1.0 s), the jam (1.0 s), each key riding in (1.1 s), the line going green (1.3 s), the turn (1.5 s). The
-mechanism has over 25 s and one step per sentence. The setup is two sentences; nothing explains what a lock is.
+59 s. hook 8 s brisk; cuts 6 s; wrong 14 s; right 12 s slow; turn 4 s; yale 3 s brisk; twist 8 s slow; loop 4 s brisk.
+Held moments: the five marks (1.0 s), the jam (1.1 s), each key riding in (1.1 s), the line going green (1.3 s), the turn (1.8 s).
+The mechanism has over 25 s and one step per sentence. The setup is two sentences; nothing explains what a lock is.
 
 ## Look
 

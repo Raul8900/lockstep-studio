@@ -63,9 +63,9 @@
   {
    "id": "right",
    "t0": 27.455,
-   "t1": 39.225,
+   "t1": 39.166,
    "mood": "build",
-   "bpm": 81.6,
+   "bpm": 82.0,
    "key": "C minor",
    "palette": "dark",
    "chords": [
@@ -77,8 +77,8 @@
   },
   {
    "id": "turn",
-   "t0": 39.225,
-   "t1": 43.587,
+   "t0": 39.166,
+   "t1": 43.528,
    "mood": "triumph",
    "bpm": 82.5,
    "key": "C minor",
@@ -90,8 +90,8 @@
   },
   {
    "id": "yale",
-   "t0": 43.587,
-   "t1": 46.788,
+   "t0": 43.528,
+   "t1": 46.729,
    "mood": "wonder",
    "bpm": 75.0,
    "key": "C minor",
@@ -102,10 +102,10 @@
   },
   {
    "id": "twist",
-   "t0": 46.788,
-   "t1": 55.186,
+   "t0": 46.729,
+   "t1": 55.139,
    "mood": "dark",
-   "bpm": 78.6,
+   "bpm": 78.5,
    "key": "C minor",
    "palette": "dark",
    "chords": [
@@ -116,15 +116,14 @@
   },
   {
    "id": "loop",
-   "t0": 55.186,
-   "t1": 59.481,
+   "t0": 55.139,
+   "t1": 59.091,
    "mood": "mystery",
-   "bpm": 83.8,
+   "bpm": 75.9,
    "key": "C minor",
    "palette": "dark",
    "chords": [
-    "i",
-    "bVI"
+    "i"
    ]
   }
  ]

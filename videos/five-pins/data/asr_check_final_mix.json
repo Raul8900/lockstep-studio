@@ -1,0 +1,10 @@
+{
+ "wer_percent": 0.0,
+ "ref_words": 141,
+ "errors": 0,
+ "spacing_variants": [],
+ "timing_matched_words": 132,
+ "timing_median_ms": -105.04377026557864,
+ "timing_mean_abs_ms": 84.16731557900249,
+ "timing_p95_abs_ms": 194.98122973442239
+}

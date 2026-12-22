@@ -111,7 +111,7 @@ def settings(S, tier, threads=0):
     r.use_persistent_data = True
     r.use_motion_blur, r.motion_blur_shutter = S.shutter > 0, S.shutter
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold = max(1, round(spp * S.samples_scale)), True, thr
-    c.use_animated_seed = True
+    c.use_animated_seed = False                    # a new seed each frame shimmers more after denoising (measured)
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
     c.denoising_input_passes, c.denoising_prefilter = "RGB_ALBEDO_NORMAL", "ACCURATE" if tier == "best" else "FAST"
     try:

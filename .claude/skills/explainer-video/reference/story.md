@@ -226,7 +226,7 @@ one line, `("Five cuts. One straight line.", 1.3, "almost a whisper")`.
 - The words do most of it: punctuation is breath, a comma is a beat, a short sentence lands harder than an
   adverb.
 - Each line is recorded several times (`TRIES`, 3), judged on whether every word is right, how much the
-  pitch moves, pace, gaps and noise, and the best is kept in `data/takes/` and committed, so a good
+  pitch moves, pace, gaps, noise and whether the opening "s" was swallowed, and the best is kept in `data/takes/` and committed, so a good
   performance is never lost to a re-record. Only a line whose words, direction or voice change is
   recorded again. About a minute a line on a CPU.
 - To try again on one line, change its direction. `lockstep voice` prints each line's score and pitch

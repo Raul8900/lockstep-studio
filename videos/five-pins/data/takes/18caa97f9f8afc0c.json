@@ -2,7 +2,7 @@
  "voice": "aiden",
  "text": "So lock up, walk away, and try not to think about it, because",
  "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Dry and teasing; the last word hangs, unfinished.",
- "rate": 1.023,
+ "rate": 0.9,
  "words": [
   "So",
   "lock",
@@ -20,59 +20,59 @@
  ],
  "times": [
   [
-   0.1,
-   0.205
+   0.12,
+   0.305
   ],
   [
-   0.29,
-   0.485
+   0.45,
+   0.655
   ],
   [
-   0.53,
-   0.79
+   0.715,
+   0.885
   ],
   [
-   0.965,
-   1.17
+   1.005,
+   1.215
   ],
   [
-   1.205,
-   1.67
+   1.265,
+   1.645
   ],
   [
-   1.72,
+   1.73,
    1.865
   ],
   [
    1.91,
-   2.115
+   2.105
   ],
   [
-   2.16,
-   2.285
+   2.14,
+   2.295
   ],
   [
-   2.33,
-   2.42
+   2.32,
+   2.435
   ],
   [
-   2.47,
-   2.655
+   2.46,
+   2.615
   ],
   [
-   2.7,
-   2.955
+   2.66,
+   2.885
   ],
   [
-   3.0,
-   3.07
+   2.92,
+   2.995
   ],
   [
    3.35,
-   4.14
+   3.8
   ]
  ],
- "chosen": 1624746,
+ "chosen": 1624747,
  "tries": [
   {
    "heard": "The foes divide a vocalling steed, meeler-brist, buttle-zid. Like Lo, walk away and try not to think about it because [static]",
@@ -83,7 +83,8 @@
    "floor": -64.565,
    "clip": 0.0,
    "conf": 0.192,
-   "score": -46.584,
+   "hiss": 0.0,
+   "score": -49.584,
    "seed": 1624745
   },
   {
@@ -95,7 +96,8 @@
    "floor": -38.816,
    "clip": 0.0,
    "conf": 0.199,
-   "score": 9.543,
+   "hiss": 0.0,
+   "score": 6.543,
    "seed": 1624746
   },
   {
@@ -107,6 +109,7 @@
    "floor": -59.745,
    "clip": 0.0,
    "conf": 0.459,
+   "hiss": 0.07,
    "score": 9.002,
    "seed": 1624747
   }

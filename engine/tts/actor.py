@@ -61,6 +61,25 @@ class Ear:
         return s.result.text
 
 
+def hiss(x, word):
+    """Seconds of hiss before the first vowel, for a line that opens on s, sh, z or ch (None for the rest): the model
+    sometimes starts a line too late and swallows it, and "So" is heard as "Oh"."""
+    if not re.match(r"[\"'“‘(]*(s(?!ch)|z|ch|c[eiy])", word.lower()):
+        return None
+    from scipy.signal import butter, sosfilt
+    hi, n = sosfilt(butter(4, 3000, "hp", fs=SR, output="sos"), x), int(0.01 * SR)
+    m = min(len(x), int(0.6 * SR)) // n
+    rms = lambda a: np.sqrt((a[: m * n].reshape(m, n) ** 2).mean(axis=1)) + 1e-9
+    full, high = rms(x), rms(hi)
+    on = np.where(full > np.abs(x).max() * 0.01)[0]
+    if not len(on):
+        return 0.0
+    k = on[0]
+    while k < m and high[k] > 0.35 * full[k]:
+        k += 1
+    return (k - on[0]) * 0.01
+
+
 def judge(x, words, wpm, ear):
     import librosa
     x16 = librosa.resample(x, orig_sr=SR, target_sr=16000)
@@ -89,6 +108,10 @@ def judge(x, words, wpm, ear):
     s -= 5 * abs(np.log(n["wpm"] / wpm))
     s -= 6 * max(0, n["hole"] - 0.45)
     s -= 0.08 * max(0, n["floor"] + 42) + (3 if n["clip"] > 1e-4 else 0)
+    h = hiss(x, words[0])
+    if h is not None:
+        n["hiss"] = h
+        s -= 60 * max(0, 0.05 - h)
     n["score"] = float(s)
     return n, times
 

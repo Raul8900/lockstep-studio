@@ -36,8 +36,8 @@ def build(S):
     S.camera([
         (START,        dict(eye=fig + Vector((38, 6, 76)), to=fig + Vector((1, 6, 0)), lens=46, blur=.004)),
         (trick + .3,   dict(eye=fig + Vector((40, -4, 82)), to=fig + Vector((0, 2, 0)), lens=46)),
-        (year,         dict(eye=top + Vector((10, -76, 160)), to=top + Vector((13, -22, 0)), lens=40)),
-        (END + .1,     dict(eye=top + Vector((11, -70, 148)), to=top + Vector((14, -19, 0)), lens=40)),
+        (year,         dict(eye=top + Vector((2, -84, 182)), to=top + Vector((5, -25, 0)), lens=40)),
+        (END + .1,     dict(eye=top + Vector((8, -72, 160)), to=top + Vector((11, -20, 0)), lens=40)),
     ], hand=.15)
     return None
 

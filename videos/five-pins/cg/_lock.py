@@ -9,6 +9,7 @@ from stage import *
 STEP, PITCH, FIRST, R = 0.381, 3.967, 5.87, 6.35
 XS = [FIRST + PITCH * i for i in range(5)]
 MINE, WRONG, NEARLY = [3, 7, 2, 8, 4], [6, 3, 5, 2, 7], [3, 7, 2, 7, 4]
+TIP = 26.9                                           # the end of a key's blade
 LINE = R                                             # the height every cut has to reach
 CAP = 19.4                                           # where the springs push against
 REST = -1.9                                          # a pin's tip with no key in
@@ -19,7 +20,7 @@ root = lambda d: 8.509 - STEP * d
 
 def profile(cuts, x):
     """Height of the key's edge above its back, x mm from the shoulder."""
-    h = min(8.7, (26.2 - x) * 1.15 + 0.9)            # the blank, and the slope at its tip
+    h = min(8.7, (TIP - x) * 1.45 + 0.9)             # the blank, and the slope at its tip
     for i, d in enumerate(cuts):
         h = min(h, root(d) + max(0.0, abs(x - XS[i]) - 0.55) * 0.84)
     return h
@@ -31,9 +32,17 @@ def tip(cuts, i, back):
     for k in range(-7, 8):
         u = k / 7 * PR
         x = XS[i] + back + u
-        if x < 26.2:
+        if x < TIP:
             best = max(best, -R + profile(cuts, x) - max(0.0, abs(u) - 0.45) * 0.95)
     return best
+
+
+# what the video says has to be true of the model: the right key puts all five cuts on the line, the near miss exactly
+# one of them (a single depth step off), the wrong key none
+_off = lambda cuts: [round(tip(cuts, i, 0) + LEN[i] - LINE, 3) for i in range(5)]
+assert all(abs(d) < 0.005 for d in _off(MINE)), f"the right key leaves cuts off the line: {_off(MINE)}"
+assert [abs(d) > 0.005 for d in _off(NEARLY)] == [False, False, False, True, False], f"the near miss: {_off(NEARLY)}"
+assert all(abs(d) > 0.3 for d in _off(WRONG)), f"the wrong key: {_off(WRONG)}"
 
 
 class Lock:
@@ -91,9 +100,9 @@ class Lock:
     def key(S_, cuts, kind, color, name):
         """A key: blade cut to `cuts`, milled groove, round bow with a hole."""
         S, m = S_.S, S_.S.mat(kind, color, 0.25, wear=0.15)
-        xs = [-3.0 + 29.2 * k / 292 for k in range(293)]
+        xs = [-3.0 + (TIP + 3.0) * k / 299 for k in range(300)]
         top = [(x, -R + profile(cuts, x)) if x > 1.0 else (x, -R + 8.7) for x in xs]
-        blade = S.prism([(-3.0, -R), (25.6, -R), (26.1, -R + 0.6)] + top[::-1], 1.95, axis="y", mat=m, name=name + "_blade", smooth=25)
+        blade = S.prism([(-3.0, -R), (TIP - 0.6, -R), (TIP - 0.1, -R + 0.6)] + top[::-1], 1.95, axis="y", mat=m, name=name + "_blade", smooth=25)
         S.cut(blade, S.box((40, 1.0, 0.85), at=(8.0, -1.2, -3.15)), S.box((40, 1.0, 0.7), at=(8.0, 1.2, -4.6)))
         S.finish(blade, 0.09, 25, 3)
         ring = lambda rx, rz, cx, cz, n, sg=1: [(cx + rx * math.cos(sg * TAU * i / n), cz + rz * math.sin(sg * TAU * i / n)) for i in range(n)]
@@ -111,7 +120,8 @@ class Lock:
     def set(S_, key=None, back=0.0, turn=0.0, lift=None, part=0.0, drop=1.0, open_=1.0, cylinder=False):
         """key: which key and how far (mm) it is still drawn out; turn: the cylinder's angle in degrees; lift: extra
         height per pin; part: a gap opened between the halves; drop 0..1: springs held off (0) or pressing (1);
-        open_: how far the near half has moved away (0 closed, 1 gone); cylinder: but keep the cylinder whole."""
+        open_: how far the near half has moved away (0 closed, 1 gone); cylinder: but keep the cylinder whole (True, or
+        0..1 as its near half rises into place)."""
         for k, g in S_.keys.items():
             g.location.x = -back if k == key else -400
         cuts = {"mine": MINE, "wrong": WRONG, "nearly": NEARLY}.get(key)
@@ -132,8 +142,10 @@ class Lock:
         S_.front.location = off
         for o in (S_.shell_front, S_.rose):
             o.hide_render = open_ > 0.99
-        S_.plug_front.location = (13.3, 0, 0) if cylinder else Vector((13.3, 0, 0)) + off
-        S_.plug_front.hide_render = open_ > 0.99 and not cylinder
+        k = float(cylinder)
+        # it waits below the frame while hidden: a jump in a frame that shows would smear across it as motion blur
+        S_.plug_front.location = Vector((13.3, 0, 0)) + (off if k == 0 and open_ < 0.9999 else Vector((0, -3 * (1 - k), -34 * (1 - k))))
+        S_.plug_front.hide_render = open_ > 0.99 and k == 0
 
     def light(S_, name, k, a=-0.6, b=27.4):
         """The line of light at the height the cuts must reach: k its strength, from x = a to x = b."""

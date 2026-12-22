@@ -5,9 +5,11 @@
   const w = (x, n, e) => at('right', x, n, e);
   const c = { now: w('now'), each: w('each'), n: [w('one', 2), w('two'), w('three'), w('four'), w('five')], end: w('five', 1, 't1'), one: w('one', 3), line: w('line') };
   const shot = useCG('s5_right');
-  const home = c.each - 0.1, t0 = c.now + 0.05;
-  sfx(t0 + 0.2, 'scrape', 0.8, { of: 'brass', dur: home - t0 - 0.15 });
-  for (let i = 0; i < 10; i++) sfx(lerp(t0 + 0.7, home - 0.15, i / 9), 'click', 0.26, { pitch: 1.05 + 0.08 * ((i * 3) % 5), x: 0.25 + 0.05 * i });
+  const home = c.each - 0.1, t0 = c.now - 0.1;                       // the key's travel in cg/s5_right.py: 42 mm, sine in and out
+  const backAt = (mm) => t0 + (home - t0) * Math.acos(1 - 2 * (1 - mm / 42)) / Math.PI;
+  sfx(c.now - 0.1, 'air', 0.6, { dur: 1.0 }); sfx(c.now + 0.2, 'ting', 0.35, { of: 'brass', pitch: 1.5 });   // the light runs over it
+  sfx(backAt(26), 'scrape', 0.85, { of: 'brass', dur: home - backAt(26) });
+  [20.2, 15.87, 11.9, 7.93, 3.97].forEach((mm, k) => { for (let i = 0; i <= Math.min(k, 3); i++) sfx(backAt(mm) + i * 0.012, 'click', 0.5 - 0.08 * i, { pitch: 1.1 + 0.08 * ((k * 3 + i) % 5), x: 0.3 + 0.1 * i }); });
   sfx(home, 'clack', 0.6);
   c.n.forEach((tt, i) => { sfx(tt, 'click', 1.0, { pitch: 0.8 * Math.pow(2, [0, 2, 4, 7, 9][i] / 12), x: 0.2 + 0.15 * i }); });
   sfx(c.line - 0.5, 'suck', 0.8, { dur: 0.7 });

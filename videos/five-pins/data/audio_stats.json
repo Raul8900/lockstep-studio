@@ -1,11 +1,11 @@
 {
- "duration_s": 59.481,
- "voice_rms_while_speaking_db": -14.3,
- "music_rms_while_speaking_db": -29.8,
- "sfx_rms_while_speaking_db": -32.3,
- "bed_rms_while_speaking_db": -27.9,
- "music_rms_in_pauses_db": -24.8,
+ "duration_s": 59.091,
+ "voice_rms_while_speaking_db": -14.2,
+ "music_rms_while_speaking_db": -31.8,
+ "sfx_rms_while_speaking_db": -32.1,
+ "bed_rms_while_speaking_db": -29.0,
+ "music_rms_in_pauses_db": -26.8,
  "premaster_peak_db": -1.5,
- "sfx_cues": 100,
- "speech_to_bed_ratio_db": 13.6
+ "sfx_cues": 115,
+ "speech_to_bed_ratio_db": 14.8
 }

@@ -3,8 +3,8 @@
   "voice": "aiden",
   "speed": 1.12,
   "sample_rate": 24000,
-  "duration": 59.481,
-  "speech_end": 59.3264,
+  "duration": 59.091,
+  "speech_end": 58.919,
   "word_count": 136
  },
  "beats": [
@@ -33,35 +33,35 @@
    "id": "right",
    "title": "The right key",
    "t0": 27.5748,
-   "t1": 38.1205,
+   "t1": 38.0587,
    "speed": 1.0
   },
   {
    "id": "turn",
    "title": "Nothing in the way",
-   "t0": 39.5254,
-   "t1": 42.1304,
+   "t0": 39.466,
+   "t1": 42.071,
    "speed": 1.05
   },
   {
    "id": "yale",
    "title": "1861",
-   "t0": 43.707,
-   "t1": 46.4879,
+   "t0": 43.6476,
+   "t1": 46.4285,
    "speed": 1.12
   },
   {
    "id": "twist",
    "title": "The lock never saw your key",
-   "t0": 47.0879,
-   "t1": 54.3345,
+   "t0": 47.0285,
+   "t1": 54.275,
    "speed": 1.05
   },
   {
    "id": "loop",
    "title": "Lock up",
-   "t0": 55.2865,
-   "t1": 59.3264,
+   "t0": 55.239,
+   "t1": 58.919,
    "speed": 1.12
   }
  ],
@@ -142,48 +142,48 @@
    "take": 9,
    "beat": "right",
    "text": "Five cuts. One straight line.",
-   "t0": 36.2905,
-   "t1": 38.1205,
+   "t0": 36.3037,
+   "t1": 38.0587,
    "pause_after": 1.3
   },
   {
    "take": 10,
    "beat": "turn",
    "text": "And suddenly, nothing is in the way.",
-   "t0": 39.5254,
-   "t1": 42.1304,
+   "t0": 39.466,
+   "t1": 42.071,
    "pause_after": 1.5
   },
   {
    "take": 11,
    "beat": "yale",
    "text": "It's the same trick Linus Yale drew in 1861.",
-   "t0": 43.707,
-   "t1": 46.4879,
+   "t0": 43.6476,
+   "t1": 46.4285,
    "pause_after": 0.55
   },
   {
    "take": 12,
    "beat": "twist",
    "text": "But the lock never saw your key. It only felt five pins line up.",
-   "t0": 47.0879,
-   "t1": 51.7329,
+   "t0": 47.0285,
+   "t1": 51.6735,
    "pause_after": 0.45
   },
   {
    "take": 13,
    "beat": "twist",
    "text": "Whatever lines them up opens it.",
-   "t0": 52.3145,
-   "t1": 54.3345,
+   "t0": 52.255,
+   "t1": 54.275,
    "pause_after": 0.85
   },
   {
    "take": 14,
    "beat": "loop",
    "text": "So lock up, walk away, and try not to think about it, because",
-   "t0": 55.2865,
-   "t1": 59.3264,
+   "t0": 55.239,
+   "t1": 58.919,
    "pause_after": 0.05
   }
  ]

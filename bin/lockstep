@@ -130,7 +130,7 @@ case "$cmd" in
     q="${1:?give a word, e.g.: lockstep icons heart}"
     n=$(grep -ci -- "$q" "$REPO/assets/icons/names.txt" || true)
     echo "$n icons match '$q':"
-    grep -i -- "$q" "$REPO/assets/icons/names.txt" | head -120 | paste -sd ' ' | fold -s -w 110 | sed 's/^/  /' ;;
+    grep -i -- "$q" "$REPO/assets/icons/names.txt" | sed -n 1,120p | paste -sd ' ' | fold -s -w 110 | sed 's/^/  /' ;;
   sources)      python3 "$E/media.py" sources ;;
   find)         V=$(resolve "${1:-}"); shift; python3 "$E/media.py" find "$V" "$@" ;;
   take)         V=$(resolve "${1:-}"); shift; python3 "$E/media.py" take "$V" "$@" ;;
@@ -208,7 +208,7 @@ case "$cmd" in
     echo "== audio";    python3 "$E/audio/make_audio.py" "$V" | tail -4
     echo "== render";   node "$E/render.js" "$V" video | tail -1
     echo "== assemble"; python3 "$E/assemble.py" "$V" "$@" 2>&1 | tr '\r' '\n' | grep -v '^frame=' | tail -2
-    echo "== srt";      python3 "$E/make_srt.py" "$V" | head -1
+    echo "== srt";      python3 "$E/make_srt.py" "$V" | sed -n 1p
     echo "== validate"; python3 "$E/validate.py" "$V" > "$V/out/validate.log" 2>&1 && echo "data/validation.json written" || { tail -5 "$V/out/validate.log"; exit 1; }
     echo "== docs";     python3 "$E/make_docs.py" "$V"
     echo "== credits";  python3 "$E/media.py" credits "$V"

@@ -1,0 +1,74 @@
+{
+ "voice": "aiden",
+ "text": "Five cuts. One straight line.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, and lean on the surprising words. Quiet and tense, building anticipation, slower. Start with a crisp, clear F.",
+ "rate": 0.972,
+ "words": [
+  "Five",
+  "cuts.",
+  "One",
+  "straight",
+  "line."
+ ],
+ "times": [
+  [
+   0.12,
+   0.325
+  ],
+  [
+   0.375,
+   0.74
+  ],
+  [
+   0.975,
+   1.145
+  ],
+  [
+   1.18,
+   1.445
+  ],
+  [
+   1.48,
+   1.86
+  ]
+ ],
+ "chosen": 10850640,
+ "tries": [
+  {
+   "heard": "5 cuts, 1 straight line",
+   "wrong": 0.0,
+   "range": 15.905,
+   "hole": 0.145,
+   "wpm": 120.724,
+   "floor": -59.808,
+   "clip": 0.0,
+   "conf": 0.183,
+   "score": 8.23,
+   "seed": 10850639
+  },
+  {
+   "heard": "5 cuts, 1 straight line",
+   "wrong": 0.0,
+   "range": 19.0,
+   "hole": 0.04,
+   "wpm": 176.991,
+   "floor": -57.156,
+   "clip": 0.0,
+   "conf": 0.312,
+   "score": 9.857,
+   "seed": 10850640
+  },
+  {
+   "heard": "Five cuts, one straight line.",
+   "wrong": 0.0,
+   "range": 4.29,
+   "hole": 0.225,
+   "wpm": 108.108,
+   "floor": -62.402,
+   "clip": 0.0,
+   "conf": 0.291,
+   "score": 4.98,
+   "seed": 10850641
+  }
+ ]
+}

@@ -108,10 +108,25 @@ These are what separates a render from a photograph, in the order they usually g
 8. **Mechanisms move because something pushed them.** Compute each part's position from the part
    that drives it (the pin from the key's profile under it), never from a separate animation curve.
 
+9. **Open on the subject, already moving.** The commonest weak shot is a tidy wide that waits a second for
+   the thing to arrive. Start close on the part that acts (the key's teeth, not the empty door) and travel
+   in with it.
+10. **Nothing stays the same size for two seconds.** Lay the shot's frames side by side: where three in a
+   row look alike, the shot is dead however good it looks. Go in for the detail, out for the result; a
+   mechanism's action (a jam, a turn) is seen from close and low, its result from further away.
+11. **Go macro for the number.** A size comparison works when the small thing fills the frame: the 0.38 mm
+   gap is a tenth of the picture's width, and the four sheets beside it can be counted.
+12. **Never teleport what shows.** Motion blur turns a one-frame jump into a smear across the picture. A
+   part that leaves goes out of frame; a part that waits hidden waits where it will come in from.
+13. **Assert what the narration says.** If the line is "five cuts, one straight line", the model file
+   checks it (`assert`), so a wrong length or angle stops the render instead of reaching the comments.
+
 ## Working order
 
 1. `--check`, then one draft still per shot at its key moment. Fix light and framing there.
-2. `--tier draft --every 6` of the whole video and watch the sheet: does each shot arrive on its word?
+2. `--every 12` of the whole video (the final tier: those frames are kept and used) and lay each shot's
+   frames in a row: does it arrive on its word, does it pass rules 9–12? Rework a shot's camera with four
+   draft stills at a time (`--tier draft --still 13.8s 14.2s …`).
 3. The overlays, pinned with `v.at()`. Few: a path-traced picture needs less help, and every label
    covers something real.
 4. One final-tier still per shot, opened at full size, through the reviewer (reference/qa.md).

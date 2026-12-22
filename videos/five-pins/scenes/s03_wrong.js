@@ -19,14 +19,14 @@
     { at: 0, draw: (ctx, t) => {
       const v = cg(ctx, key, t);
       const hi = v.at('cut3'), lo = v.at('cut4'), out1 = tw(t, c.low - 0.55, c.low - 0.25);
-      withAlpha(ctx, 1 - out1, () => { cutMark(ctx, hi[0], hi[1], prog(t, c.high - 0.12, c.high + 0.15), COL.alert, 130); verdict(ctx, 'TOO HIGH', clamp(hi[0], 260, 820), hi[1] - 90, prog(t, c.high - 0.08, c.high + 0.22), COL.alert, -1); });
-      cutMark(ctx, lo[0], lo[1], prog(t, c.low - 0.12, c.low + 0.15), COL.alert, 130); verdict(ctx, 'TOO LOW', clamp(lo[0], 260, 780), lo[1] + 150, prog(t, c.low - 0.08, c.low + 0.22), COL.alert, 1);
+      withAlpha(ctx, 1 - out1, () => { cutMark(ctx, hi[0], hi[1], prog(t, c.high - 0.12, c.high + 0.15), COL.alert, 130); verdict(ctx, 'TOO HIGH', hi[0], hi[1] - 150, prog(t, c.high - 0.08, c.high + 0.22), COL.alert, -1); });
+      cutMark(ctx, lo[0], lo[1], prog(t, c.low - 0.12, c.low + 0.15), COL.alert, 130); verdict(ctx, 'TOO LOW', lo[0], lo[1] + 150, prog(t, c.low - 0.08, c.low + 0.22), COL.alert, 1);
     } },
     { at: c.miss - 0.12, draw: (ctx, t) => {
       const v = cg(ctx, paper, t), [gx, gy] = v.at('gap');
       withAlpha(ctx, 1 - tw(t, c.gone - 0.1, c.gone + 0.2), () => {
         const k = prog(t, c.paper - 0.1, c.paper + 0.4);
-        if (k > 0) pointer(ctx, gx - 40, gy, clamp(gx - 190, 330, 520), gy - 330, '0.38 mm', { p: k, color: 'alert', size: 62, t });
+        if (k > 0) pointer(ctx, gx - 40, gy, clamp(gx - 130, 440, 620), gy - 330, '0.38 mm', { p: k, color: 'alert', size: 70, t });
       });
     } },
   ], { end: at('right', 'now') }), { at: c.slide - 0.1 });

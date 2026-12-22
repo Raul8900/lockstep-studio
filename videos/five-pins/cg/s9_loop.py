@@ -7,8 +7,8 @@ DONE = at('loop', 'because', 1, 't1') + 0.05 + 0.10               # the video's 
 def build(S):
     world(S); L = Lock(S, ()); inside = S.track(face(S).data, 'energy')
     S.camera([
-        (START,      dict(eye=(14, -62, 12), to=(12.5, 0, 3.4), lens=58, blur=.003, focus=(13, -1.4, 4))),
-        (walk,       dict(eye=(7, -68, 12), to=(11, 0, 3.2), lens=58)),
+        (START,      dict(eye=(17, -43, 9), to=(13.6, 0, 4.0), lens=58, blur=.003, focus=(13, -1.4, 5))),
+        (walk,       dict(eye=(10, -54, 11), to=(12.6, 0, 3.5), lens=58)),
         (think - .1, dict(eye=(-27, -50, 12), to=(7, 0, 2.6), lens=62, focus=(2, -4, 2))),
         (DONE - .45, HOLE_IN),
         (DONE,       HOLE),
@@ -18,7 +18,7 @@ def build(S):
     shut = lock + .12
     def pose(t):
         lift = [h * (1 - tw(t, shut + i * .05, shut + .12 + i * .05, E.in3)) for i, h in enumerate(held)]
-        L.set(None, turn=90 * (1 - tw(t, so - .05, lock + .08, E.io2)), lift=lift, cylinder=t < shut - .02,
+        L.set(None, turn=90 * (1 - tw(t, so - .05, lock + .08, E.io2)), lift=lift, cylinder=1 - tw(t, lock + .04, shut + .1, E.in2),
               open_=1 - tw(t, walk + .05, think + .25, E.ioSine))
         L.light("green", .55 * (1 - tw(t, lock, lock + .12)))
         L.light("red", .6 * tw(t, shut + .1, shut + .25) * (1 - tw(t, walk, walk + .3)))
