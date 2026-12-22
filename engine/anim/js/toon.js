@@ -104,6 +104,7 @@ const TOON_HAT = {
   bowler: { y: -0.24, crown: [[0, 1], [0.1, 1.0], [0.2, 0.94], [0.28, 0.8], [0.34, 0.56], [0.37, 0.25], [0.375, 0]], brim: 0.12, curl: 0.06, band: 0.06, color: '#26221f', bandColor: '#161311' },
   fedora: { y: -0.24, crown: [[0, 1], [0.16, 0.96], [0.27, 0.86], [0.31, 0.62], [0.29, 0]], dent: 0.08, brim: 0.2, curl: 0.0, droop: 0.05, band: 0.07, color: '#5a4a3c', bandColor: '#2a211b' },
   boater: { y: -0.24, crown: [[0, 1], [0.2, 1.0], [0.22, 1.0]], flat: true, brim: 0.24, curl: 0, band: 0.09, color: '#e2c98a', bandColor: '#2f3b5c' },
+  hard: { y: -0.23, crown: [[0, 1.06], [0.06, 1.05], [0.14, 0.98], [0.22, 0.84], [0.29, 0.62], [0.33, 0.34], [0.345, 0]], brim: 0.09, curl: 0.03, band: 0.03, color: '#7a5a36', bandColor: '#4e3920' },
   cap: { y: -0.22, crown: [[0, 1.04], [0.08, 1.07], [0.16, 0.98], [0.22, 0.74], [0.24, 0]], fwd: 0.06, peak: 0.2, brim: 0, band: 0, color: '#6c6458' },
 };
 
@@ -330,7 +331,8 @@ class ToonFigure {
     /* the mouth */
     {
       const mw = F.mouthW * (0.45 + 0.55 * Math.abs(c)), mc = P(this._surf(0, F.mouthY, 0.005));
-      const mm = _mouthAt(this.track, t);
+      /* pose.face.open (0..1): a held open mouth (a grin, a shout, a laugh) when no line is being spoken */
+      const mm = (fx.open > 0.08 && !(_mouthAt(this.track, t) || {}).open) ? { open: fx.open, wide: 1, round: 0, teeth: 1 } : _mouthAt(this.track, t);
       const lipC = mixToHex(sp.lips || '#c46a62', '#3a1a1c', 0.35);
       if (!mm || mm.open < 0.08) {
         const sm = smile * 0.035;

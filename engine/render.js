@@ -308,6 +308,35 @@ async function still(args) {
   });
 }
 
+/* lockstep motion: draw frames A..B with the motion probe on and write every drawn person's joints per frame to
+   data/motion.json, then report (engine/motion.py) feet that slide while planted, hands short of their reach
+   targets and joints that jump between frames */
+async function motion(args) {
+  const specs = args.filter((a) => !a.startsWith('--'));
+  const step = +(args.find((a) => a.startsWith('--step=')) || '--step=1').split('=')[1];
+  fs.mkdirSync(DATA, { recursive: true });
+  const out = [];
+  await withPage(false, async (page) => {
+    if (!args.includes('--draw')) await page.evaluate(() => { window.MOTION_FAST = true; });   // --draw: draw each frame too (slow)
+    const t0 = Date.now();
+    for (const spec of specs) {
+      const [a, b] = spec.split(':').map(parseFrame);
+      for (let i = a; i <= b; i += step) {
+        const rec = await page.evaluate(async (f) => {
+          if (!window._probeWrapped && window.MOTION_FAST) { const R = T3.WebGLRenderer.prototype; R.render = function () {}; R.clear = function () {}; R.readRenderTargetPixels = function () {}; }   // joints only: nothing drawn
+          if (!window._probeWrapped) { const rf = window.renderFrame; window.renderFrame = function (k) { window.MOTION_PROBE = []; return rf.apply(this, arguments); }; window._probeWrapped = true; }   // a redraw keeps only its own people
+          window.MOTION_PROBE = []; await renderFrameReady(f); const r = window.MOTION_PROBE; window.MOTION_PROBE = null; return r; }, i);
+        out.push({ f: i, t: +(i / FPS).toFixed(3), people: rec });
+      }
+    }
+    console.log(`probed ${out.length} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  });
+  const o = args.find((a) => a.startsWith('--out='));
+  const file = o ? path.resolve(o.slice(6)) : path.join(DATA, 'motion.json');
+  fs.writeFileSync(file, JSON.stringify(out));
+  console.log('-> ' + file);
+}
+
 async function meta() {
   fs.mkdirSync(DATA, { recursive: true });
   await withPage(false, async (page) => {
@@ -542,18 +571,24 @@ async function video(args) {
     const first = opts.from != null ? Math.floor(opts.from * FPS / CHUNK) : 0;
     const last = opts.to != null ? Math.min(nChunks, Math.ceil(opts.to * FPS / CHUNK)) : nChunks;
     const queue = [];
-    for (let c = first; c < last; c++) queue.push(c);
+    for (let c = first; c < last; c++) queue.push([c * CHUNK, Math.min(total, (c + 1) * CHUNK)]);
+    /* LOCKSTEP_RESUME=<file>: skip frames written after that file, so a render cut short (a restart) picks up where it stopped */
+    if (process.env.LOCKSTEP_RESUME) {
+      const since = fs.statSync(process.env.LOCKSTEP_RESUME).mtimeMs, fresh = (i) => { try { return fs.statSync(path.join(FRAMES, `f${String(i).padStart(5, '0')}.jpg`)).mtimeMs > since; } catch (e) { return false; } };
+      const runs = [];
+      for (const [a, b] of queue) { let s = -1; for (let i = a; i <= b; i++) { const need = i < b && !fresh(i); if (need && s < 0) s = i; if (!need && s >= 0) { runs.push([s, i]); s = -1; } } }
+      queue.length = 0; queue.push(...runs);
+    }
     if (opts.from == null && opts.to == null) {       // full render: drop frames left over from a longer earlier cut
       for (const f of fs.readdirSync(FRAMES)) { const m = /^f(\d+)\.jpg$/.exec(f); if (m && parseInt(m[1], 10) >= total) fs.unlinkSync(path.join(FRAMES, f)); }
     }
     console.log(`rendering chunks ${first}..${last - 1} of ${nChunks} (${total} frames total) with ${opts.workers} workers`);
     const t0 = Date.now(); let doneFrames = 0;
-    const todo = queue.reduce((s, c) => s + Math.min(CHUNK, total - c * CHUNK), 0);
+    const todo = queue.reduce((s, [a, b]) => s + b - a, 0);
     async function worker() {
       const page = await openPage(browser, port, false);
       while (queue.length) {
-        const c = queue.shift();
-        const a = c * CHUNK, b = Math.min(total, a + CHUNK);
+        const [a, b] = queue.shift();
         await page.evaluate(([x, y]) => renderRange(x, y), [a, b]);
         doneFrames += b - a;
         const el = (Date.now() - t0) / 1000;
@@ -569,6 +604,7 @@ async function video(args) {
 (async () => {
   if (mode === 'still') await still(rest);
   else if (mode === 'meta') await meta();
+  else if (mode === 'motion') await motion(rest);
   else if (mode === 'look') await look(rest);
   else if (mode === 'preview') await preview(rest);
   else if (mode === 'scan') await scan();

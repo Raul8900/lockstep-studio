@@ -319,6 +319,7 @@ function _rbArm(rb, k, ap, H) {
   _rbR(rb, Hd, 0, 0, 0);
   if (hand === 'point') { _rbCurl(rb, side, 75, 35, { Index: 4 }); _rbR(rb, Hd, 0, 0, s * 8 * _rbD); }
   else if (hand === 'open') _rbCurl(rb, side, 8, 12);
+  else if (hand === 'fist') _rbCurl(rb, side, 88, 45);
   else _rbCurl(rb, side, 24, 18);
 }
 
@@ -359,9 +360,228 @@ function _rbCup(rb, side, ap, H) {
   rb.cup.position.copy(c); rb.cup.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), ax); rb.cup.visible = true;
 }
 
-/* pose the body (cached: a still pose is solved once). Solved with the root at the origin, facing +Z */
-function _rbPose(fig, pose) {
-  const rb = fig.rb, key = JSON.stringify([pose.shift, pose.tilt, pose.arms, pose.legs]);
+/* ---------- motion: artist-animated clips (mocap-style keyframes) played on the body ----------
+   Why: a pose solved from a few numbers holds still like a statue, however good the pose, and a figure tweened
+   between two such poses moves like a puppet (every joint on the same curve, nothing leading or trailing). An
+   animator's clip has the weight shift, the breath, the overlap (the hips lead, the shoulders follow, the hands
+   settle last) that reads as a person. So people play clips from assets/anim/ (Quaternius's Universal Animation
+   Library, CC0: idles, talking, walking, reaching, kneeling to fix, pushing, picking up, sitting...), retargeted to
+   the VRM body's own skeleton, and the scene says which clip and when:
+     person.act = 'Idle_Loop'                         the clip from the start of the scene, looping
+     person.act = [{ clip: 'Idle_Loop', time, w }, { clip: 'Interact', time, w }]
+                                                      clips blended by weight w (a cross-fade is two entries whose
+                                                      weights swap over a few tenths of a second; rigActMix does it)
+   `time` is the clip's own seconds (a loop wraps it; a one-shot holds its last frame). The toon head turns, nods and
+   tilts with the clip's head, and still: false lets it blink. The pose's head turn and look still add on top.
+   Retargeting: the source rig's bind pose is a T-pose facing +Z, as a VRM's normalized rig is, so a bone's rotation
+   in the VRM's normalized space is (the source parent's rest world rotation) x (the animated local rotation) x (the
+   bone's rest world rotation)^-1 — the same mapping three-vrm uses for Mixamo clips. */
+const RIG_ANIM_FILE = 'assets/anim/ual/AnimationLibrary_Godot_Standard.gltf';
+const _RIG_MAP = {
+  'DEF-hips': 'hips', 'DEF-spine.001': 'spine', 'DEF-spine.002': 'chest', 'DEF-spine.003': 'upperChest', 'DEF-neck': 'neck', 'DEF-head': 'head',
+};
+for (const [S, s] of [['L', 'left'], ['R', 'right']]) {
+  Object.assign(_RIG_MAP, {
+    [`DEF-shoulder.${S}`]: `${s}Shoulder`, [`DEF-upper_arm.${S}`]: `${s}UpperArm`, [`DEF-forearm.${S}`]: `${s}LowerArm`, [`DEF-hand.${S}`]: `${s}Hand`,
+    [`DEF-thigh.${S}`]: `${s}UpperLeg`, [`DEF-shin.${S}`]: `${s}LowerLeg`, [`DEF-foot.${S}`]: `${s}Foot`, [`DEF-toe.${S}`]: `${s}Toes`,
+    [`DEF-thumb.01.${S}`]: `${s}ThumbMetacarpal`, [`DEF-thumb.02.${S}`]: `${s}ThumbProximal`, [`DEF-thumb.03.${S}`]: `${s}ThumbDistal`,
+  });
+  for (const [f, F] of [['index', 'Index'], ['middle', 'Middle'], ['ring', 'Ring'], ['pinky', 'Little']])
+    for (const [j, J] of [['01', 'Proximal'], ['02', 'Intermediate'], ['03', 'Distal']]) _RIG_MAP[`DEF-f_${f}.${j}.${S}`] = `${s}${F}${J}`;
+}
+const _RBA = { p: null, clips: null };
+const _rigSan = (n) => n.replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, '');
+
+/* load and retarget every clip once: { name: { dur, bones: { vrmBone: { t, q } }, hips: { t, p } } } (hips p: offset from
+   rest in source metres, per unit of the source's hip height) */
+function rigAnimLoad() {
+  if (_RBA.p) return _RBA.p;
+  _RBA.p = (async () => {
+    const T = T3, g = await new T.GLTFLoader().loadAsync(RIG_ANIM_FILE);
+    const sc = g.scene; sc.updateMatrixWorld(true);
+    const byName = {};
+    for (const [src, dst] of Object.entries(_RIG_MAP)) { const o = sc.getObjectByName(_rigSan(src)) || sc.getObjectByName(src); if (o) byName[o.name] = { o, dst }; }
+    const hipsO = Object.values(byName).find((x) => x.dst === 'hips').o;
+    const hipsW = hipsO.getWorldPosition(new T.Vector3()), hipH = hipsW.y;
+    const clips = {};
+    for (const a of g.animations) {
+      const c = { dur: a.duration, bones: {}, hips: null };
+      for (const tr of a.tracks) {
+        const dot = tr.name.lastIndexOf('.'), node = tr.name.slice(0, dot), prop = tr.name.slice(dot + 1), m = byName[node];
+        if (!m) continue;
+        if (prop === 'quaternion') {
+          const restInv = m.o.getWorldQuaternion(new T.Quaternion()).invert(), parW = m.o.parent.getWorldQuaternion(new T.Quaternion());
+          const q = new Float32Array(tr.values.length), x = new T.Quaternion();
+          for (let i = 0; i < tr.values.length; i += 4) { x.fromArray(tr.values, i); x.premultiply(parW).multiply(restInv); x.toArray(q, i); }
+          c.bones[m.dst] = { t: tr.times, q };
+        } else if (prop === 'position' && m.dst === 'hips') {
+          const pm = m.o.parent.matrixWorld, v = new T.Vector3(), p = new Float32Array(tr.values.length);
+          for (let i = 0; i < tr.values.length; i += 3) { v.fromArray(tr.values, i).applyMatrix4(pm).sub(hipsW).divideScalar(hipH); v.toArray(p, i); }
+          c.hips = { t: tr.times, p };
+        }
+      }
+      clips[a.name] = c;
+    }
+    /* more clips, from motion capture (assets/anim/clips.json: { name: file }), converted by scripts/bvh_to_clip.py */
+    const ix = await fetch('assets/anim/clips.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    await Promise.all(Object.entries(ix).filter(([k]) => !k.startsWith('_')).map(async ([name, file]) => {
+      const d = await fetch(`assets/anim/${file}`).then((r) => { if (!r.ok) throw new Error(`clip ${name}: assets/anim/${file} not found`); return r.json(); });
+      const n = Math.round(d.dur * d.fps) + 1, tt = new Float32Array(n);
+      for (let i = 0; i < n; i++) tt[i] = i / d.fps;
+      const c = { dur: d.dur, bones: {}, hips: { t: tt, p: new Float32Array(d.hips) }, mocap: true };
+      for (const [b, q] of Object.entries(d.bones)) c.bones[b] = { t: tt, q: new Float32Array(q) };
+      clips[name] = c;
+    }));
+    _RBA.clips = clips;
+    return clips;
+  })();
+  return _RBA.p;
+}
+/* the names of the clips (after rigAnimLoad) */
+function rigAnimClips() { return _RBA.clips ? Object.keys(_RBA.clips) : []; }
+
+function _rbKey(times, t) { let lo = 0, hi = times.length - 1; if (t <= times[0]) return [0, 0, 0]; if (t >= times[hi]) return [hi, hi, 0];
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (times[m] <= t) lo = m; else hi = m; } return [lo, hi, (t - times[lo]) / (times[hi] - times[lo])]; }
+function _rbClipTime(c, time, loop) {
+  const name = c.name || '';
+  const lp = loop != null ? loop : /_Loop$|^Idle|^Dance/.test(name);
+  if (lp) return ((time % c.dur) + c.dur) % c.dur;
+  return clamp(time, 0, c.dur);
+}
+/* a person's act as a list of { clip, time, w, loop } with weights summing to 1 */
+function _rbActList(act, t) {
+  const L = (typeof act === 'string' ? [{ clip: act }] : Array.isArray(act) ? act : [act]).map((a) => typeof a === 'string' ? { clip: a } : a);
+  const out = L.map((a) => ({ clip: a.clip, time: a.time != null ? a.time : (t || 0) * (a.speed || 1) + (a.offset || 0), w: a.w != null ? a.w : 1, loop: a.loop,
+    anchor: a.anchor, pin: a.pin, arms: a.arms }))
+    .filter((a) => a.w > 1e-4);
+  const sw = out.reduce((s, a) => s + a.w, 0) || 1; out.forEach((a) => { a.w /= sw; });
+  return out;
+}
+/* an arm keyed like an animator keys it: keys [[time, { a, e, f, hand }], ...] (times in seconds, a pose's arm values),
+   eased between with a soft in and out, so a move has its start, its overshoot and its settle where the keys put them.
+   For the arms of a person whose body plays a clip (act entry arms: 'pose'): the body breathes and shifts its weight
+   from capture, the arms hit the poses the story needs, legible at phone size (capture's arms often aren't). */
+function rigArmKeys(keys, t) {
+  if (t <= keys[0][0]) return Object.assign({}, keys[0][1]);
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) {
+    const [t0, A] = keys[i - 1], [t1, B] = keys[i], u = (t - t0) / (t1 - t0), e = u * u * (3 - 2 * u), o = Object.assign({}, u < 0.5 ? A : B);
+    for (const k of ['a', 'e', 'f']) if (A[k] != null || B[k] != null) o[k] = lerp(A[k] || 0, B[k] || 0, e);
+    return o;
+  }
+  return Object.assign({}, keys[keys.length - 1][1]);
+}
+/* a cross-fade from one act entry to the next: weights for clip a and clip b at time t, b taking over from t0 over d seconds */
+function rigActMix(a, b, t, t0, d = 0.35) {
+  const k = clamp((t - t0) / d, 0, 1), e = k * k * (3 - 2 * k);
+  return [Object.assign({}, a, { w: 1 - e }), Object.assign({}, b, { w: e })];
+}
+
+/* play the act on the body: every bone the clips move is set (blended by weight), the hips offset scaled to this body */
+function _rbAct(rb, list) {
+  const T = T3, clips = _RBA.clips;
+  if (!clips) throw new Error('person.act: the clips are not loaded (flatPerson loads them; call rigAnimLoad first)');
+  const qa = new T.Quaternion(), qb = new T.Quaternion(), acc = {}, hip = new T.Vector3(); let hipW = 0;
+  for (const a of list) {
+    const c = clips[a.clip];
+    if (!c) throw new Error(`person.act: no clip '${a.clip}'. The clips: ${Object.keys(clips).join(', ')}`);
+    c.name = c.name || a.clip;
+    const tt = _rbClipTime(c, a.time, a.loop);
+    /* a mocap clip wanders and turns as the actor did: anchored at a moment of it (act.anchor, the clip's own seconds;
+       its first by default; false to let it wander), the hips start where the person stands, facing their way */
+    const an = a.anchor === false ? null : (a.anchor != null ? a.anchor : (c.mocap ? 0 : null));
+    let yawQ = null, h0 = null;
+    if (an != null) {
+      const hb0 = c.bones.hips, [i0, j0, u0] = _rbKey(hb0.t, an);
+      qa.fromArray(hb0.q, i0 * 4); qb.fromArray(hb0.q, j0 * 4); qa.slerp(qb, u0);
+      const f = new T.Vector3(0, 0, 1).applyQuaternion(qa);
+      yawQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.atan2(f.x, f.z));
+      const [i1, j1, u1] = _rbKey(c.hips.t, an), p = c.hips.p;
+      h0 = new T.Vector3(lerp(p[i1 * 3], p[j1 * 3], u1), 0, lerp(p[i1 * 3 + 2], p[j1 * 3 + 2], u1));
+    }
+    for (const [bn, tr] of Object.entries(c.bones)) {
+      const [i, j, u] = _rbKey(tr.t, tt);
+      qa.fromArray(tr.q, i * 4); qb.fromArray(tr.q, j * 4); qa.slerp(qb, u);
+      if (bn === 'hips' && a.pin && c.mocap) {                     // pinned: the clip's turning taken out too, so the person keeps facing their way
+        const f = new T.Vector3(0, 0, 1).applyQuaternion(qa), k = a.pin === true ? 1 : clamp(a.pin);
+        qa.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.atan2(f.x, f.z) * k));
+      } else if (yawQ && bn === 'hips') qa.premultiply(yawQ);
+      if (!acc[bn]) acc[bn] = { q: qa.clone(), w: a.w };
+      else { const s = acc[bn]; s.w += a.w; s.q.slerp(qa, a.w / s.w); }
+    }
+    if (c.hips) {
+      const [i, j, u] = _rbKey(c.hips.t, tt), p = c.hips.p;
+      const v = new T.Vector3(lerp(p[i * 3], p[j * 3], u), lerp(p[i * 3 + 1], p[j * 3 + 1], u), lerp(p[i * 3 + 2], p[j * 3 + 2], u));
+      if (h0) { v.sub(h0).applyQuaternion(yawQ); }
+      if (a.pin) { const k = 1 - clamp(a.pin === true ? 1 : a.pin); v.x *= k; v.z *= k; }   // act.pin: the hips held over the spot (the feet may slide a little)
+      hip.addScaledVector(v, a.w); hipW += a.w;
+    }
+  }
+  for (const [bn, s] of Object.entries(acc)) {
+    let node = rb.hb(bn);
+    if (!node && bn === 'upperChest') continue;                  // (a body without an upper chest: its chest and neck carry the bend)
+    if (!node) continue;
+    const q = s.q;
+    if (rb.v0) node.quaternion.set(-q.x, q.y, -q.z, q.w); else node.quaternion.copy(q);
+  }
+  /* motion capture without finger data leaves the hands flat: give them a relaxed half-curl, as hands hang at rest */
+  for (const side of ['left', 'right']) if (!acc[side + 'IndexProximal']) _rbCurl(rb, side, 24, 14, { Index: 16, Middle: 24, Ring: 30, Little: 36 });
+  if (hipW > 0) {
+    const r0 = rb.rest.hips, k = r0.y;                           // the source's hip height maps to this body's
+    rb.hb('hips').position.set(r0.x + (rb.v0 ? -1 : 1) * hip.x * k, r0.y + hip.y * k, r0.z + (rb.v0 ? -1 : 1) * hip.z * k);
+  }
+  _rbGround(rb);
+}
+/* the feet on the floor: a clip's pelvis is the actor's, not this body's, so the body is lowered or raised until its
+   lowest contact point (a heel or a toe, each against where it rests in the standing pose) touches the floor. Without
+   it a person floats above their shadow or sinks into the deck. */
+const _RB_SOLE = ['leftFoot', 'rightFoot', 'leftToes', 'rightToes'];
+function _rbGround(rb) {
+  const hips = rb.hb('hips'); if (!hips) return;
+  if (!rb.soleRest) {                                              // the contact points' heights standing at rest, once
+    const keep = Object.keys(rb.vrm.humanoid.humanBones).map((n) => rb.hb(n)).filter(Boolean).map((x) => [x, x.quaternion.clone(), x.position.clone()]);
+    _rbReset(rb); _rbUpd(rb);
+    rb.soleRest = Object.fromEntries(_RB_SOLE.filter((n) => rb.hb(n)).map((n) => [n, _rbP(rb, n).y]));
+    keep.forEach(([x, q, p]) => { x.quaternion.copy(q); x.position.copy(p); });
+  }
+  _rbUpd(rb);
+  let d = Infinity;
+  for (const [n, y0] of Object.entries(rb.soleRest)) d = Math.min(d, _rbP(rb, n).y - y0);
+  if (Number.isFinite(d)) hips.position.y -= d;
+}
+/* the head's turn (degrees, + toward the figure's left), nod (pitch, + down) and tilt (roll), from its bone relative to the chest's facing */
+function _rbHeadAngles(rb) {
+  const T = T3; _rbUpd(rb);
+  const qh = _rbQ(rb, rb.hb('head')), zf = rb.v0 ? -1 : 1;          // (a VRM 0.x body's normalized bones face -Z, turned round by the loader)
+  const fwd = new T.Vector3(0, 0, zf).applyQuaternion(qh), up = new T.Vector3(0, 1, 0).applyQuaternion(qh);
+  return { turn: Math.atan2(fwd.x, fwd.z) / _rbD, pitch: -Math.asin(clamp(fwd.y, -1, 1)) / _rbD, roll: Math.atan2(up.x, up.y) / _rbD };
+}
+const _RB_ARMS = ['left', 'right'].flatMap((s) => ['Shoulder', 'UpperArm', 'LowerArm', 'Hand',
+  ...['Thumb', 'Index', 'Middle', 'Ring', 'Little'].flatMap((f) => (f === 'Thumb' ? ['Metacarpal', 'Proximal', 'Distal'] : ['Proximal', 'Intermediate', 'Distal']).map((j) => f + j))].map((b) => s + b));
+function _rbPose(fig, pose, act, t) {
+  const rb = fig.rb;
+  if (act) {                                                         // a clip: played, not solved (and not cached: it moves)
+    /* act entries with arms: 'pose' layer the two: the clip moves the body (weight, breath, legs, head) and the pose's
+       solved arms ride on it, for hands that must meet things in the scene (a held rope, a lever) */
+    const L0 = _rbActList(act, t), armW = L0.reduce((w, a) => w + (a.arms === 'pose' ? a.w : 0), 0);   // the pose's arms in by the weight of the entries that ask for them, so they fade in and out with the clip
+    const keep = pose && pose.arms && armW > 1e-4;
+    let armQ = null;
+    if (keep) {
+      _rbPose(fig, pose, null, t);
+      armQ = _RB_ARMS.map((n) => rb.hb(n)).map((x) => x && x.quaternion.clone());
+    }
+    const pos0 = rb.root.position.clone(), q0 = rb.root.quaternion.clone();
+    rb.root.position.set(0, 0, 0); rb.root.quaternion.identity();
+    _rbReset(rb); if (rb.cup) rb.cup.visible = false;
+    _rbAct(rb, L0);
+    if (pose && pose.plant) _rbPlant(fig, pose.plant);
+    if (armQ) _RB_ARMS.forEach((n, i) => { const x = rb.hb(n); if (x && armQ[i]) x.quaternion.slerp(armQ[i], Math.min(1, armW)); });
+    if (pose && pose.reach) _rbReach(fig, pose.reach);
+    rb.headAng = _rbHeadAngles(rb);
+    rb.root.position.copy(pos0); rb.root.quaternion.copy(q0);
+    return;
+  }
+  rb.headAng = null;
+  const key = JSON.stringify([pose.shift, pose.tilt, pose.arms, pose.legs]);
   const rot = rb.cache[key];
   const nodes = Object.keys(rb.vrm.humanoid.humanBones).map((n) => rb.hb(n)).filter(Boolean);
   if (rot) { nodes.forEach((x, i) => { x.quaternion.copy(rot.q[i]); x.position.copy(rot.p[i]); }); if (rb.cup) { rb.cup.visible = rot.cup.v; rb.cup.position.copy(rot.cup.p); rb.cup.quaternion.copy(rot.cup.q); } return; }
@@ -379,12 +599,106 @@ function _rbPose(fig, pose) {
   rb.root.position.copy(pos0); rb.root.quaternion.copy(q0);
 }
 
+/* pose.plant: the feet stay planted on the floor while a clip plays. A captured body sways, bounces and shifts its
+   weight over its feet; a clip pinned in place (act.pin), two clips cross-faded, or a person turned by p.face moves the
+   hips, and the feet go with them and skate on the floor, which reads at once as wrong. Planted, each foot on the floor
+   is held at a fixed spot (the stock idle's stance, the same every frame, so frames render apart and still agree) and
+   the leg bends to reach it, the knee kept where the clip had it; a foot the clip lifts is let go in proportion.
+     pose.plant = true                     both feet at the standing stance under the person, as they face
+     pose.plant = { stance: act }          the feet where the act (a clip entry or a list, as person.act) puts them, not the
+                                           idle's: a braced push or a wide stance, held while clips blend into and out of it
+     pose.plant = { face }                 the feet keep facing world angle `face` while the body turns by p.face:
+                                           a turn of the shoulders and hips over still feet (keep it within ±35°)
+     pose.plant = { left: { at, face, lift }, right: { … } }
+                                           each foot's own spot: that foot's stance placed at world [x, z] `at`, turned to
+                                           `face`, raised by `lift` (m). A step is the scene moving one foot's spot in an arc
+                                           (plantStep) while the person's p.at moves between the feet
+   For people who stand or step in place; a walk plays a walking clip instead. */
+function _rbStance(rb, act) {
+  const key = act ? JSON.stringify(act) : 'idle';
+  rb.stances = rb.stances || {};
+  if (rb.stances[key]) return rb.stances[key];
+  const T = T3, keep = Object.keys(rb.vrm.humanoid.humanBones).map((n) => rb.hb(n)).filter(Boolean).map((x) => [x, x.quaternion.clone(), x.position.clone()]);
+  _rbReset(rb);
+  if (act) _rbAct(rb, (Array.isArray(act) ? act : [act]).map((a) => Object.assign({ w: 1 }, a)));
+  else if (_RBA.clips && _RBA.clips.Idle_Loop) _rbAct(rb, [{ clip: 'Idle_Loop', time: 0, w: 1 }]);
+  _rbUpd(rb);
+  const st = rb.stances[key] = {};
+  for (const side of ['left', 'right']) st[side] = { p: _rbP(rb, side + 'Foot'), q: _rbQ(rb, rb.hb(side + 'Foot')) };
+  keep.forEach(([x, q, p]) => { x.quaternion.copy(q); x.position.copy(p); });
+  _rbUpd(rb);
+  return st;
+}
+function _rbPlant(fig, plant) {
+  const T = T3, rb = fig.rb, st = _rbStance(rb, plant && plant.stance), s = rb.scale || 1, P = fig._place || { at: [0, 0], face: 0 };
+  const liftGo = ((plant && plant.letGo) || 0.12) / s, Y = new T.Vector3(0, 1, 0);
+  _rbUpd(rb);
+  for (const side of ['left', 'right']) {
+    const F = rb.hb(side + 'Foot'); if (!F || !rb.hb(side + 'UpperLeg') || !rb.hb(side + 'LowerLeg')) continue;
+    const spec = (plant && plant[side]) || {}, face = spec.face != null ? spec.face : plant && plant.face != null ? plant.face : P.face || 0;
+    const at = spec.at || P.at, d = face - (P.face || 0);
+    /* the foot's spot in the body's model space: its stance turned by the difference of facings, moved by the spot's offset */
+    const off = new T.Vector3((at[0] - P.at[0]) / s, 0, (at[1] - P.at[1]) / s).applyAxisAngle(Y, -(P.face || 0));
+    const tgt = st[side].p.clone().applyAxisAngle(Y, d).add(off);
+    tgt.y += (spec.lift || 0) / s;
+    const f = _rbP(rb, side + 'Foot'), h = f.y - st[side].p.y;
+    /* a foot the clip lifts high is let go (a kick, a stamp); one a step lifts is taken there */
+    const w = spec.lift != null ? 1 : 1 - smooth(clamp((h - 0.02 / s) / liftGo));
+    if (w < 1e-3) continue;
+    const goal = f.clone().lerp(tgt, w);
+    if (spec.lift == null) goal.y = Math.max(f.y, tgt.y);
+    const hip = _rbP(rb, side + 'UpperLeg'), knee = _rbP(rb, side + 'LowerLeg');
+    const pole = knee.sub(hip).add(new T.Vector3(0, 0, 0.06 / s).applyAxisAngle(Y, d));
+    _rbIK(rb, side + 'UpperLeg', side + 'LowerLeg', side + 'Foot', goal, pole);
+    _rbUpd(rb);
+    const want = new T.Quaternion().setFromAxisAngle(Y, d).multiply(st[side].q);
+    const qF = _rbQ(rb, F).slerp(want, w);
+    F.quaternion.copy(_rbQ(rb, F.parent).invert().multiply(qF));
+  }
+  _rbUpd(rb);
+}
+/* a step for pose.plant: the foot's spot and lift at t, moving from `from` to `to` ([x, z]) between t0 and t0 + d,
+   heel first, the toe clearing the floor by `h` at mid-step */
+function plantStep(t, t0, d, from, to, o = {}) {
+  const k = clamp((t - t0) / d), e = k * k * (3 - 2 * k), h = o.h != null ? o.h : 0.07;
+  return { at: [lerp(from[0], to[0], e), lerp(from[1], to[1], e)], face: o.face != null ? (Array.isArray(o.face) ? lerp(o.face[0], o.face[1], e) : o.face) : undefined,
+    lift: h * Math.sin(Math.PI * k) };
+}
+
+/* pose.reach = { l: { to: [x, y, z], w }, r: … }: put that wrist at a WORLD point (a rope, a handle, a wheel's rim) by
+   two-bone IK, over whatever the clip and the pose's arms did, by weight w (0..1, default 1), the elbow out and down.
+   It needs where the person stands, which the stage's callers give as fig._place = { at, face, y } */
+function _rbReach(fig, reach) {
+  const rb = fig.rb, P = fig._place; if (!P) return;
+  const T = T3, s = rb.scale || 1, c = Math.cos(-(P.face || 0)), sn = Math.sin(-(P.face || 0));
+  for (const k of ['l', 'r']) {
+    const R = reach[k]; if (!R || !R.to) continue;
+    const w = R.w == null ? 1 : clamp(R.w, 0, 1); if (w < 1e-3) continue;
+    const side = _rbSide(k), sx = side === 'left' ? 1 : -1;
+    const dx = R.to[0] - P.at[0], dy = R.to[1] - (P.y || 0), dz = R.to[2] - P.at[1];
+    const tgt = new T.Vector3((dx * c + dz * sn) / s, dy / s, (-dx * sn + dz * c) / s);
+    _rbUpd(rb);
+    const cur = _rbP(rb, side + 'Hand');
+    _rbIK(rb, side + 'UpperArm', side + 'LowerArm', side + 'Hand', cur.lerp(tgt, w), new T.Vector3(sx * 0.8, -0.6, -0.35));
+  }
+}
+
 /* draw person p (flatStage's) with a rigged body into fc: the toon head's back, the body, the head's front */
 function rigBodyDraw(fc, view, p, a) {
   const T = T3, fig = p.fig, rb = fig.rb, r = _3.renderer, cam = view.camera;
-  _rbPose(fig, a.pose);
+  fig._place = { at: p.at, face: p.face || 0, y: p.y || 0 };
+  _rbPose(fig, a.pose, p.act, p.t);
   rb.root.position.set(p.at[0], 0, p.at[1]); rb.root.rotation.set(0, p.face || 0, 0); rb.root.visible = true;
   rb.vrm.update(0); rb.root.updateMatrixWorld(true);
+  /* lockstep motion: each drawn person's joints in the world, frame by frame, for the motion check (feet that slide
+     while planted, hands short of what they hold, joints that jump between frames) */
+  if (window.MOTION_PROBE) {
+    const g = (n) => { const x = rb.hb(n); if (!x) return null; const v = x.getWorldPosition(new T.Vector3()); return [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]; };
+    const rc = a.pose && a.pose.reach;
+    window.MOTION_PROBE.push({ who: fig.name || (fig.sp && fig.sp.name) || '?', at: p.at, y: p.y || 0, face: p.face || 0,
+      joints: Object.fromEntries(['hips', 'head', 'leftFoot', 'rightFoot', 'leftToes', 'rightToes', 'leftHand', 'rightHand', 'leftLowerArm', 'rightLowerArm', 'leftLowerLeg', 'rightLowerLeg'].map((n) => [n, g(n)])),
+      reach: rc ? Object.fromEntries(['l', 'r'].filter((k) => rc[k] && rc[k].to).map((k) => [_rbSide(k), { to: rc[k].to, w: rc[k].w == null ? 1 : rc[k].w }])) : null });
+  }
   /* the light from the upper left of the frame, as the toon figures are lit */
   const rt = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
   const back = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 2);
@@ -402,10 +716,20 @@ function rigBodyDraw(fc, view, p, a) {
   /* the head on the neck: the toon chin at the model's head joint, at the figure's true size for the camera */
   const h0 = view.project([hp.x, hp.y, hp.z]);
   const hs = (fig.sp.body3d.headScale || 1);
+  /* a clip's head turns, nods and tilts the toon head with it (on top of any turn the pose or a look gives) */
+  if (rb.headAng) {
+    const hp = Object.assign({}, (a.pose && a.pose.head) || {}), A = rb.headAng;
+    /* capped: the toon face is drawn, not modelled, and turned or tipped far it reads as a blank ball (a clip's actor
+       looks down at their feet, away over a shoulder); the body still carries the gesture */
+    const cap = (v, a, b) => clamp(v, a, b);
+    hp.turn = (hp.turn || 0) + cap(A.turn, -30, 30); hp.pitch = (hp.pitch || 0) + cap(A.pitch, -12, 18); hp.roll = (hp.roll || 0) + cap(A.roll, -12, 12);
+    a = Object.assign({}, a, { pose: Object.assign({}, a.pose, { head: hp }) });
+  }
   const at = [h0[0], h0[1] + a.s * (fig.sp.body3d.chinDrop != null ? fig.sp.body3d.chinDrop : 0.035)];
-  _rbHead(fc, fig, { at, s: a.s * hs, turn: a.turn, pose: a.pose, t: a.t, light: a.light }, 'back');
+  const ho = { at, s: a.s * hs, turn: a.turn, pose: a.pose, t: a.t, light: a.light, still: a.still };
+  _rbHead(fc, fig, ho, 'back');
   fc.drawImage(_3.canvas, 0, 0, W, H);
-  _rbHead(fc, fig, { at, s: a.s * hs, turn: a.turn, pose: a.pose, t: a.t, light: a.light }, 'front');
+  _rbHead(fc, fig, ho, 'front');
 }
 function _rbHead(ctx, fig, o, pass) {
   const pose = Object.assign({}, fig.sp.pose || {}, o.pose || {});
@@ -413,7 +737,7 @@ function _rbHead(ctx, fig, o, pass) {
   ctx.save();
   ctx.translate(o.at[0], o.at[1]); ctx.scale(o.s, o.s); ctx.translate(-rig.neck[0], -rig.neck[1]);
   fig._pts = fig._pts || {};
-  fig._head(ctx, { t: o.t || 0, pose, rig, L: (k) => [Ld[0] * k * Hh, Ld[1] * k * Hh], o, still: true }, pass);
+  fig._head(ctx, { t: o.t || 0, pose, rig, L: (k) => [Ld[0] * k * Hh, Ld[1] * k * Hh], o, still: o.still !== false }, pass);
   ctx.restore();
 }
 
@@ -421,7 +745,8 @@ function _rbHead(ctx, fig, o, pass) {
    holds one), 'head', 'chest'; for flatPoint */
 function rigBodyPoint(fig, p, name) {
   const T = T3, rb = fig.rb, pose = Object.assign({}, fig.sp.pose || {}, p.pose || {});
-  _rbPose(fig, pose);
+  fig._place = { at: p.at, face: p.face || 0, y: p.y || 0 };
+  _rbPose(fig, pose, p.act, p.t);
   rb.root.position.set(p.at[0], 0, p.at[1]); rb.root.rotation.set(0, p.face || 0, 0); rb.vrm.update(0); rb.root.updateMatrixWorld(true);
   const m = /^hand\.(l|r)$/.exec(name);
   let v;

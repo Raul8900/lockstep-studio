@@ -200,7 +200,7 @@ async function flatPerson(name) {
   if (!sp.body3d || typeof sp.body3d !== 'object') sp.body3d = { model: sp.build === 'f' ? 'pixiv-woman.vrm' : 'vroid-man-shirt.vrm' };
   if (typeof T3 === 'undefined' || !T3) throw new Error(`flat person '${name}': people stand on rigged 3D bodies, which need the 3D world (load the scene's 3D kit and draw with view3d/world3d)`);
   const fig = new ToonFigure(sp, name);
-  await rigBodyLoad(fig);
+  await Promise.all([rigBodyLoad(fig), rigAnimLoad()]);           // (the clips a person.act plays: rigbody.js)
   return fig;
 }
 
@@ -294,7 +294,7 @@ function flatStage(ctx, view, people, o = {}) {
     /* the turn: the angle between where they face and the way to the camera */
     const { turn, pose } = _flatPose(p, [cp.x, cp.y, cp.z]);
     fc.clearRect(0, 0, W, H);
-    rigBodyDraw(fc, view, p, { s, t: p.t, turn, pose, light: p.light || o.light });
+    rigBodyDraw(fc, view, p, { s, t: p.t, turn, pose, light: p.light || o.light, still: p.still });
     _flatLight(fc, view, p, s, o);
     ctx.save();
     if (o.filter) ctx.filter = o.filter;

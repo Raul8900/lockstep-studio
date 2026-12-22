@@ -83,6 +83,8 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
 
 ## Posing and acting
 
+- **Capture first.** A person who moves plays a motion-captured clip (`act`, next section); poses are
+  for exact holds and for the arms of a person working with something in the scene.
 - **Poses as data.** A pose is an object of angles (the hips' shift and tilt, each arm's `a`, `e`,
   `f`, hand and rest, each leg's foot place, the head's turn, roll and pitch, the face's smile and
   brow; details under "Toon people" below). Keep a neutral pose, build each action the story needs
@@ -113,6 +115,127 @@ moment it mattered, hands on the lever in the close-up). They never replace the 
   action, and hold the key pose long enough to read (at least 0.3 s).
 - **Hands and props.** A held prop moves with the hand (`flatPoint(fig, p, cam, 'hand.l')` gives the
   hand in the world). Hands meet what they touch and never pass through the body or the prop.
+
+## Motion from capture: `act` (the default for people who move)
+
+Dec 2026, Rahul on the Golden Gate crew in angle poses: "they look extremely bad, animation should
+be a bit natural, movements and all. See how other creators move their characters." Popular 3D
+explainer Shorts (Zack D. Films and the like) put a rigged character on screen playing motion
+capture or Mixamo-style clips, framed big, never a figure held in a pose. So a person who does
+anything on screen plays a captured clip; angle poses are for exact holds the clip cannot give.
+
+- **How:** give the person `act` (it replaces `pose` for the body): `act: 'Idle_Loop'`, or
+  `{ clip, time | speed, offset, w, loop, anchor, pin, arms }`, or a list of these blended by weight.
+  `rigActMix(a, b, t, t0, d = 0.35)` cross-fades from entry a to entry b at `t0` (smoothstep over d
+  seconds): chain them to act out a line (`chat → cheer on "last"`). Time each change to its word
+  with `at()`. The toon head turns, nods and tilts with the clip's head; add `still: false` so the
+  face blinks and breathes too. flatPerson loads the clips with the body.
+- **pin:** captured actors wander and turn. `pin: 1` holds the hips over the spot and keeps the
+  person facing their `face` (use it for any clip that is not meant to travel); `anchor` (the clip's
+  second) sets where an unpinned clip starts from, `anchor: false` lets it wander as recorded.
+- **arms: 'pose':** layers the two, the clip moving the body (weight, breath, legs, head) and the
+  pose's solved arms riding on it, for hands that must meet something in the scene (a held rope, a
+  lever, a loop of wire). Use it instead of a bare pose wherever a person works with their hands.
+- **The clips** (`assets/anim/`, CC0 and free CMU capture, credits in its README): the Quaternius
+  Universal Animation Library's 46 game clips (`Idle_Loop`, `Idle_Talking_Loop`, `Interact`,
+  `Fixing_Kneeling`, `PickUp_Table`, `Push_Loop`, `Walk_Loop`, `Walk_Formal_Loop`, `Sitting_*`,
+  `Crouch_*`, `Jog`, `Sprint`, `Jump_*`, `Hit_*`, `Dance_Loop` …) with fingers, and CMU motion
+  capture converted by `scripts/bvh_to_clip.py` and listed in `assets/anim/clips.json`
+  (`cmu_very_happy`, `cmu_happy`, `cmu_laughing`, `cmu_laughing2`, `cmu_talk_hands`,
+  `cmu_traffic_point`, `cmu_look_around`, `cmu_reach_forward`, `cmu_bend_lift`, `cmu_lift_up`,
+  `cmu_coil_rope`, `cmu_hammer`, `cmu_wait` …). CMU clips carry no finger data: the hands get a
+  relaxed half-curl. To add one, convert a BVH from the CMU set (`python3 scripts/bvh_to_clip.py
+  in.bvh assets/anim/cmu/<id>.json --from S --to T`), add it to clips.json, and bench it.
+- **Bench before use:** play the candidate clips side by side on two people in a plain medium shot
+  and tile draft stills every 0.8 s; pick by what reads at phone size. A clip whose actor walks off,
+  turns away or doubles over at the moment the line lands is the wrong clip, or the wrong offset.
+- **Framing for acting:** a person who acts gets a medium shot where they fill a third of the frame
+  or more, all faces readable, none hidden behind another (check the line from the camera to each
+  head), and the big number or label above the heads, not over them. Give each person of a group a
+  different clip or offset and a change on a different beat, so they never move as one.
+
+### Capture that holds up: what the Golden Gate review taught (Dec 2026)
+
+Rahul on the first mocap test: "Bro these are even worse, look at them and review them before showing
+me this bullshit." Every flaw below was in that clip. The fixes are in the engine; the checks are yours.
+
+- **Vet a clip before you pick it:** `python3 scripts/bvh_scan.py <file.bvh> 0.25` prints, every
+  quarter second, how high each hand is, the yaw, the hips' drift and how far the feet moved. A clip
+  for someone who stays put needs `footMove` near 0 over the stretch you play (pick the offset from
+  the scan): a clip that steps reads as walking even with `pin: 1`, and a pinned stepper slides.
+  Wave and laugh clips often step; `cmu_very_happy` (79_69) and `cmu_happy` (80_43, from 4.3 s) stand.
+- **Feet:** the engine drops the hips each frame until the lower foot sits on the floor (no float,
+  no sink). Still check the stills: a narrow 3/4 stance or crossed legs mean the wrong clip.
+- **Heads:** the toon head follows the clip's head, capped (turn ±30°, pitch -12°..18°, roll ±12°)
+  so a capture actor looking down at their shoes never tips the big head off the neck.
+- **Raised hands:** capture's raised hands stop at the toon head's ears and read as a hand on the
+  head. Cheers, waves and punches are keyed arms on top of the clip: `arms: 'pose'` on the act
+  entry and `rigArmKeys([[t, {a, e, f, hand}], …], t)` for each arm, with a wind-up, an overshoot
+  and a settle, each person on a different beat and a different gesture (a wave, a punch, a fist
+  pump), never three of the same. `a` is the angle from the body (180 straight up, but with the big
+  head 125-150 already reads as high), `e` the elbow bend, `f` the swing forward round the body's
+  vertical (small f keeps the hand at the side; f 30+ brings it across the chest). Hands: `open`,
+  `point`, `fist`. `cup` also brings out the cup prop: never use it for a grip.
+- **Faces:** `face: { smile, open }` gives a grin with the mouth open for a shout or a laugh.
+- **Hands that touch something use IK:** `pose.reach = { l: { to: [x, y, z], w }, r: … }` moves
+  each wrist to a world point (weight w fades it in) on top of the clip and the keyed arms. Aim at
+  the surface plus a palm's depth (about 7 cm), shoulder width apart, and keep the point within
+  arm's reach of the shoulder (log the hand and the target if it falls short: the arm goes straight
+  and the hand floats). A push puts the palms on the object's near upper side; a carry follows the
+  object; a hand-off lerps from one grip to the next.
+- **Stage handled things in front of or beside the person, never behind:** people are drawn over
+  the 3D world with no depth test, so anything behind them is covered by them, and a hand reaching
+  back toward the camera reads as reaching at the viewer. Turn the person three-quarter toward it.
+- **Heads clear of the machinery:** a wheel, beam or load passing above a group must not graze a
+  head on screen. Put the people on the camera's side of its path (the nearest one big in front
+  reads as depth); moving the camera up or down rarely helps when the thing and the heads are at
+  the same depth.
+- **Feet that stay planted: `pose.plant`.** A pinned clip, two clips cross-fading, or a person
+  turned by `face` moves the hips, and the feet skate with them (the opening crew's feet slid up to
+  36 cm through the cheer; the shoe worker's pivoted 15 cm as he turned). Give every standing person
+  `pose.plant: true` (both feet held at the idle stance under them; a foot the clip lifts is let go),
+  `{ stance: act }` to hold the feet where another clip puts them (a braced push, from the first
+  frame of the blend), or `{ left: { at, face, lift }, right: … }` to move each foot's spot: that is
+  a step. Twist the body over still feet by `face` up to about ±0.35 rad; past that, step.
+- **Within reach, or step:** a person reaching for two things far apart (a wheel overhead, then a
+  shoe at hip height a metre away) cannot do both from one spot: the arm goes straight and the hand
+  stops short. Stand them within about 0.4 m of each hand target, measured from the shoulder, and
+  sidestep between the two (lead foot on the side they move to, hips following between the steps),
+  turned side-on to the thing they work on so their body never hides it from the camera.
+- **A cut is a clean start:** a staged action's 'before' state must end before the shot's first
+  frame, not on it, or the first frame shows the end pose and the second jumps to the start.
+- **Measure the motion, don't eyeball it:** `node engine/render.js videos/<slug> motion A:B [C:D…]
+  --out=data/motion.json` records every drawn person's joints frame by frame (frames A to B), then
+  `python3 engine/motion.py videos/<slug>` lists planted feet that slide or creep, hands that miss
+  what they hold (`reach`), joints that pop between two frames and people whose spot jumps. Run it
+  over every stretch with people; it must say 0 issues before the stills review. It reads the
+  numbers stills cannot show (a foot creeping 5 cm over a second, a hand 11 cm off a cable).
+- **Machines follow their physics too:** a travelling wheel carrying a loop of wire is a pulley: the
+  loop wraps the half facing the way it travels and both legs leave the groove's top and bottom
+  back toward where it came from; the wheel rolls on the still leg, so it spins at speed / radius.
+  Work out what bears on what before drawing it.
+- **Big gestures clear of neighbours:** the person nearest the camera keeps their gesture low and
+  close (a fist pump) so it never covers the people behind; the ones behind raise their arm on the
+  open side, away from the next head. Check every person is wholly in frame through the gesture.
+- **Act like people, not performers:** every movement needs a reason a real person in that job would
+  have. Workers watching a machine stand easy and watch it; a moment of success is a look, a nod or a
+  small smile, not a cheer, a wave or a fist pump, unless the story is a celebration. No idle hand
+  fidgets, no shaking to show effort (a lean and a planted stance read as effort), no talking loops
+  nobody is listening to. When unsure, cut the movement: stillness with a purposeful look beats
+  motion for its own sake.
+- **Eyes on the work, never on the camera:** a head looks at what the person is doing or watching:
+  the thing in their hands, the machine coming in, where it goes next. Turn the body three-quarter
+  toward that thing too, so the head turn reads. A face that points at the lens reads as addressing
+  the viewer. Because the toon face cheats toward the camera, a head turned toward someone behind
+  also reads as looking at the lens; show a reaction to them with a lowered gaze and a nod instead.
+
+**The review gate (before anything goes to Rahul):** run the motion check (`motion` then
+`engine/motion.py`) until it reports 0 issues, then render stills every 0.25 s through every shot
+with people, look at each at full size, and list each flaw against this checklist: feet on the floor
+and not sliding; faces visible and clear of captions; no hand, arm, prop or machine through or
+grazing a body or head; hands on what they touch; the action legible at phone size; no two people
+moving as one; everyone in frame. Fix, re-render the frames that changed, and look again. Then
+render the shots as clips and watch them in motion (or as consecutive-frame strips) before sending.
 
 ### Supporting figures and crowds
 
@@ -434,7 +557,7 @@ their period on the one style: toon heads on rigged bodies. All are set in `peop
   The colour defaults to the hair's, a shade darker. One mass in the beard's colour, grown out from
   the skin below a cheek line that meets the hair as a sideburn; the length hangs under the chin.
 - **Hats** (`"hat": { "style", "color", "bandColor" }`, toon.js TOON_HAT): `top` (top hat),
-  `bowler`, `fedora`, `boater`, `cap` (a flat cap). The hat hides the hair and skull above its brim;
+  `bowler`, `fedora`, `boater`, `cap` (a flat cap), `hard` (a 1930s domed hard hat with a narrow brim, worn on building sites from 1933). The hat hides the hair and skull above its brim;
   `y`, `tilt`, `brim` and the crown table tune one.
 - **Period clothes** (`outfit.coat`, `outfit.vest`, `outfit.dress`, `outfit.neck`; garments.js):
   - `coat`: `{ "type": "frock" | "suit", "color", "lapel", "buttons", "length", "vest" }`. A frock

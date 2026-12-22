@@ -143,7 +143,17 @@ void main(){
 /* accumulation: add one sample, weighted */
 const _ACC_FRAG = /* glsl */`
 varying vec2 vUv; uniform sampler2D tIn; uniform float uW;
-void main(){ vec3 c = texture2D(tIn, vUv).rgb; c = min(c, vec3(4000.0)); gl_FragColor = vec4(c * uW, uW); }`;
+void main(){
+  vec3 c = texture2D(tIn, vUv).rgb;
+  /* fireflies: a sample whose pixel is NaN or infinite (a degenerate normal on a near, thin, shiny thing) is
+     blown by the bloom into a glowing bar for that one frame. Such a sample gets no weight, so the pixel is the
+     average of the other camera samples (the final pass divides by the weight). A finite spike is capped at 64,
+     keeping its hue: the sun's glow, emissive wire and metal highlights all sit well under that */
+  float m = max(c.r, max(c.g, c.b));
+  if (!(c.r == c.r && c.g == c.g && c.b == c.b) || m > 1.0e6) { gl_FragColor = vec4(0.0); return; }
+  if (m > 64.0) c *= 64.0 / m;
+  gl_FragColor = vec4(c * uW, uW);
+}`;
 
 /* bloom: 13-tap downsample (the first one keeps everything, softly thresholded) and a tent upsample */
 const _DOWN_FRAG = /* glsl */`
@@ -202,7 +212,9 @@ vec3 toSRGB(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.0
 void main(){
   vec2 d = vUv - 0.5;
   vec2 ab = d * uAberr * length(d) * 2.0;
-  vec3 c = vec3(texture2D(tAcc, vUv - ab).r, texture2D(tAcc, vUv).g, texture2D(tAcc, vUv + ab).b);
+  vec4 A0 = texture2D(tAcc, vUv - ab), A1 = texture2D(tAcc, vUv), A2 = texture2D(tAcc, vUv + ab);
+  /* divide by the weight the samples got: 1 everywhere but where a bad sample was dropped */
+  vec3 c = vec3(A0.r / max(A0.a, 1e-3), A1.g / max(A1.a, 1e-3), A2.b / max(A2.a, 1e-3));
   vec3 bl = texture2D(tBloom, vUv).rgb * uBloomNorm;        // the weighted sum of seven levels, normalised
   c += bl * uBloom;
   c += bl * vec3(1.0, 0.32, 0.12) * uHalation;
@@ -332,7 +344,10 @@ ${world.sky ? GLSL.noise + GLSL.sky : GLSL.noise}
 ${g.pars || ''}
 float _pRough; float _pMetal; float _pH; vec3 _pEmit; float _pWet;
 vec3 pPerturb(vec3 sp, vec3 sn, float h, float fd){ vec3 sx = dFdx(sp), sy = dFdy(sp); vec3 r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd;
-  vec2 dh = vec2(dFdx(h), dFdy(h)); vec3 grad = sign(det) * (dh.x * r1 + dh.y * r2); return normalize(abs(det) * sn - grad); }`)
+  vec2 dh = vec2(dFdx(h), dFdy(h)); vec3 grad = sign(det) * (dh.x * r1 + dh.y * r2); vec3 pn = abs(det) * sn - grad;
+  /* seen edge-on, or on a thin thing a pixel wide, the screen derivatives can be parallel: det is 0, pn is 0 and
+     normalize() gives NaN, which the bloom turns into a white bar for that frame. Keep the plain normal there */
+  return dot(pn, pn) > 1e-24 ? normalize(pn) : sn; }`)
           .replace('#include <map_fragment>', `#include <map_fragment>
 { vec3 P = vPW; vec3 L = vPL; vec2 UV = vPUv; vec3 N = normalize(vPN); vec3 base = diffuseColor.rgb; float rough = roughness; float metal = metalness; float h = 0.0; vec3 emit = vec3(0.0); float wet = 0.0;
 ${g.albedo || ''}
@@ -691,7 +706,13 @@ function _filmQuality(fo, o, k0) {
     samples = Math.max(samples, motion ? (tier[motion] || tier.slow) : 0);
     if (wantsDof) samples = Math.max(samples, tier.dofSamples);
   }
-  if (window.FILM_SAMPLES) samples = +window.FILM_SAMPLES;
+  if (window.FILM_SAMPLES) {
+    /* fewer samples than the shot wants: close the shutter to match, or a fast move shows as a few
+       separate copies of the frame instead of a blur */
+    const want = samples, n = +window.FILM_SAMPLES;
+    if (n < want) shutter *= n / want;
+    samples = n;
+  }
   samples = Math.max(1, Math.round(samples));
   if (samples === 1) { shutter = 0; dof = false; }
   return { samples, shutter, dof };
