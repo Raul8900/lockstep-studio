@@ -1,0 +1,122 @@
+{
+ "palette": "wonder",
+ "key": "A major",
+ "bpm": 86,
+ "motif": {
+  "steps": [
+   4,
+   5,
+   4,
+   2,
+   0
+  ],
+  "beats": [
+   0.0,
+   1.0,
+   1.5,
+   2.5,
+   3.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 3.532,
+   "mood": "wonder",
+   "bpm": 84.9,
+   "key": "A major",
+   "palette": "wonder",
+   "chords": [
+    "Imaj7"
+   ]
+  },
+  {
+   "id": "storms",
+   "t0": 3.532,
+   "t1": 7.315,
+   "mood": "wonder",
+   "bpm": 79.3,
+   "key": "A major",
+   "palette": "wonder",
+   "chords": [
+    "Imaj7"
+   ]
+  },
+  {
+   "id": "reveal",
+   "t0": 7.315,
+   "t1": 14.224,
+   "mood": "build",
+   "bpm": 86.8,
+   "key": "A major",
+   "palette": "wonder",
+   "chords": [
+    "IV",
+    "V",
+    "vi"
+   ]
+  },
+  {
+   "id": "real",
+   "t0": 14.224,
+   "t1": 28.242,
+   "mood": "build",
+   "bpm": 85.6,
+   "key": "A major",
+   "palette": "wonder",
+   "chords": [
+    "IV",
+    "V",
+    "vi",
+    "V",
+    "IV"
+   ]
+  },
+  {
+   "id": "colour",
+   "t0": 28.242,
+   "t1": 36.845,
+   "mood": "mystery",
+   "bpm": 83.7,
+   "key": "A major",
+   "palette": "wonder",
+   "chords": [
+    "vi",
+    "bVI",
+    "vi"
+   ]
+  },
+  {
+   "id": "drain",
+   "t0": 36.845,
+   "t1": 52.772,
+   "mood": "dark",
+   "bpm": 86.6,
+   "key": "A major",
+   "palette": "wonder",
+   "chords": [
+    "vi",
+    "vi",
+    "iii",
+    "iii",
+    "IV",
+    "IV"
+   ]
+  },
+  {
+   "id": "loop",
+   "t0": 52.772,
+   "t1": 59.471,
+   "mood": "wonder",
+   "bpm": 89.6,
+   "key": "A major",
+   "palette": "wonder",
+   "chords": [
+    "Imaj7",
+    "II",
+    "IV"
+   ]
+  }
+ ]
+}

@@ -554,7 +554,8 @@ class Fields:
         map gives way to a flat patch. gain: brighter than real life (a film returns at most 8 % of the light).
         Gives back the material and its dials, each a value to animate in pose(t) (d["drain"].default_value = ...):
         thin, thick; drain 0..1, how much thinner the top is than the bottom; black, how far down the black film
-        reaches (2 none, 1 the top, 0 half way, -1 all of it); hole, radians torn open round `pole`; gain."""
+        reaches (2 none, 1 the top, 0 half way, -1 all of it), ink, how far that edge runs out into lobes and
+        pools (0 a level line, .6 like ink in water; churn, set to a slow function of t, keeps them turning over) and band, how wide the silver under it is; hole, radians torn open round `pole`; gain."""
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sim"))
         import film as F
         from stage import _nodes
@@ -568,7 +569,7 @@ class Fields:
             self.on_frame(lambda t: put(get_(t)))
         lut, _ = self.picture(name + "-lut", F.colours(n=n))
         dial = {}
-        for k, v in (("thin", thin), ("thick", thick), ("drain", 0.0), ("black", 2.0), ("gain", gain), ("hole", 0.0)):
+        for k, v in (("thin", thin), ("thick", thick), ("drain", 0.0), ("black", 2.0), ("gain", gain), ("hole", 0.0), ("ink", 0.0), ("churn", 0.0), ("band", .22)):
             dial[k] = N.value(v)
             self.track(dial[k])
         p = N.vec("NORMALIZE", N.new("ShaderNodeTexCoord", out="Object"))
@@ -595,8 +596,9 @@ class Fields:
             nm = N.mul(nm, N.math("MULTIPLY_ADD", N.math("FRACT", N.mul(own, 13.7)), .7 * vary, 1 - .35 * vary))
         nm = N.mul(nm, N.sub(1.0, N.mul(N.add(dial["drain"], N.mul(N.math("FRACT", N.mul(own, 29.3)), .6)) if vary else dial["drain"], N.pow(N.math("MULTIPLY_ADD", xyz[2], .5, .5), 1.4))))
         # the black film: a cap a few molecules thick that spreads from the top, its edge sharp, and silver all along it
-        e = N.sub(N.add(xyz[2], N.mul(N.sub(h01, .5), .08)), dial["black"])
-        cap, by = N.step(e, 0.0, .015), N.step(e, -.24, -.02)
+        blot = N.new("ShaderNodeTexNoise", _in=(p, dial["churn"], 1.7, 1.5, .5, 2.0, 0.0, 1.1), noise_dimensions="4D")
+        e = N.sub(N.add(N.add(xyz[2], N.mul(N.sub(h01, .5), .08)), N.mul(N.sub(blot, .5), dial["ink"])), dial["black"])
+        cap, by = N.step(e, 0.0, .015), N.step(e, N.sub(-.02, dial["band"]), -.02)
         nm = N.add(N.mul(nm, N.sub(1.0, by)), N.mul(by, 104.0))
         nm = N.add(N.mul(nm, N.sub(1.0, cap)), N.mul(cap, 6.0))
         geo = N.new("ShaderNodeNewGeometry", out=None)

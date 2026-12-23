@@ -1,6 +1,6 @@
 """THE POP, slowed down: a hole opens in the black, its rim runs round the bubble throwing off drops, and the drops hang
-in the last light."""
-from _bubble import *
+as the evening comes back."""
+from _night import *
 
 START, END = at('drain', 'spreads', edge='t1') + 0.10, at('loop', 'every') + 0.55
 POLE = Vector((.28, -.45, .85)).normalized()
@@ -8,11 +8,12 @@ POLE = Vector((.28, -.45, .85)).normalized()
 
 def build(S):
     S.center, S.size, S.sharp = Vector((0, 0, 0)), 2.0, True
-    sky = [evening(S), ("dome", (-.35, -.8, .6), .55, "#ffe9d2", 2.0)]
+    sky = [soft(S), ("dome", (-.35, -.8, .6), .55, "#ffe9d2", 2.0)]
     m, d = film(S, 120, 640, gain=2.2, light=sky, pole=POLE)
     b = ball(S, m, 256)
     t0, span = START + .28, 1.5
-    dusk(S, dim=lambda t: lerp(DIM, 1, tw(t, t0 + .2, t0 + span * .95, E.ioSine)))
+    back = lambda t: tw(t, t0 + .15, t0 + span * 1.15, E.ioSine)              # the light returns as it tears
+    nightfall(S, lambda t: lerp(NIGHT, 1, back(t)), lambda t: 1 - back(t))
     S.samples_scale = 2.0
     ang = lambda t: pi * np.clip((t - t0) / span, 0, 1) ** 1.12              # how far round the hole has run
     # drops: each is left by the rim as it passes, flung on along the sphere, then slowed by the air
@@ -60,14 +61,15 @@ def build(S):
         return np.cos(aa)[:, None] * A + np.sin(aa)[:, None] * dir_ + off
     S.deform(rim, roll)
     S.bloom, S.halation = .4, .14
-    # high over the dark field as it tears, then down through the drops to the last light
-    S.camera([(START, dict(eye=(-.15, -4.35, 2.08), to=(0, 0, .02), lens=50, blur=.006)), (t0 + span * .45, dict(eye=(-.08, -4.25, 1.65), to=(0, 0, .0), lens=50, blur=.005)),
-              (START + (END - START) * .78, dict(eye=(.10, -3.9, .05), to=(0, 0, .12), lens=48, blur=.005)), (END, dict(eye=(.20, -3.4, -.10), to=(0, 0, .16), lens=48, blur=.005))], hand=.18)
+    # from low down against the night, then up to look along the drops into the last light
+    S.camera([(START, dict(LAST, blur=.0008)), (t0 + span * .45, dict(eye=(-.06, -4.40, -.55), to=(0, 0, .10), lens=50, blur=.002)),
+              (START + (END - START) * .78, dict(eye=(.10, -3.9, -.12), to=(0, 0, .14), lens=48, blur=.004)), (END, dict(eye=(.20, -3.4, -.10), to=(0, 0, .16), lens=48, blur=.005))], hand=.18)
 
     def pose(t):
         b.rotation_euler = (0.06, -0.08, 0.42 + 0.030 * t)
         d['drain'].default_value = .92
-        d['black'].default_value = -.18 - .1 * tw(t, START, t0 + .6)
+        d['black'].default_value = LEVEL - .1 * tw(t, START, t0 + .6)
+        inked(d, t)
         d['hole'].default_value = float(ang(t))
         b.hide_render = bool(ang(t) > pi - .02)
     return pose

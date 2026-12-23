@@ -391,6 +391,15 @@ def check_project():
         r = subprocess.run([sys.executable, str(ENGINE / "make_captions.py"), str(ROOT)], capture_output=True, text=True)
         if r.returncode != 0:
             add("error", "captions", " ".join((r.stderr or r.stdout).strip().splitlines()[-2:]) or "caption_phrases.json does not match the narration", "caption_phrases.json")
+    cfg = json.load(open(ROOT / "video.json"))                   # a wrong name here would only stop the build at its audio step
+    if not (cfg.get("music") or {}).get("track"):
+        sys.path.insert(0, str(ENGINE / "audio"))
+        import score
+        ch = [{"id": c["id"], "mood": c.get("mood"), "t0": i * 5.0, "t1": i * 5.0 + 5} for i, c in enumerate(cfg.get("chapters", []))]
+        try:
+            score.make_plan(ch, 5.0 * max(1, len(ch)), cfg.get("music") or {}, ROOT.name)
+        except (ValueError, KeyError) as e:
+            add("error", "music", str(e), "video.json")
     cp = ROOT / "media/credits.json"
     credits = json.load(open(cp)) if cp.exists() else {}
     missing = []

@@ -1,0 +1,77 @@
+{
+ "file": {
+  "path": "dist/bubble_storm_vertical.mp4",
+  "size_mb": 107.9,
+  "container": "QuickTime / MOV",
+  "duration_s": 59.467,
+  "overall_bitrate_mbps": 14.51,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 1784,
+  "bitrate_mbps": 14.24,
+  "color": "bt709/bt709/bt709 tv"
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 259,
+  "duration_s": 59.456
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [],
+ "encode_fidelity": {
+  "ssim_all": 0.984969,
+  "psnr_avg_db": 45.41957
+ },
+ "loudness": {
+  "integrated_lufs": -14.1,
+  "range_lu": 2.5,
+  "true_peak_dbtp": -2.2
+ },
+ "sync": {
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "wer_percent": 1.54,
+  "errors": 2,
+  "words": 130,
+  "diffs": [
+   "['thinner -> dinner', 'thinner -> dinner']"
+  ]
+ },
+ "caption_timing_crosscheck": {
+  "matched_words": 124,
+  "median_offset_ms": -110,
+  "mean_abs_dev_ms": 88,
+  "p95_abs_dev_ms": 208,
+  "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"
+ },
+ "captions": {
+  "phrases": 47,
+  "two_line": 5,
+  "max_width_px": 818,
+  "x_extent": [
+   131,
+   949
+  ],
+  "y_extent": [
+   1320,
+   1480
+  ],
+  "min_on_screen_s": 0.56,
+  "max_words": 4
+ }
+}
