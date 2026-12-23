@@ -111,7 +111,7 @@ function drawPost(ctx, frame) {
 /* ---------- captions ---------- */
 /* While a scene's own type says the narration (sayText), the captions step aside:
    hideCaptions(t0, t1) in a scene's setup code. The range widens to whole caption phrases, so
-   no phrase is cut in half, and fades over 0.15 s at both ends. */
+   no phrase is cut in half and none shows for a moment before it goes (the ones around it have their own fades). */
 const CAP_HIDE = [];
 function hideCaptions(t0, t1) {
   let a = +t0, b = +t1;
@@ -119,9 +119,7 @@ function hideCaptions(t0, t1) {
   CAP_HIDE.push([+a.toFixed(3), +b.toFixed(3)]);
 }
 function captionsShown(t) {
-  let k = 1;
-  for (const [a, b] of CAP_HIDE) k = Math.min(k, 1 - clamp((t - a) / 0.15) * clamp((b - t) / 0.15));
-  return k;
+  return CAP_HIDE.some(([a, b]) => t >= a && t < b) ? 0 : 1;
 }
 const CAP = { size: 74, weight: 800, family: F.disp, lineH: 90, maxW: 800, cy: 1350, x: CX };
 const CAP_COL = { k: COL.cyan, n: COL.amber, m: COL.violet, w: COL.coral };

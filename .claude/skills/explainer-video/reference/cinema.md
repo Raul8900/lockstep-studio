@@ -141,6 +141,12 @@ These are what separates a render from a photograph, in the order they usually g
     comparison: strangers saw a reflection. One glint on the part inside, the rest black.
 22. **Put the thing back where it lives, for a second.** A lock floating in the dark is a render; the same
     lock in a painted door is *your* front door. One plain part, in the first and last shot, was enough.
+23. **Watch a movement from the side it moves across.** A cylinder that wrenched 4° towards the lens was "still
+    pins" to two viewers; seen from its end, 9° with a dead stop reads at once. A thing that tries and fails is
+    wound up, stopped hard, held straining, let go (not a wobble). Check it on a strip of frames 1/15 s apart:
+    if the stills beside each other look the same, nobody saw it move.
+24. **A flat metal face is a mirror.** Its light stands where the camera's own direction bounces to (camera left
+    and high: the light right and low), and rises only when the camera arrives (`S.track(light.data, "energy")`).
 
 ## Working order
 
@@ -154,3 +160,5 @@ These are what separates a render from a photograph, in the order they usually g
 5. `bin/lockstep cg <slug>` in the background. Then `build` (it runs `cg` first and finds it done).
 
 If only a comment or an anchor changed, `--keep` accepts the frames already rendered.
+If a pause was cut or added, make it a whole number of frames: the shots after it keep their frames with
+`lockstep cg <slug> <shot>... --shift -54` (and `--keep` for the shots before it).

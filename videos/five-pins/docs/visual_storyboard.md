@@ -1,6 +1,6 @@
 # Visual Storyboard — “Five Pins Hold Your Door Shut”
 
-9 sequences · 59.09 s · 1080 × 1920 · 30 fps. The look, story shape and pacing were decided in docs/creative_brief.md. Timestamps are taken from the recorded narration; the animation code reads the same word timings, so picture and voice cannot drift apart.
+9 sequences · 57.29 s · 1080 × 1920 · 30 fps. The look, story shape and pacing were decided in docs/creative_brief.md. Timestamps are taken from the recorded narration; the animation code reads the same word timings, so picture and voice cannot drift apart.
 
 ## Conventions that apply to every sequence
 
@@ -47,7 +47,7 @@
 |---|---|
 | **What fills the frame** | Springs draw the steel pieces back and drive them down across the edge of the cylinder. |
 | **Media** | Path traced from code (cg/s2_cuts.py): nothing downloaded. |
-| **Camera** | Close on the springs, down with the strike, then back. |
+| **Camera** | Close on the springs, down with the strike, then round to the open end of the cylinder, where its turning shows. |
 | **Overlays** | None. |
 | **Timing** | Five strikes from “down”; the red edge draws on “part that turns”; two knocks on “jam”. |
 | **Transition out** | Hard cut. |
@@ -90,7 +90,7 @@
 
 ## 05 · Your key
 
-**Time:** 0:27.45 → 0:39.17  (11.71 s)  
+**Time:** 0:27.45 → 0:37.37  (9.91 s)  
 **Narration:** “Now, your key. Each notch fits one pin. One. Two. Three. Four. Five. Five cuts. One straight line.”  
 **Caption phrases:** Now, | your key. | Each notch | fits one pin. | One. | Two. | Three. | Four. | Five. | Five cuts. | One straight line.
 
@@ -107,7 +107,7 @@
 
 ## 06 · It turns
 
-**Time:** 0:39.17 → 0:43.53  (4.36 s)  
+**Time:** 0:37.37 → 0:41.73  (4.36 s)  
 **Narration:** “And suddenly, nothing is in the way.”  
 **Caption phrases:** And suddenly, | nothing is in the way.
 
@@ -124,7 +124,7 @@
 
 ## 07 · 1861
 
-**Time:** 0:43.53 → 0:46.73  (3.20 s)  
+**Time:** 0:41.73 → 0:44.93  (3.20 s)  
 **Narration:** “It's the same trick Linus Yale drew in 1861.”  
 **Caption phrases:** It's the same trick | Linus Yale drew | in 1861.
 
@@ -141,7 +141,7 @@
 
 ## 08 · The lock never saw your key
 
-**Time:** 0:46.73 → 0:55.14  (8.41 s)  
+**Time:** 0:44.93 → 0:53.34  (8.41 s)  
 **Narration:** “But the lock never saw your key. It only felt five pins line up. Whatever lines them up opens it.”  
 **Caption phrases:** But the lock | never saw your key. | It only felt | five pins line up. | Whatever | lines them up | opens it.
 
@@ -158,7 +158,7 @@
 
 ## 09 · Lock up
 
-**Time:** 0:55.14 → 0:59.09  (3.95 s)  
+**Time:** 0:53.34 → 0:57.29  (3.95 s)  
 **Narration:** “So lock up, walk away, and try not to think about it, because”  
 **Caption phrases:** So lock up, | walk away, | and try not | to think about it, | because
 

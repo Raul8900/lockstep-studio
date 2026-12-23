@@ -356,7 +356,7 @@ def narration_differs():
     want = []
     for beat in script.BEATS:
         for text, pause, *_ in beat["takes"]:
-            plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", re.sub(r"\{p:([0-9.]+)\}", "", text.replace("*", "")))
+            plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", re.sub(r"\{p:(=?[0-9.]+)\}", "", text.replace("*", "")))
             want.append((beat["id"], re.sub(r"\s+", " ", plain).strip(), round(float(pause), 3)))
     have = [(t["beat"], t["text"], round(float(t["pause_after"]), 3)) for t in rec["takes"]]
     for i, (w, h) in enumerate(zip(want, have)):

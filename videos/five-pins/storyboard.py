@@ -14,7 +14,7 @@ def sequences(at, S, dur):
       "Hard cut.", "A rush in, five clicks, a clack and a ring on “cut”, five glass taps.",
       "A stake that is theirs, then a paradox."),
      ("Jammed", S("cuts"), S("wrong"), "Springs draw the steel pieces back and drive them down across the edge of the cylinder.",
-      PT.format("s2_cuts"), "Close on the springs, down with the strike, then back.", "None.",
+      PT.format("s2_cuts"), "Close on the springs, down with the strike, then round to the open end of the cylinder, where its turning shows.", "None.",
       "Five strikes from “down”; the red edge draws on “part that turns”; two knocks on “jam”.", "Hard cut.",
       "Coils, five clacks, dull knocks.", "Show the cut doing its job."),
      ("The wrong key", S("wrong"), at("wrong", "one", 2) - 0.12, "The key slides in; the pins ride its teeth and miss the line.",

@@ -9,6 +9,7 @@
 | The patent's Fig. 8 on screen | The real drawing, turned so that its springs are on top like the lock's (on the sheet they are below), with colour and a green line laid over it by this video |
 | DO NOT DUPLICATE and HOME on the keys | Lettering made for the video, not a real maker's |
 | “Whatever lines them up opens it” | How the mechanism works. Nothing shows how to do it without the key |
+| The locked cylinder wrenches over about 9° before it stops | Exaggerated so that it can be seen. In a real lock the play is a small fraction of that: the pins stop it almost at once |
 | The 3D lock | Pin spacing, depths and lengths follow common trade dimensions; the cylinder's diameter and the pins' width are from general knowledge, not from a source found for this video. The pins' motion is computed from the key's profile |
 
 ## What was not verified

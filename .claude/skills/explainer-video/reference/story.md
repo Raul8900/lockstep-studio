@@ -142,6 +142,10 @@ making the video longer**.
 - **Count the steps.** List the mechanism's steps in the brief (what moves, what it does to the
   next part). Each step needs about 3–4 s on screen with its sentence, plus the slowed replay of
   the decisive one and a held moment: that sum is the beat's length.
+- **What the viewer can finish alone accelerates.** A count, a list, a pattern shown twice: once it is understood, its end
+  is known, and even speech holds nobody. Shorten the silences step by step (`One. {p:=0.30} Two. {p:=0.19} Three.
+  {p:=0.11} Four.`) and let the camera gather speed with them: about 2 s for five items. (The five-pins count took
+  3.8 s in its first cut; the viewer's test left in the middle of it, four seconds before the payoff.)
 - **How:** a longer pause after a take in `script.py` — `("This is the real film from that
   morning.", 1.8)` — holds the picture after the line; `{p:1.2}` holds inside a take; `"speed":
   1.0` on a beat slows that beat's voice only.

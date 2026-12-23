@@ -14,6 +14,6 @@
   sfx(go + 0.05, 'scrape', 0.7, { of: 'steel', dur: Math.max(0.4, done - go - 0.1), pitch: 0.6 });
   sfx(done - 0.03, 'clunk', 1.0); sfx(done, 'boom', 0.6, { dur: 2.0 });
   hush(c.but - 0.2, done, { out: 0.4, db: -26 });
-  hideCaptions(c.but - 0.3, c.but - 0.03);                         // the year does not follow us off the page
+  hideCaptions(c.but - 0.3, c.but - 0.1);                          // the year does not follow us off the page
   addScene('twist', (ctx, t) => { cg(ctx, shot, t); }, { at: c.but - 0.3 });
 });

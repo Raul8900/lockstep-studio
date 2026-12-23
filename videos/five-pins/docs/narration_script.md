@@ -1,7 +1,7 @@
 # Narration Script — “Five Pins Hold Your Door Shut”
 
-**Final recorded length:** 59.09 s (speech ends at 58.92 s, then a 0.2 s end card)  
-**Word count:** 136 spoken words · **Average pace:** 176 wpm while speaking, 138 wpm overall  
+**Final recorded length:** 57.29 s (speech ends at 57.12 s, then a 0.2 s end card)  
+**Word count:** 136 spoken words · **Average pace:** 183 wpm while speaking, 143 wpm overall  
 **Voice:** Qwen3-TTS neural TTS (Apache-2.0), voice `aiden`, directed line by line, the best of several takes kept, synthesised locally  
 **Timing source:** every timestamp below is measured from the recorded audio (each take aligned to its own words by a speech model), not estimated from word counts.
 
@@ -30,39 +30,39 @@ Legend: **bold** = stressed / on-screen highlighted term · `‖ 0.3 s` = pause 
 | 5 | 0:16.69 | 0:21.87 | 5.18 s | Every cut has to land on one **line.** This one's too **high.** This one's too **low.** | ‖ 0.47 s |
 | 6 | 0:22.35 | 0:26.67 | 4.32 s | One pin off by four sheets of **paper,** and the lock won't budge. | ‖ 0.90 s |
 
-## 4. right  ·  0:27.57 – 0:38.06  (10.5 s of speech)
+## 4. right  ·  0:27.57 – 0:36.26  (8.7 s of speech)
 
 | # | Start | End | Dur | Line | Pause after |
 |---|---|---|---|---|---|
 | 7 | 0:27.57 | 0:28.62 | 1.05 s | Now, your key. | ‖ 1.17 s |
 | 8 | 0:29.79 | 0:31.55 | 1.76 s | Each notch fits one pin. | ‖ 0.39 s |
-| 9 | 0:31.95 | 0:35.77 | 3.82 s | One. **Two.** Three. Four. **Five.** | ‖ 0.54 s |
-| 10 | 0:36.30 | 0:38.06 | 1.76 s | **Five** cuts. One straight **line.** | ‖ 1.41 s |
+| 9 | 0:31.95 | 0:33.98 | 2.03 s | One. **Two.** Three. Four. **Five.** | ‖ 0.52 s |
+| 10 | 0:34.50 | 0:36.26 | 1.75 s | **Five** cuts. One straight **line.** | ‖ 1.41 s |
 
-## 5. turn  ·  0:39.47 – 0:42.07  (2.6 s of speech)
-
-| # | Start | End | Dur | Line | Pause after |
-|---|---|---|---|---|---|
-| 11 | 0:39.47 | 0:42.07 | 2.60 s | And suddenly, **nothing** is in the way. | ‖ 1.58 s |
-
-## 6. yale  ·  0:43.65 – 0:46.43  (2.8 s of speech)
+## 5. turn  ·  0:37.67 – 0:40.27  (2.6 s of speech)
 
 | # | Start | End | Dur | Line | Pause after |
 |---|---|---|---|---|---|
-| 12 | 0:43.65 | 0:46.43 | 2.78 s | It's the same trick Linus Yale drew in **1861.** | ‖ 0.60 s |
+| 11 | 0:37.67 | 0:40.27 | 2.61 s | And suddenly, **nothing** is in the way. | ‖ 1.58 s |
 
-## 7. twist  ·  0:47.03 – 0:54.27  (7.2 s of speech)
-
-| # | Start | End | Dur | Line | Pause after |
-|---|---|---|---|---|---|
-| 13 | 0:47.03 | 0:51.67 | 4.64 s | But the lock **never** saw your key. It only felt **five** pins **line** up. | ‖ 0.58 s |
-| 14 | 0:52.26 | 0:54.27 | 2.02 s | **Whatever** lines them up opens it. | ‖ 0.96 s |
-
-## 8. loop  ·  0:55.24 – 0:58.92  (3.7 s of speech)
+## 6. yale  ·  0:41.85 – 0:44.63  (2.8 s of speech)
 
 | # | Start | End | Dur | Line | Pause after |
 |---|---|---|---|---|---|
-| 15 | 0:55.24 | 0:58.92 | 3.68 s | So lock up, walk away, and try not to **think** about it, because | ‖ end card |
+| 12 | 0:41.85 | 0:44.63 | 2.78 s | It's the same trick Linus Yale drew in **1861.** | ‖ 0.60 s |
+
+## 7. twist  ·  0:45.23 – 0:52.48  (7.2 s of speech)
+
+| # | Start | End | Dur | Line | Pause after |
+|---|---|---|---|---|---|
+| 13 | 0:45.23 | 0:49.87 | 4.65 s | But the lock **never** saw your key. It only felt **five** pins **line** up. | ‖ 0.58 s |
+| 14 | 0:50.45 | 0:52.48 | 2.02 s | **Whatever** lines them up opens it. | ‖ 0.96 s |
+
+## 8. loop  ·  0:53.44 – 0:57.12  (3.7 s of speech)
+
+| # | Start | End | Dur | Line | Pause after |
+|---|---|---|---|---|---|
+| 15 | 0:53.44 | 0:57.12 | 3.68 s | So lock up, walk away, and try not to **think** about it, because | ‖ end card |
 
 ---
 

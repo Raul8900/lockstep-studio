@@ -139,6 +139,7 @@ class Stage:
         self.size, self.center = 4.0, Vector((0, 0, 0))
         self._mats, self._poses, self._tracked, self._anchors, self._shakes = {}, [], [], {}, []
         self._cam_keys, self._hand, self.cam = None, 0.0, None
+        self.moved = 0.0                             # seconds an edit moved this shot after it was rendered (cg --shift)
         self.exposure, self.look, self.bloom = 0.0, "Medium High Contrast", 0.22
         self.samples_scale = 1.0
         self.shutter = 0.5
@@ -598,6 +599,7 @@ class Stage:
             o = self.ball(rr * g(0.5, 1.5), seg=12, mat=m, name="mote")
             p, a, sp = self.center + Vector((g(-1, 1) * bx[0], g(-1, 1) * bx[1], g(-1, 1) * bx[2])), g(0, TAU), g(0.5, 1.4)
             def pose(t, o=o, p=p, a=a, sp=sp):
+                t -= self.moved
                 o.location = p + Vector((math.sin(t * 0.5 * sp + a), math.cos(t * 0.37 * sp + a), 0.8 * math.sin(t * 0.29 * sp + 2 * a))) * drift * s
             self._poses.append(pose)
 
@@ -634,7 +636,8 @@ class Stage:
         eye, to = Vector(f["eye"](t)), Vector(f["to"](t))
         d = (to - eye).length
         h = self._hand * 0.006 * d
-        n = lambda s, a: math.sin(t * 1.13 * s + a) * 0.6 + math.sin(t * 2.71 * s + 1.7 * a) * 0.3 + math.sin(t * 5.3 * s + 2.3 * a) * 0.1
+        th = t - self.moved
+        n = lambda s, a: math.sin(th * 1.13 * s + a) * 0.6 + math.sin(th * 2.71 * s + 1.7 * a) * 0.3 + math.sin(th * 5.3 * s + 2.3 * a) * 0.1
         eye += Vector((n(1, 0.3), n(0.9, 2.1), n(1.1, 4.4))) * h
         to += Vector((n(0.8, 5.2), 0, n(1.2, 1.1))) * h * 0.5
         for t0, amp, dur in self._shakes:

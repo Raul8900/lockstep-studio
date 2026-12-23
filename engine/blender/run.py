@@ -9,6 +9,7 @@
   lockstep cg <video> --from 4 --to 6.5       seconds of the video
   lockstep cg <video> --status                what is rendered, what is missing or out of date
   lockstep cg <video> --keep                  the shot file changed but its picture did not: keep the frames
+  lockstep cg <video> <shot>... --shift -12   the edit moved these shots 12 frames earlier: their frames move with them
   lockstep cg <video> --check                 build each shot and its animation, render nothing
 
 Frames go to out/cg/<shot>/<tier>/<video frame number>.jpg, with cg.json (timing, state) and anchors.json (where
@@ -161,6 +162,7 @@ def prepare(project, shot, tier, threads=0):
     m = load_shot(project, shot)
     t0 = time.time()
     S = stage.Stage(project, m.START, m.END, tier)
+    S.moved = read(project / "out/cg" / shot / "cg.json").get("moved", 0) / FPS      # --shift: the hand's drift stays with the frames
     pose = m.build(S)
     f0, f1, anchors, moving = S.bake(pose)
     dev, size, spp = settings(S, tier, threads)
@@ -205,6 +207,7 @@ def main():
     ap.add_argument("--from", dest="t0", type=float)
     ap.add_argument("--to", dest="t1", type=float)
     ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--shift", type=int, metavar="FRAMES")
     for f in ("status", "keep", "check", "quiet"):
         ap.add_argument("--" + f, action="store_true")
     ap.add_argument("--worker", help=argparse.SUPPRESS)
@@ -226,6 +229,17 @@ def main():
         d = out / a.tier
         d.mkdir(parents=True, exist_ok=True)
         info, now = read(out / "cg.json"), stamp(project, shot)
+        if a.shift:
+            if not info:
+                sys.exit(f"{shot} has no frames to shift")
+            for t in TIERS:
+                fr = sorted((out / t).glob("?????.jpg"), reverse=a.shift > 0)       # from the far end, so none lands on another
+                for p in fr:
+                    p.rename(p.with_name(f"{int(p.stem) + a.shift:05d}.jpg"))
+            info |= {"first": info["first"] + a.shift, "last": info["last"] + a.shift, "moved": info.get("moved", 0) + a.shift, "stamps": {t: now for t in info.get("stamps", {})}}
+            write(out / "cg.json", info)
+            print(f"{shot}: frames moved by {a.shift}, now {info['first']}-{info['last']}")
+            continue
         if a.keep:
             info["stamps"] = {t: now for t in info.get("stamps", {})}
             write(out / "cg.json", info)
@@ -268,7 +282,7 @@ def main():
                 p.unlink()
             if old:
                 print(f"  the shot or the narration changed: {len(old)} {a.tier} frames dropped")
-        write(out / "cg.json", {"first": f0, "last": f1, "start": S.start, "end": S.end, "stamps": {**info.get("stamps", {}), a.tier: now}})
+        write(out / "cg.json", {"first": f0, "last": f1, "start": S.start, "end": S.end, "moved": info.get("moved", 0), "stamps": {**info.get("stamps", {}), a.tier: now}})
         want = [f for f in range(f0, f1 + 1) if (f - f0) % a.every == 0 or f == f1]
         want = [f for f in want if (a.t0 is None or f >= a.t0 * FPS) and (a.t1 is None or f <= a.t1 * FPS)]
         todo = [f for f in want if not (d / f"{f:05d}.jpg").exists()]

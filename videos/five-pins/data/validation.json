@@ -1,9 +1,9 @@
 {
  "file": {
   "path": "dist/five_pins_vertical.mp4",
-  "size_mb": 121.5,
+  "size_mb": 117.8,
   "container": "QuickTime / MOV",
-  "duration_s": 59.1,
+  "duration_s": 57.3,
   "overall_bitrate_mbps": 16.45,
   "faststart": true
  },
@@ -16,7 +16,7 @@
   "aspect": "9:16",
   "pix_fmt": "yuv420p",
   "fps": 30.0,
-  "frames": 1773,
+  "frames": 1719,
   "bitrate_mbps": 16.18,
   "color": "bt709/bt709/bt709 tv"
  },
@@ -25,19 +25,19 @@
   "profile": "LC",
   "sample_rate": 48000,
   "channels": 2,
-  "bitrate_kbps": 262,
-  "duration_s": 59.1
+  "bitrate_kbps": 263,
+  "duration_s": 57.3
  },
  "decode_errors": 0,
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.984777,
-  "psnr_avg_db": 45.199484
+  "ssim_all": 0.984947,
+  "psnr_avg_db": 45.311313
  },
  "loudness": {
   "integrated_lufs": -14.0,
-  "range_lu": 3.2,
+  "range_lu": 2.7,
   "true_peak_dbtp": -2.4
  },
  "sync": {
@@ -51,9 +51,9 @@
   "diffs": []
  },
  "caption_timing_crosscheck": {
-  "matched_words": 131,
+  "matched_words": 133,
   "median_offset_ms": -105,
-  "mean_abs_dev_ms": 84,
+  "mean_abs_dev_ms": 83,
   "p95_abs_dev_ms": 195,
   "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"
  },

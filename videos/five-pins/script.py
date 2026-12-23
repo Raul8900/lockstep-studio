@@ -35,7 +35,7 @@ BEATS = [
      "takes": [
          ("Now, your key.", 1.1),
          ("Each notch fits one pin.", 0.30),
-         ("One. {p:0.25} Two. {p:0.25} Three. {p:0.25} Four. {p:0.25} Five.", 0.45),
+         ("One. {p:=0.30} Two. {p:=0.19} Three. {p:=0.11} Four. {p:=0.07} Five.", 0.435),
          ("Five cuts. {p:0.25} One straight line.", 1.3, "Start with a crisp, clear F."),
      ]},
     {"id": "turn", "title": "Nothing in the way", "speed": 1.05,

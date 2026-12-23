@@ -58,12 +58,14 @@ is Yale's 1861 patent. The front door is there for the first second and the last
   side as the near half of the lock slides away; the pins light one after another on "five tiny pins". Then a push in to
   the cuts on "cut in two": the steel and gold pieces part by a hair, and in the held second each cut is marked at its own height.
 - cuts: path traced, close on the springs. They draw the steel pieces back, drive them down on "down", and a red line
-  draws the edge they now cross on "the part that turns". The cylinder tries to turn and knocks.
+  draws the edge they now cross on "the part that turns". Seen from the open end, the gold cylinder wrenches
+  over three times and is stopped dead by the steel.
 - wrong: path traced. The key from behind its handle (DO NOT DUPLICATE), as the hand sees it; it slides in and the pins ride its teeth (the real motion, computed from the profile). The line flashes on
   "land on one line". Push in to the pin that is too high, then the one too low. Four sheets of paper slide in beside the
-  gap, seen level and from far off, so that the two sizes can be compared.
+  gap, seen level and from far off, so that the two sizes can be compared. Then a whip back to the handle:
+  it twists, twice, and is stopped.
 - right: path traced. The right key, slower, closer, the camera travelling with its tip. The key says HOME. One to five: tight on
-  the first pin, a step back with every number, until all five stand in the frame. On "one straight line" the camera is exactly level with it and
+  the first pin, then one pull back that gathers speed with the count, until all five stand in the frame. On "one straight line" the camera is exactly level with it and
   the red line turns green from left to right. Held.
 - turn: path traced, from the front three-quarter: the cylinder and key turn, gold pieces going with it, steel pieces
   staying behind. Held: the most satisfying move in the video is not talked over.
@@ -77,7 +79,7 @@ is Yale's 1861 patent. The front door is there for the first second and the last
 
 ## Pacing
 
-59 s. hook 8 s brisk; cuts 6 s; wrong 14 s; right 12 s slow; turn 4 s; yale 3 s brisk; twist 8 s slow; loop 4 s brisk.
+57 s. hook 8 s brisk; cuts 6 s; wrong 14 s; right 10 s: slow until the count, which runs faster and faster (one… two.. three, four-five); turn 4 s; yale 3 s brisk; twist 8 s slow; loop 4 s brisk.
 Held moments: the five marks (1.0 s), the jam (1.1 s), each key riding in (1.1 s), the line going green (1.3 s), the turn (1.8 s).
 The mechanism has over 25 s and one step per sentence. The setup is two sentences; nothing explains what a lock is.
 
@@ -101,3 +103,16 @@ leaves again when the key fades.
 - It is wrong and the comments say so: so real Schlage-type spacing and depths, the pins' motion computed from the key, and no
   claim that a lock cannot be opened or that the design is ancient. "Your front door" is a generalisation (some locks have six
   pins, some are electronic): the description says so.
+
+## Retrospective
+
+- **Worked:** one object, seen from inside, on the narration's clock. The keyhole dive and the key that burns away while its cuts
+  stay are the two images people name. Building the lock from its real numbers made the mechanism true without being told to be.
+- **Worked:** the fresh eyes. The maker had passed stills that a stranger could not read (a white shape for a key, a line that was
+  not level, pins shaped like bullets). Two rounds of review and a blind comparison changed almost every shot.
+- **Did not:** the count was slow. "One. Two. Three. Four. Five." took 3.8 s, and the viewer's test left there, four seconds before
+  the payoff: whoever has understood the line knows how the count ends. It now runs in 2 s, gathering speed. A list the viewer can
+  finish alone should always accelerate.
+- **Did not:** the jam. The cylinder tried to turn from the start, but the camera faced the cut, so it turned towards the lens and
+  two viewers in a row saw "still pins". A movement has to be seen from the side it moves across; it is now seen from the end.
+- **Next time:** tease the best idea (the lock cannot tell your key from anything else) before 0:15; here it waits until 0:45.

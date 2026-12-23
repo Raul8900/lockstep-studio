@@ -2,7 +2,7 @@
 /* WRONG: the wrong key goes in; every cut has to land on one line: one is too high, one too low. Then four sheets of paper: the size of a miss. */
 (window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
   const w = (x, n, e) => at('wrong', x, n, e);
-  const c = { slide: w('slide'), every: w('every'), land: w('land'), high: w('high'), low: w('low'), miss: w('one', 2), four: w('four'), paper: w('paper'), gone: w('lock'), budge: w('budge') };
+  const c = { slide: w('slide'), every: w('every'), land: w('land'), high: w('high'), low: w('low'), miss: w('one', 2), four: w('four'), paper: w('paper'), and: w('and'), budge: w('budge') };
   const key = useCG('s3_wrong'), paper = useCG('s4_paper');
   const home = c.every - 0.12, t0 = c.slide - 0.35;                   // the key's travel in cg/s3_wrong.py: 38 mm, sine in and out
   const backAt = (mm) => t0 + (home - t0) * Math.acos(1 - 2 * (1 - mm / 38)) / Math.PI;   // when it is still mm out
@@ -14,6 +14,7 @@
   sfx(c.high - 0.28, 'air', 0.5, { dur: 0.6 }); sfx(c.high, 'jam', 0.6, { pitch: 1.25 });
   sfx(c.low, 'jam', 0.6, { pitch: 0.95 });
   for (let i = 0; i < 4; i++) sfx(c.four - 0.05 + i * 0.11, 'sheet', 0.9, { dur: 0.3, x: 0.75 });
+  sfx(c.and + 0.1, 'air', 0.6, { dur: 0.7 });                          // back to the hand's end of the key
   sfx(c.budge, 'jam', 1.0); sfx(c.budge + 0.5, 'jam', 1.1, { pitch: 0.92 });
   addScene('wrong', (ctx, t) => shots(ctx, t, [
     { at: 0, draw: (ctx, t) => {
@@ -24,7 +25,7 @@
     } },
     { at: c.miss - 0.12, draw: (ctx, t) => {
       const v = cg(ctx, paper, t), [gx, gy] = v.at('g0'), [, hy] = v.at('g1');
-      withAlpha(ctx, 1 - tw(t, c.gone - 0.1, c.gone + 0.2), () => {
+      withAlpha(ctx, 1 - tw(t, c.and - 0.15, c.and + 0.08), () => {
         const k = prog(t, c.four + 0.1, c.four + 0.45);
         if (k > 0) { pointer(ctx, gx, gy, clamp(gx, 300, 620), gy + 220, '0.38 mm', { p: k, color: 'alert', size: 70, t }); bracket(ctx, gx, hy, gy, k, COL.alert); }
       });

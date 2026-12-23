@@ -1,4 +1,4 @@
-"""The right key. Counted one by one, five cuts come onto one line, and the line goes green."""
+"""The right key. Counted faster and faster, five cuts come onto one line, and the line goes green."""
 from _lock import *
 now, key, every, notch, line, onel = at('right', 'now'), at('right', 'key', 1, 't1'), at('right', 'each'), at('right', 'notch'), at('right', 'line'), at('right', 'one', 3)
 count = [at('right', 'one', 2), at('right', 'two'), at('right', 'three'), at('right', 'four'), at('right', 'five')]
@@ -10,13 +10,13 @@ def build(S):
     world(S); L = Lock(S, ("mine",))
     S.light((-34, 30, 20), to=(-26, 0, 0), power=0.6, color="#a9c8ff", size=16)        # behind the key: a cool edge against the dark
     S.light((-30, -34, 26), to=(-24, 0, 0), power=0.34, color="#ffe6c4", size=22)
-    # the count: tight on the first pin, and a step back with every number, until all five stand on one line
+    # the count runs faster and faster: tight on the first pin, then one pull back that gathers speed with it, until all five stand on one line
     step = [((-1, -21, 8.6), (6.3, 0, 5.2)), ((2, -25, 8.7), (7.9, 0, 5.0)), ((5.5, -31, 8.8), (9.9, 0, 4.8)), ((9, -39, 9), (11.9, 0, 4.5)), ((12.3, -53, 9.7), (13.7, 0, 4.1))]
     counting = []
     for i, (eye, to) in enumerate(step):
         k = dict(eye=eye, to=to, lens=60, blur=.004, focus=(XS[i], -1.4, 5.4))
-        near = dict(k, eye=Vector(to) + (Vector(eye) - Vector(to)) * .97)
-        counting += [(count[i] + .10, k), ((count[i + 1] if i < 4 else onel) - .24, near)]
+        counting += [(count[i] + .08, k)]
+    counting += [(onel - .24, dict(k, eye=Vector(to) + (Vector(eye) - Vector(to)) * .97))]
     S.camera([
         (START,          dict(eye=(0, -38, 20), to=(-41, 0, -4.5), lens=44, blur=.003, focus=(-28, -1, 0))),    # the whole key, coming at us
         (now + .5,       dict(eye=(1, -35, 17), to=(-34, 0, -3.2), lens=44, focus=(-28, -1, 0))),

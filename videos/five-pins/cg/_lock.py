@@ -190,6 +190,11 @@ class Lock:
         sk.default_value = 22.0 * k
 
 
+def heave(t, hit, deg):
+    """The cylinder's angle when it tries to turn: wound up, stopped dead at `hit`, straining there, let go."""
+    return deg * tw(t, hit - .13, hit, E.in2) * (1 - tw(t, hit + .20, hit + .40, E.io2)) - settle(t, hit, deg * .3, 10, .06)
+
+
 def face(S):
     """Light for the shots that look at the lock's front: a big soft card for the face to reflect, kept low so the hole
     is the darkest thing in the frame, and in the hole one glint on the first pin. The video's first frame and its last."""
