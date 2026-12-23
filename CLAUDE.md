@@ -76,9 +76,9 @@ feedback comes after it, as a revision.
 
 ## Branches
 
-`foundation-v6` is the production branch: the current engine and skill, and the branch new videos
-are made from (each `foundation-vN` builds on the one before). Start work on a new branch from
-`origin/foundation-v6` (one per video or engine change) and merge it back into `foundation-v6`
+`foundation-v8` is the production branch: the current engine and skill, and the branch new videos
+are made from (it builds on `foundation-v6`; `foundation-v7` was a side branch and is not in it). Start work on a new branch from
+`origin/foundation-v8` (one per video or engine change) and merge it back into `foundation-v8`
 through a pull request. `develop` holds the earlier
 engine and `main` is legacy: do not commit or push to either.
 
