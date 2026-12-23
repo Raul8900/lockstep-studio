@@ -1,0 +1,77 @@
+{
+ "voice": "aiden",
+ "text": "There's no dye. Each one is a thickness.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Slower, showing something beautiful and doomed, very close.",
+ "rate": 1.099,
+ "words": [
+  "There's",
+  "no",
+  "dye.",
+  "Each",
+  "one",
+  "is",
+  "a",
+  "thickness."
+ ],
+ "times": [
+  [
+   0.08,
+   0.325
+  ],
+  [
+   0.36,
+   0.505
+  ],
+  [
+   0.57,
+   1.01
+  ],
+  [
+   1.445,
+   1.685
+  ],
+  [
+   1.87,
+   2.015
+  ],
+  [
+   2.06,
+   2.155
+  ],
+  [
+   2.2,
+   2.265
+  ],
+  [
+   2.33,
+   2.915
+  ]
+ ],
+ "chosen": 9972209,
+ "tries": [
+  {
+   "heard": "There's no dye. Each one is a thickness.",
+   "wrong": 0.0,
+   "range": 7.06,
+   "hole": 0.08,
+   "wpm": 193.159,
+   "floor": -56.434,
+   "clip": 0.0,
+   "conf": 0.961,
+   "score": 7.834,
+   "seed": 9972208
+  },
+  {
+   "heard": "There's no dye. Each one is a thickness.",
+   "wrong": 0.0,
+   "range": 14.9,
+   "hole": 0.205,
+   "wpm": 161.074,
+   "floor": -56.477,
+   "clip": 0.0,
+   "conf": 0.985,
+   "score": 9.529,
+   "seed": 9972209
+  }
+ ]
+}

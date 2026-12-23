@@ -1,0 +1,116 @@
+{
+ "voice": "aiden",
+ "text": "Then they looked at a hundred and seventy-one hurricanes and typhoons.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Impressed, leaning in: this part is true and it is stranger than it sounds.",
+ "rate": 1.18,
+ "words": [
+  "Then",
+  "they",
+  "looked",
+  "at",
+  "a",
+  "hundred",
+  "and",
+  "seventy-one",
+  "hurricanes",
+  "and",
+  "typhoons."
+ ],
+ "times": [
+  [
+   0.105,
+   0.41
+  ],
+  [
+   0.695,
+   0.805
+  ],
+  [
+   0.84,
+   1.045
+  ],
+  [
+   1.145,
+   1.225
+  ],
+  [
+   1.26,
+   1.325
+  ],
+  [
+   1.39,
+   1.735
+  ],
+  [
+   1.78,
+   1.905
+  ],
+  [
+   1.95,
+   2.495
+  ],
+  [
+   2.54,
+   3.085
+  ],
+  [
+   3.14,
+   3.285
+  ],
+  [
+   3.32,
+   3.975
+  ]
+ ],
+ "chosen": 742244,
+ "tries": [
+  {
+   "heard": "Then they looked at 171 hurricanes and typhoons.",
+   "wrong": 0.052,
+   "range": 11.07,
+   "hole": 0.185,
+   "wpm": 155.477,
+   "floor": -24.268,
+   "clip": 0.0,
+   "conf": 0.968,
+   "score": 6.491,
+   "seed": 742241
+  },
+  {
+   "heard": "Then they looked at 171 hurricanes and typhoons.",
+   "wrong": 0.052,
+   "range": 12.45,
+   "hole": 0.085,
+   "wpm": 161.172,
+   "floor": -21.452,
+   "clip": 0.0,
+   "conf": 0.982,
+   "score": 6.771,
+   "seed": 742242
+  },
+  {
+   "heard": "Then they looked at 171 hurricanes and typhoons.",
+   "wrong": 0.052,
+   "range": 8.385,
+   "hole": 0.105,
+   "wpm": 163.366,
+   "floor": -21.148,
+   "clip": 0.0,
+   "conf": 0.819,
+   "score": 5.549,
+   "seed": 742243
+  },
+  {
+   "heard": "Then, they looked at 171 hurricanes and typhoons.",
+   "wrong": 0.052,
+   "range": 14.63,
+   "hole": 0.32,
+   "wpm": 144.105,
+   "floor": -44.644,
+   "clip": 0.0,
+   "conf": 0.956,
+   "score": 7.855,
+   "seed": 742244
+  }
+ ]
+}

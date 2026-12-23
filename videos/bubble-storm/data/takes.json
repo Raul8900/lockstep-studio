@@ -1,0 +1,199 @@
+{
+ "meta": {
+  "voice": "aiden",
+  "speed": 1.08,
+  "sample_rate": 24000,
+  "duration": 59.471,
+  "speech_end": 59.2957,
+  "word_count": 130
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "A planet",
+   "t0": 0.2228,
+   "t1": 3.2828,
+   "speed": 1.05
+  },
+  {
+   "id": "storms",
+   "title": "Its storms",
+   "t0": 4.0325,
+   "t1": 7.2495,
+   "speed": 1.08
+  },
+  {
+   "id": "reveal",
+   "title": "One hand",
+   "t0": 7.8151,
+   "t1": 13.455,
+   "speed": 1.05
+  },
+  {
+   "id": "real",
+   "title": "Real storms",
+   "t0": 14.2842,
+   "t1": 27.1337,
+   "speed": 1.08
+  },
+  {
+   "id": "colour",
+   "title": "The countdown",
+   "t0": 28.3216,
+   "t1": 36.5508,
+   "speed": 1.03
+  },
+  {
+   "id": "drain",
+   "title": "The black",
+   "t0": 37.3449,
+   "t1": 50.8492,
+   "speed": 1.0
+  },
+  {
+   "id": "loop",
+   "title": "Every bubble",
+   "t0": 53.2716,
+   "t1": 59.2957,
+   "speed": 1.05
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "This planet has less than a minute to live.",
+   "t0": 0.2228,
+   "t1": 3.2828,
+   "pause_after": 0.65
+  },
+  {
+   "take": 1,
+   "beat": "storms",
+   "text": "Storms are tearing around it, swallowing each other whole.",
+   "t0": 4.0325,
+   "t1": 7.2495,
+   "pause_after": 0.5
+  },
+  {
+   "take": 2,
+   "beat": "reveal",
+   "text": "But you could hold the whole thing in one hand.",
+   "t0": 7.8151,
+   "t1": 10.8951,
+   "pause_after": 1.15
+  },
+  {
+   "take": 3,
+   "beat": "reveal",
+   "text": "It's a soap bubble.",
+   "t0": 12.125,
+   "t1": 13.455,
+   "pause_after": 0.75
+  },
+  {
+   "take": 4,
+   "beat": "real",
+   "text": "And those storms are real.",
+   "t0": 14.2842,
+   "t1": 15.8942,
+   "pause_after": 0.25
+  },
+  {
+   "take": 5,
+   "beat": "real",
+   "text": "Physicists watched them spin up on a bubble. The faster one grew, the stronger it got.",
+   "t0": 16.2288,
+   "t1": 21.5938,
+   "pause_after": 0.35
+  },
+  {
+   "take": 6,
+   "beat": "real",
+   "text": "Then they looked at a hundred and seventy-one hurricanes and typhoons.",
+   "t0": 22.066,
+   "t1": 25.936,
+   "pause_after": 0.45
+  },
+  {
+   "take": 7,
+   "beat": "real",
+   "text": "Same pattern.",
+   "t0": 26.4887,
+   "t1": 27.1337,
+   "pause_after": 1.1
+  },
+  {
+   "take": 8,
+   "beat": "colour",
+   "text": "And the colours? They're its countdown.",
+   "t0": 28.3216,
+   "t1": 30.5434,
+   "pause_after": 0.5
+  },
+  {
+   "take": 9,
+   "beat": "colour",
+   "text": "There's no dye. Each one is a thickness.",
+   "t0": 31.0892,
+   "t1": 33.9213,
+   "pause_after": 0.65
+  },
+  {
+   "take": 10,
+   "beat": "colour",
+   "text": "Blue. Gold. Silver.",
+   "t0": 34.6408,
+   "t1": 36.5508,
+   "pause_after": 0.7
+  },
+  {
+   "take": 11,
+   "beat": "drain",
+   "text": "Thinner and thinner, as the soap slides down.",
+   "t0": 37.3449,
+   "t1": 40.5249,
+   "pause_after": 0.45
+  },
+  {
+   "take": 12,
+   "beat": "drain",
+   "text": "Until the top turns black.",
+   "t0": 41.049,
+   "t1": 42.794,
+   "pause_after": 1.0
+  },
+  {
+   "take": 13,
+   "beat": "drain",
+   "text": "That's not a hole. It's soap so thin, light stops bouncing off it.",
+   "t0": 43.9555,
+   "t1": 48.7105,
+   "pause_after": 0.4
+  },
+  {
+   "take": 14,
+   "beat": "drain",
+   "text": "And once the black spreads",
+   "t0": 49.2392,
+   "t1": 50.8492,
+   "pause_after": 2.3
+  },
+  {
+   "take": 15,
+   "beat": "loop",
+   "text": "Every bubble you ever popped had its own weather.",
+   "t0": 53.2716,
+   "t1": 56.2466,
+   "pause_after": 0.45
+  },
+  {
+   "take": 16,
+   "beat": "loop",
+   "text": "So next time you blow one, remember:",
+   "t0": 56.7957,
+   "t1": 59.2957,
+   "pause_after": 0.05
+  }
+ ]
+}

@@ -62,6 +62,8 @@ frame by frame (reference/story.md, reference/shots.md):
 - **Real enough to touch, where it matters.** When the hero is an object (metal, glass, liquid, a
   mechanism), the hook, the mechanism and the payoff are path-traced: light that behaves like light,
   built in code and cued from the same words (reference/cinema.md).
+- **One frame nobody has seen.** Every video has at least one shot of real spectacle, usually the hook: a scale, a
+  landscape, a flow, a burst, with one bold idea in the picture itself (reference/spectacle.md).
 - **A voice that acts.** The narration is directed line by line like an actor, several takes of each
   line, the best kept (reference/story.md, "Directing the voice").
 - **Unskippable, tested.** The script passes the tests in reference/story.md ("Unskippable") and a

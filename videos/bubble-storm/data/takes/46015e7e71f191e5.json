@@ -1,0 +1,74 @@
+{
+ "voice": "aiden",
+ "text": "So next time you blow one, remember:",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Warm, quiet wonder; the last word hangs, unfinished.",
+ "rate": 1.019,
+ "words": [
+  "So",
+  "next",
+  "time",
+  "you",
+  "blow",
+  "one,",
+  "remember:"
+ ],
+ "times": [
+  [
+   0.115,
+   0.265
+  ],
+  [
+   0.33,
+   0.515
+  ],
+  [
+   0.56,
+   0.775
+  ],
+  [
+   0.82,
+   0.965
+  ],
+  [
+   1.03,
+   1.265
+  ],
+  [
+   1.43,
+   1.67
+  ],
+  [
+   2.155,
+   2.615
+  ]
+ ],
+ "chosen": 4587871,
+ "tries": [
+  {
+   "heard": "So next time you blow one, remember...",
+   "wrong": 0.0,
+   "range": 17.175,
+   "hole": 0.105,
+   "wpm": 213.198,
+   "floor": -26.503,
+   "clip": 0.0,
+   "conf": 0.378,
+   "hiss": 0.07,
+   "score": 7.942,
+   "seed": 4587870
+  },
+  {
+   "heard": "So next time you blow one, remember!",
+   "wrong": 0.0,
+   "range": 24.4,
+   "hole": 0.165,
+   "wpm": 177.59,
+   "floor": -61.064,
+   "clip": 0.0,
+   "conf": 0.96,
+   "hiss": 0.08,
+   "score": 8.285,
+   "seed": 4587871
+  }
+ ]
+}

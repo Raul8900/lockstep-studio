@@ -1,0 +1,94 @@
+{
+ "voice": "aiden",
+ "text": "This planet has less than a minute to live.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Quiet and grave, like the opening of a space film.",
+ "rate": 1.054,
+ "words": [
+  "This",
+  "planet",
+  "has",
+  "less",
+  "than",
+  "a",
+  "minute",
+  "to",
+  "live."
+ ],
+ "times": [
+  [
+   0.105,
+   0.34
+  ],
+  [
+   0.4,
+   0.805
+  ],
+  [
+   1.21,
+   1.365
+  ],
+  [
+   1.47,
+   1.73
+  ],
+  [
+   1.78,
+   1.915
+  ],
+  [
+   1.96,
+   2.025
+  ],
+  [
+   2.23,
+   2.49
+  ],
+  [
+   2.61,
+   2.735
+  ],
+  [
+   2.78,
+   3.165
+  ]
+ ],
+ "chosen": 2001915,
+ "tries": [
+  {
+   "heard": "This planet has less than a minute to live.",
+   "wrong": 0.0,
+   "range": 8.2,
+   "hole": 0.125,
+   "wpm": 192.513,
+   "floor": -25.927,
+   "clip": 0.0,
+   "conf": 0.347,
+   "score": 7.076,
+   "seed": 2001913
+  },
+  {
+   "heard": "This planet has less than a minute to live.",
+   "wrong": 0.0,
+   "range": 14.26,
+   "hole": 0.125,
+   "wpm": 230.769,
+   "floor": -29.65,
+   "clip": 0.0,
+   "conf": 0.526,
+   "score": 7.797,
+   "seed": 2001914
+  },
+  {
+   "heard": "This planet has less than a minute to live.",
+   "wrong": 0.0,
+   "range": 13.725,
+   "hole": 0.425,
+   "wpm": 171.701,
+   "floor": -58.26,
+   "clip": 0.0,
+   "conf": 0.378,
+   "score": 9.736,
+   "seed": 2001915
+  }
+ ]
+}

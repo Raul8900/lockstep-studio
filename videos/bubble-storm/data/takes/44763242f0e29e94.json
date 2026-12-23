@@ -1,0 +1,102 @@
+{
+ "voice": "aiden",
+ "text": "That's not a hole. It's soap so thin, light stops bouncing off it.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Lower and slower: something is going wrong, and it cannot be stopped.",
+ "rate": 0.91,
+ "words": [
+  "That's",
+  "not",
+  "a",
+  "hole.",
+  "It's",
+  "soap",
+  "so",
+  "thin,",
+  "light",
+  "stops",
+  "bouncing",
+  "off",
+  "it."
+ ],
+ "times": [
+  [
+   0.12,
+   0.345
+  ],
+  [
+   0.39,
+   0.575
+  ],
+  [
+   0.62,
+   0.685
+  ],
+  [
+   0.75,
+   1.29
+  ],
+  [
+   1.575,
+   1.745
+  ],
+  [
+   1.78,
+   2.005
+  ],
+  [
+   2.04,
+   2.39
+  ],
+  [
+   2.42,
+   2.815
+  ],
+  [
+   3.435,
+   3.605
+  ],
+  [
+   3.65,
+   4.055
+  ],
+  [
+   4.13,
+   4.545
+  ],
+  [
+   4.61,
+   4.765
+  ],
+  [
+   4.81,
+   4.875
+  ]
+ ],
+ "chosen": 4486707,
+ "tries": [
+  {
+   "heard": "That's not a hole. It's soap so thin. Light stops bouncing off it.",
+   "wrong": 0.0,
+   "range": 8.955,
+   "hole": 0.09,
+   "wpm": 169.014,
+   "floor": -52.444,
+   "clip": 0.0,
+   "conf": 0.785,
+   "score": 8.847,
+   "seed": 4486706
+  },
+  {
+   "heard": "That's not a hole. It's soap so thin. Light stops bouncing off it.",
+   "wrong": 0.0,
+   "range": 15.3,
+   "hole": 0.07,
+   "wpm": 189.091,
+   "floor": -58.203,
+   "clip": 0.0,
+   "conf": 0.972,
+   "score": 9.526,
+   "seed": 4486707
+  }
+ ]
+}

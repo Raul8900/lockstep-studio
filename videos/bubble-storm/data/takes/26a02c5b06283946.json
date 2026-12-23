@@ -1,0 +1,87 @@
+{
+ "voice": "aiden",
+ "text": "But you could hold the whole thing in one hand.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Playful suspense, then a soft, smiling reveal.",
+ "rate": 0.9,
+ "words": [
+  "But",
+  "you",
+  "could",
+  "hold",
+  "the",
+  "whole",
+  "thing",
+  "in",
+  "one",
+  "hand."
+ ],
+ "times": [
+  [
+   0.12,
+   0.295
+  ],
+  [
+   0.745,
+   0.905
+  ],
+  [
+   0.93,
+   1.115
+  ],
+  [
+   1.16,
+   1.385
+  ],
+  [
+   1.42,
+   1.545
+  ],
+  [
+   1.63,
+   1.92
+  ],
+  [
+   2.0,
+   2.235
+  ],
+  [
+   2.28,
+   2.365
+  ],
+  [
+   2.55,
+   2.695
+  ],
+  [
+   2.74,
+   3.205
+  ]
+ ],
+ "chosen": 2531373,
+ "tries": [
+  {
+   "heard": "But you could hold the whole thing in one hand.",
+   "wrong": 0.0,
+   "range": 9.82,
+   "hole": 0.105,
+   "wpm": 281.03,
+   "floor": -24.412,
+   "clip": 0.0,
+   "conf": 0.97,
+   "score": 5.63,
+   "seed": 2531372
+  },
+  {
+   "heard": "But, you could hold the whole thing in one hand.",
+   "wrong": 0.0,
+   "range": 18.88,
+   "hole": 0.405,
+   "wpm": 221.811,
+   "floor": -46.47,
+   "clip": 0.0,
+   "conf": 0.974,
+   "score": 8.983,
+   "seed": 2531373
+  }
+ ]
+}

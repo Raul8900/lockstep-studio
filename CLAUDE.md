@@ -56,8 +56,8 @@ each choice itself, reviews its own key stills before the full render, and repor
 - `bin/lockstep` — the only entry point. `bin/lockstep help` lists the commands.
 - `engine/` — shared by every video: renderer (`render.js`, `anim/js/`: `media.js` pictures and
   film, `world3d.js` three.js worlds, `kit3d.js` things built in code, `overlays.js`, `text.js`,
-  `gl.js`), path-traced shots (`blender/`: `stage.py` what a shot is built with, `run.py` the
-  render), media sourcing (`media.py`), voice (`tts/`: `actor.py` the acted voices, `align.py` word
+  `gl.js`), path-traced shots (`blender/`: `stage.py` what a shot is built with, `fields.py` landscapes, flows,
+  sprays, crowds and skies, `run.py` the render; `sim/film.py` the flow on a soap film), media sourcing (`media.py`), voice (`tts/`: `actor.py` the acted voices, `align.py` word
   timing, `synth.py`), pacing (`pacing.py`), score, sounds and mix (`audio/`), encode (`assemble.py`), QA (`lint.py`, `validate.py`, `summary.py`), documents.
 - `templates/video/` — what `bin/lockstep new` copies: a runnable 17-second example with its media
   (a NASA photograph, a 3D Earth and Moon, Apollo film with a held moment); its brief and style are
@@ -66,6 +66,7 @@ each choice itself, reviews its own key stills before the full render, and repor
 - `videos/<slug>/` — one folder per video. `videos/tacoma-narrows/` is the reference production:
   animated in code, the real film as evidence, a licensed track; its brief's Pacing section records
   what its review asked to change. `videos/penicillin-accident/` is an earlier, photo-led one.
+  `videos/bubble-storm/` is the reference for the picture: simulation, spectacle, one bold idea (reference/spectacle.md).
 - `scripts/setup.sh` — installs Python packages, the voice model, fonts; `scripts/selftest.sh`
   builds the template end to end.
 

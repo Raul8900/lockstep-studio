@@ -1,0 +1,63 @@
+{
+  "dusk-sea": {
+    "file": "dusk-sea.hdr",
+    "kind": "hdri",
+    "source": "polyhaven",
+    "id": "belfast_sunset_puresky",
+    "title": "Belfast Sunset (Pure Sky)",
+    "author": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+    "licence": "CC0",
+    "licence_url": "https://polyhaven.com/license",
+    "page": "https://polyhaven.com/a/belfast_sunset_puresky",
+    "download": null,
+    "credit_required": false,
+    "taken": "2026-12-23"
+  },
+  "dusk-field": {
+    "file": "dusk-field.hdr",
+    "kind": "hdri",
+    "source": "polyhaven",
+    "id": "sunset_fairway",
+    "title": "Sunset Fairway",
+    "author": "Greg Zaal",
+    "licence": "CC0",
+    "licence_url": "https://polyhaven.com/license",
+    "page": "https://polyhaven.com/a/sunset_fairway",
+    "download": null,
+    "credit_required": false,
+    "taken": "2026-12-23"
+  },
+  "fire-sky": {
+    "file": "fire-sky.hdr",
+    "kind": "hdri",
+    "source": "polyhaven",
+    "id": "the_sky_is_on_fire",
+    "title": "The Sky Is On Fire",
+    "author": "Greg Zaal, Rico Cilliers",
+    "licence": "CC0",
+    "licence_url": "https://polyhaven.com/license",
+    "page": "https://polyhaven.com/a/the_sky_is_on_fire",
+    "download": null,
+    "credit_required": false,
+    "taken": "2026-12-23"
+  },
+  "florence": {
+    "file": "florence.mp4",
+    "kind": "video",
+    "source": "archive",
+    "id": "HurricaneFlorence180914",
+    "title": "Space Station Cameras Capture Views of Hurricane Florence at Landfall (2018)",
+    "author": "NASA Johnson Space Center",
+    "licence": "Public domain",
+    "licence_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://archive.org/details/HurricaneFlorence180914",
+    "download": "https://archive.org/download/HurricaneFlorence180914/Hurricane_Florence_180914.mp4",
+    "credit_required": false,
+    "taken": "2026-12-23",
+    "size": [
+      1280,
+      720
+    ],
+    "duration": 289.29
+  }
+}

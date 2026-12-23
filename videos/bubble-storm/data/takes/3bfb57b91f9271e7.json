@@ -1,0 +1,117 @@
+{
+ "voice": "aiden",
+ "text": "Physicists watched them spin up on a bubble. The faster one grew, the stronger it got.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Impressed, leaning in: this part is true and it is stranger than it sounds.",
+ "rate": 1.089,
+ "words": [
+  "Physicists",
+  "watched",
+  "them",
+  "spin",
+  "up",
+  "on",
+  "a",
+  "bubble.",
+  "The",
+  "faster",
+  "one",
+  "grew,",
+  "the",
+  "stronger",
+  "it",
+  "got."
+ ],
+ "times": [
+  [
+   0.1,
+   0.695
+  ],
+  [
+   0.74,
+   0.995
+  ],
+  [
+   1.06,
+   1.205
+  ],
+  [
+   1.35,
+   1.665
+  ],
+  [
+   1.73,
+   1.775
+  ],
+  [
+   1.835,
+   1.945
+  ],
+  [
+   1.98,
+   2.025
+  ],
+  [
+   2.06,
+   2.395
+  ],
+  [
+   2.8,
+   2.89
+  ],
+  [
+   2.94,
+   3.305
+  ],
+  [
+   3.39,
+   3.515
+  ],
+  [
+   3.56,
+   3.895
+  ],
+  [
+   4.34,
+   4.465
+  ],
+  [
+   4.51,
+   5.015
+  ],
+  [
+   5.06,
+   5.135
+  ],
+  [
+   5.195,
+   5.465
+  ]
+ ],
+ "chosen": 3930967,
+ "tries": [
+  {
+   "heard": "Physicists watched them spin up on a bubble. The faster one grew, the stronger it got.",
+   "wrong": 0.0,
+   "range": 17.0,
+   "hole": 0.165,
+   "wpm": 170.819,
+   "floor": -57.01,
+   "clip": 0.0,
+   "conf": 0.721,
+   "score": 9.574,
+   "seed": 3930967
+  },
+  {
+   "heard": "Physicists watched them spin up on a bubble. The faster one grew, the stronger it got.",
+   "wrong": 0.0,
+   "range": 25.17,
+   "hole": 0.145,
+   "wpm": 174.229,
+   "floor": -72.251,
+   "clip": 0.0,
+   "conf": 0.71,
+   "score": 7.822,
+   "seed": 3930968
+  }
+ ]
+}

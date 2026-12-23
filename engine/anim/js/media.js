@@ -29,14 +29,15 @@ let CUR_FRAME = -1;                      // the frame being rendered (for read-a
 function _spec(name, kind, o) {
   if (window.READY) throw new Error(`use${kind}('${name}') called after loading: declare media in a scene's setup code, not in its draw function`);
   /* a clip used twice with different seconds is two handles, each with its own frames */
-  const cut = kind === 'Video' ? `@${o.from || 0}-${o.to == null ? 'end' : o.to}${o.fit === 'contain' ? '-c' : ''}${o.focus ? '-' + o.focus.join('_') : ''}` : '';
+  const cut = kind === 'Video' ? `@${o.from || 0}-${o.to == null ? 'end' : o.to}${o.fit === 'contain' ? '-c' : ''}${o.focus ? '-' + o.focus.join('_') : ''}${o.turn ? '-t' + o.turn : ''}` : '';
   const key = kind + ':' + name + (o.cutout ? ':cut' : '') + cut;
   if (!MEDIA.has(key)) MEDIA.set(key, { name, id: (name + cut).replace(/[^\w.-]/g, '_'), kind, o, img: null, w: 0, h: 0, frames: 0, last: 0 });
   return MEDIA.get(key);
 }
 /* a photograph, painting, print or map from media/ */
 function useImage(name, o = {}) { return _spec(name, 'Image', o); }
-/* a film clip from media/; from/to: seconds of the source to use (frames are extracted once, at 30 fps) */
+/* a film clip from media/; from/to: seconds of the source to use (frames are extracted once, at 30 fps). turn: 90 or
+   -90 stands a wide clip up, for a view that has no up of its own (from orbit, straight down, a microscope) */
 function useVideo(name, o = {}) { return _spec(name, 'Video', o); }
 
 /* a path-traced shot: videos/<slug>/cg/<name>.py, rendered by `lockstep cg` (reference/cinema.md). Drawn with cg() */
@@ -88,7 +89,7 @@ async function loadMedia() {
       });
       m.w = im.naturalWidth; m.h = im.naturalHeight;
       m.img = m.o.cutout ? im : _graded(im, m.w, m.h, m.o);
-    } else videos.push({ name: m.name, id: m.id, file, from: m.o.from || 0, to: m.o.to == null ? null : m.o.to, focus: m.o.focus || [0.5, 0.5], fit: m.o.fit || 'cover' });
+    } else videos.push({ name: m.name, id: m.id, file, from: m.o.from || 0, to: m.o.to == null ? null : m.o.to, focus: m.o.focus || [0.5, 0.5], fit: m.o.fit || 'cover', turn: m.o.turn || 0 });
   }));
   if (videos.length) {
     const r = await fetch('/prepare-media', { method: 'POST', body: JSON.stringify(videos) });

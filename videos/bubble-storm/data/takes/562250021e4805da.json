@@ -1,0 +1,77 @@
+{
+ "voice": "aiden",
+ "text": "Thinner and thinner, as the soap slides down.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Lower and slower: something is going wrong, and it cannot be stopped.",
+ "rate": 0.996,
+ "words": [
+  "Thinner",
+  "and",
+  "thinner,",
+  "as",
+  "the",
+  "soap",
+  "slides",
+  "down."
+ ],
+ "times": [
+  [
+   0.1,
+   0.425
+  ],
+  [
+   0.49,
+   0.625
+  ],
+  [
+   0.67,
+   1.055
+  ],
+  [
+   1.815,
+   1.965
+  ],
+  [
+   2.01,
+   2.105
+  ],
+  [
+   2.14,
+   2.34
+  ],
+  [
+   2.375,
+   2.885
+  ],
+  [
+   2.94,
+   3.29
+  ]
+ ],
+ "chosen": 5644881,
+ "tries": [
+  {
+   "heard": "thinner and thinner as the soap slides down.",
+   "wrong": 0.0,
+   "range": 8.14,
+   "hole": 0.38,
+   "wpm": 147.239,
+   "floor": -53.894,
+   "clip": 0.0,
+   "conf": 0.262,
+   "score": 7.872,
+   "seed": 5644880
+  },
+  {
+   "heard": "thinner and thinner as the soap slides down.",
+   "wrong": 0.0,
+   "range": 14.7,
+   "hole": 0.065,
+   "wpm": 172.662,
+   "floor": -55.515,
+   "clip": 0.0,
+   "conf": 0.416,
+   "score": 9.981,
+   "seed": 5644881
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+# Spectacle: frames nobody has seen
+
+What separates the code-made films people pass on from tidy renders of one object is not more samples.
+From the best of them (sources in the last section), it is five things, and each has a tool here:
+
+1. **Scale with a true size.** A city on a chip, a planet on a bubble. Thousands of things, or one thing seen as if it were
+   a world. `S.scatter`, `S.points`, `S.meadow`.
+2. **One bold idea in the picture itself.** The twist is seen, not said: the planet trembles and is a soap bubble. If the shot
+   could illustrate ten other videos, it has no idea in it.
+3. **A camera that goes somewhere.** From the surface out to the whole, through the thing, into the next place. One
+   move that changes what we think we are looking at beats four pretty orbits.
+4. **Air.** Far things fade towards the light; mist lies low; bright edges bleed. `S.haze`, `S.bloom`, `S.halation`.
+5. **Something that moves by itself.** A flow, a wind, a wobble, a tear, drops that slow in the air. Written as the real
+   sum, it looks right from every side. `S.flow`, `S.deform`, `S.points`.
+
+Plan at least one such shot in every video, usually the hook, and give it the time.
+
+## The tools (engine/blender/fields.py)
+
+Every one is numbers in, picture out: `fn(t)` is a pure function of the video's seconds and returns numpy arrays.
+Motion blur comes from the function itself.
+
+| Call | Makes |
+|---|---|
+| `S.points(fn, n, mat)` | n spheres; `fn(t) -> (P [n, 3], radius)`; radius 0 hides one. Spray, sparks, stars, snow, fireflies. Ten thousand cost nothing |
+| `S.deform(obj, fn)` | `fn(t, V) -> V` moves every vertex: a wobble, a wave, a flag, a rim running round a hole. On a `scatter` it moves the things themselves (`blur=False`) |
+| `S.scatter(kinds, P, scale, turn)` | the same few objects in up to hundreds of thousands of places, for the memory of the few |
+| `S.meadow(x, y, z, height, n, color, tip)` | grass that lets low light through; light it from behind |
+| `S.env([...], seen=[...])` | the surroundings as a sum of `("sky", name, k, turn)`, `("ramp", [(degrees up, colour), ...], k)`, `("glow", dir, width, colour, k)` (a low sun: no edge), `("dome", dir, width, colour, k)` (a soft lamp), `("strip", dir, (w, h), colour, k)`; `seen` is what the camera sees when that should differ from what lights and is reflected |
+| `S.sky(height, turn)` | a computed clear sky and its sun: 8 golden, 2 red, 45 noon |
+| `S.haze(density, height, color, sun=)` | distance and mist, worked out per ray: no noise, no cost. Call it last |
+| `S.place(name, build, eye)` | a landscape rendered once, all round, then used as a surround for the price of a picture: for what stays far off or out of focus. What the camera travels through has to be built |
+| `S.flow(t0, t1, …)`, `S.film(field, …)` | a simulated swirl and a soap or oil film coloured by its thickness alone; its dials (`drain`, `black`, `hole`, `thin`, `thick`) are animated in `pose` |
+| `S.on_frame(fn)` | anything else that must be set just before a frame is drawn |
+| `fib(n)`, `noise3(P, seed, octaves)` | n directions spread evenly over a sphere; smooth noise at points |
+
+```python
+from stage import *
+START, END = at('burst', 'breaks'), at('burst', 'light')
+
+def build(S):
+    S.sharp = True
+    S.env([("sky", "dusk", 1.0, 0.6)], seen=[S.place("field", field)])     # field(S) builds the landscape
+    V, g = fib(9000), np.random.RandomState(3)
+    speed, born = g.gamma(2, .3, 9000)[:, None], START + g.uniform(0, .4, 9000)
+    def drops(t):                                                          # thrown out, slowed by the air, falling
+        k = np.maximum(t - born, 0)[:, None]
+        return V * (1 + speed * (1 - np.exp(-1.6 * k))) - (0, 0, .04) * k ** 2, np.where(t >= born, .004, 0)
+    S.points(drops, 9000, S.mat('water'))
+    S.bloom, S.halation = .4, .3
+    S.camera([(START, dict(eye=(0, -6, 1), to=(0, 0, 0), lens=50, blur=.006)), (END, dict(eye=(.6, -4, .3)))])
+```
+
+## What was learned making them
+
+- **Bright subject, dark place.** The film on a bubble returns at most 8 % of the light. Against a pale photographed sky it
+  vanished; against a dusk built darker than the one it reflects it burned. `env` and `seen` are separate for this reason:
+  photographers do the same with a black card.
+- **A photograph behind the subject is a liability.** A free panorama reflects beautifully and shows a golf path and a
+  yellow bin when you look at it. Reflect the photograph, build the place.
+- **Compute what is computable.** Colours from thickness, drops from drag, a hole's rim from its speed: the real sum gives the
+  hundred small rightnesses nobody can draw. Say in the sources which sum it is.
+- **Noise-free by construction.** Where a reflection can be looked up instead of sampled (`S.film`), four to six samples are clean at
+  full size. Mist as a sum along the ray, not a volume, for the same reason.
+- **Direct the simulation.** A flow does what it likes; a story needs one storm, here, now. Warp the simulated field by a known
+  motion on top (`vortex()` in `videos/bubble-storm/cg/_bubble.py` winds one vortex into it) and time that from the words.
+- **Out of focus is a shape, not a blur.** A bright speck far out of focus needs hundreds of samples; drawn as the soft disc it
+  becomes, it is clean at four.
+- **Fewer, further apart.** Three hundred bubbles were froth; a hundred and seventy, each given its own piece of sky, were a sky full of
+  bubbles. Place crowds by where they land in the frame, not by where they stand in the world.
+- **Hide the pole.** Anything wrapped by longitude and latitude pinches at the poles. `S.film` lays a flat patch there; for other
+  maps keep the poles out of frame.
+- **Hidden cuts are long takes.** Fill the frame with one surface, cut there, and pull out in another place: the planet in black
+  space and the bubble over a field are two shots that read as one.
+- **Dark sides are dark.** For something to read as a planet it needs a lit side, a night side, stars it hides, and a
+  limb a little brighter than the rest. No windows reflected in it.
+- **Turn film that has no up.** Footage from orbit, from straight above or down a microscope can stand on its side and fill the
+  vertical frame (`useVideo(…, { turn: 90 })`) instead of being cropped to a third.
+
+## Working fast
+
+- A stand-in project (the same folders linked, `VOICE = "af_heart"`) gives real word times in seconds, so shots can be designed
+  while the acted voice records. Recording and rendering at once slows both several times over: give the voice the machine.
+- `--tier draft --still` for every idea; tile the stills of a whole shot in one picture and judge the row.
+- A simulation is kept (`out/cg/_sim/`) and a place is kept (`out/cg/_places/`): render those first, alone, then the frames.
+
+## Where this comes from
+
+- "Civilization inside a GPU", a 4K film written by Claude Code in Blender, with its costs and its fog-as-a-sum:
+  https://dev.to/_903a3934b362f0afe2a8/a-4k-short-film-written-by-claude-code-in-blender-the-code-the-trick-and-the-bill-510n
+- A directory of films made in code, with prompts: https://pdoom.video
+- Draft, look, fix, for hours, as the working loop: https://runtimewire.com/article/claude-opus-5-6-code-to-video-rendering
+- One ease per role, cuts at peak speed, landed things dead still: https://vanja.io/motion-graphics-claude-code/

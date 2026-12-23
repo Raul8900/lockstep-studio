@@ -1,0 +1,97 @@
+{
+ "voice": "aiden",
+ "text": "Storms are tearing around it, swallowing each other whole.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Awed, building, as if flying over it.",
+ "rate": 1.18,
+ "words": [
+  "Storms",
+  "are",
+  "tearing",
+  "around",
+  "it,",
+  "swallowing",
+  "each",
+  "other",
+  "whole."
+ ],
+ "times": [
+  [
+   0.105,
+   0.575
+  ],
+  [
+   0.6,
+   0.745
+  ],
+  [
+   0.78,
+   1.105
+  ],
+  [
+   1.14,
+   1.385
+  ],
+  [
+   1.42,
+   1.52
+  ],
+  [
+   1.91,
+   2.495
+  ],
+  [
+   2.54,
+   2.685
+  ],
+  [
+   2.72,
+   2.905
+  ],
+  [
+   2.95,
+   3.33
+  ]
+ ],
+ "chosen": 3698031,
+ "tries": [
+  {
+   "heard": "Storms are tearing around it, swallowing each other whole.",
+   "wrong": 0.0,
+   "range": 11.165,
+   "hole": 0.065,
+   "wpm": 145.553,
+   "floor": -49.217,
+   "clip": 0.0,
+   "conf": 0.478,
+   "hiss": 0.2,
+   "score": 8.482,
+   "seed": 3698031
+  },
+  {
+   "heard": "Storms are tearing around it, swallowing each other whole.",
+   "wrong": 0.0,
+   "range": 8.86,
+   "hole": 0.08,
+   "wpm": 165.138,
+   "floor": -56.731,
+   "clip": 0.0,
+   "conf": 0.38,
+   "hiss": 0.13,
+   "score": 8.306,
+   "seed": 3698032
+  },
+  {
+   "heard": "Storms are tearing around it, swallowing each other whole.",
+   "wrong": 0.0,
+   "range": 7.7,
+   "hole": 0.165,
+   "wpm": 133.169,
+   "floor": -47.133,
+   "clip": 0.0,
+   "conf": 0.543,
+   "hiss": 0.22,
+   "score": 6.824,
+   "seed": 3698033
+  }
+ ]
+}

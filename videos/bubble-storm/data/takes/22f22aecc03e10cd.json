@@ -1,0 +1,64 @@
+{
+ "voice": "aiden",
+ "text": "Blue. Gold. Silver.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Slower, showing something beautiful and doomed, very close.",
+ "rate": 1.18,
+ "words": [
+  "Blue.",
+  "Gold.",
+  "Silver."
+ ],
+ "times": [
+  [
+   0.1,
+   0.43
+  ],
+  [
+   0.69,
+   0.98
+  ],
+  [
+   1.205,
+   1.595
+  ]
+ ],
+ "chosen": 2290220,
+ "tries": [
+  {
+   "heard": "Blue. Gold. Silver.",
+   "wrong": 0.0,
+   "range": 9.44,
+   "hole": 0,
+   "wpm": 71.146,
+   "floor": -61.136,
+   "clip": 0.0,
+   "conf": 0.964,
+   "score": 4.547,
+   "seed": 2290218
+  },
+  {
+   "heard": "Blue, gold, silver.",
+   "wrong": 0.0,
+   "range": 20.85,
+   "hole": 0,
+   "wpm": 83.527,
+   "floor": -48.933,
+   "clip": 0.0,
+   "conf": 0.962,
+   "score": 5.69,
+   "seed": 2290219
+  },
+  {
+   "heard": "Blue, gold, silver.",
+   "wrong": 0.0,
+   "range": 13.42,
+   "hole": 0,
+   "wpm": 102.564,
+   "floor": -52.188,
+   "clip": 0.0,
+   "conf": 0.96,
+   "score": 7.272,
+   "seed": 2290220
+  }
+ ]
+}

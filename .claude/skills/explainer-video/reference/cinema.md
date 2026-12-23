@@ -22,13 +22,16 @@ Choose per shot, in the brief's shot plan (write "path-traced" in the Media colu
 - **Path-trace** the hook, the mechanism and the payoff when the hero is an object: machined metal,
   glass, liquid, translucent or polished things, macro views, anything where the viewer's reaction
   should be "is that real?". One shot that looks filmed is worth ten that look drawn.
-- **Keep three.js** for people (reference/characters.md), crowds, cities, big landscapes, space,
-  anything abstract, and any shot that must change often while you work.
+- **And the frame nobody has seen:** a landscape, a sky full of things, a surface that flows, a burst in slow
+  motion (reference/spectacle.md). These used to need a studio; here they are functions of time and cost seconds a frame.
+- **Keep three.js** for people (reference/characters.md), anything abstract, and any shot that must change
+  often while you work.
 - A whole video may be path-traced if one object carries it. Do not cut back and forth between the
   two looks inside one beat; change look where the story changes place.
 
 **What it costs.** Frames render at 720 × 1280 and are enlarged to 1080 × 1920 on a CPU, at full size
-on a GPU. On a 4-core cloud machine a frame takes 5–10 seconds, so a minute of video is an
+on a GPU. `S.sharp = True` renders a shot at the full 1080 × 1920 on a CPU too, for about twice the time: use it for
+the hook, and for anything whose beauty is fine detail (film, foliage, stars, engraving). On a 4-core cloud machine a frame takes 5–10 seconds, so a minute of video is an
 unattended job of three to four hours: time one still of your heaviest shot, multiply by its frames,
 and write the figure in the brief before committing to it. Start the final render as soon as the
 script is locked and the stills pass; draw overlays, sound and captions meanwhile. Drafts are cheap:
@@ -72,6 +75,8 @@ millimetres: real proportions are half of looking real).
 | `S.track(owner, 'default_value')`, `S.socket(mat, name)` | animate a light's strength or a material's input from `pose` |
 | `S.wipe(mat, color, edge=)` | draw a thing in, or burn it away, along its length behind a bright edge |
 | `S.exposure, S.look, S.bloom, S.shutter` | the photograph: stops, AgX look, glow, motion blur |
+| `S.halation, S.streak` | what film and a wide lens do to a bright edge: a red glow round it (0.2–0.35), a thin blue streak (0.03–0.1) |
+| `S.points deform scatter meadow place env sky haze film flow` | many things, moving surfaces, landscapes, skies, air, soap film: reference/spectacle.md |
 
 In the scene file:
 

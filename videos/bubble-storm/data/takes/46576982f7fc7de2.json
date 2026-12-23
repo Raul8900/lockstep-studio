@@ -1,0 +1,82 @@
+{
+ "voice": "aiden",
+ "text": "Every bubble you ever popped had its own weather.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Warm, quiet wonder; the last word hangs, unfinished.",
+ "rate": 0.975,
+ "words": [
+  "Every",
+  "bubble",
+  "you",
+  "ever",
+  "popped",
+  "had",
+  "its",
+  "own",
+  "weather."
+ ],
+ "times": [
+  [
+   0.12,
+   0.505
+  ],
+  [
+   0.55,
+   0.905
+  ],
+  [
+   0.95,
+   1.15
+  ],
+  [
+   1.18,
+   1.435
+  ],
+  [
+   1.48,
+   1.825
+  ],
+  [
+   1.855,
+   2.085
+  ],
+  [
+   2.13,
+   2.255
+  ],
+  [
+   2.385,
+   2.645
+  ],
+  [
+   2.73,
+   3.095
+  ]
+ ],
+ "chosen": 4609898,
+ "tries": [
+  {
+   "heard": "Every bubble you ever popped had its own weather.",
+   "wrong": 0.0,
+   "range": 9.35,
+   "hole": 0.085,
+   "wpm": 181.208,
+   "floor": -24.643,
+   "clip": 0.0,
+   "conf": 0.419,
+   "score": 7.678,
+   "seed": 4609897
+  },
+  {
+   "heard": "Every bubble you ever popped had its own weather.",
+   "wrong": 0.0,
+   "range": 13.48,
+   "hole": 0.13,
+   "wpm": 185.567,
+   "floor": -25.745,
+   "clip": 0.0,
+   "conf": 0.641,
+   "score": 8.575,
+   "seed": 4609898
+  }
+ ]
+}

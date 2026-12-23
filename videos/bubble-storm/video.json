@@ -1,0 +1,45 @@
+{
+  "title": "The Storm on a Soap Bubble",
+  "output": "bubble_storm_vertical",
+  "max_seconds": 65,
+  "loop": true,
+  "chapters": [
+    {
+      "id": "hook",
+      "mood": "wonder"
+    },
+    {
+      "id": "storms",
+      "mood": "wonder"
+    },
+    {
+      "id": "reveal",
+      "mood": "build"
+    },
+    {
+      "id": "real",
+      "mood": "build"
+    },
+    {
+      "id": "colour",
+      "mood": "mystery"
+    },
+    {
+      "id": "drain",
+      "mood": "dark"
+    },
+    {
+      "id": "loop",
+      "mood": "wonder"
+    }
+  ],
+  "music": {
+    "palette": "space",
+    "bpm": "auto",
+    "rel_db": -8.0
+  },
+  "mix": {
+    "sfx_db": 0.5,
+    "duck_sfx_db": -3.0
+  }
+}

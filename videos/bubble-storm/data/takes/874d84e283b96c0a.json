@@ -1,0 +1,49 @@
+{
+ "voice": "aiden",
+ "text": "Same pattern.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Impressed, leaning in: this part is true and it is stranger than it sounds. Two flat, amazed words. Let them land.",
+ "rate": 1.038,
+ "words": [
+  "Same",
+  "pattern."
+ ],
+ "times": [
+  [
+   0.115,
+   0.295
+  ],
+  [
+   0.32,
+   0.76
+  ]
+ ],
+ "chosen": 8867204,
+ "tries": [
+  {
+   "heard": "Same pattern",
+   "wrong": 0.0,
+   "range": 17.75,
+   "hole": 0.025,
+   "wpm": 179.104,
+   "floor": -36.704,
+   "clip": 0.0,
+   "conf": 0.195,
+   "hiss": 0.07,
+   "score": 9.387,
+   "seed": 8867204
+  },
+  {
+   "heard": "Same pattern",
+   "wrong": 0.0,
+   "range": 20.46,
+   "hole": 0.035,
+   "wpm": 154.839,
+   "floor": -32.788,
+   "clip": 0.0,
+   "conf": 0.11,
+   "hiss": 0.1,
+   "score": 7.908,
+   "seed": 8867205
+  }
+ ]
+}

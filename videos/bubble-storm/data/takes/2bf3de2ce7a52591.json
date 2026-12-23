@@ -1,0 +1,62 @@
+{
+ "voice": "aiden",
+ "text": "And those storms are real.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Impressed, leaning in: this part is true and it is stranger than it sounds.",
+ "rate": 1.1,
+ "words": [
+  "And",
+  "those",
+  "storms",
+  "are",
+  "real."
+ ],
+ "times": [
+  [
+   0.115,
+   0.235
+  ],
+  [
+   0.28,
+   0.515
+  ],
+  [
+   0.56,
+   0.935
+  ],
+  [
+   1.025,
+   1.225
+  ],
+  [
+   1.29,
+   1.725
+  ]
+ ],
+ "chosen": 2880479,
+ "tries": [
+  {
+   "heard": "And those storms are real.",
+   "wrong": 0.0,
+   "range": 11.275,
+   "hole": 0.165,
+   "wpm": 141.509,
+   "floor": -24.148,
+   "clip": 0.0,
+   "conf": 0.943,
+   "score": 6.951,
+   "seed": 2880478
+  },
+  {
+   "heard": "And those storms are real.",
+   "wrong": 0.0,
+   "range": 10.915,
+   "hole": 0.1,
+   "wpm": 169.014,
+   "floor": -30.601,
+   "clip": 0.0,
+   "conf": 0.196,
+   "score": 8.23,
+   "seed": 2880479
+  }
+ ]
+}

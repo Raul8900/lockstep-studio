@@ -1,0 +1,79 @@
+{
+ "voice": "aiden",
+ "text": "And the colours? They're its countdown.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Slower, showing something beautiful and doomed, very close.",
+ "rate": 1.023,
+ "words": [
+  "And",
+  "the",
+  "colours?",
+  "They're",
+  "its",
+  "countdown."
+ ],
+ "times": [
+  [
+   0.125,
+   0.195
+  ],
+  [
+   0.22,
+   0.295
+  ],
+  [
+   0.32,
+   0.785
+  ],
+  [
+   1.32,
+   1.475
+  ],
+  [
+   1.5,
+   1.655
+  ],
+  [
+   1.69,
+   2.36
+  ]
+ ],
+ "chosen": 11872071,
+ "tries": [
+  {
+   "heard": "And the colors? There it's countdown.",
+   "wrong": 0.125,
+   "range": 22.455,
+   "hole": 0.055,
+   "wpm": 187.013,
+   "floor": -61.48,
+   "clip": 0.0,
+   "conf": 0.457,
+   "score": 4.888,
+   "seed": 11872069
+  },
+  {
+   "heard": "And the colors? There it's Countdown.",
+   "wrong": 0.125,
+   "range": 20.4,
+   "hole": 0.045,
+   "wpm": 182.278,
+   "floor": -60.884,
+   "clip": 0.0,
+   "conf": 0.522,
+   "score": 5.633,
+   "seed": 11872070
+  },
+  {
+   "heard": "And the colors? They're its countdown.",
+   "wrong": 0.031,
+   "range": 16.0,
+   "hole": 0.04,
+   "wpm": 173.077,
+   "floor": -61.508,
+   "clip": 0.0,
+   "conf": 0.383,
+   "score": 9.838,
+   "seed": 11872071
+  }
+ ]
+}

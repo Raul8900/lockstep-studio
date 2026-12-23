@@ -1,0 +1,62 @@
+{
+ "voice": "aiden",
+ "text": "And once the black spreads",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Lower and slower: something is going wrong, and it cannot be stopped. Rising, then cut off, unfinished.",
+ "rate": 0.9,
+ "words": [
+  "And",
+  "once",
+  "the",
+  "black",
+  "spreads"
+ ],
+ "times": [
+  [
+   0.125,
+   0.245
+  ],
+  [
+   0.37,
+   0.58
+  ],
+  [
+   0.62,
+   0.715
+  ],
+  [
+   0.76,
+   1.01
+  ],
+  [
+   1.08,
+   1.735
+  ]
+ ],
+ "chosen": 1954453,
+ "tries": [
+  {
+   "heard": "and once the black spreads,",
+   "wrong": 0.0,
+   "range": 10.64,
+   "hole": 0.085,
+   "wpm": 206.897,
+   "floor": -31.472,
+   "clip": 0.0,
+   "conf": 0.252,
+   "score": 7.758,
+   "seed": 1954453
+  },
+  {
+   "heard": "and once the black spreads,",
+   "wrong": 0.0,
+   "range": 11.7,
+   "hole": 0.125,
+   "wpm": 213.523,
+   "floor": -22.485,
+   "clip": 0.0,
+   "conf": 0.357,
+   "score": 7.253,
+   "seed": 1954454
+  }
+ ]
+}

@@ -31,6 +31,8 @@ import bmesh
 import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
 
+from fields import Fields, Nodes, fib, noise3  # noqa: E402,F401
+
 FPS, OUT_W, OUT_H = 30, 1080, 1920
 TAU = math.tau
 pi = math.pi
@@ -128,7 +130,7 @@ SOLIDS = {
 }
 
 
-class Stage:
+class Stage(Fields):
     def __init__(self, project, start, end, tier):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         import addon_utils
@@ -141,7 +143,10 @@ class Stage:
         self._cam_keys, self._hand, self.cam = None, 0.0, None
         self.moved = 0.0                             # seconds an edit moved this shot after it was rendered (cg --shift)
         self.exposure, self.look, self.bloom = 0.0, "Medium High Contrast", 0.22
+        self.halation, self.streak = 0.0, 0.0        # film's red glow round a bright edge; a wide lens streak
         self.samples_scale = 1.0
+        self.sharp = False                           # True: rendered at the full 1080 x 1920, not enlarged to it
+        self._hooks, self._haze, self._env = [], None, None
         self.shutter = 0.5
         w = bpy.data.worlds.new("world")
         self.scene.world = w
@@ -715,6 +720,7 @@ class Stage:
         f0, f1 = math.floor(self.start * FPS), math.ceil(self.end * FPS)
         F = np.arange(f0 - 1, f1 + 1.01, 0.5)
         chans = [(o, p, n) for o in bpy.data.objects for p, n in (("location", 3), ("rotation_euler", 3), ("scale", 3), ("hide_render", 0))]
+        self._apply_haze()
         cd = self.cam.data
         chans += [(cd, "lens", 0), (cd.dof, "focus_distance", 0), (cd.dof, "aperture_fstop", 0)] + [(o, p, len(v) if hasattr(v := getattr(o, p), "__len__") else 0) for o, p in self._tracked]
         rec = [np.zeros((len(F), max(n, 1))) for *_, n in chans]

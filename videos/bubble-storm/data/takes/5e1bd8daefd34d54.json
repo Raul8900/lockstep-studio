@@ -1,0 +1,57 @@
+{
+ "voice": "aiden",
+ "text": "It's a soap bubble.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Playful suspense, then a soft, smiling reveal. Soft and delighted, almost a whisper.",
+ "rate": 1.109,
+ "words": [
+  "It's",
+  "a",
+  "soap",
+  "bubble."
+ ],
+ "times": [
+  [
+   0.11,
+   0.305
+  ],
+  [
+   0.35,
+   0.425
+  ],
+  [
+   0.57,
+   0.825
+  ],
+  [
+   1.05,
+   1.44
+  ]
+ ],
+ "chosen": 6167513,
+ "tries": [
+  {
+   "heard": "It's a soap bubble.",
+   "wrong": 0.0,
+   "range": 8.07,
+   "hole": 0.165,
+   "wpm": 173.913,
+   "floor": -22.836,
+   "clip": 0.0,
+   "conf": 0.292,
+   "score": 6.892,
+   "seed": 6167512
+  },
+  {
+   "heard": "It's a soap bubble.",
+   "wrong": 0.0,
+   "range": 8.14,
+   "hole": 0.245,
+   "wpm": 163.265,
+   "floor": -37.883,
+   "clip": 0.0,
+   "conf": 0.289,
+   "score": 7.804,
+   "seed": 6167513
+  }
+ ]
+}

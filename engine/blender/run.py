@@ -107,6 +107,8 @@ def settings(S, tier, threads=0):
     sc.render.engine = "CYCLES"
     c.device = device(sc)
     w, h, spp, thr = (GPU_TIERS if c.device == "GPU" else TIERS)[tier]
+    if S.sharp and tier == "final":
+        w, h = 1080, 1920
     r = sc.render
     r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = w, h, 100, FPS
     r.use_persistent_data = True
@@ -140,21 +142,51 @@ def settings(S, tier, threads=0):
     sc.view_settings.exposure = S.exposure
     r.image_settings.file_format, r.image_settings.quality = "JPEG", 100
     r.dither_intensity = 1.0
-    if S.bloom:
-        import warnings
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            ng = bpy.data.node_groups.new("post", "CompositorNodeTree")
-            rl, gl, out = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("CompositorNodeGlare"), ng.nodes.new("NodeGroupOutput")
-            ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-            gl.inputs["Type"].default_value = "Bloom"
-            gl.inputs["Threshold"].default_value, gl.inputs["Strength"].default_value, gl.inputs["Size"].default_value = 1.4, S.bloom, 0.6
-            gl.inputs["Clamp"].default_value, gl.inputs["Maximum"].default_value = True, 12.0
-            ng.links.new(rl.outputs["Image"], gl.inputs["Image"])
-            ng.links.new(gl.outputs["Image"], out.inputs[0])
-            sc.compositing_node_group = ng
-            r.use_compositing = True
+    lens(S, w)
     return c.device, (w, h), c.samples
+
+
+def lens(S, w):
+    """What the glass and the film do to bright light, worked out on the light itself before it is graded: bloom (a
+    soft glow), halation (red light scattered back through the film round a bright edge) and a wide streak."""
+    if not (S.bloom or S.halation or S.streak):
+        return
+    import warnings
+
+    import bpy
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        ng = bpy.data.node_groups.new("post", "CompositorNodeTree")
+        new, L = ng.nodes.new, ng.links.new
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        img = src = new("CompositorNodeRLayers").outputs["Image"]
+
+        def glare(kind, strength, size, thr, tint=None):
+            g = new("CompositorNodeGlare")
+            i = g.inputs
+            i["Type"].default_value = kind
+            i["Threshold"].default_value, i["Strength"].default_value = thr, strength
+            i["Clamp"].default_value, i["Maximum"].default_value = True, 12.0
+            if kind == "Bloom":
+                i["Size"].default_value = size
+            if kind == "Streaks":
+                i["Streaks"].default_value, i["Fade"].default_value, i["Iterations"].default_value = 2, size, 4
+            if tint:
+                i["Tint"].default_value, i["Saturation"].default_value = (*tint, 1), 0.0
+            L(src, i["Image"])
+            return g
+        if S.bloom:
+            img = glare("Bloom", S.bloom, 0.6, 1.4).outputs["Image"]
+        for on, a in ((S.halation, ("Bloom", S.halation, 0.32, 1.0, (1.0, 0.16, 0.04))), (S.streak, ("Streaks", S.streak, 0.93, 2.5, (0.45, 0.65, 1.0)))):
+            if on:
+                m = new("ShaderNodeMix")
+                m.data_type, m.blend_type, m.inputs["Factor"].default_value = "RGBA", "ADD", 1.0
+                L(img, m.inputs["A"])
+                L(glare(*a).outputs["Glare"], m.inputs["B"])
+                img = m.outputs["Result"]
+        L(img, new("NodeGroupOutput").inputs[0])
+        S.scene.compositing_node_group = ng
+        S.scene.render.use_compositing = True
 
 
 def prepare(project, shot, tier, threads=0):
@@ -174,6 +206,7 @@ def render_one(S, frame, path):
     tmp = path.with_name(f"{path.stem}.part{os.getpid()}.jpg")
     S.scene.render.filepath = str(tmp)
     S.scene.frame_set(frame)
+    S._before(frame / FPS)
     bpy.ops.render.render(write_still=True)
     from PIL import Image, ImageFilter
     with Image.open(tmp) as im:                  # enlarged once, well (Lanczos), and sharpened by as much as that softened it

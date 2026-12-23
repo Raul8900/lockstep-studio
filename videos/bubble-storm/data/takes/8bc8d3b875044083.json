@@ -1,0 +1,62 @@
+{
+ "voice": "aiden",
+ "text": "Until the top turns black.",
+ "direction": "Tell it like a gripping secret to one friend: close to the microphone, hushed awe, real suspense, and lean on the surprising words. Lower and slower: something is going wrong, and it cannot be stopped. Almost a whisper.",
+ "rate": 0.9,
+ "words": [
+  "Until",
+  "the",
+  "top",
+  "turns",
+  "black."
+ ],
+ "times": [
+  [
+   0.125,
+   0.455
+  ],
+  [
+   0.5,
+   0.625
+  ],
+  [
+   0.665,
+   0.96
+  ],
+  [
+   1.08,
+   1.47
+  ],
+  [
+   1.535,
+   1.87
+  ]
+ ],
+ "chosen": 9160916,
+ "tries": [
+  {
+   "heard": "until the top turns black.",
+   "wrong": 0.0,
+   "range": 6.73,
+   "hole": 0.105,
+   "wpm": 133.929,
+   "floor": -35.348,
+   "clip": 0.0,
+   "conf": 0.963,
+   "score": 6.372,
+   "seed": 9160915
+  },
+  {
+   "heard": "until the top turns black.",
+   "wrong": 0.0,
+   "range": 8.855,
+   "hole": 0.1,
+   "wpm": 191.083,
+   "floor": -30.49,
+   "clip": 0.0,
+   "conf": 0.975,
+   "score": 7.452,
+   "seed": 9160916
+  }
+ ]
+}

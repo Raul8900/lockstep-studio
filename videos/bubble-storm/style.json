@@ -1,0 +1,31 @@
+{
+  "name": "dusk-iridescent",
+  "about": "The film's own colours are the only strong ones: everything else is violet dusk and near-black. White captions, the key word in the pale gold of a thinning film.",
+  "palette": {
+    "bg": "#05060C",
+    "accent": "#FFD98A",
+    "alert": "#FF6A5A",
+    "good": "#7BE8C4",
+    "subject": "#F4EEFF",
+    "data": "#9CC8FF"
+  },
+  "grade": {
+    "contrast": 1.0,
+    "saturate": 1.0,
+    "brightness": 1.0
+  },
+  "captions": {
+    "key": "#FFD98A",
+    "size": 72,
+    "y": 1400
+  },
+  "post": {
+    "bloom": 0,
+    "vignette": 0.18,
+    "scrim": 0
+  },
+  "transition": {
+    "default": "cut",
+    "duration": 0.3
+  }
+}
