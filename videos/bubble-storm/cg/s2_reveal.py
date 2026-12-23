@@ -1,7 +1,20 @@
-"""REVEAL: the storm fills the frame; the edge comes in, the planet trembles: a bubble over a field at dusk."""
+"""REVEAL: the same planet in the same black space, and one move back: space brightens into dusk, the planet clears into a bubble."""
 from _bubble import *
 
 START, END = at('reveal', 'but') + 0.12, at('real', 'and') - 0.06
+
+
+space = lambda t: 1 - tw(t, START + .10, START + 1.25, E.ioSine)              # 1: black space, as the last shot left it. 0: the evening
+
+
+def unlit(S, m):
+    """Holds a material back in the dark: gives back how much of it is seen, 0..1."""
+    N = Nodes(m.node_tree)
+    out = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
+    was, k = out.inputs[0].links[0].from_socket, N.value(1.0)
+    N.set(out.inputs[0], N.new("ShaderNodeMixShader", _in=(k, N.new("ShaderNodeEmission", _in=((0, 0, 0), 0.0)), was)))
+    S.track(k)
+    return k
 
 
 def build(S):
@@ -21,18 +34,24 @@ def build(S):
     S.deform(old, lambda t, V: 1.0015 * wobble(t, V, hand - .25, .055))
     S.deform(skin, lambda t, V: wobble(t, V, hand - .25, .055))
     S.deform(night_, lambda t, V: .985 * wobble(t, V, hand - .25, .055))
-    dusk(S, near=True)
+    dusk(S, near=True, dim=lambda t: 1 - space(t))
+    grass = unlit(S, bpy.data.objects["meadow"].data.materials[0])
+    flies = fading(S, bpy.data.materials["firefly"])
+    far = fading(S, stars(S).data.materials[0])
     S.bloom, S.halation = .35, .3
+    S.samples_scale = lambda t: 1 + 1.5 * tw(t, START, START + .12) * (1 - tw(t, START + .8, START + 1.3))      # clean while the camera is fast
     S.camera([
-        (START, dict(dive(START), blur=.002)),
-        (START + .35, dict(eye=(.0, -1.62, .36), to=(.24, 0, .34), lens=32)),
+        (START, dict(dive(START), blur=0.0)),
+        (START + 1.15, dict(eye=(.12, -3.35, .16), to=(.10, 0, .12), lens=39, blur=.004)),
         (hand, dict(eye=(.25, -5.7, -.10), to=(0, 0, -.06), lens=46, blur=.008)),
         (END, dict(eye=(.55, -5.1, -.16), to=(0, 0, -.04), lens=46)),
     ], hand=.2)
 
     def pose(t):
         b.rotation_euler = old.rotation_euler = SPIN(t)
-        k = 1 - tw(t, START + .35, START + 1.45, E.ioSine)
+        k = 1 - tw(t, START + .45, START + 1.55, E.ioSine)
+        grass.default_value = flies.default_value = 1 - space(t)
+        far.default_value = space(t)
         dark.default_value = was.default_value = breath.default_value = k
         d['gain'].default_value = (1 - k) * lerp(2.4, 1.75, tw(t, START, hand))
         old.hide_render = night_.hide_render = skin.hide_render = bool(k <= 0)

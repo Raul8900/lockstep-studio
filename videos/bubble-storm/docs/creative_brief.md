@@ -69,7 +69,7 @@ Abstract into physical: thickness is the colour itself, with its number beside i
 | Beat | Shot | Picture | Camera | Overlay | Media |
 |---|---|---|---|---|---|
 | hook, storms | s1_planet (path-traced) | the limb of a coloured planet, stars, light from one side; then low over its storms | rises over the limb, then flies along the surface | none | code |
-| reveal | s2_reveal (path-traced) | the storm fills the frame, the edge comes in, the planet wobbles: a bubble over a dusk field | fast pull back that settles | none | hdri "sunset meadow" -> dusk-field (Poly Haven, CC0; runner-up Belfast Sunset, no field) |
+| reveal | s2_reveal (path-traced) | the same planet in the same black; space brightens into dusk, the planet clears and wobbles: a bubble over a field | one pull back that settles | none | hdri "sunset meadow" -> dusk-field (Poly Haven, CC0; runner-up Belfast Sunset, no field) |
 | real | s3_vortex, s3b_match (path-traced), film between | one vortex from straight above, winding up until it has an eye; Hurricane Florence from the space station, 4.5 s; then the vortex laid eye on eye over the hurricane | slow turn; the film's own drift | the storm's name, date and source | video "hurricane" -> florence (NASA, public domain; runner-up GOES timelapse of Elsa, no eye at this size) |
 | colour, drain | s4_drain (path-traced) | the bubble close, bands of blue, gold and silver sliding down, then the black cap spreading from the top | a slow orbit that creeps in on the top | each colour's thickness, pinned to its band | code |
 | drain (end) | s5_pop (path-traced) | the hole opens at the black, the rim runs round, the film turns to droplets that hang in the last light | locked, then drifting with the droplets | "slowed down" | code |

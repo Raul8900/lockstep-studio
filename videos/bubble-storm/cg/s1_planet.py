@@ -14,6 +14,7 @@ def build(S):
     stars(S)
     drop, near = at('storms', 'storms'), at('storms', 'around', edge='t1')
     S.bloom, S.halation, S.streak = .38, .30, .05
+    S.samples_scale = lambda t: 1 + 3.5 * tw(t, drop, drop + .35) * (1 - tw(t, near - .05, near + .25))     # clean while the camera drops
     g = great(near)
     S.camera([
         (START, dict(FIRST, blur=0.0)),

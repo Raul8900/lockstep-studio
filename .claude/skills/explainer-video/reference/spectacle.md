@@ -76,6 +76,11 @@ def build(S):
   same file), smaller stars, and one storm that rules it.
 - **Thousands of small clear things: look them up.** Nine thousand path-traced drops came out of the denoiser as pink cloud. A ball of water is
   a lens with a formula: worked out (`S.lens`), each is sharp at six samples.
+- **Change the world, not the shot.** Two shots of one hero joined by a dissolve show two heroes for a moment. Start the second exactly as
+  the first ended (same pose, same light, same black), and let the surroundings change around it while the camera moves: a dial on the
+  sky (`dim`), on the grass, on the stars (`videos/bubble-storm/cg/s2_reveal.py`).
+- **Fast camera, more samples, only there.** A frame clean at six samples when the camera is still is grainy along every thin line when it
+  drops: `S.samples_scale` may be a function of t. `lockstep cg <v> <shot> --from 4 --to 5.4 --again` redoes that second alone.
 - **Pin a label by thickness and by eye.** The place where a colour is truest in the sum may be pale on screen, where two walls of the
   bubble overlap. Search the rendered frame for the colour first, then check the number there.
 - **Change the light, not the picture.** The planet becomes a bubble with no dissolve: one ball carries both materials, lit as space

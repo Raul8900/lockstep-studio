@@ -7,5 +7,5 @@
   hush(c.hand - 0.1, c.bubble - 0.1, { out: 0.35 });
   sfx(c.hand - 0.24, 'ting', 0.45, { of: 'glass', pitch: 0.62 }); sfx(c.hand + 0.05, 'ting', 0.3, { of: 'glass', pitch: 0.85 }); sfx(c.hand + 0.36, 'ting', 0.18, { of: 'glass', pitch: 0.7 });
   sfx(c.bubble - 0.1, 'swell', 0.6, { dur: 2.2 });
-  addScene('reveal', (ctx, t) => { cg(ctx, t < cut ? plan : shot, t); if (t >= cut) withAlpha(ctx, 1 - tw(t, cut, cut + 0.22), () => cg(ctx, plan, t)); });
+  addScene('reveal', (ctx, t) => { cg(ctx, t < cut ? plan : shot, t); });
 });

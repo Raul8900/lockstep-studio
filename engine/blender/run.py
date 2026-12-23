@@ -7,6 +7,7 @@
   lockstep cg <video> --every 6               every sixth frame (a quick look at a whole shot; the JS side shows
                                               the nearest one it has)
   lockstep cg <video> --from 4 --to 6.5       seconds of the video
+  lockstep cg <video> <shot> --from 4 --to 5 --again    those seconds once more, over the frames that are there
   lockstep cg <video> --status                what is rendered, what is missing or out of date
   lockstep cg <video> --keep                  the shot file changed but its picture did not: keep the frames
   lockstep cg <video> <shot>... --shift -12   the edit moved these shots 12 frames earlier: their frames move with them
@@ -113,7 +114,8 @@ def settings(S, tier, threads=0):
     r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = w, h, 100, FPS
     r.use_persistent_data = True
     r.use_motion_blur, r.motion_blur_shutter = S.shutter > 0, S.shutter
-    c.samples, c.use_adaptive_sampling, c.adaptive_threshold = max(1, round(spp * S.samples_scale)), True, thr
+    S._spp, k = spp, S.samples_scale               # a number, or a function of t: more only while the camera is fast
+    c.samples, c.use_adaptive_sampling, c.adaptive_threshold = max(1, round(spp * (1 if callable(k) else k))), True, thr
     c.use_animated_seed = False                    # a new seed each frame shimmers more after denoising (measured)
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
     c.denoising_input_passes, c.denoising_prefilter = "RGB_ALBEDO_NORMAL", "ACCURATE" if tier == "best" else "FAST"
@@ -210,6 +212,8 @@ def render_one(S, frame, path):
     S.scene.render.filepath = str(tmp)
     S.scene.frame_set(frame)
     S._before(frame / FPS)
+    if callable(S.samples_scale):
+        S.scene.cycles.samples = max(1, round(S._spp * S.samples_scale(frame / FPS)))
     bpy.ops.render.render(write_still=True)
     from PIL import Image, ImageFilter
     with Image.open(tmp) as im:                  # enlarged once, well (Lanczos), and sharpened by as much as that softened it
@@ -244,7 +248,7 @@ def main():
     ap.add_argument("--to", dest="t1", type=float)
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--shift", type=int, metavar="FRAMES")
-    for f in ("status", "keep", "check", "quiet"):
+    for f in ("status", "keep", "check", "quiet", "again"):
         ap.add_argument("--" + f, action="store_true")
     ap.add_argument("--worker", help=argparse.SUPPRESS)
     a = ap.parse_args()
@@ -321,7 +325,7 @@ def main():
         write(out / "cg.json", {"first": f0, "last": f1, "start": S.start, "end": S.end, "moved": info.get("moved", 0), "stamps": {**info.get("stamps", {}), a.tier: now}})
         want = [f for f in range(f0, f1 + 1) if (f - f0) % a.every == 0 or f == f1]
         want = [f for f in want if (a.t0 is None or f >= a.t0 * FPS) and (a.t1 is None or f <= a.t1 * FPS)]
-        todo = [f for f in want if not (d / f"{f:05d}.jpg").exists()]
+        todo = [f for f in want if a.again or not (d / f"{f:05d}.jpg").exists()]
         if not todo:
             print(f"  all {len(want)} frames are there")
             continue
