@@ -202,7 +202,8 @@ class Fields:
 
     def meadow(self, x=(-20, 20), y=(2, 120), z=0.0, height=1.0, n=26000, color="#4c6a2c", tip="#c9b56a", lean=(.25, .0), wind=0.0, seed=5, painted=None):
         """A field of grass: n tufts of some forty blades each over x by y, more of them near than far (y is away from
-        the camera), light coming through the blades. height: of a tall blade; lean: which way it is combed. Low light
+        the camera), light coming through the blades. height: of a tall blade; lean: which way it is combed; wind:
+        how far it sways that way (up to 2000 tufts). Low light
         from behind it is what makes it glow. painted: (colour, strength) of the sky's light on it, laid on instead of
         traced: only the lamps are then traced, and once (this goes for the whole shot: S.sky_light = False). A fifth of
         the time, for grass that is close, soft or passing. Gives back the scattered object."""
@@ -227,7 +228,7 @@ class Fields:
             self.sky_light = False
         else:
             m.node_tree.links.new(N.new("ShaderNodeMixShader", _in=(.5, b.outputs[0], tr)), out.inputs[0])
-        kinds = []
+        kinds, raw = [], []
         for k in range(6):
             V, F, U = [], [], []
             for _ in range(42):
@@ -247,6 +248,9 @@ class Fields:
                     if j:
                         q = i0 + 2 * j
                         F.append((q - 2, q - 1, q + 1, q))
+            raw.append((np.array(V, "f4"), np.array(F, "i4"), np.array(U, "f4")))
+            if n <= 2000:
+                continue
             me = bpy.data.meshes.new("tuft")
             me.from_pydata(V, [], F)
             _attr(me, "up", "FLOAT", U)
@@ -261,7 +265,29 @@ class Fields:
         P = np.stack([xx, yy, np.full(n, float(z))], 1)
         patch = noise3(P[:, :2] / (height * 9), seed + 1)
         s_ = np.stack([big, big, .8 + .28 * patch + r.uniform(-.12, .12, n)], 1)
-        return self.scatter(kinds, P, s_, turn=r.uniform(-.5, .5, n), name="meadow")
+        turn = r.uniform(-.5, .5, n)
+        if n > 2000:
+            return self.scatter(kinds, P, s_, turn=turn, name="meadow")
+        # a few tufts, close to: one mesh of them all (tufts that overlap are far dearer to look through one by one), and it can sway
+        V, F, U, m0 = [], [], [], 0
+        for i in range(n):
+            v, f, u_ = raw[i % len(raw)]
+            v, c, s1 = v * s_[i], math.cos(turn[i]), math.sin(turn[i])
+            V.append(np.stack([v[:, 0] * c - v[:, 1] * s1, v[:, 0] * s1 + v[:, 1] * c, v[:, 2]], 1) + P[i])
+            F.append(f + m0)
+            U.append(u_)
+            m0 += len(v)
+        V, U = np.concatenate(V), np.concatenate(U)
+        me = bpy.data.meshes.new("meadow")
+        me.from_pydata(V.tolist(), [], np.concatenate(F).tolist())
+        _attr(me, "up", "FLOAT", U)
+        o = self._obj(me, "meadow", mat=m)
+        if wind:
+            q = V[:, 0] / (height * 1.6) + V[:, 1] / (height * 2.3)
+            own = noise3(V[:, :2] / (height * .12), seed + 2)
+            to = np.array((*(np.array(lean) / (np.linalg.norm(lean) or 1)), 0.0))
+            self.deform(o, lambda t, W: W + (wind * height * .16 * U ** 2 * (np.sin(1.5 * t - q * 3) + .45 * np.sin(4.1 * t + 5 * own)))[:, None] * to)
+        return o
 
     # -------------------------------------------------------------- the surroundings
     def env(self, parts, seen=None):
@@ -297,6 +323,9 @@ class Fields:
         for kind, *a in self._env:
             if kind == "sky":
                 name, k, turn = a[0], a[1] if len(a) > 1 else 1.0, a[2] if len(a) > 2 else 0.0
+                if callable(k):                                                       # light that comes or goes: k(t)
+                    fn, k = k, N.value(k(self.start))
+                    self.on_frame(lambda t, sock=k, fn=fn: setattr(sock, "default_value", float(fn(t))))
                 e = N.nt.nodes.new("ShaderNodeTexEnvironment")
                 e.image = bpy.data.images.load(name if "/" in name else str(self._media(name, (".hdr", ".exr"))), check_existing=True)
                 m = N.nt.nodes.new("ShaderNodeMapping")
@@ -486,6 +515,33 @@ class Fields:
         put(a)
         return im, put
 
+    def lens(self, light=None, gain=1.0, n=1.333, name="lens"):
+        """Drops of water, without noise: what a clear ball shows is worked out, not sampled. Each point of it looks at the
+        surroundings (S.env, or `light`, a list like it) along the line bent twice by a ball of index n, which is why a drop holds
+        the view upside down, and mirrors them at its edge. For thousands of small drops (S.points) that a denoiser would
+        smear into cloud. Put the light to be caught in the list: a ("glow", ...) low behind them makes every one a spark."""
+        from stage import _nodes
+        m = bpy.data.materials.new(name)
+        nt = _nodes(m)
+        nt.nodes.clear()
+        N = Nodes(nt)
+        g = N.new("ShaderNodeNewGeometry", out=None).outputs
+        c = N.math("MAXIMUM", N.dot(g["Normal"], g["Incoming"]), 0.0)
+        side = N.vec("SUBTRACT", g["Normal"], N.scale(g["Incoming"], c))                 # across the line of sight, as long as the sine
+        s = N.math("MINIMUM", N.vec("LENGTH", side, out=1), .999)
+        turn = N.mul(N.sub(N.math("ARCSINE", s), N.math("ARCSINE", N.div(s, n))), 2.0)
+        d = N.vec("SUBTRACT", N.scale(g["Incoming"], N.mul(N.math("COSINE", turn), -1.0)), N.scale(side, N.div(N.math("SINE", turn), N.math("MAXIMUM", s, 1e-4))))
+        f = N.math("MULTIPLY_ADD", N.pow(N.sub(1.0, c), 5.0), .98, .02)
+        if light is not None:
+            env, self._env = self._env, light
+        through, off = self._env_light(N, d), self._env_light(N, N.new("ShaderNodeTexCoord", out="Reflection"))
+        if light is not None:
+            self._env = env
+        em = N.new("ShaderNodeEmission", _in=(N.vec("ADD", N.scale(through, N.sub(1.0, f)), N.scale(off, f)), gain))
+        nt.links.new(em, N.new("ShaderNodeOutputMaterial", out=None).inputs[0])
+        m["no_haze"] = True
+        return m
+
     def film(self, field, thin=120.0, thick=700.0, tile=1, gain=1.0, light=None, n=1.333, pole=(0, 0, 1), limb=1.0, vary=0.0, fade=0.0, cap=(.66, .86), name="film"):
         """A soap film (n=1.33) or an oil slick (n=1.5), coloured by nothing but its thickness in nanometres: 0 black,
         100 silver, 200 gold, 270 magenta, 330 blue, 400 green, then paler orders. field: a function of t from
@@ -538,9 +594,11 @@ class Fields:
         if vary:
             nm = N.mul(nm, N.math("MULTIPLY_ADD", N.math("FRACT", N.mul(own, 13.7)), .7 * vary, 1 - .35 * vary))
         nm = N.mul(nm, N.sub(1.0, N.mul(N.add(dial["drain"], N.mul(N.math("FRACT", N.mul(own, 29.3)), .6)) if vary else dial["drain"], N.pow(N.math("MULTIPLY_ADD", xyz[2], .5, .5), 1.4))))
-        # the black film: a cap a few molecules thick that spreads from the top with a ragged, sharp edge
-        cap = N.step(N.add(xyz[2], N.mul(N.sub(h01, .5), .22)), dial["black"], N.add(dial["black"], .02))
-        nm = N.add(N.mul(nm, N.sub(1.0, cap)), N.mul(cap, 12.0))
+        # the black film: a cap a few molecules thick that spreads from the top, its edge sharp, and silver all along it
+        e = N.sub(N.add(xyz[2], N.mul(N.sub(h01, .5), .08)), dial["black"])
+        cap, by = N.step(e, 0.0, .015), N.step(e, -.24, -.02)
+        nm = N.add(N.mul(nm, N.sub(1.0, by)), N.mul(by, 104.0))
+        nm = N.add(N.mul(nm, N.sub(1.0, cap)), N.mul(cap, 6.0))
         geo = N.new("ShaderNodeNewGeometry", out=None)
         c = N.math("ABSOLUTE", N.dot(geo.outputs["Normal"], geo.outputs["Incoming"]))
         lt = N.new("ShaderNodeTexImage", out=None, image=lut, extension="EXTEND")
@@ -550,7 +608,7 @@ class Fields:
             env, self._env = self._env, light
         mirror = N.new("ShaderNodeTexCoord", out="Reflection")
         if vary:
-            mirror = N.vec("NORMALIZE", N.vec("ADD", mirror, N.new("ShaderNodeCombineXYZ", _in=(0.0, 0.0, N.mul(N.sub(N.math("FRACT", N.mul(own, 53.1)), .5), .5 * vary)))))
+            mirror = N.vec("NORMALIZE", N.vec("ADD", mirror, N.new("ShaderNodeCombineXYZ", _in=(0.0, 0.0, N.mul(N.sub(N.math("FRACT", N.mul(own, 53.1)), .5), 1.0 * vary)))))
         L = self._env_light(N, mirror)
         if light is not None:
             self._env = env

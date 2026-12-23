@@ -13,7 +13,7 @@ def build(S):
     w = planet(S, up=1)
     m, d = S.film(lambda t: w(back(t)), 60, 610, gain=2.1, light=sky, cap=CAP)
     many, _ = film(S, 120, 640, gain=2.6, light=sky, vary=1.0, limb=.5, fade=62.0, name="many")
-    dusk(S, flies=34, clear=.12, near=False)
+    dusk(S, flies=22, clear=.12, near=False)
     g = np.random.RandomState(12)
     wind0 = np.array((.10, -.70, .10))
     P0, r = [], []
@@ -27,7 +27,7 @@ def build(S):
         if e[1] < 16 and abs(e[0]) < 3.6 and abs(e[2]) < 3.6 or p[1] < 34 and abs(p[0] / k - .06) < .17 and abs(p[2] / k + .06) < .15:
             continue
         v = e - np.array(FIRST["eye"])
-        if v[1] / np.linalg.norm(v) > .965 and abs(v[0]) < v[1] * .30:       # nor behind it, where they would show through
+        if v[1] / np.linalg.norm(v) > .90:       # nor in line with it, where they would show through
             continue
         s0, w0 = p[[0, 2]] / k, q / k
         if any(np.hypot(*(s0 - o[[0, 2]] / (o[1] + 7))) < .95 * (w0 + u / (o[1] + 7)) + .004 for o, u in zip(P0, r)):
@@ -49,7 +49,7 @@ def build(S):
     S.deform(cloud, lambda t, V: P0 + wind * (t - START) + .22 * np.sin(w_ * t * 1.6 + a), blur=False)
     hero = ball(S, m, 256, "hero")
     S.deform(hero, lambda t, V: wobble(t, V, 1e9))
-    S.bloom, S.halation = .32, .3
+    S.bloom, S.halation, S.samples_scale = .32, .3, 2.0
     meet = at('loop', 'next')
     S.camera([
         (START, dict(eye=(-.5, -9.5, -.2), to=(0, 6, .5), lens=40, blur=.0022, focus=hero)),
@@ -59,6 +59,6 @@ def build(S):
 
     def pose(t):
         q = tw(t, START, END, E.io2)
-        hero.location = (lerp(1.5, 0, q), lerp(13.0, 0, q ** .8), lerp(-1.2, 0, q))
+        hero.location = (lerp(.9, 0, q), lerp(4.2, 0, q ** .8), lerp(-.1, 0, q))
         hero.rotation_euler = SPIN(back(t))
     return pose

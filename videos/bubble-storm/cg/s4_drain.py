@@ -52,20 +52,21 @@ def build(S):
     m, d = film(S, 120, 640, gain=2.2, light=sky)
     b = ball(S, m, 256)
     S.deform(b, lambda t, V: wobble(t, V, 1e9))
-    dusk(S)
+    dim = lambda t: lerp(1, DIM, tw(t, at('colour', 'silver') + .9, at('drain', 'black') + .4, E.ioSine))
+    dusk(S, dim=dim)
     S.bloom, S.halation = .32, .28
     c = {k: at(*a) for k, a in dict(col=('colour', 'countdown'), thick=('colour', 'thickness'), blue=('colour', 'blue'), gold=('colour', 'gold'), silver=('colour', 'silver'),
                                     slide=('drain', 'slides'), black=('drain', 'black'), hole=('drain', 'hole'), once=('drain', 'once'), spreads=('drain', 'spreads')).items()}
     eye = {k: Vector(v) for k, v in dict(blue=(.15, -4.3, 1.30), gold=(.22, -4.15, 1.52), silver=(.28, -4.0, 1.75), black=(.32, -3.90, 1.95)).items()}
     taken = []
-    for name, nm, box in (("blue", 250, (-.75, -.10, -.92, -.32)), ("gold", 148, (-.70, .10, .20, .80)), ("silver", 102, (.05, .60, .45, .92))):
+    for name, nm, box in (("blue", 250, (-.75, -.10, -.92, -.32)), ("gold", 152, (-.25, -.19, .45, .50)), ("silver", 102, (-.04, .12, .60, .72))):
         p = where(S, np.linspace(c[name] + .2, c['silver'] + .8, 4), nm, box, lambda t: drain(c, t), taken, eye[name], wall=1 if name == 'blue' else -1)
         taken.append(p)
         S.anchor(name, None, p)
     S.anchor('black', None, (-.05, -.42, .905))
     # the camera rises as the top thins: the black film is clear, and only looks black with the dark field behind it
     S.camera([
-        (START, dict(eye=(-.35, -5.5, .35), to=(0, 0, -.12), lens=50, blur=.010)),
+        (START, dict(eye=(-.35, -5.5, .35), to=(0, 0, -.20), lens=50, blur=.010)),
         (c['blue'], dict(eye=eye['blue'], to=(.02, 0, .08), lens=50, blur=.007)),
         (c['silver'], dict(eye=eye['silver'], to=(.02, 0, .10), lens=50)),
         (c['black'], dict(eye=eye['black'], to=(.0, 0, .12), lens=50)),
@@ -75,6 +76,7 @@ def build(S):
     def pose(t):
         b.rotation_euler = TURN(t)
         d['drain'].default_value = drain(c, t)
-        lvl = lerp(1.05, .62, tw(t, c['black'] - .55, c['black'] + 1.3, E.out3)) if t < c['once'] else lerp(.62, .05, tw(t, c['once'], END, E.in2))
+        # it turns black at the top, creeps on while we are told what it is, and then runs
+        lvl = 1.05 - .39 * tw(t, c['black'] - .55, c['black'] + 1.0, E.out3) - .18 * tw(t, c['hole'], c['once'], E.ioSine) - .66 * tw(t, c['once'], END, E.ioSine)
         d['black'].default_value = lvl
     return pose

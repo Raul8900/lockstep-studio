@@ -5,7 +5,7 @@
   const c = { and: w('and'), count: w('countdown'), blue: w('blue'), gold: w('gold'), silver: w('silver'), thinner: d('thinner'), slides: d('slides'), black: d('black'), hole: d('hole'), once: d('once'),
     spreads: d('spreads', 1, 't1'), every: at('loop', 'every') };
   const shot = useCG('s4_drain'), pop = useCG('s5_pop'), cut = c.spreads + 0.10, go = cut + 0.28;
-  const tags = [['blue', '250', c.blue, 220, 500, 'Blue'], ['gold', '150', c.gold, 540, 420, 'Gold'], ['silver', '100', c.silver, 860, 500, 'Silver']];
+  const tags = [['blue', '250', c.blue, 220, 520, 'Blue'], ['gold', '150', c.gold, 540, 450, 'Gold'], ['silver', '100', c.silver, 860, 520, 'Silver']];
   sfx(c.and - 0.1, 'air', 0.6, { dur: 1.4 }); sfx(c.count, 'beat', 0.6);
   tags.forEach(([, , tt], i) => sfx(tt - 0.02, 'ting', 0.6, { of: 'glass', pitch: [0.62, 0.78, 1.0][i], x: [0.7, 0.3, 0.6][i] }));
   sfx(c.thinner, 'scrape', 0.25, { of: 'glass', dur: 1.8, pitch: 0.5 });
@@ -22,6 +22,6 @@
   addScene('drain', (ctx, t) => {
     const v = cg(ctx, t < cut ? shot : pop, t);
     if (t < cut) { const [x, y] = v.at('black'); withAlpha(ctx, 1 - tw(t, c.hole + 0.9, c.hole + 1.2), () => thickness(ctx, x, y, 'under 30', prog(t, c.black + 0.35, c.black + 0.95), 540, 440)); }
-    else smallPrint(ctx, 'slowed down about 100 times', 1600, tw(t, go + 0.35, go + 0.7) * (1 - tw(t, c.every - 0.35, c.every - 0.1)));
+    else smallPrint(ctx, 'slowed down about 100 times', 330, tw(t, go + 0.35, go + 0.7) * (1 - tw(t, c.every - 0.35, c.every - 0.1)));
   });
 });

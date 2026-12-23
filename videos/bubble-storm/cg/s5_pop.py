@@ -11,8 +11,9 @@ def build(S):
     sky = [evening(S), ("dome", (-.35, -.8, .6), .55, "#ffe9d2", 2.0)]
     m, d = film(S, 120, 640, gain=2.2, light=sky, pole=POLE)
     b = ball(S, m, 256)
-    dusk(S)
     t0, span = START + .28, 1.5
+    dusk(S, dim=lambda t: lerp(DIM, 1, tw(t, t0 + .2, t0 + span * .95, E.ioSine)))
+    S.samples_scale = 2.0
     ang = lambda t: pi * np.clip((t - t0) / span, 0, 1) ** 1.12              # how far round the hole has run
     # drops: each is left by the rim as it passes, flung on along the sphere, then slowed by the air
     n = 9000
@@ -27,8 +28,8 @@ def build(S):
     P0 = np.cos(a0)[:, None] * A + np.sin(a0)[:, None] * ring
     along = -np.sin(a0)[:, None] * A + np.cos(a0)[:, None] * ring
     born = t0 + span * (a0 / pi) ** (1 / 1.12)
-    v = along * (g.gamma(2.2, .24, n) * (.5 + fing))[:, None] + P0 * g.normal(.22, .16, n)[:, None] + g.normal(0, .07, (n, 3))
-    r = .0026 * g.pareto(2.6, n).clip(.18, 5) + .0016
+    v = along * (g.gamma(2.2, .15, n) * (.5 + fing))[:, None] + P0 * g.normal(.22, .16, n)[:, None] + g.normal(0, .07, (n, 3))
+    r = .0026 * g.pareto(2.6, n).clip(.25, 5) + .0020
     drag = 1.6
 
     def drops(t):
@@ -36,7 +37,7 @@ def build(S):
         P = P0 + v * ((1 - np.exp(-drag * k)) / drag)[:, None] + np.array((0, 0, -.035)) * (k ** 1.6)[:, None] \
             + .012 * np.sin(np.stack([k * 1.7 + f0, k * 1.3 + 2 * f0, k * 1.1 + 3 * f0], 1)) * np.minimum(k, 1)[:, None]
         return P, np.where(t >= born, r, 0) * np.clip((P[:, 1] + 1.45) / .5, 0, 1)           # none against the lens
-    glint = S.mat("water")
+    glint = S.lens([evening(S), ("glow", (.42, .90, .05), .15, "#ffb878", 34.0), ("glow", (-.75, .60, .30), .10, "#c8b8ff", 5.0)])      # the last light, behind them
     S.points(drops, n, glint, name="drops")
     # the rim: the film's water, gathered in a rolling bead
     q = 720
@@ -58,8 +59,6 @@ def build(S):
         dir_ = np.cos(f)[:, None] * B + np.sin(f)[:, None] * C
         return np.cos(aa)[:, None] * A + np.sin(aa)[:, None] * dir_ + off
     S.deform(rim, roll)
-    S.light((-5.5, 3.6, 4.0), power=6.0, color="#ffc08a", size=2.4)
-    S.light((5.6, 2.0, 2.8), power=3.0, color="#aab8ff", size=2.4)
     S.bloom, S.halation = .4, .14
     # high over the dark field as it tears, then down through the drops to the last light
     S.camera([(START, dict(eye=(-.15, -4.35, 2.08), to=(0, 0, .02), lens=50, blur=.006)), (t0 + span * .45, dict(eye=(-.08, -4.25, 1.65), to=(0, 0, .0), lens=50, blur=.005)),
@@ -68,7 +67,7 @@ def build(S):
     def pose(t):
         b.rotation_euler = (0.06, -0.08, 0.42 + 0.030 * t)
         d['drain'].default_value = .92
-        d['black'].default_value = .05 - .1 * tw(t, START, t0 + .6)
+        d['black'].default_value = -.18 - .1 * tw(t, START, t0 + .6)
         d['hole'].default_value = float(ang(t))
         b.hide_render = bool(ang(t) > pi - .02)
     return pose

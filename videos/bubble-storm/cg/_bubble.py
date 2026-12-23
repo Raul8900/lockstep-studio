@@ -21,7 +21,7 @@ FIRST = dict(eye=(.26, -2.30, .30), to=(.22, 0, .40), lens=29)      # the first 
 def dive(t):
     """Low over the great storm: where the first shot ends and the second takes over."""
     a = great(t)
-    return dict(eye=(a.x - .27, a.y - .60, a.z + .02), to=(a.x - .02, a.y + .05, a.z + .05), lens=30)
+    return dict(eye=(a.x - .27, a.y - .60, a.z + .02), to=(a.x - .02, a.y + .05, a.z - .04), lens=30)
 
 
 GROUND, GLOW = -7.5, (.22, 1, 0)
@@ -67,12 +67,14 @@ def evening(S):
     return ("sky", str(p), 1.0, DUSK)
 
 
-def dusk(S, extra=(), flies=60, clear=.30, near=False):
+def dusk(S, extra=(), flies=60, clear=.30, near=False, dim=None):
     """The field as a surround, and fireflies in the air before it. near: the tallest grass too, just under the bubble, which is what its
-    size is read from."""
+    size is read from. dim: how bright the field is, a function of t."""
     import os
     fast = bool(os.environ.get("FAST"))
     there = S.place("field-fast" if fast else "field", field, size=2048 if fast else 6144, samples=8 if fast else 24)
+    if dim:
+        there = (*there[:2], dim, there[3])
     S.env([evening(S), *extra], seen=[there])
     fireflies(S, flies, clear=clear)
     if near:
@@ -80,6 +82,7 @@ def dusk(S, extra=(), flies=60, clear=.30, near=False):
         S.light((9, 34, 1.5), to=(0, 0, -2), kind="sun", color="#ff9a52", power=1.15, size=3)
 
 
+DIM = .40                                                                    # the field when the film is black: what a black film is seen by
 CAP = (.80, .93)
 
 
@@ -99,6 +102,31 @@ def night(S, dial=False):
 
 SPACE = [("dome", (-.66, -.66, .42), 1.25, "#fff1e2", 9.0), ("glow", (.70, .66, .10), .16, "#5f86ff", 6.0)]
 # one great soft light from the left and ahead: a day side, a soft fall into night, and a thin cold rim beyond it
+
+
+def air(S, seg=192):
+    """A thin skin of air round the planet: brightest just outside its edge, on the lit side, gone a little higher up. Gives back the
+    ball and how much of it there is."""
+    R = 1.05
+    c0 = math.sqrt(1 - 1 / R ** 2)                                           # how squarely a line that grazes the planet meets the skin
+    m = bpy.data.materials.new("air")
+    m.use_nodes = True
+    m["no_haze"] = True
+    m.node_tree.nodes.clear()
+    N = Nodes(m.node_tree)
+    g = N.new("ShaderNodeNewGeometry", out=None).outputs
+    c = N.math("ABSOLUTE", N.dot(g["Normal"], g["Incoming"]))
+    out = N.pow(N.math("MINIMUM", N.div(c, c0), 1.0), 2.4)
+    over = N.pow(N.div(c0, N.math("MAXIMUM", c, c0)), 3.0)
+    lit = N.step(N.dot(g["Normal"], tuple(Vector((-.66, -.66, .42)).normalized())), -.35, .9)
+    k = N.value(1.0)
+    S.track(k)
+    em = N.new("ShaderNodeEmission", _in=(_c("#8fbcff"), N.mul(N.mul(N.mul(out, over), N.add(.06, lit)), N.mul(k, .62))))
+    clear = N.new("ShaderNodeBsdfTransparent")
+    N.new("ShaderNodeOutputMaterial", out=None, _in=(N.new("ShaderNodeMixShader", _in=(g["Backfacing"], N.new("ShaderNodeAddShader", _in=(em, clear)), clear)),))
+    o = ball(S, m, seg, "air")
+    o.scale = (R,) * 3
+    return o, k
 
 
 def fading(S, m):
@@ -204,15 +232,16 @@ def weather(S, q, whirls, reach=1.15, up=2):
 
 
 def planet(S, up=2):
-    """The planet's weather: one great storm, a smaller one that circles it, closes in and is swallowed as the line says so, and a
-    third that turns the other way."""
+    """The planet's weather: one great storm; a smaller one that circles it, closes in and winds itself into it as the line says so; and
+    a third that turns the other way."""
     t0, t1 = at('storms', 'storms') - .8, at('storms', 'whole', edge='t1') - .1
+    near = lambda t: tw(t, t0, t1, E.in2)
 
     def small(t):
-        s, f = lerp(.56, .06, tw(t, t0, t1, E.ioSine)), 2.5 + .10 * t + 3.4 * tw(t, t0, t1, E.in2)
+        s, f = lerp(.58, .07, near(t)), 2.5 + .10 * t + 3.0 * near(t)
         return s * math.cos(f), s * math.sin(f)
-    return weather(S, GREAT, [dict(at=small, spun=lambda t: 5.5 + .3 * t, a=.095, eye=lambda t: 1 - tw(t, t1 - 1.2, t1 - .2)),
-                              dict(at=lambda t: (.66, -.42), spun=lambda t: -5 - .25 * t, a=.11, eye=lambda t: .8),
+    return weather(S, GREAT, [dict(at=small, spun=lambda t: 5.5 + .3 * t, a=.10, eye=lambda t: 1 - tw(t, t1 - 1.0, t1 - .1)),
+                              dict(at=lambda t: (.78, -.57), spun=lambda t: -5 - .25 * t, a=.11, eye=lambda t: .8),
                               dict(at=lambda t: (0, 0), spun=lambda t: 5.5 + .42 * t, a=.19, eye=lambda t: 1)], up=up)
 
 
@@ -231,7 +260,7 @@ def stars(S, n=1400, r=260.0, seed=7, power=5.0, box=None):
     P = g.randn(n, 3)
     P *= r / np.linalg.norm(P, axis=1, keepdims=True)
     P[:, 1] = np.abs(P[:, 1])                  # all of them ahead
-    R = r * .00042 * g.pareto(2.2, n).clip(.25, 5)
+    R = r * .00042 * g.pareto(2.2, n).clip(.25, 2.4)
     m = S.mat("glow", "#dfe6ff", **{"Emission Strength": power})
     m["no_haze"] = True
     return S.points(lambda t: (P, R), n, m, name="stars")

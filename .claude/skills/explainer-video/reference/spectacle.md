@@ -30,7 +30,8 @@ Motion blur comes from the function itself.
 | `S.sky(height, turn)` | a computed clear sky and its sun: 8 golden, 2 red, 45 noon |
 | `S.haze(density, height, color, sun=)` | distance and mist, worked out per ray: no noise, no cost. Call it last |
 | `S.place(name, build, eye)` | a landscape rendered once, all round, then used as a surround for the price of a picture: for what stays far off or out of focus. What the camera travels through has to be built |
-| `S.flow(t0, t1, …)`, `S.film(field, …)` | a simulated swirl and a soap or oil film coloured by its thickness alone; its dials (`drain`, `black`, `hole`, `thin`, `thick`) are animated in `pose`. For a crowd: `vary` makes each its own, `fade` pales the far ones |
+| `S.flow(t0, t1, …)`, `S.film(field, …)` | a simulated swirl and a soap or oil film coloured by its thickness alone; its dials (`drain`, `black`, `hole`, `thin`, `thick`) are animated in `pose`; the black film's edge is sharp and has silver all along it. For a crowd: `vary` makes each its own, `fade` pales the far ones |
+| `S.lens(light)` | drops of water worked out, not sampled: each holds the view upside down and catches the light behind it. For `S.points` by the thousand |
 | `S.on_frame(fn)` | anything else that must be set just before a frame is drawn |
 | `fib(n)`, `noise3(P, seed, octaves)` | n directions spread evenly over a sphere; smooth noise at points |
 
@@ -69,7 +70,14 @@ def build(S):
 - **Draw finer than you simulate.** What a vortex winds up is thinner than the grid it came from, and shows as rows of beads. Compute the
   wound field at twice the grid, and take it from a softer copy where it is drawn out thinnest.
 - **Black needs black behind it.** A black film is a clear one: before a bright sky it was salmon pink. The camera rises until the dark
-  field is behind it. The same goes for smoke, glass and water: choose the background first.
+  field is behind it, and the field itself dims as the film thins (a light in `S.env` may be a function of t). The same goes for smoke, glass
+  and water: choose the background first.
+- **A planet has air.** A ball with weather on it was a marble until it had a thin blue skin of air just outside its edge (`air()` in the
+  same file), smaller stars, and one storm that rules it.
+- **Thousands of small clear things: look them up.** Nine thousand path-traced drops came out of the denoiser as pink cloud. A ball of water is
+  a lens with a formula: worked out (`S.lens`), each is sharp at six samples.
+- **Pin a label by thickness and by eye.** The place where a colour is truest in the sum may be pale on screen, where two walls of the
+  bubble overlap. Search the rendered frame for the colour first, then check the number there.
 - **Change the light, not the picture.** The planet becomes a bubble with no dissolve: one ball carries both materials, lit as space
   and lit as the field, and the first fades out as the camera pulls back.
 - **Clean the photograph you reflect.** Far street lamps on a panorama's horizon mirrored as rows of white dashes that looked like a

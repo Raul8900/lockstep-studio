@@ -10,14 +10,15 @@ def build(S):
     m, d = S.film(planet(S), 60, 610, limb=.30, cap=CAP)
     b = ball(S, m, 256)
     night(S)
+    air(S)
     stars(S)
     drop, near = at('storms', 'storms'), at('storms', 'around', edge='t1')
     S.bloom, S.halation, S.streak = .38, .30, .05
     g = great(near)
     S.camera([
         (START, dict(FIRST, blur=0.0)),
-        (drop, dict(eye=(.16, -2.00, .50), to=(.20, 0, .42), lens=29)),
-        (near, dict(eye=(g.x - .30, g.y - .92, g.z + .10), to=(g.x + .02, g.y, g.z + .04), lens=29)),
+        (drop, dict(eye=(.10, -2.05, .46), to=(.08, 0, .34), lens=29)),
+        (near, dict(eye=(g.x - .30, g.y - .92, g.z + .10), to=(g.x - .03, g.y, g.z - .07), lens=29)),
         (END, dive(END)),
     ], hand=.05)
 

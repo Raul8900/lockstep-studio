@@ -12,8 +12,9 @@
     if (t < cut) { cg(ctx, shot, t); return; }
     const m = tw(t, c.same - 0.35, c.same + 0.60);
     ctx.save(); ctx.translate(CX, 960); ctx.scale(1.02, 1.02); ctx.translate(-CX, -960);      // past the dark line down the film's own edge
+    ctx.filter = 'contrast(1.2) brightness(1.04)';
     film(ctx, storm, t - cut, { dur: c.end - cut }); ctx.restore();
     if (m > 0) withAlpha(ctx, m, () => cg(ctx, match, t));
-    withAlpha(ctx, 1 - tw(t, c.same - 0.5, c.same - 0.2), () => nameTag(ctx, 'Hurricane Florence', 'from the space station, 2018 · NASA', 70, 1190, { p: prog(t, cut + 0.35, cut + 0.95), size: 50 }));
+    withAlpha(ctx, 1 - tw(t, c.same - 0.5, c.same - 0.2), () => nameTag(ctx, 'Hurricane Florence', 'from the space station, 2018 · NASA', 70, 330, { p: prog(t, cut + 0.35, cut + 0.95), size: 50 }));
   }, { at: c.and - 0.06 });
 });

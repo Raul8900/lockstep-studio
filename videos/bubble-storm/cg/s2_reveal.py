@@ -13,11 +13,13 @@ def build(S):
     dark = night(S)
     m0, _ = S.film(w, 60, 610, limb=.30, light=SPACE, cap=CAP, name="planet")
     was = fading(S, m0)
+    skin, breath = air(S)
     b = ball(S, m, 192)
     hand, bub = at('reveal', 'hand', edge='t1'), at('reveal', 'bubble')
     S.deform(b, lambda t, V: wobble(t, V, hand - .25, .055))
     old, night_ = ball(S, m0, 256, "planet"), bpy.data.objects["night"]
     S.deform(old, lambda t, V: 1.0015 * wobble(t, V, hand - .25, .055))
+    S.deform(skin, lambda t, V: wobble(t, V, hand - .25, .055))
     S.deform(night_, lambda t, V: .985 * wobble(t, V, hand - .25, .055))
     dusk(S, near=True)
     S.bloom, S.halation = .35, .3
@@ -30,8 +32,8 @@ def build(S):
 
     def pose(t):
         b.rotation_euler = old.rotation_euler = SPIN(t)
-        k = 1 - tw(t, START + .10, START + 1.05, E.ioSine)
-        dark.default_value = was.default_value = k
+        k = 1 - tw(t, START + .35, START + 1.45, E.ioSine)
+        dark.default_value = was.default_value = breath.default_value = k
         d['gain'].default_value = (1 - k) * lerp(2.4, 1.75, tw(t, START, hand))
-        old.hide_render = night_.hide_render = bool(k <= 0)
+        old.hide_render = night_.hide_render = skin.hide_render = bool(k <= 0)
     return pose

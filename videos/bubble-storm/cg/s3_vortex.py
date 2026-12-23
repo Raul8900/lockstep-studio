@@ -4,7 +4,7 @@ from _bubble import *
 START, END = at('real', 'and') - 0.06, at('real', 'then') + 0.08
 TURN = (0.10, -0.12, 0.9)
 # a dark room and soft light from all round it, so the whole storm shows; a black ball inside, so only the near film does
-LIGHT = [("ramp", [(-90, "#a9baf4"), (-20, "#d3cbe8"), (20, "#ffe9d2"), (90, "#fff6ea")], 1.05), ("dome", (-.6, -.5, .7), .6, "#fff0e0", 1.6), ("glow", (-.60, -.62, .50), .30, "#ffffff", 1.3)]
+LIGHT = [("ramp", [(-90, "#dcdcff"), (-20, "#e6dcf0"), (20, "#ffe9d2"), (90, "#fff6ea")], 1.2), ("dome", (-.6, -.5, .7), .6, "#fff0e0", 1.2), ("glow", (-.55, -.70, .40), .10, "#ffffff", 5.0)]
 
 
 def one(S):
