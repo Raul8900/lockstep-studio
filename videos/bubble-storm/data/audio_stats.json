@@ -2,10 +2,10 @@
  "duration_s": 59.471,
  "voice_rms_while_speaking_db": -14.1,
  "music_rms_while_speaking_db": -31.3,
- "sfx_rms_while_speaking_db": -33.0,
- "bed_rms_while_speaking_db": -29.1,
+ "sfx_rms_while_speaking_db": -32.9,
+ "bed_rms_while_speaking_db": -29.0,
  "music_rms_in_pauses_db": -28.5,
  "premaster_peak_db": -1.5,
- "sfx_cues": 73,
- "speech_to_bed_ratio_db": 15.0
+ "sfx_cues": 75,
+ "speech_to_bed_ratio_db": 14.9
 }

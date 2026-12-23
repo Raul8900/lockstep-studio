@@ -21,7 +21,7 @@
   }, { at: c.and - 0.08 });
   addScene('drain', (ctx, t) => {
     const v = cg(ctx, t < down ? shot : t < cut ? near : pop, t);
-    if (t < cut) { const [x, y] = v.at('black'); withAlpha(ctx, 1 - tw(t, c.hole + 0.9, c.hole + 1.2), () => thickness(ctx, x, y, 'under 30', prog(t, c.black + 0.35, c.black + 0.95), 540, 330)); }
+    if (t < cut) { const [x, y] = v.at('black'); withAlpha(ctx, 1 - tw(t, c.hole + 0.9, c.hole + 1.2), () => thickness(ctx, x, y, 'under 30', prog(t, c.black + 0.35, c.black + 0.95), 540, 374)); }
     else smallPrint(ctx, 'slowed down about 100 times', 330, tw(t, go + 0.35, go + 0.7) * (1 - tw(t, c.every - 0.35, c.every - 0.1)));
   });
 });

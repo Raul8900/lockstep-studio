@@ -14,7 +14,7 @@
 
 **Captions.** Poppins 800, 72 px, centred on y 1400, two to four words at a time (47 phrases); the spoken key word takes the key colour, scales up slightly and lifts.
 
-**Media.** `s1_planet` (cg: “s1_planet”, ?); `s2_reveal` (cg: “s2_reveal”, ?); `s3_vortex` (cg: “s3_vortex”, ?); `s3b_match` (cg: “s3b_match”, ?); `florence` (video: “Space Station Cameras Capture Views of Hurricane Florence at Landfall (2018)”, Public domain); `s4_drain` (cg: “s4_drain”, ?); `s5_pop` (cg: “s5_pop”, ?); `s6_field` (cg: “s6_field”, ?). Credits: docs/credits.md.
+**Media.** `s1_planet` (cg: “s1_planet”, ?); `s2_reveal` (cg: “s2_reveal”, ?); `s3_vortex` (cg: “s3_vortex”, ?); `s3b_match` (cg: “s3b_match”, ?); `florence` (video: “Space Station Cameras Capture Views of Hurricane Florence at Landfall (2018)”, Public domain); `s4_drain` (cg: “s4_drain”, ?); `s4b_black` (cg: “s4b_black”, ?); `s5_pop` (cg: “s5_pop”, ?); `s6_field` (cg: “s6_field”, ?). Credits: docs/credits.md.
 
 **Scene changes.** default `cut` (0.3 s); cuts inside a scene are shots, not transitions.
 

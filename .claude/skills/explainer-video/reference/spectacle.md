@@ -30,7 +30,7 @@ Motion blur comes from the function itself.
 | `S.sky(height, turn)` | a computed clear sky and its sun: 8 golden, 2 red, 45 noon |
 | `S.haze(density, height, color, sun=)` | distance and mist, worked out per ray: no noise, no cost. Call it last |
 | `S.place(name, build, eye)` | a landscape rendered once, all round, then used as a surround for the price of a picture: for what stays far off or out of focus. What the camera travels through has to be built |
-| `S.flow(t0, t1, …)`, `S.film(field, …)` | a simulated swirl and a soap or oil film coloured by its thickness alone; its dials (`drain`, `black`, `hole`, `thin`, `thick`) are animated in `pose`; the black film's edge is sharp and has silver all along it. For a crowd: `vary` makes each its own, `fade` pales the far ones |
+| `S.flow(t0, t1, …)`, `S.film(field, …)` | a simulated swirl and a soap or oil film coloured by its thickness alone; its dials (`drain`, `black`, `ink`, `churn`, `band`, `hole`, `thin`, `thick`) are animated in `pose`; the black film's edge is sharp, has silver all along it (`band`) and runs out in lobes like ink in water (`ink`, `churn`). For a crowd: `vary` makes each its own, `fade` pales the far ones |
 | `S.lens(light)` | drops of water worked out, not sampled: each holds the view upside down and catches the light behind it. For `S.points` by the thousand |
 | `S.on_frame(fn)` | anything else that must be set just before a frame is drawn |
 | `fib(n)`, `noise3(P, seed, octaves)` | n directions spread evenly over a sphere; smooth noise at points |
@@ -69,9 +69,12 @@ def build(S):
   fresh viewer said "marbling", not "storm".
 - **Draw finer than you simulate.** What a vortex winds up is thinner than the grid it came from, and shows as rows of beads. Compute the
   wound field at twice the grid, and take it from a softer copy where it is drawn out thinnest.
-- **Black needs black behind it.** A black film is a clear one: before a bright sky it was salmon pink. The camera rises until the dark
-  field is behind it, and the field itself dims as the film thins (a light in `S.env` may be a function of t). The same goes for smoke, glass
-  and water: choose the background first.
+- **Black needs black behind it.** A black film is a clear one: before a bright sky it was salmon pink, before a brown field a dirty window,
+  and its level edge a broken glass bowl. What worked: the camera goes low, the evening goes dark as the film thins (a light in `S.env`
+  may be a function of t), and stars show through the film (`cg/_night.py`). The same goes for smoke, glass and water: choose the
+  background first.
+- **Ten seconds on one framing is where they leave.** A cold viewer sat through everything and left thirteen near-identical frames into
+  the explanation, however good each was. Put the camera somewhere new for the next step of it: down on the surface, then back out.
 - **A planet has air.** A ball with weather on it was a marble until it had a thin blue skin of air just outside its edge (`air()` in the
   same file), smaller stars, and one storm that rules it.
 - **Thousands of small clear things: look them up.** Nine thousand path-traced drops came out of the denoiser as pink cloud. A ball of water is

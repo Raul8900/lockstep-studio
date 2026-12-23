@@ -71,8 +71,9 @@ Abstract into physical: thickness is the colour itself, with its number beside i
 | hook, storms | s1_planet (path-traced) | the limb of a coloured planet, stars, light from one side; then low over its storms | rises over the limb, then flies along the surface | none | code |
 | reveal | s2_reveal (path-traced) | the same planet in the same black; space brightens into dusk, the planet clears and wobbles: a bubble over a field | one pull back that settles | none | hdri "sunset meadow" -> dusk-field (Poly Haven, CC0; runner-up Belfast Sunset, no field) |
 | real | s3_vortex, s3b_match (path-traced), film between | one vortex from straight above, winding up until it has an eye; Hurricane Florence from the space station, 4.5 s; then the vortex laid eye on eye over the hurricane | slow turn; the film's own drift | the storm's name, date and source | video "hurricane" -> florence (NASA, public domain; runner-up GOES timelapse of Elsa, no eye at this size) |
-| colour, drain | s4_drain (path-traced) | the bubble close, bands of blue, gold and silver sliding down, then the black cap spreading from the top | a slow orbit that creeps in on the top | each colour's thickness, pinned to its band | code |
-| drain (end) | s5_pop (path-traced) | the hole opens at the black, the rim runs round, the film turns to droplets that hang in the last light | locked, then drifting with the droplets | "slowed down" | code |
+| colour | s4_drain (path-traced) | the bubble close, bands of blue, gold and silver sliding down | a slow rise | each colour's thickness, pinned to its band | code |
+| drain | s4b_black (path-traced) | right down on the film as its colours slide away; the black comes over it like ink; then the bubble against the night, stars showing through the black | low over the film, then back and down | "under 30 nm" at the black | code |
+| drain (end) | s5_pop (path-traced) | the hole opens in the black, the rim runs round, the film turns to droplets as the evening light comes back | up, and in among the droplets | "slowed down" | code |
 | loop | s6_field (path-traced) | hundreds of bubbles over grass at dusk; one comes closer until it is the planet of the first frame | glides forward into it | none | dusk-field |
 
 Path-traced at the full 1080 x 1920, about 4 to 8 s a frame on this machine's processor.
@@ -93,7 +94,7 @@ captions, the key word in the pale gold of a thinning film. No grade over the pa
 ## Sound and voice
 
 aiden, hushed awe: grave at the hook, smiling at the reveal, impressed at the hurricanes, low and slow for the black, warm for the last
-line. The voice is the engine's as it stands; this piece is about the picture. Music: the space palette, wonder to a build, dark while
+line. The voice is the engine's as it stands; this piece is about the picture. Music: the wonder palette, wonder to a build, dark while
 the black spreads, silence at the pop, wonder again. Effects: air and slow wind over the planet, a soft suck on the pull back, a
 wet tick and a spray of tiny glass taps for the pop.
 
@@ -104,3 +105,11 @@ wet tick and a spray of tiny glass taps for the pop.
 2. The colours look like a filter: they are computed from thickness, reflect a real place, and the film is nearly clear where it is thin.
 3. The black film reads as a hole, or the pop as a fade: the line says it is not a hole, the far side stays visible through it, and
    the pop has a rim, a direction and droplets.
+
+## Retrospective
+
+- A cold viewer of the first full build stayed for the planet, named the piece in one sentence and would watch the start again, but left at
+  0:39: thirteen near-identical frames of one centred bubble on a brown field, and a black film that looked like a broken bowl. That
+  stretch became a shot of its own (s4b_black), and the pop moved to the same night.
+- The join between the planet and the bubble was a dissolve, and showed two storms for three frames. It is now one camera move in which
+  space brightens into dusk.

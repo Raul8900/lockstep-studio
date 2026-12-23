@@ -152,6 +152,11 @@
    "cutout": false
   },
   {
+   "name": "s4b_black",
+   "kind": "cg",
+   "cutout": false
+  },
+  {
    "name": "s5_pop",
    "kind": "cg",
    "cutout": false
@@ -329,6 +334,17 @@
    "of": "glass",
    "dur": 1.8,
    "pitch": 0.5
+  },
+  {
+   "t": 38.84,
+   "type": "whoosh",
+   "gain": 0.45
+  },
+  {
+   "t": 38.96,
+   "type": "air",
+   "gain": 0.5,
+   "dur": 2.4
   },
   {
    "t": 42.159,

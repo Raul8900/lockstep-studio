@@ -4,7 +4,7 @@
  "errors": 2,
  "spacing_variants": [],
  "timing_matched_words": 124,
- "timing_median_ms": -110.02508583068504,
- "timing_mean_abs_ms": 88.37499308297706,
- "timing_p95_abs_ms": 207.74819399237242
+ "timing_median_ms": -110.00008106231363,
+ "timing_mean_abs_ms": 88.37459266435694,
+ "timing_p95_abs_ms": 207.73069065451244
 }

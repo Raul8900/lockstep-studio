@@ -4,13 +4,13 @@ All figures in the numbered sections were measured on the delivered file by `eng
 
 ## 1. Deliverable
 
-`bubble_storm_vertical.mp4` — 107.9 MB, 59.47 s (0:59.5).
+`bubble_storm_vertical.mp4` — 110.0 MB, 59.47 s (0:59.5).
 
 | Requirement | Measured | Result |
 |---|---|---|
 | 1080 × 1920, 9:16 portrait | 1080 × 1920, 9:16 | PASS |
 | 30 fps or higher | 30 fps constant, 1784 frames | PASS |
-| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 14.24 Mbps | PASS |
+| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 14.53 Mbps | PASS |
 | AAC audio | AAC-LC, 48 kHz, 2 ch, 259 kbps | PASS |
 | MP4 container | MP4 (ISO BMFF), index at the front for streaming: yes | PASS |
 | 65 s maximum | 59.47 s | PASS |
@@ -26,12 +26,12 @@ All figures in the numbered sections were measured on the delivered file by `eng
 |---|---|
 | Narration | 130 words, Qwen3-TTS neural TTS (Apache-2.0), voice `aiden`, directed line by line, the best of several takes kept, synthesised locally. |
 | Word timing | Measured on the recording, never estimated from word counts: each take aligned to its own words by a speech model. |
-| Path-traced shots | 7 (s1_planet, s2_reveal, s3_vortex, s3b_match, s4_drain, s5_pop, s6_field): built in code and rendered with Blender Cycles, on the narration’s word times. |
+| Path-traced shots | 8 (s1_planet, s2_reveal, s3_vortex, s3b_match, s4_drain, s4b_black, s5_pop, s6_field): built in code and rendered with Blender Cycles, on the narration’s word times. |
 | Pictures | 7 scenes, composed on an HTML Canvas from path-traced shots, 3D (three.js), drawings and any photographs and film listed under Media; every frame is a pure function of time and of the narration’s word timings. |
 | Rendering | Headless Chromium, 1080 × 1920 native, 1784 frames, each leaving the page as a JPEG (q 0.97). |
 | Look | `dusk-iridescent`: one colour grade for every picture; the reasoning behind it and the story is in docs/creative_brief.md. |
 | Music | Original score in A major, about 86 BPM (wonder palette), written from the moods in video.json and played through the GeneralUser GS sample bank (FluidSynth). |
-| Sound design | 73 cues, synthesised (real objects from their physics), emitted by the animation code at the times of the visuals. |
+| Sound design | 75 cues, synthesised (real objects from their physics), emitted by the animation code at the times of the visuals. |
 | Media | 1 picture(s), clip(s) and model(s) from free sources: Public domain: florence. Every source, author and licence is in media/credits.json; the credit lines for the description are in docs/credits.md. |
 | Mix | Voice lightly compressed and peak-controlled; bed ducked under speech; mastered to −14 LUFS with a look-ahead limiter. |
 | Encode | FFmpeg libx264 (CRF, preset slow), BT.709 limited range, 2 s keyframe interval; AAC-LC 256 kbps. |
@@ -45,7 +45,7 @@ Versions: ffmpeg version 6.1.1-3ubuntu5 · Node v22.24.0 · Python 3.13.18
 | Integrated loudness | -14.1 LUFS (target −14) |
 | True peak | -2.2 dBTP |
 | Loudness range | 2.5 LU |
-| Voice above music + effects while speaking | 15.0 dB |
+| Voice above music + effects while speaking | 14.9 dB |
 | Music level in pauses vs. under speech | +2.8 dB (ducking) |
 | Limiter gain reduction at mastering | 0.0 dB |
 | Speaking pace | 170 wpm while speaking; 132 wpm including pauses |
@@ -107,7 +107,9 @@ Encode fidelity against the rendered frames: SSIM 0.9850, PSNR 45.4 dB.
 | The sun's glow looked like a giant disc | a light with an edge | a glow that fades with no edge |
 | Fireflies broke into grain | points far out of focus at few samples | drawn as the discs they would be |
 | The planet looked like a marble | no air, big stars, storms without order | a skin of air, finer stars, one great storm and a smaller one that winds into it |
-| The black film looked salmon, then like clear glass | a bright sky, then a mid-brown field, behind a clear film | the camera rises, the field dims as the film thins, the black is 6 nm and has a clean edge with silver along it |
+| The black film looked salmon, then like a broken bowl | a bright sky, then a brown field, behind a clear film; a level edge cut by mirrored trees | a shot of its own, from low down against the night, stars showing through; an edge that runs like ink |
+| Two storms for a moment at the reveal | a dissolve between two shots of one planet | one camera move, the surroundings changing round the same planet |
+| Grain along thin bands in the dive | a fast camera at few samples | more samples for that second only |
 | Thin bands broke into beads | the wound flow was finer than its own grid | computed at twice the grid, softer where it is drawn out |
 | Drops smeared into pink cloud | thousands of refracting drops at a few samples | each drop's picture worked out as a ball lens |
 | White dashes mirrored in the film | far lamps on the free sky's horizon | single hot pixels taken out of the sky once |
@@ -115,14 +117,16 @@ Encode fidelity against the rendered frames: SSIM 0.9850, PSNR 45.4 dB.
 
 ## Creative self-assessment
 
-What works: the first frame (a planet with weather nobody has seen), the planet turning clear in the last light, the two eyes winding into
-each other, the tear running through the black. What is weakest: the narration's delivery (left as it is, this pass was for the picture),
-and the middle stretch on the close storm, which is colour and motion without a new idea for five seconds. A second pass would shoot
-that stretch from a lower angle with the bubble's curve in frame, and record the voice again.
+What works: the first frame (a planet with weather nobody has seen), space turning into dusk round it as it clears into a bubble, the
+black coming over the film like ink with the stars behind it, the tear, and an end that is the first frame again. What is weakest: the
+narration's delivery (left as it is, this pass was for the picture) and the field of grass close to, which one viewer found a little like a
+video game.
 
-Two rounds with a fresh reviewer on stills. The first passed 2 of 16 frames, the second 3 of 17 against stricter eyes at full size; every
-fault named in the second (the black film, the gold and silver labels, the pop's stray panel and smears, grain on the small bubbles, the
-flat planet) was then fixed, but the result was not reviewed a third time: two rounds is the limit set for this repository.
+Two rounds with a fresh reviewer on stills passed 2 of 16 frames, then 3 of 17; every fault named was worked on afterwards. A cold
+viewer of the first full build stayed for the hook, said in one sentence what it was about and would watch the start again, but would
+have left at 0:39, in the long explanation on one framing. That stretch was made again as a new shot. In a blind
+comparison with the old one, shown to another fresh viewer, the new one won clearly, with no second at which they would leave; their one
+complaint, left as it is: the silver band under the black is thick and bright, a little like torn paper.
 
 ## What was not verified
 

@@ -1,10 +1,10 @@
 {
  "file": {
   "path": "dist/bubble_storm_vertical.mp4",
-  "size_mb": 107.9,
+  "size_mb": 110.0,
   "container": "QuickTime / MOV",
   "duration_s": 59.467,
-  "overall_bitrate_mbps": 14.51,
+  "overall_bitrate_mbps": 14.8,
   "faststart": true
  },
  "video": {
@@ -17,7 +17,7 @@
   "pix_fmt": "yuv420p",
   "fps": 30.0,
   "frames": 1784,
-  "bitrate_mbps": 14.24,
+  "bitrate_mbps": 14.53,
   "color": "bt709/bt709/bt709 tv"
  },
  "audio": {
@@ -32,8 +32,8 @@
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.984969,
-  "psnr_avg_db": 45.41957
+  "ssim_all": 0.984974,
+  "psnr_avg_db": 45.351468
  },
  "loudness": {
   "integrated_lufs": -14.1,
