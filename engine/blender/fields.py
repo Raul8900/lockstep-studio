@@ -200,10 +200,12 @@ class Fields:
         o.modifiers.new("scatter", "NODES").node_group = ng
         return o
 
-    def meadow(self, x=(-20, 20), y=(2, 120), z=0.0, height=1.0, n=26000, color="#4c6a2c", tip="#c9b56a", lean=(.25, .0), wind=0.0, seed=5):
+    def meadow(self, x=(-20, 20), y=(2, 120), z=0.0, height=1.0, n=26000, color="#4c6a2c", tip="#c9b56a", lean=(.25, .0), wind=0.0, seed=5, painted=None):
         """A field of grass: n tufts of some forty blades each over x by y, more of them near than far (y is away from
         the camera), light coming through the blades. height: of a tall blade; lean: which way it is combed. Low light
-        from behind it is what makes it glow. Gives back the scattered object."""
+        from behind it is what makes it glow. painted: (colour, strength) of the sky's light on it, laid on instead of
+        traced: only the lamps are then traced, and once (this goes for the whole shot: S.sky_light = False). A fifth of
+        the time, for grass that is close, soft or passing. Gives back the scattered object."""
         r = np.random.RandomState(seed)
         m = self.mat("leaf", color, .55, wear=0)
         N = Nodes(m.node_tree)
@@ -217,7 +219,14 @@ class Fields:
         b = m.node_tree.nodes["Principled BSDF"]
         N.set(b.inputs["Base Color"], mx.outputs["Result"])
         out = next(q for q in m.node_tree.nodes if q.type == "OUTPUT_MATERIAL")
-        m.node_tree.links.new(N.new("ShaderNodeMixShader", _in=(.5, b.outputs[0], tr)), out.inputs[0])
+        if painted:
+            c_ = mx.outputs["Result"]
+            body = N.new("ShaderNodeMixShader", _in=(.5, N.new("ShaderNodeBsdfDiffuse", _in=(c_,)), tr))
+            sky = N.new("ShaderNodeEmission", _in=(N.vec("MULTIPLY", c_, tuple(_rgb(painted[0]))), N.mul(N.pow(up, 1.2), painted[1])))
+            m.node_tree.links.new(N.new("ShaderNodeAddShader", _in=(body, sky)), out.inputs[0])
+            self.sky_light = False
+        else:
+            m.node_tree.links.new(N.new("ShaderNodeMixShader", _in=(.5, b.outputs[0], tr)), out.inputs[0])
         kinds = []
         for k in range(6):
             V, F, U = [], [], []
@@ -477,14 +486,16 @@ class Fields:
         put(a)
         return im, put
 
-    def film(self, field, thin=120.0, thick=700.0, tile=1, gain=1.0, light=None, n=1.333, pole=(0, 0, 1), limb=1.0, vary=0.0, name="film"):
+    def film(self, field, thin=120.0, thick=700.0, tile=1, gain=1.0, light=None, n=1.333, pole=(0, 0, 1), limb=1.0, vary=0.0, fade=0.0, cap=(.66, .86), name="film"):
         """A soap film (n=1.33) or an oil slick (n=1.5), coloured by nothing but its thickness in nanometres: 0 black,
         100 silver, 200 gold, 270 magenta, 330 blue, 400 green, then paler orders. field: a function of t from
         S.flow(), or an array 0..1, wrapped on the object by longitude and latitude about its own z; it runs from
         `thin` to `thick`. It reflects S.env() directly, with no sampling, so it is free of noise at a few samples; it
         does not mirror objects. limb: the most it may return at its edge, where it is
         seen edge on (1 as in life, 0.2 for a planet's soft limb). vary: for many bubbles sharing it, how different each
-        is, 0..1 (its own part of the flow, its own thickness, some further drained). gain: brighter than real life (a film returns at most 8 % of the light).
+        is, 0..1 (its own part of the flow, its own thickness, some further drained, its horizon a little higher or lower). fade: a distance over which it pales
+        into the air (0: never), so a crowd has near and far. cap: how near the poles (|z|) the
+        map gives way to a flat patch. gain: brighter than real life (a film returns at most 8 % of the light).
         Gives back the material and its dials, each a value to animate in pose(t) (d["drain"].default_value = ...):
         thin, thick; drain 0..1, how much thinner the top is than the bottom; black, how far down the black film
         reaches (2 none, 1 the top, 0 half way, -1 all of it); hole, radians torn open round `pole`; gain."""
@@ -521,7 +532,7 @@ class Fields:
         k = 1.12 * tile / (2 * math.pi)
         south = N.math("LESS_THAN", xyz[2], 0.0)
         flat = look(N.new("ShaderNodeCombineXYZ", _in=(N.math("MULTIPLY_ADD", xyz[0], k, .31), N.add(N.math("MULTIPLY_ADD", xyz[1], 2 * k, .27), N.mul(south, .41)))))
-        cap_ = N.step(N.math("ABSOLUTE", xyz[2]), .66, .86)
+        cap_ = N.step(N.math("ABSOLUTE", xyz[2]), *cap)
         h01 = N.add(N.mul(h01, N.sub(1.0, cap_)), N.mul(flat, cap_))
         nm = N.math("MULTIPLY_ADD", h01, N.sub(dial["thick"], dial["thin"]), dial["thin"])
         if vary:
@@ -537,10 +548,14 @@ class Fields:
         R = lt.outputs[0] if limb >= 1 else N.vec("MINIMUM", lt.outputs[0], (limb,) * 3)
         if light is not None:
             env, self._env = self._env, light
-        L = self._env_light(N, N.new("ShaderNodeTexCoord", out="Reflection"))
+        mirror = N.new("ShaderNodeTexCoord", out="Reflection")
+        if vary:
+            mirror = N.vec("NORMALIZE", N.vec("ADD", mirror, N.new("ShaderNodeCombineXYZ", _in=(0.0, 0.0, N.mul(N.sub(N.math("FRACT", N.mul(own, 53.1)), .5), .5 * vary)))))
+        L = self._env_light(N, mirror)
         if light is not None:
             self._env = env
-        em = N.new("ShaderNodeEmission", _in=(N.vec("MULTIPLY", R, L), dial["gain"]))
+        far = N.math("EXPONENT", N.div(N.new("ShaderNodeCameraData", out="View Distance"), -fade)) if fade else 1.0
+        em = N.new("ShaderNodeEmission", _in=(N.vec("MULTIPLY", R, L), N.mul(dial["gain"], far) if fade else dial["gain"]))
         through = N.vec("SUBTRACT", (1, 1, 1), R)
         add = N.new("ShaderNodeAddShader", _in=(em, N.new("ShaderNodeBsdfTransparent", _in=(through,))))
         a = N.math("ARCCOSINE", N.math("MINIMUM", N.dot(p, tuple(Vector(pole).normalized())), 1.0))

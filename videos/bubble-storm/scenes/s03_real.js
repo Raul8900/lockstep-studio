@@ -10,8 +10,9 @@
   sfx(c.same - 0.05, 'swell', 0.7, { dur: 2.0 }); sfx(c.same, 'ting', 0.4, { of: 'glass', pitch: 0.6 });
   addScene('real', (ctx, t) => {
     if (t < cut) { cg(ctx, shot, t); return; }
-    const m = tw(t, c.same - 0.35, c.same + 0.35);
-    film(ctx, storm, t - cut, { dur: c.end - cut });
+    const m = tw(t, c.same - 0.35, c.same + 0.60);
+    ctx.save(); ctx.translate(CX, 960); ctx.scale(1.02, 1.02); ctx.translate(-CX, -960);      // past the dark line down the film's own edge
+    film(ctx, storm, t - cut, { dur: c.end - cut }); ctx.restore();
     if (m > 0) withAlpha(ctx, m, () => cg(ctx, match, t));
     withAlpha(ctx, 1 - tw(t, c.same - 0.5, c.same - 0.2), () => nameTag(ctx, 'Hurricane Florence', 'from the space station, 2018 · NASA', 70, 1190, { p: prog(t, cut + 0.35, cut + 0.95), size: 50 }));
   }, { at: c.and - 0.06 });

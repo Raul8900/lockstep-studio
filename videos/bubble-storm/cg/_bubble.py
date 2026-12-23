@@ -15,6 +15,15 @@ def film(S, lo=110, hi=620, **k):
     return S.film(storms(S), lo, hi, **k)
 
 
+FIRST = dict(eye=(.26, -2.30, .30), to=(.22, 0, .40), lens=29)      # the first frame of the video, and the view its last shot ends on
+
+
+def dive(t):
+    """Low over the great storm: where the first shot ends and the second takes over."""
+    a = great(t)
+    return dict(eye=(a.x - .27, a.y - .60, a.z + .02), to=(a.x - .02, a.y + .05, a.z + .05), lens=30)
+
+
 GROUND, GLOW = -7.5, (.22, 1, 0)
 
 
@@ -36,13 +45,70 @@ def field(S, n=30000, fog=.055):
     S.haze(fog, height=3.6, color="#3a2c52", sun=GLOW, sun_color="#ff8a45", sun_power=.9, base=GROUND)
 
 
-def dusk(S, extra=(), flies=38):
-    """The field as a surround, and fireflies in the air before it."""
+def evening(S):
+    """The evening's sky without the far lamps on its horizon: in a film they mirror as rows of white dashes."""
+    p = S.project / "out/cg/_places/evening-1.exr"
+    if not p.exists():
+        im = bpy.data.images.load(str(S._media("dusk-field", (".hdr", ".exr"))))
+        w, h = im.size
+        a = np.empty(w * h * 4, "f4")
+        im.pixels.foreach_get(a)
+        a = a.reshape(h, w, 4)
+        j0, j1 = int(h * .44), int(h * .58)
+        l = a[j0 - 8:j1 + 8, :, :3].mean(-1)
+        near = np.median(np.stack([l[8 + k:l.shape[0] - 8 + k] for k in range(-8, 9)]), 0)
+        l = l[8:-8]
+        a[j0:j1, :, :3] *= np.where((l > 2.2 * near) & (l > .5), near / np.maximum(l, 1e-6), 1)[..., None]
+        out = bpy.data.images.new("evening", w, h, float_buffer=True)
+        out.pixels.foreach_set(a.ravel())
+        p.parent.mkdir(parents=True, exist_ok=True)
+        out.filepath_raw, out.file_format = str(p), "OPEN_EXR"
+        out.save()
+    return ("sky", str(p), 1.0, DUSK)
+
+
+def dusk(S, extra=(), flies=60, clear=.30, near=False):
+    """The field as a surround, and fireflies in the air before it. near: the tallest grass too, just under the bubble, which is what its
+    size is read from."""
     import os
     fast = bool(os.environ.get("FAST"))
     there = S.place("field-fast" if fast else "field", field, size=2048 if fast else 6144, samples=8 if fast else 24)
-    S.env([("sky", "dusk-field", 1.0, DUSK), *extra], seen=[there])
-    fireflies(S, flies)
+    S.env([evening(S), *extra], seen=[there])
+    fireflies(S, flies, clear=clear)
+    if near:
+        S.meadow(x=(-5, 5), y=(-.6, 9), z=-6.4, height=4.9, n=150, color="#34491f", tip="#b98a48", lean=(.16, 0), wind=.25, seed=3, painted=("#a07088", .30))
+        S.light((9, 34, 1.5), to=(0, 0, -2), kind="sun", color="#ff9a52", power=1.15, size=3)
+
+
+CAP = (.80, .93)
+
+
+def night(S, dial=False):
+    """The black ball inside: a planet hides what is behind it. dial: gives back how solid it is, 1..0, to fade it away."""
+    m = bpy.data.materials.new("night")
+    m.use_nodes = True
+    m["no_haze"] = True
+    m.node_tree.nodes.clear()
+    N = Nodes(m.node_tree)
+    k = N.value(1.0)
+    N.new("ShaderNodeOutputMaterial", out=None, _in=(N.new("ShaderNodeMixShader", _in=(k, N.new("ShaderNodeBsdfTransparent"), N.new("ShaderNodeEmission", _in=((0, 0, 0), 0.0)))),))
+    S.track(k)
+    ball(S, m, 128, "night").scale = (.997,) * 3
+    return k
+
+
+SPACE = [("dome", (-.66, -.66, .42), 1.25, "#fff1e2", 9.0), ("glow", (.70, .66, .10), .16, "#5f86ff", 6.0)]
+# one great soft light from the left and ahead: a day side, a soft fall into night, and a thin cold rim beyond it
+
+
+def fading(S, m):
+    """Makes a material fade out as one: gives back how much of it is there, 1..0."""
+    N = Nodes(m.node_tree)
+    out = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
+    was, k = out.inputs[0].links[0].from_socket, N.value(1.0)
+    N.set(out.inputs[0], N.new("ShaderNodeMixShader", _in=(k, N.new("ShaderNodeBsdfTransparent"), was)))
+    S.track(k)
+    return k
 
 
 def ball(S, mat, seg=160, name="bubble"):
@@ -64,45 +130,99 @@ def wobble(t, V, t0, amp=.05, freq=2.1, decay=.9):
     return V * (1 + s)
 
 
-SPUN = lambda t: 9.5 * tw(t, at('real', 'watched') - .3, at('real', 'got'), lambda k: k ** 1.7) + .45 * max(0, t - at('real', 'got'))
+SPIN = lambda t: (0.10, -0.12, 0.42 + 0.035 * t)                      # how the planet turns
+GREAT = np.array(Euler(SPIN(0)).to_matrix()).T @ (np.array((.13, -.93, .22)) / np.linalg.norm((.13, -.93, .22)))      # the great storm, on it
+great = lambda t: Vector(np.array(Euler(SPIN(t)).to_matrix()) @ GREAT)
 
 
-def vortex(S, turn, look=(0, -1, 0), a=.20, reach=1.15, spun=SPUN):
-    """The storms with one vortex winding up in their midst: every point has turned by the angle a vortex of core radius `a`
-    turns it (Lamb and Oseen's: most at the centre, falling off as 1/r^2), and the film is thinnest in its eye. `look`: where on the
-    bubble, seen from outside; the storms' map is laid twice each way, so this one is the only one."""
+def soft(L, k, wide=1):
+    """L blurred k times over by its neighbours `wide` texels away."""
+    for _ in range(k):
+        for ax in (0, 1):
+            L = (np.roll(L, wide, ax) + 2 * L + np.roll(L, -wide, ax)) / 4
+    return L
+
+
+def weather(S, q, whirls, reach=1.15, up=2):
+    """The storms with vortices wound into them. Every point has been turned by the angle an ideal vortex turns it (Lamb and
+    Oseen's: most at the centre, falling off as 1/r^2), and the film is thinnest in its eye. q: where on the bubble, in its own
+    axes. whirls, the youngest first: dicts of at(t) -> radians right of and above q, spun(t) radians at the centre, a the
+    core's radius, eye(t) 0..1. The storms' map is laid twice each way, so these are the only ones; up: and drawn that many
+    times finer, or the thin bands a vortex winds would show the grid as beads."""
     base = storms(S)
-    q = np.array(Euler(turn).to_matrix()).T @ (np.array(look) / np.linalg.norm(look))
     u0, v0 = math.atan2(q[1], q[0]) / TAU + .5, math.acos(max(-1, min(1, -q[2]))) / pi
+    cl = math.sqrt(1 - q[2] ** 2)
+    last = [None, None]
 
     def fn(t):
-        h = np.tile(base(t), (2, 2))
+        if last[0] == t:                                                             # two films may share one weather
+            return last[1]
+        h = np.tile(base(t), (2, 2)).astype("f4")
         H, W = h.shape
-        j0, i0, nj, ni = v0 * H, u0 * W, int(reach / pi * H), int(reach / TAU * W)
-        jj, ii = np.mgrid[int(j0) - nj:int(j0) + nj, int(i0) - ni:int(i0) + ni]
-        y, x = (jj - j0) * pi / H, (ii - i0) * TAU / W
-        r2 = (x * x + y * y) / (a * a) + 1e-6
-        edge = np.clip((reach - np.sqrt(r2) * a) / .35, 0, 1)
-        th = spun(t) * (1 - np.exp(-r2)) / r2 * edge * edge * (3 - 2 * edge)
-        c, s = np.cos(th), np.sin(th)
-        pull = 1 + .30 * np.exp(-r2 / 6) * min(1, spun(t) / 8)                      # drawn in a little as it turns
-        sx, sy = (c * x + s * y) * pull, (c * y - s * x) * pull                      # where this point's film came from
-        J, I = sy * H / pi + j0, sx * W / TAU + i0
-        jf, if_ = np.floor(J).astype(int), np.floor(I).astype(int)
-        fj, fi = J - jf, I - if_
-        def w4(f):                                                                   # a cubic spline through the map: no beads where it is sheared thin
-            return (1 - f) ** 3 / 6, (3 * f ** 3 - 6 * f * f + 4) / 6, (-3 * f ** 3 + 3 * f * f + 3 * f + 1) / 6, f ** 3 / 6
-        wj, wi = w4(fj.astype("f4")), w4(fi.astype("f4"))
-        warp = sum(wj[p] * sum(wi[k] * h[(jf + p - 1) % H, (if_ + k - 1) % W] for k in range(4)) for p in range(4))
-        smooth = sum(wj[p] * sum(wi[k] * h[(jf + 5 * (p - 1)) % H, (if_ + 5 * (k - 1)) % W] for k in range(4)) for p in range(4))
-        shear = np.clip((np.abs(np.gradient(th, axis=0) * H / pi) + np.abs(np.gradient(th, axis=1) * W / TAU)) * np.sqrt(r2) * a / 26 - .25, 0, .8)
-        warp = warp * (1 - shear) + smooth * shear                                   # and shear mixes the film, as it does in life
-        grown = min(1, spun(t) / 8)
-        w = grown * np.exp(-(r2 * 15) ** 1.4)                                       # the eye: round, thin, nearly black
-        warp = warp * (1 - w) + .02 * w + grown * .10 * np.exp(-((np.sqrt(r2) - .8) / .3) ** 2)
-        h[jj % H, ii % W] = np.clip(warp, 0, 1)
+        nj, ni, m = int(reach / pi * H), int(reach / TAU * W / cl), 24
+        cj, ci = int(v0 * H), int(u0 * W)
+        L = soft(h[np.arange(cj - nj - m, cj + nj + m) % H][:, np.arange(ci - ni - m, ci + ni + m) % W], 1)
+        L2 = soft(L, 3, 2)                                                           # and a softer one, for where the film is drawn out thin
+        jj, ii = np.mgrid[-nj * up:nj * up, -ni * up:ni * up].astype("f4") / up
+        out = 0.0
+        looks = ((-.25, -.25), (-.25, .25), (.25, -.25), (.25, .25)) if up == 1 else ((-.12, .12), (.12, -.12))
+        for oj, oi in looks:                                                         # more than one look at every point
+            y, x = (jj + oj) * (pi / H), (ii + oi) * (TAU / W * cl)
+            r0 = np.sqrt(x * x + y * y)
+            edge = np.clip((reach - r0) / .35, 0, 1)
+            edge = edge * edge * (3 - 2 * edge)
+            eyes, drawn = [], 0.0
+            for k in whirls:
+                (cx, cy), n = k["at"](t), k["spun"](t)
+                X, Y = x - cx, y - cy
+                r2 = (X * X + Y * Y) / k["a"] ** 2 + 1e-5
+                eyes.append((r2, k["eye"](t)))
+                e_ = np.exp(-r2)
+                f = (1 - e_) / r2
+                th = n * f * edge
+                drawn = drawn + abs(2 * n) * np.abs(e_ - f)                          # how many times its length a line of film has become
+                c, s = np.cos(th), np.sin(th)
+                pull = 1 + .30 * np.exp(-r2 / 6) * min(1, abs(n) / 8)                # drawn in a little as it turns
+                x, y = cx + (c * X + s * Y) * pull, cy + (c * Y - s * X) * pull      # where this point's film came from
+            J, I = np.clip(y * (H / pi) + nj + m, 0, L.shape[0] - 2), np.clip(x * (W / TAU / cl) + ni + m, 0, L.shape[1] - 2)
+            j, i = J.astype("i4"), I.astype("i4")
+            fj, fi, at_ = J - j, I - i, j * L.shape[1] + i
+            g = lambda M: (np.take(M, at_) * (1 - fi) + np.take(M, at_ + 1) * fi) * (1 - fj) + (np.take(M, at_ + M.shape[1]) * (1 - fi) + np.take(M, at_ + M.shape[1] + 1) * fi) * fj
+            thin = np.clip((drawn - 1.5) / 5, 0, 1)
+            v = g(L) * (1 - thin) + g(L2) * thin
+            for r2, e in eyes:
+                core, hole = e * np.exp(-(r2 * 5) ** 1.5), e * np.exp(-(r2 * 22) ** 1.5)      # an even wall round the eye; the eye, nearly black
+                v = v * (1 - core) + .30 * core
+                v = v * (1 - hole)
+            out = out + v / len(looks)
+        if up > 1:
+            h = soft(np.repeat(np.repeat(h, up, 0), up, 1), 1)
+        h[np.arange((cj - nj) * up, (cj + nj) * up)[:, None] % (H * up), np.arange((ci - ni) * up, (ci + ni) * up)[None] % (W * up)] = np.clip(out, 0, 1)
+        last[:] = t, h
         return h
     return fn
+
+
+def planet(S, up=2):
+    """The planet's weather: one great storm, a smaller one that circles it, closes in and is swallowed as the line says so, and a
+    third that turns the other way."""
+    t0, t1 = at('storms', 'storms') - .8, at('storms', 'whole', edge='t1') - .1
+
+    def small(t):
+        s, f = lerp(.56, .06, tw(t, t0, t1, E.ioSine)), 2.5 + .10 * t + 3.4 * tw(t, t0, t1, E.in2)
+        return s * math.cos(f), s * math.sin(f)
+    return weather(S, GREAT, [dict(at=small, spun=lambda t: 5.5 + .3 * t, a=.095, eye=lambda t: 1 - tw(t, t1 - 1.2, t1 - .2)),
+                              dict(at=lambda t: (.66, -.42), spun=lambda t: -5 - .25 * t, a=.11, eye=lambda t: .8),
+                              dict(at=lambda t: (0, 0), spun=lambda t: 5.5 + .42 * t, a=.19, eye=lambda t: 1)], up=up)
+
+
+SPUN = lambda t: .6 + 9.0 * tw(t, at('real', 'watched') - .3, at('real', 'got'), lambda k: k ** 1.7) + .45 * max(0, t - at('real', 'got'))
+
+
+def vortex(S, turn, look=(0, -1, 0)):
+    """One storm that spins up as the physicists watch. look: where on the bubble, seen from outside."""
+    q = np.array(Euler(turn).to_matrix()).T @ (np.array(look) / np.linalg.norm(look))
+    return weather(S, q, [dict(at=lambda t: (0, 0), spun=SPUN, a=.20, eye=lambda t: tw(SPUN(t), 2.5, 8))])
 
 
 def stars(S, n=1400, r=260.0, seed=7, power=5.0, box=None):
@@ -117,11 +237,13 @@ def stars(S, n=1400, r=260.0, seed=7, power=5.0, box=None):
     return S.points(lambda t: (P, R), n, m, name="stars")
 
 
-def fireflies(S, n=60, box=((-8, 8), (3, 20), (-6.2, -.9)), r=.026, seed=5, color="#ffb84e", power=1.2):
+def fireflies(S, n=60, box=((-8, 8), (3, 20), (-6.2, -.9)), r=.026, seed=5, color="#ffb84e", power=1.2, clear=0):
     """Points of warm light that wander and breathe. Out of focus a point is a disc, wider the farther off it is, so discs
     is what they are: a speck blurred by the lens would need hundreds of samples to be smooth."""
     g = np.random.RandomState(seed)
     P = np.stack([g.uniform(*b, n) for b in box], 1)
+    P = P[np.abs(P[:, 0]) > clear * (P[:, 1] + 5) * .92]                     # none behind the bubble: seen through it they are specks on it
+    n = len(P)
     a, w = g.uniform(0, TAU, (n, 3)), g.uniform(.25, .7, (n, 3))
     ph, br = g.uniform(0, TAU, n), g.uniform(.35, .8, n)
     # a soft ball of light, clear at its edge: a hard speck out of focus breaks into grain, this does not

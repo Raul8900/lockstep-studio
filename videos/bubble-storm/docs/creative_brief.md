@@ -70,7 +70,7 @@ Abstract into physical: thickness is the colour itself, with its number beside i
 |---|---|---|---|---|---|
 | hook, storms | s1_planet (path-traced) | the limb of a coloured planet, stars, light from one side; then low over its storms | rises over the limb, then flies along the surface | none | code |
 | reveal | s2_reveal (path-traced) | the storm fills the frame, the edge comes in, the planet wobbles: a bubble over a dusk field | fast pull back that settles | none | hdri "sunset meadow" -> dusk-field (Poly Haven, CC0; runner-up Belfast Sunset, no field) |
-| real | s3_vortex (path-traced), then film | one vortex from straight above; match cut to the eye of Hurricane Florence from the space station, 4.5 s | slow turn; the film's own drift | the storm's name, date and source | video "hurricane" -> florence (NASA, public domain; runner-up GOES timelapse of Elsa, no eye at this size) |
+| real | s3_vortex, s3b_match (path-traced), film between | one vortex from straight above, winding up until it has an eye; Hurricane Florence from the space station, 4.5 s; then the vortex laid eye on eye over the hurricane | slow turn; the film's own drift | the storm's name, date and source | video "hurricane" -> florence (NASA, public domain; runner-up GOES timelapse of Elsa, no eye at this size) |
 | colour, drain | s4_drain (path-traced) | the bubble close, bands of blue, gold and silver sliding down, then the black cap spreading from the top | a slow orbit that creeps in on the top | each colour's thickness, pinned to its band | code |
 | drain (end) | s5_pop (path-traced) | the hole opens at the black, the rim runs round, the film turns to droplets that hang in the last light | locked, then drifting with the droplets | "slowed down" | code |
 | loop | s6_field (path-traced) | hundreds of bubbles over grass at dusk; one comes closer until it is the planet of the first frame | glides forward into it | none | dusk-field |
@@ -80,9 +80,9 @@ Gap: no free film of a vortex on a real bubble was found; the animation is label
 
 ## Pacing
 
-About 48 s. hook 4 s held; storms 4.5 s steady; reveal 6 s with its held moment on the wobble; real 14 s brisk, the
-film 4.5 s with the voice silent for the last second; colour 9 s slow; drain 14 s slow, held on the black and 2.4 s of silence on
-the pop; loop 6 s. Held moments: after "live", after "one hand", after "turns black", the pop. The setup that pays for them is
+About 59 s as recorded (planned 48; the acted voice breathes, and the pauses on the reveal and the black are worth it). hook 3.8 s;
+storms 3.8 s; reveal 6.5 s with 2.1 s silent on the wobble; real 14 s, the film 4.5 s; colour 9 s slow; drain 16 s slow, 5 s of it silent: on the
+black, then on the pop; loop 6 s. Held moments: after "live", after "one hand", after "turns black", the pop. The setup that pays for them is
 the reveal and the physicists' lines, two short sentences each.
 
 ## Look

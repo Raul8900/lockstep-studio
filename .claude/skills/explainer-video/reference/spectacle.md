@@ -25,12 +25,12 @@ Motion blur comes from the function itself.
 | `S.points(fn, n, mat)` | n spheres; `fn(t) -> (P [n, 3], radius)`; radius 0 hides one. Spray, sparks, stars, snow, fireflies. Ten thousand cost nothing |
 | `S.deform(obj, fn)` | `fn(t, V) -> V` moves every vertex: a wobble, a wave, a flag, a rim running round a hole. On a `scatter` it moves the things themselves (`blur=False`) |
 | `S.scatter(kinds, P, scale, turn)` | the same few objects in up to hundreds of thousands of places, for the memory of the few |
-| `S.meadow(x, y, z, height, n, color, tip)` | grass that lets low light through; light it from behind |
+| `S.meadow(x, y, z, height, n, color, tip)` | grass that lets low light through; light it from behind. Close to the lens it is dear: `painted=(colour, strength)` lays the sky's light on and traces only the lamps (18 s a frame saved of 45) |
 | `S.env([...], seen=[...])` | the surroundings as a sum of `("sky", name, k, turn)`, `("ramp", [(degrees up, colour), ...], k)`, `("glow", dir, width, colour, k)` (a low sun: no edge), `("dome", dir, width, colour, k)` (a soft lamp), `("strip", dir, (w, h), colour, k)`; `seen` is what the camera sees when that should differ from what lights and is reflected |
 | `S.sky(height, turn)` | a computed clear sky and its sun: 8 golden, 2 red, 45 noon |
 | `S.haze(density, height, color, sun=)` | distance and mist, worked out per ray: no noise, no cost. Call it last |
 | `S.place(name, build, eye)` | a landscape rendered once, all round, then used as a surround for the price of a picture: for what stays far off or out of focus. What the camera travels through has to be built |
-| `S.flow(t0, t1, …)`, `S.film(field, …)` | a simulated swirl and a soap or oil film coloured by its thickness alone; its dials (`drain`, `black`, `hole`, `thin`, `thick`) are animated in `pose` |
+| `S.flow(t0, t1, …)`, `S.film(field, …)` | a simulated swirl and a soap or oil film coloured by its thickness alone; its dials (`drain`, `black`, `hole`, `thin`, `thick`) are animated in `pose`. For a crowd: `vary` makes each its own, `fade` pales the far ones |
 | `S.on_frame(fn)` | anything else that must be set just before a frame is drawn |
 | `fib(n)`, `noise3(P, seed, octaves)` | n directions spread evenly over a sphere; smooth noise at points |
 
@@ -63,11 +63,21 @@ def build(S):
 - **Noise-free by construction.** Where a reflection can be looked up instead of sampled (`S.film`), four to six samples are clean at
   full size. Mist as a sum along the ray, not a volume, for the same reason.
 - **Direct the simulation.** A flow does what it likes; a story needs one storm, here, now. Warp the simulated field by a known
-  motion on top (`vortex()` in `videos/bubble-storm/cg/_bubble.py` winds one vortex into it) and time that from the words.
+  motion on top (`weather()` in `videos/bubble-storm/cg/_bubble.py` winds any number of vortices into it, each with an eye) and time that
+  from the words: the small storm is swallowed as the voice says so. Before that the shot was pretty marbling, and a
+  fresh viewer said "marbling", not "storm".
+- **Draw finer than you simulate.** What a vortex winds up is thinner than the grid it came from, and shows as rows of beads. Compute the
+  wound field at twice the grid, and take it from a softer copy where it is drawn out thinnest.
+- **Black needs black behind it.** A black film is a clear one: before a bright sky it was salmon pink. The camera rises until the dark
+  field is behind it. The same goes for smoke, glass and water: choose the background first.
+- **Change the light, not the picture.** The planet becomes a bubble with no dissolve: one ball carries both materials, lit as space
+  and lit as the field, and the first fades out as the camera pulls back.
+- **Clean the photograph you reflect.** Far street lamps on a panorama's horizon mirrored as rows of white dashes that looked like a
+  fault. Take single hot pixels out of it once, and keep the result with the places.
 - **Out of focus is a shape, not a blur.** A bright speck far out of focus needs hundreds of samples; drawn as the soft disc it
   becomes, it is clean at four.
-- **Fewer, further apart.** Three hundred bubbles were froth; a hundred and seventy, each given its own piece of sky, were a sky full of
-  bubbles. Place crowds by where they land in the frame, not by where they stand in the world.
+- **Fewer, further apart.** Three hundred bubbles were froth; a hundred, each given its own piece of sky, three close by the lens and the
+  far ones paler, were a sky full of bubbles. Leave the hero clear space all round. Place crowds by where they land in the frame, not by where they stand in the world.
 - **Hide the pole.** Anything wrapped by longitude and latitude pinches at the poles. `S.film` lays a flat patch there; for other
   maps keep the poles out of frame.
 - **Hidden cuts are long takes.** Fill the frame with one surface, cut there, and pull out in another place: the planet in black
@@ -82,6 +92,9 @@ def build(S):
 - A stand-in project (the same folders linked, `VOICE = "af_heart"`) gives real word times in seconds, so shots can be designed
   while the acted voice records. Recording and rendering at once slows both several times over: give the voice the machine.
 - `--tier draft --still` for every idea; tile the stills of a whole shot in one picture and judge the row.
+- Time one frame of every shot at final size before starting them all (alone on the machine: two renders at once make each other look
+  three times as dear). One shot in seven is usually most of the bill, and for a reason that can be taken out.
+- `lockstep cg <v> <shot> --every 30` renders one final frame a second, which the full run then keeps: review those, not drafts.
 - A simulation is kept (`out/cg/_sim/`) and a place is kept (`out/cg/_places/`): render those first, alone, then the frames.
 
 ## Where this comes from

@@ -8,7 +8,7 @@ POLE = Vector((.28, -.45, .85)).normalized()
 
 def build(S):
     S.center, S.size, S.sharp = Vector((0, 0, 0)), 2.0, True
-    sky = [("sky", "dusk-field", 1.0, DUSK), ("dome", (-.35, -.8, .6), .55, "#ffe9d2", 2.0)]
+    sky = [evening(S), ("dome", (-.35, -.8, .6), .55, "#ffe9d2", 2.0)]
     m, d = film(S, 120, 640, gain=2.2, light=sky, pole=POLE)
     b = ball(S, m, 256)
     dusk(S)
@@ -35,7 +35,7 @@ def build(S):
         k = np.maximum(t - born, 0)
         P = P0 + v * ((1 - np.exp(-drag * k)) / drag)[:, None] + np.array((0, 0, -.035)) * (k ** 1.6)[:, None] \
             + .012 * np.sin(np.stack([k * 1.7 + f0, k * 1.3 + 2 * f0, k * 1.1 + 3 * f0], 1)) * np.minimum(k, 1)[:, None]
-        return P, np.where(t >= born, r, 0)
+        return P, np.where(t >= born, r, 0) * np.clip((P[:, 1] + 1.45) / .5, 0, 1)           # none against the lens
     glint = S.mat("water")
     S.points(drops, n, glint, name="drops")
     # the rim: the film's water, gathered in a rolling bead
@@ -58,16 +58,17 @@ def build(S):
         dir_ = np.cos(f)[:, None] * B + np.sin(f)[:, None] * C
         return np.cos(aa)[:, None] * A + np.sin(aa)[:, None] * dir_ + off
     S.deform(rim, roll)
-    S.light((-2.6, 2.4, 1.2), power=2.6, color="#ffb27a", size=1.2)
-    S.light((2.8, 1.8, .6), power=1.2, color="#9fb0ff", size=1.4)
-    S.bloom, S.halation = .4, .35
-    S.camera([(START, dict(eye=(-.15, -4.6, .95), to=(0, 0, .22), lens=50, blur=.007)), (t0 + span * .7, dict(eye=(-.05, -4.2, .55), to=(0, 0, .05), lens=50, blur=.006)),
-              (END, dict(eye=(.25, -2.9, .15), to=(0, 0, -.05), lens=50, blur=.012))], hand=.18)
+    S.light((-5.5, 3.6, 4.0), power=6.0, color="#ffc08a", size=2.4)
+    S.light((5.6, 2.0, 2.8), power=3.0, color="#aab8ff", size=2.4)
+    S.bloom, S.halation = .4, .14
+    # high over the dark field as it tears, then down through the drops to the last light
+    S.camera([(START, dict(eye=(-.15, -4.35, 2.08), to=(0, 0, .02), lens=50, blur=.006)), (t0 + span * .45, dict(eye=(-.08, -4.25, 1.65), to=(0, 0, .0), lens=50, blur=.005)),
+              (START + (END - START) * .78, dict(eye=(.10, -3.9, .05), to=(0, 0, .12), lens=48, blur=.005)), (END, dict(eye=(.20, -3.4, -.10), to=(0, 0, .16), lens=48, blur=.005))], hand=.18)
 
     def pose(t):
         b.rotation_euler = (0.06, -0.08, 0.42 + 0.030 * t)
-        d['drain'].default_value = .80
-        d['black'].default_value = .12 - .1 * tw(t, START, t0 + .6)
+        d['drain'].default_value = .92
+        d['black'].default_value = .05 - .1 * tw(t, START, t0 + .6)
         d['hole'].default_value = float(ang(t))
         b.hide_render = bool(ang(t) > pi - .02)
     return pose

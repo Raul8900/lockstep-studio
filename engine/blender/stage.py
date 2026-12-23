@@ -146,6 +146,7 @@ class Stage(Fields):
         self.halation, self.streak = 0.0, 0.0        # film's red glow round a bright edge; a wide lens streak
         self.samples_scale = 1.0
         self.sharp = False                           # True: rendered at the full 1080 x 1920, not enlarged to it
+        self.sky_light = True                      # False: surroundings are seen and mirrored but light nothing by themselves
         self._hooks, self._haze, self._env = [], None, None
         self.shutter = 0.5
         w = bpy.data.worlds.new("world")
