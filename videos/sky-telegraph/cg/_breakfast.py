@@ -20,7 +20,7 @@ def ribbon(S, at, turn, seed, mat, L=.19, w=.030):
     s = v + .13 * np.sin(u * 13 + p[2]) + .05 * np.sin(u * 31)
     fat = np.clip(1.2 - np.abs(s - .16) / .10, 0, 1) + np.clip(1.2 - np.abs(s + .40) / .08, 0, 1)
     fat = np.clip(fat, 0, 1)[..., None]
-    c = np.array([.085, .010, .005]) * (1 - fat) + np.array([.24, .085, .022]) * fat
+    c = np.array([.105, .008, .005]) * (1 - fat) + np.array([.52, .26, .12]) * fat
     c = c * (.75 + .35 * np.clip(z / .008, 0, 1))[..., None]
     a.data.foreach_set("color", np.concatenate([c, np.ones((n, m, 1))], -1).astype("f4").ravel())
     for f in me.polygons:
@@ -51,7 +51,7 @@ def skillet(S, at, turn=0.0):
     h = S.box((.17, .026, .012), (.235, 0, .036), iron, bevel=.005, parent=g, name="handle")
     S.lathe([(.008, -.007), (.019, -.007), (.021, 0), (.019, .007), (.008, .007), (.0065, 0), (.008, -.007)], at=(.325, 0, .036), mat=iron, parent=g, name="eye")
     fat = S.mat("glass", "#ffdca0", .02, wear=0)
-    f = S.cyl(.126, .003, at=(0, 0, .0022), mat=S.mat("plastic", "#5a2f12", .06, wear=0, **{"Coat Weight": 1.0}), parent=g, name="grease")
+    f = S.cyl(.126, .003, at=(0, 0, .0022), mat=S.mat("plastic", "#1c0d06", .08, wear=0, **{"Coat Weight": 1.0}), parent=g, name="grease")
     bm = bacon_mat(S)
     for i, (y, t) in enumerate(((-.078, .05), (-.027, -.04), (.026, .05), (.078, -.03))):
         r = ribbon(S, (.004 * (-1) ** i, y, .004), t, 5 + i, bm, L=.205 - .55 * abs(y) * .9, w=.037)

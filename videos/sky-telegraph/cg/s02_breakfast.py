@@ -8,7 +8,7 @@ def build(S):
     fx, fy = FIRE
     z = float(shore_height(np.array([fx]), np.array([fy]))[0])
     S.center, S.size = Vector((fx, fy, z + .3)), 1.0
-    sky = Sky(S)
+    sky = Sky(S, stars=.12, core=.7)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     mountains(S)
@@ -17,13 +17,14 @@ def build(S):
     fl, _ = fire_light(S, .20)
     skylight(S, .8)
     logs(S, fx, fy + .14, z, .92)
-    flames(S, (fx, fy + .06, z + .01), .62)
+    flames(S, (fx - .02, fy - .06, z + .01), .74)
+    flames(S, (fx + .09, fy + .10, z + .02), .56, name="fire2")
     # two flat stones at the fire's near edge carry the pan
     rock = S.mat("concrete", "#4a4340", .9, wear=.8)
     for dx, dy, sx in ((-.17, -.34, .13), (.16, -.33, .12), (.0, -.10, .10), (.43, -.10, .13)):
         o = S.ball(1, at=(fx + dx, fy + dy, z + .05), mat=rock, name="hearth")
         o.scale = (sx, sx * .8, .085)
-    skillet(S, (fx, fy - .30, z + .150), -.55)
+    skillet(S, (fx, fy - .25, z + .155), -.55)
     pot(S, (fx + .43, fy - .06, z + .135), 2.6)
     on = lambda x, y: (x, y, float(shore_height(np.array([x]), np.array([y]))[0]))
     person(S, on(fx + .98, fy + 1.95), .2, STAND, coat="#241b16", trousers="#1a1718")

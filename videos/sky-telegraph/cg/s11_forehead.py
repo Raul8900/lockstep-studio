@@ -31,7 +31,7 @@ def build(S):
     bpy.context.view_layer.update()
     tip = g.matrix_basis @ Vector((0, -1.0, 1.56))
     # the forehead: the point of the outline nearest the brow
-    i = np.argmin(np.hypot(*(P - turned(turned([(.41, .67)], -.24, np.array([-.12, -.10])), -.13, np.array([-.3, -2.4]))[0]).T))
+    i = np.argmin(np.hypot(*(P - turned(turned([(.385, .765)], -.24, np.array([-.12, -.10])), -.13, np.array([-.3, -2.4]))[0]).T))
     F = base + Vector((P[i][0] * K - .015, -.10, P[i][1] * K))
     # an oil lamp turned low, behind him
     S.lathe([(0, 0), (.62, 0), (.66, .06), (.30, .16), (.16, .5), (.42, .8), (.56, 1.1), (.36, 1.4), (.2, 1.5), (0, 1.5)], at=(-4.6, 3.4, 0), mat=m["brass"], name="lamp")
@@ -42,12 +42,12 @@ def build(S):
     S.light((3, 7.5, 9), to=(-1, 0, 5), color="#ff4a3c", power=1.6, size=6)
     t0 = at('sparks', 'leapt') + .02
     arc = bolt(S, "arc", n=3, segs=44, r=.017, power=90)
-    dot = S.ball(.075, at=(0, 0, 0), mat=S.mat("glow", "#dfe8ff", **{"Emission Strength": 120}), name="contact")
+    dot = S.ball(.10, at=(0, 0, 0), mat=S.mat("glow", "#dfe8ff", **{"Emission Strength": 120}), name="contact")
     dot.visible_shadow = False
     lamp = S.light((0, 0, 0), kind="point", color="#bcd2ff", power=1.0, size=.10, name="flash")
     lamp.visible_glossy = lamp.visible_camera = False
     hit = [(t0, .16, 1.0), (t0 + .24, .10, .7), (at('sparks', 'forehead') - .02, .34, 1.0), (at('sparks', 'forehead') + .42, .07, .5)]
-    shower(S, "sparks", [(t0 + .02, tuple(tip), .7), (hit[2][0] + .02, tuple(tip), 1.0)], n=190, floor=0, speed=(7, 27), size=.0062, power=60)
+    shower(S, "sparks", [(t0 + .02, tuple(tip), .7), (hit[2][0] + .02, tuple(tip), 1.0)], n=190, floor=0, speed=(7, 27), size=.0034, power=320)
     S.anchor("arc", offset=tuple((F + tip) / 2))
     a, b = START, END
     S.camera([(a, dict(eye=(.7, -13.6, 4.6), to=(.15, 0, 4.4), lens=36, focus=(0, 0, 4.4), blur=.02)), (b, dict(eye=(.55, -10.6, 4.7), to=(.25, 0, 4.3)))], hand=.2)
@@ -61,12 +61,12 @@ def build(S):
     def brow(t):
         q, a_ = F - base, back(t)
         return base + Vector((q.x * math.cos(a_) + q.z * math.sin(a_), q.y, q.z * math.cos(a_) - q.x * math.sin(a_)))
-    S.on_frame(lambda t: arc(t, brow(t) if power(t) else (0, 0, -900), tip if power(t) else (0, 0, -901), power(t), wild=.12, fork=.12))
+    S.on_frame(lambda t: arc(t, brow(t) if power(t) else (0, 0, -900), tip if power(t) else (0, 0, -901), power(t), wild=.10, fork=.12, bow=(.62, -.1, .10)))
 
     def pose(t):
         k = power(t)
         lamp.location = brow(t).lerp(tip, .32) + Vector((.15, -.75, .1))
-        lamp.data.energy = 300 * k
+        lamp.data.energy = 620 * k
         fig.rotation_euler.y = back(t)
         dot.location = brow(t) if k else (0, 0, -900)
         dot.scale = (max(k, .01),) * 3

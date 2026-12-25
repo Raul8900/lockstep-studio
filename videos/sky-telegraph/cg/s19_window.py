@@ -11,7 +11,7 @@ def clock(S, at_):
     g.scale = (1 / k,) * 3
     red = S.mat("paint", "#1d4a52", .22, wear=.4)
     chrome, dark = S.mat("chrome", wear=.4), S.mat("matte", "#101014", .5, wear=0)
-    face = S.mat("matte", "#efe8d6", .55, wear=.15, **{"Emission Color": (.75, 1.0, .80, 1), "Emission Strength": .10})
+    face = S.mat("matte", "#efe8d6", .55, wear=.15, **{"Emission Color": (.75, 1.0, .80, 1), "Emission Strength": .30})
     c = (0, 0, .82)
     S.lathe([(0, -.26), (.55, -.26), (.61, -.22), (.64, -.14), (.64, .18), (.60, .25), (.56, .27), (.54, .24), (.53, .17)], at=c, axis="y", mat=red, parent=g, name="case")
     S.lathe([(.53, .21), (.55, .285), (.60, .29), (.62, .25), (.61, .20)], at=c, axis="y", mat=chrome, parent=g, name="rim")
@@ -44,13 +44,13 @@ def clock(S, at_):
 def build(S):
     camp(S, END)
     Y, Z, W = 3.18, .60, .62                                                       # the window: its wall, its sill, half its width
-    white, wall = S.mat("paint", "#cfc8bc", .45, wear=.4), S.mat("matte", "#4a4644", .95)
+    white, wall = S.mat("paint", "#6f675c", .5, wear=.5), S.mat("matte", "#4a4644", .95)
     S.box((2 * W + .20, .26, .045), (-.30, Y - .06, Z - .022), white, bevel=.008, name="sill")
     for s in (-1, 1):
         S.box((.06, .10, 1.7), (-.30 + s * (W + .03), Y, Z + .85), white, bevel=.006, name="jamb")
         S.box((3, .12, 5), (-.30 + s * (W + 1.56), Y + .02, 1.6), wall, name="wall")
-    S.box((2 * W, .05, .05), (-.30, Y - .02, Z + .98), white, bevel=.006, name="sash")                 # the lower half stands open
-    S.box((.035, .04, .75), (-.30, Y, Z + 1.36), white, bevel=.004, name="bar")
+    S.box((2 * W, .05, .05), (-.30, Y - .02, Z + .66), white, bevel=.006, name="sash")                 # the lower half stands open
+    S.box((.035, .04, 1.06), (-.30, Y, Z + 1.20), white, bevel=.004, name="bar")
     S.box((2 * W + .2, .10, .06), (-.30, Y, Z + 1.72), white, bevel=.006, name="head")
     S.box((2 * W + .2, .12, 2), (-.30, Y + .02, Z + 2.75), wall, name="over")
     S.box((2 * W + .2, .12, 1.4), (-.30, Y + .02, Z - .75), wall, name="under")
@@ -75,15 +75,16 @@ def build(S):
         def fn(t, V, s=s, x0=x0):
             blow = (1 - v) ** 1.5 * (.05 + .03 * np.sin(t * 1.3 + 2 * v))
             x = x0 - s * (.36 * u) * (1 - .25 * (1 - v)) - s * blow * u
-            y = Y - .13 + .022 * np.sin(u * 34 + .6 * np.sin(v * 3 + t * .8)) - blow * 1.6 * (.4 + u)
+            y = Y - .13 + .034 * np.sin(u * 30 + .6 * np.sin(v * 3 + t * .8)) - blow * 1.6 * (.4 + u)
             return np.stack([x, y, Z - .25 + 2.0 * v], -1).reshape(-1, 3)
         S.deform(o, fn)
-    S.light((-.9, 1.5, 1.7), to=(-.05, Y - .1, .7), color="#ffd9bd", power=.045, size=.35)
+    S.light((-.9, 1.5, 1.7), to=(-.05, Y - .1, .7), color="#ffd9bd", power=.030, size=.35)
+    S.light((-.22, 2.30, .93), to=(-.02, Y - .1, .735), color="#ffe6cf", power=.022, size=.12)
     S.light((.75, Y - .02, 1.05), to=(-.02, Y - .1, .72), color="#ff2f3c", power=.10, size=.12)
     pas = at('loop', 'because') - .25
     chk = at('loop', 'check')
-    S.camera([(START, dict(eye=(-.13, 2.34, .86), to=(-.075, 3.1, .885), lens=31, focus=(-.02, Y - .1, .68), blur=.004, roll=0)),
-              (chk, dict(eye=(-.18, 2.46, .88), to=(-.10, 3.3, .94), lens=29, focus=(-.02, Y - .1, .68), blur=.004)),
+    S.camera([(START, dict(eye=(-.13, 2.34, .90), to=(-.075, 3.1, .800), lens=31, focus=(-.02, Y - .12, .73), blur=.008, roll=0)),
+              (chk, dict(eye=(-.17, 2.42, .91), to=(-.10, 3.3, .845), lens=30, focus=(-.02, Y - .12, .73), blur=.007)),
               (pas, dict(eye=(-.34, 3.02, .95), to=(-.18, 6, 1.75), lens=25, focus=(0, 100, 20), blur=.0004)),
               (END, dict(FIRST, focus=(0, 100, 20), blur=0))], hand=.03, near=.01)
     S.cam.data.clip_end = 1e5

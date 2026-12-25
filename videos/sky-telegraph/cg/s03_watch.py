@@ -30,11 +30,11 @@ def build(S0):
     S, up = Big(S0), 100
     S0.center, S0.size = Vector((0, 0, 0)), 5
     # the sky, close and moving faster, sliding over the glass
-    sky = Sky(S0, bright=11.0, veil=.5, stars=0, pace=1.6)
+    sky = Sky(S0, bright=4.5, veil=.4, stars=0, pace=1.6)
     S0.env([sky.round((2048, 1024))], seen="#050205")
     brass, dark = S0.mat("gold", "#d8a552", .20, wear=.7), S0.mat("gold", "#6e4c22", .35, wear=.9)
     enamel = S0.mat("ceramic", "#efe6d2", .22, wear=.25)
-    blue = S0.mat("plastic", "#05070f", .38, wear=0)
+    blue = S0.mat("matte", "#04050a", .75, wear=0)
     ink = S0.mat("matte", "#0c0a0c", .5, wear=0)
     g = S0.empty((0, 0, 0), "watch")
     S.lathe([(0, -.0075), (.0175, -.0072), (.0228, -.0045), (.0243, 0), (.0236, .0032), (.0222, .0046), (.0212, .0042), (.0208, .0030), (.0206, .0008), (0, .0008)], mat=brass, parent=g, name="case", segs=160)
@@ -65,12 +65,12 @@ def build(S0):
     sec.parent = g
     S.box((.00012, .0052, .00012), (0, .0012, .0014), blue, parent=sec, name="s")
     S.lathe([(0, .0030), (.0009, .0028), (.0012, .0014), (0, .0014)], mat=brass, parent=g, name="pin", segs=32)
-    glass = S0.mat("glass", "#ffffff", .0, wear=0)
+    glass = S0.mat("glass", "#ffffff", .0, wear=0, IOR=1.10)
     S.lathe([(0, .0062), (.010, .0058), (.017, .0049), (.0209, .0037), (.0208, .0034), (.017, .0045), (.010, .0054), (0, .0058)], mat=glass, parent=g, name="crystal", segs=128).visible_shadow = False
     # stem, crown and bow
     S.cyl(.0022, .0050, at=(0, .0268, -.0005), mat=brass, axis="y", parent=g, name="stem")
     c = S.lathe([(0, 0), (.0034, -.0002), (.0040, -.0012), (.0040, -.0040), (.0033, -.0050), (0, -.0052)], at=(0, .0292, -.0005), axis="y", mat=brass, parent=g, name="crown", segs=48)
-    S.wire([(.0040 * math.cos(a) * 1.7, .0330 + .0062 * math.sin(a), -.0005) for a in np.linspace(-.5, pi + .5, 24)], .0009, mat=brass, parent=g, name="bow")
+    S.wire([(.0040 * math.cos(a) * 1.7, .0330 + .0062 * math.sin(a), -.0005) for a in np.linspace(-1.12, pi + 1.12, 30)], .0009, mat=brass, parent=g, name="bow")
     q = np.random.RandomState(2)
     link = [S.lathe([(.0016, -.0004), (.0020, 0), (.0016, .0004), (.0012, 0), (.0016, -.0004)], mat=dark, name="link", segs=20)]
     s = np.linspace(0, 1, 34)
@@ -93,8 +93,8 @@ def build(S0):
     # the fire, off to the side; the sky's own white, red and green, which alone may show in the glass
     for l in (S0.light((-10, -5, 10), to=(0, 0, 0), color="#ffc79a", power=.42, size=5), S0.light((5, 12, 13), to=(0, 0, 0), color="#ffe6dc", power=.40, size=9)):
         l.visible_glossy = False
-    S0.light((11, 7, 3.0), to=(0, 0, 0), color="#ff2a30", power=.55, size=4)
-    S0.light((-11, 8, 3.0), to=(0, 0, 0), color="#6dffa0", power=.30, size=4)
+    S0.light((11, 7, 3.0), to=(0, 0, 0), color="#ff2a30", power=.26, size=4)
+    S0.light((-11, 8, 3.0), to=(0, 0, 0), color="#6dffa0", power=.15, size=4)
     g.rotation_euler = (0, 0, -.10)
     a, b = START, END
     S0.camera([(a, dict(eye=(.6, -6.2, 9.2), to=(0, .35, 0), lens=50, focus=(0, .75, .2), blur=.009)), (b, dict(eye=(-.4, -4.8, 7.4), to=(0, .45, 0)))], hand=.12, near=.4)

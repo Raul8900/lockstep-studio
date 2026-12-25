@@ -19,6 +19,7 @@ def post(S, g, at, m, k=1.0):
     x, y, z = at
     S.lathe([(0, 0), (.10 * k, 0), (.10 * k, .03 * k), (.055 * k, .05 * k), (.050 * k, .22 * k), (.075 * k, .24 * k), (.075 * k, .33 * k), (0, .33 * k)], at=at, mat=m["brass"], parent=g, seg=40, name="post")
     n = S.lathe([(0, .36 * k), (.085 * k, .36 * k), (.095 * k, .38 * k), (.095 * k, .44 * k), (.085 * k, .46 * k), (.03 * k, .47 * k), (0, .47 * k)], at=at, mat=m["brass"], parent=g, seg=18, name="nut")
+    S.cyl(.034 * k, .10 * k, at=(x, y, z + .345 * k), mat=m["brass"], parent=g, name="screw")
     return Vector((x, y, z + .345 * k))
 
 
@@ -153,7 +154,7 @@ def bolt(S, name, n=5, segs=26, r=.010, colour="#a9c4ff", power=60.0):
         sp.points.add(segs - 1)
         objs.append(S._obj(cu, f"{name}{i}", mat=g))
 
-    def put(t, a, b, k=1.0, wild=.16, seed=0, fork=.30):
+    def put(t, a, b, k=1.0, wild=.16, seed=0, fork=.30, bow=(0, 0, 0)):
         f = int(round(t * 30))
         a, b = np.asarray(a, float), np.asarray(b, float)
         L = np.linalg.norm(b - a)
@@ -166,7 +167,7 @@ def bolt(S, name, n=5, segs=26, r=.010, colour="#a9c4ff", power=60.0):
                 kx = np.linspace(0, 1, o_ + 1)
                 d += np.stack([np.interp(u, kx, q.uniform(-1, 1, o_ + 1)) for _ in range(3)], 1) / o_ ** .85
             end = b if i == 0 else a + (b - a) * q.uniform(.3, .8) + q.uniform(-1, 1, 3) * L * fork
-            P = a + (end - a) * u[:, None] + d * np.sin(pi * u)[:, None] ** .7 * L * wild * 1.6
+            P = a + (end - a) * u[:, None] + np.sin(pi * u)[:, None] ** .8 * np.asarray(bow, float) * (1 if i == 0 else .4) + d * np.sin(pi * u)[:, None] ** .7 * L * wild * 1.6
             if not on:
                 P = np.tile(np.array([[0, 0, -900.0]]), (segs, 1))
             sp = o.data.splines[0]
@@ -176,7 +177,7 @@ def bolt(S, name, n=5, segs=26, r=.010, colour="#a9c4ff", power=60.0):
     return put
 
 
-def shower(S, name, bursts, n=240, seed=4, floor=None, speed=(6, 22), size=.012, colour="#ffb257", power=40.0, up=.6, g=98.0):
+def shower(S, name, bursts, n=240, seed=4, floor=None, speed=(6, 22), size=.012, colour="#ffb257", power=40.0, up=.6, g=98.0, near=None):
     """Sparks thrown off: bursts = [(time, place, how many 0..1), ...]; they fly, fall, bounce once and go out."""
     q = np.random.RandomState(seed)
     k = len(bursts)
@@ -184,6 +185,8 @@ def shower(S, name, bursts, n=240, seed=4, floor=None, speed=(6, 22), size=.012,
     d[..., 2] = np.abs(d[..., 2]) * up + .15
     d /= np.linalg.norm(d, axis=-1, keepdims=True)
     v = d * q.uniform(speed[0], speed[1], (k, n, 1)) * q.uniform(.3, 1, (k, n, 1))
+    if near is not None:                                                           # none straight at the lens
+        v[..., 1] = np.maximum(v[..., 1], -near)
     life = q.uniform(.16, .62, (k, n))
     keep = q.uniform(0, 1, (k, n))
     glow = S.mat("glow", colour, **{"Emission Strength": power})
@@ -243,7 +246,10 @@ def outside(S, seed=1, sea=True):
         n = 34
         mx, my = q.uniform(-300, 300, n), q.uniform(600, 900, n)
         S.scatter(mast, np.stack([mx, my, np.full(n, -50.0)], 1), np.stack([np.full(n, 1.6), np.full(n, 1.6), q.uniform(60, 95, n)], 1), name="masts")
-    for tx, ty, tz in ((-150, 330, 62), (118, 520, 86), (-330, 620, 74), (330, 700, 90)):                                  # steeples, over the roofs
+    if seed == 1:                                                                  # Boston: the State House on its hill, its dome still painted (gilded only in 1874), steeples
+        S.box((110, 60, 80), (-255, 560, -30), S.mat("matte", "#a05a44", .9, wear=.3), name="state house")
+        S.lathe([(0, 0), (24, 0), (24, 16), (26, 18), (25, 26), (20, 35), (12, 41), (4, 44), (3, 50), (0, 52)], at=(-255, 560, 10), mat=S.mat("matte", "#a49f92", .8, wear=.3), seg=40, name="dome")
+    for tx, ty, tz in (((-150, 330, 62), (118, 520, 86), (-330, 620, 74), (330, 700, 90)) if seed != 1 else ((-372, 620, 96), (-160, 700, 74), (330, 520, 66))):            # steeples, over the roofs
         S.box((15, 15, 90 + tz * .45), (tx, ty, -45 + tz * .22 - 10), S.mat("matte", "#b8b0a2", .9, wear=.3), name="tower")
         S.lathe([(0, 0), (9, 0), (7.4, 3), (0, 1.0 * (tz * .62))], at=(tx, ty, tz * .45 - 10), mat=S.mat("matte", "#3f4a48", .7), seg=8, name="spire")
     S.box((9000, 40, 170), (0, 3000, -60), haze, name="far shore")

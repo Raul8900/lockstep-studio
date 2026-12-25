@@ -12,7 +12,7 @@ def build(S):
     m = metals(S)
     P, a, c, Y = portland(S, m)
     grey(S, .22, sun=.12)
-    pts = [tuple(c), (c.x + .30, c.y + .30, .60), (c.x + .75, c.y + .9, .30), (3.1, 2.3, .06), (3.3, 3.6, .06), (3.45, 4.6, .55), (3.5, 5.0, 1.45), (3.5, 5.6, 1.7), (3.4, 9, 2.8), (2.9, 24, 5.6), (2.0, 60, 13.0), (1.2, 100, 23.5)]
+    pts = [tuple(c), (c.x + .30, c.y + .30, .60), (c.x + .55, c.y + 1.1, .16), (3.25, 2.3, .05), (3.3, 3.5, .05), (3.38, 4.25, .30), (3.42, 4.50, .92), (3.46, 4.85, 1.03), (3.5, 5.3, 1.22), (3.5, 5.7, 1.5), (3.45, 6.6, 1.9), (3.4, 9, 2.8), (2.9, 24, 5.6), (.6, 60, 13.2), (-3.2, 100, 23.6)]
     _, run = live_wire(S, pts, .013, base="#2a4a38", name="line", metal=False)
     pole = S.mat("wood", "#3a2718", .85)                                           # and to a pole in the street
     S.cyl(1.3, 120, at=(1.2, 101.4, -33), mat=pole, name="pole")
@@ -27,8 +27,9 @@ def build(S):
     S.lathe([(.040, -.012), (.075, -.012), (.082, 0), (.075, .012), (.040, .012), (.034, 0), (.040, -.012)], at=tuple(e), mat=m["copper"], name="eyelet", seg=40)
     lamp = S.light((c.x + .2, c.y - .1, .9), kind="point", color="#ffc070", power=1.0, size=.2, name="glow")
     turn = at('talk', 'aurora') - .1
-    S.camera([(START, dict(eye=(.55, -4.1, 1.75), to=(1.45, -.55, 1.02), lens=46, focus=(1.35, -1.0, 1.35), blur=.010)),
-              (turn, dict(eye=(.9, -3.7, 1.75), to=(1.75, -.2, .98), lens=44)),
+    S.light((-3.6, -5.0, 4.2), to=(1.4, -.3, .8), color="#ffdcb4", power=.42, size=2.2)                    # enough to see it by
+    S.camera([(START, dict(eye=(.55, -4.3, 1.85), to=(1.38, -.3, 1.05), lens=43, focus=(1.2, -.7, 1.1), blur=.010)),
+              (turn, dict(eye=(.85, -3.8, 1.80), to=(1.65, -.1, 1.02), lens=43)),
               (at('talk', 'how') - .1, dict(eye=(1.5, -2.7, 1.75), to=(2.6, 2.0, .85), lens=36, focus=(2.8, 1.6, .3), blur=.014)),
               (END, dict(eye=(2.3, -.4, 1.95), to=(3.3, 6.0, 2.1), lens=30, focus=(3.4, 4.6, .9), blur=.010))], hand=.18, near=.05)
     S.bloom, S.halation = .55, .16

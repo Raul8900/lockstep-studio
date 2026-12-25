@@ -14,11 +14,12 @@ LEAN = (.02, .45)
 
 
 class Sky:
-    def __init__(self, S, lines=None, bright=13.0, veil=.7, hem=.45, stars=.3, lean=LEAN, turn=0.0, pace=1.0, n=1536, zero=0.0, lift=0.0):
+    def __init__(self, S, lines=None, bright=13.0, veil=.7, hem=.45, stars=.3, lean=LEAN, turn=0.0, pace=1.0, n=1536, zero=0.0, lift=0.0, core=0.0, crown=0.0):
         self.S, self.C = S, aurora.Curtains(lines or CROWN, n=n)
         self.L = Light(HERE / "aurora.cpp", S.project / "out/cg/_light")
         self.k = dict(lean=lean, veil=veil, hem=hem)
         self.bright, self.stars, self.turn, self.pace, self.zero, self.lift = bright, stars, turn, pace, zero, lift
+        self.core, self.crown = core, crown
         self._at = None
 
     def map(self, t):
@@ -43,7 +44,26 @@ class Sky:
         if self.turn:                                                              # the whole sky, turned about the vertical
             q = np.array([[math.cos(-self.turn), -math.sin(-self.turn), 0], [math.sin(-self.turn), math.cos(-self.turn), 0], [0, 0, 1]])
             c = (c.reshape(4, 3) @ q.T).ravel()
-        return self.L(w, h, aurora.pack(c, bright=self.strength(t), stars=self.stars, steps=150, **self.k), self.map(t), aa=aa)
+        a = self.L(w, h, aurora.pack(c, bright=self.strength(t), stars=self.stars, steps=150, **self.k), self.map(t), aa=aa)
+        if self.core:                                                              # the hearts of the rays, towards white; the gaps stay dark
+            x = a.max(-1, keepdims=True)
+            u = np.clip((x - .30) / 1.0, 0, 1)
+            u = u * u * (3 - 2 * u) * self.core
+            a = a * (1 + 1.6 * u) + x * u * np.array([.10, .34, .32], "f4")
+        k = self.crown(t) if callable(self.crown) else self.crown
+        if k > 0:                                                                  # where every ray points: light upon light
+            e, r, u_, f = c.reshape(4, 3)
+            D = np.array([*self.k["lean"], 1.0])
+            fl = np.linalg.norm(f)
+            z = D @ f / fl
+            if z > .02:
+                X, Y = D @ r / z * fl, D @ u_ / z * fl
+                px, py = np.meshgrid((np.arange(w) + .5) * 2 / w - 1 - X, ((np.arange(h) + .5) * 2 - h) / w - Y)
+                R, th = np.hypot(px, py), np.arctan2(py, px)
+                ray = sum(q * np.sin(m * th + s * t + 2.1 * m) for m, q, s in ((5, .30, .30), (9, .28, -.42), (17, .25, .55), (31, .20, -.7), (53, .14, .9)))
+                G = np.exp(-(R / .13) ** 2) * 1.5 + np.exp(-R / .20) * np.clip(.55 + .8 * ray, 0, 2) * 1.0
+                a = a + (k * G)[..., None].astype("f4") * np.array([1.0, .50, .46], "f4")
+        return a
 
     def round(self, size=(2048, 1024)):
         """The same sky as surroundings: S.env([sky.round()])."""

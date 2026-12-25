@@ -9,7 +9,7 @@ def build(S):
     L = Light(S.project / "cg/sun.cpp", S.project / KEEP)
     off, fired = at('sun', 'sun', edge='t1'), at('sun', 'fired')
     fire = lambda t: .30 + .30 * math.exp(-((t - START - .30) / .35) ** 2) + .45 * ease(t, START + .3, off)
-    rope = lambda t: .52 * clamp((t - fired + .25) / (END - fired + .25)) ** 1.5 + .06 * ease(t, off - .5, fired)
+    rope = lambda t: .52 * clamp((t - fired + .10) / (END - fired + .10)) ** 1.5
 
     def seen(t, w, h):
         return L(w, h, [S.view(), 1.4 * (t - START), fire(t), .15 + .85 * ease(t, START, fired), .05 + .06 * (t - START), rope(t), 1.0, .5], aa=1)

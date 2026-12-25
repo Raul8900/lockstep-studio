@@ -21,9 +21,9 @@ V3 skin(V2 g, F mu, float t, float far) {
   V2 w(g.x + .02f * noise(g * 7.f, 71), g.y + .02f * noise(g * 7.f, 72));
   V3 line(cos(psi), sin(psi), phi * .10f);
   F fib = noise(V3(line.x * 7.f, line.y * 7.f, phi * 1.1f - t * .10f), 5) * .8f + noise(V3(line.x * 17.f, line.y * 17.f, phi * 2.6f - t * .22f), 6) * .75f + noise(V3(line.x * 38.f, line.y * 38.f, phi * 5.f - t * .4f), 7) * .5f;
-  F calm = smoothstep(1.0f, 2.6f, near + .8f * fbm(g * 1.3f, 3, 9));                       // far from the spots the threads give way to boiling
+  F calm = smoothstep(.85f, 1.65f, near + .8f * fbm(g * 1.3f, 3, 9));                       // far from the spots the threads give way to boiling
   // boiling: cells in cells, warped
-  V2 q = w * 17.f + V2(noise(g * 5.f + V2(t * .05f, 0.f), 3), noise(g * 5.f, 4)) * 1.1f;
+  V2 q = w * 27.f + V2(noise(g * 5.f + V2(t * .05f, 0.f), 3), noise(g * 5.f, 4)) * 1.1f;
   F fx = floor(q.x), fy = floor(q.y), d1 = splat(9.f), d2 = splat(9.f), id{};
   for (int j = -1; j <= 1; j++)
     for (int i = -1; i <= 1; i++) {
@@ -59,17 +59,22 @@ V3 skin(V2 g, F mu, float t, float far) {
   e = max(e, 0.f) * (.35f + .65f * pow(max(mu, .02f), .7f));
   e = e * (.30f + e * .72f);
   F h = e * e;
-  return V3(e * 1.75f + h * .6f, h * 1.15f + e * .06f, h * e * .75f + h * .015f);           // blackened red, orange, gold, white
+  e = e / (1.f + .22f * h); h = e * e;
+  return V3(e * 1.55f + h * .50f, h * .98f + e * .05f, h * e * .30f + h * .010f);           // blackened red, orange, gold, white
 }
 
-F ribbons(V2 g, float part, float t) {
+V2 ribbons(V2 g, float part, float t) {                                                   // its white heart, its ragged orange edge
   F wob = .09f * sin(g.x * 4.1f + .4f) + .05f * noise(V2(g.x * 5.f, splat(t * .3f)), 31);
   F a = g.y - (.05f + part) - wob, b = g.y + (.05f + part) - wob * .7f - .05f * sin(g.x * 6.3f);
-  F wa = .013f + .012f * sat(noise(V2(g.x * 9.f, splat(t * .7f)), 33) + .4f), wb = .013f + .012f * sat(noise(V2(g.x * 9.f, splat(t * .7f + 9.f)), 34) + .4f);
+  a = a + .016f * noise(V2(g.x * 23.f, splat(t * .8f)), 37) + .008f * noise(V2(g.x * 61.f, splat(t * 1.5f)), 38);
+  b = b + .016f * noise(V2(g.x * 23.f, splat(t * .8f + 5.f)), 37) + .008f * noise(V2(g.x * 61.f, splat(t * 1.5f + 5.f)), 38);
+  F wa = .007f + .030f * pow(sat(.5f + .8f * noise(V2(g.x * 5.f, splat(t * .5f)), 33)), 1.6f), wb = .007f + .030f * pow(sat(.5f + .8f * noise(V2(g.x * 5.f, splat(t * .5f + 9.f)), 34)), 1.6f);
   F ends = smoothstep(-.86f, -.58f, g.x) * smoothstep(1.02f, .70f, g.x);
-  F kern = .35f + 1.3f * smoothstep(-.1f, .5f, noise(V2(g.x * 15.f, splat(t * 1.3f)), 35)) + .5f * noise(V2(g.x * 44.f, splat(t * 2.f)), 36);
+  F kern = .62f + .55f * noise(V2(g.x * 7.f, splat(t * 1.1f)), 35);
+  F lick = .5f + .9f * noise(V2(g.x * 34.f, g.y * 16.f - t * 1.2f), 36) + .5f * noise(V2(g.x * 80.f, g.y * 40.f - t * 2.f), 39);        // its edge burns outward in tongues
   F behind = exp(-sat(-a) * 11.f) * smoothstep(.02f, -.02f, a) + exp(-sat(b) * 11.f) * smoothstep(-.02f, .02f, b);
-  return ends * ((exp(-sq(a / wa)) + exp(-sq(b / wb))) * max(kern, .12f) + behind * .006f);
+  F fa = exp(-sat(-a) / (.075f * max(lick, .08f))) * exp(-sat(a) / .012f), fb = exp(-sat(b) / (.075f * max(lick, .08f))) * exp(-sat(-b) / .012f);
+  return V2(ends * ((exp(-sq(a / wa)) + exp(-sq(b / wb))) * max(kern, .12f)), ends * (fa + fb) + ends * behind * .05f);
 }
 
 V3 shade(V2 p, const Frame& f) {
@@ -88,9 +93,9 @@ V3 shade(V2 p, const Frame& f) {
     float dist = std::sqrt(sq(f.u(0)) + sq(f.u(1)) + sq(f.u(2)));
     V3 s = skin(g, -dot(n, r.d), t, smoothstep(5.f, 14.f, dist));
     if (fire > 0) {
-      F k = ribbons(g, part, t) * fire;
+      V2 k = ribbons(g, part, t) * fire;
       F wash = exp(-(sq(g.x / 1.1f) + sq(g.y / .5f)) * 1.4f) * fire;
-      s += V3(1.f, .74f, .50f) * (k * 30.f) + V3(1.f, .36f, .09f) * (wash * .55f * (.25f + s.x));
+      s += V3(1.f, .80f, .52f) * (k.x * 24.f) + V3(1.f, .33f, .06f) * (k.y * 2.6f) + V3(1.f, .36f, .09f) * (wash * .95f * (.25f + s.x));
     }
     c = sel(hit, s, c);
     tmax = sel(hit, h.x, tmax);
@@ -104,7 +109,7 @@ V3 shade(V2 p, const Frame& f) {
     c += sel(hit, V3(), V3(1.f, .22f, .05f) * (exp(-alt / (.045f * max(jets, .25f))) * .9f + exp(-alt / 1.1f) * .05f));
   }
   if (loops > 0) {   // the arcade: strands from one ribbon over to the other
-    V3 lo(-.95f, -.95f, -.02f), hi(1.05f, .95f, .95f), inv(1.f / r.d.x, 1.f / r.d.y, 1.f / r.d.z);
+    V3 lo(-1.7f, -.95f, -.02f), hi(1.8f, .95f, .95f), inv(1.f / r.d.x, 1.f / r.d.y, 1.f / r.d.z);
     V3 a3 = (lo - r.o) * inv, b3 = (hi - r.o) * inv;
     F a = max(max(max(min(a3.x, b3.x), min(a3.y, b3.y)), min(a3.z, b3.z)), 0.f), b = min(min(min(max(a3.x, b3.x), max(a3.y, b3.y)), max(a3.z, b3.z)), tmax);
     I in = b > a;
@@ -115,7 +120,7 @@ V3 shade(V2 p, const Frame& f) {
         V3 q = r.o + r.d * (a + ds * (float(i) + jit));
         F z = q.z + (q.x * q.x + q.y * q.y) * .05f;
         F y = q.y - .08f * sin(q.x * 4.1f + .4f);
-        F x = q.x + y * .35f;                                                       // sheared: the loops lean across
+        F x = q.x - y * 1.5f;                                                       // sheared: the loops lean across
         F rad = sqrt(y * y + sq(z * .80f));
         F s1 = noise(V2(x * 21.f, rad * 5.f), 51), s2 = noise(V2(x * 55.f, rad * 9.f), 52);
         F fine = sat(s1 * 2.3f + s2 * 1.7f - .80f);

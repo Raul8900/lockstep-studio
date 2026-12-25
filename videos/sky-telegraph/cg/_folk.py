@@ -118,7 +118,7 @@ def camp(S, zero=0.0):
     """The whole place, its clock starting at `zero`."""
     S.zero = zero
     S.center, S.size = Vector((0, 15, 1)), 3
-    sky = Sky(S, zero=zero)
+    sky = Sky(S, zero=zero, stars=.12, core=1.0)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     mountains(S)

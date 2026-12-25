@@ -23,16 +23,16 @@ def build(S):
     for x, y, r in ((-2.3, -1.4, .3), (-2.1, -1.2, .12), (2.5, .9, -.5)):
         S.box((1.5, 2.2, .012), (x, y, .012 + .012 * abs(r)), paper, rot=(0, 0, r), name="form")
     fires = at('sparks', 'machines') - .05, at('sparks', 'spat') - .02, at('sparks', 'fire') - .04, at('sparks', 'fire') + .34
-    arcs = [(fires[0], .20, A, B, .55), (fires[1], .30, B, C, .9), (fires[2], .55, A, C, 1.0), (fires[3], .40, D, E_, .9)]
+    arcs = [(fires[0], .20, A, B, .55, (-.25, 0, .35)), (fires[1], .30, B, w((-.62, -.98, .24)), .9, (-.35, -.25, .1)), (fires[2], .55, A, C, 1.0, (-.34, -.34, .40)), (fires[3], .40, D, w((.62, -.70, .24)), .9, (.35, 0, .3))]
     one = bolt(S, "arc", r=.015)
     two = bolt(S, "arc2", r=.008)
     lamp = S.light((0, 0, 1.4), kind="point", color="#b4ccff", power=1.0, size=.06, name="flash")
     ember = S.light((0, -.6, .5), kind="point", color="#ff9a3c", power=1.0, size=.3, name="embers")
     lamp.visible_glossy = ember.visible_glossy = lamp.visible_camera = ember.visible_camera = False
-    shower(S, "sparks", [(t + .02, tuple(b), k) for t, _, _, b, k in arcs] + [(fires[2] + .22, tuple(B), .8)], n=210, floor=.0, speed=(8, 34), size=.0050, power=70)
+    shower(S, "sparks", [(t + .02, tuple(b), k) for t, _, _, b, k, _ in arcs] + [(fires[2] + .22, tuple(B), .8)], n=300, floor=.0, speed=(8, 34), size=.0024, power=420, near=9.0, colour="#ffa348")
     S.light((-5, -4, 5), to=(0, 0, .8), color="#ffb070", power=.30, size=2.2)
-    S.light((5, 7, 7), to=(0, 0, .8), color="#4dffa0", power=.75, size=4)
-    S.light((-7, 6, 6), to=(0, 0, 1), color="#a060ff", power=.8, size=4)
+    S.light((5, 7, 7), to=(0, 0, .8), color="#4dffa0", power=.42, size=4)
+    S.light((-7, 6, 6), to=(0, 0, 1), color="#a060ff", power=.45, size=4)
     a, b = START, END
     S.camera([(a, dict(eye=(1.6, -5.2, 2.0), to=(-.05, .1, 1.0), lens=44, focus=(0, -.3, 1.0), blur=.012)), (b, dict(eye=(.7, -4.3, 1.75), to=(-.05, .1, 1.0)))], hand=.35, near=.05)
     for f in fires[1:]:
@@ -42,13 +42,13 @@ def build(S):
     def strike(t, draw=True):
         L, mid = 0, None
         for i, put in enumerate((one, two)):
-            live = [(t0, d, p, q, k) for t0, d, p, q, k in arcs if t0 <= t < t0 + d]
+            live = [(t0, d, p, q, k, o) for t0, d, p, q, k, o in arcs if t0 <= t < t0 + d]
             if live:
-                t0, d, p, q, k = live[-1]
+                t0, d, p, q, k, o = live[-1]
                 f = k * (.55 + .45 * math.sin(t * 173 + i) ** 2) * (1 - .5 * (t - t0) / d)
                 if draw:
-                    put(t, p, q, f, seed=i)
-                L, mid = max(L, f), (p + q) / 2
+                    put(t, p, q, f, seed=i, bow=o)
+                L, mid = max(L, f), (p + q) / 2 + Vector(o) * .6
             elif draw:
                 put(t, (0, 0, -900), (0, 0, -901), 0)
         return L, mid
@@ -59,7 +59,7 @@ def build(S):
         if mid is not None:
             lamp.location = mid + Vector((0, -.25, .25))
         lamp.data.energy = 70 * L
-        hot = sum(k * math.exp(-(t - t0) / .28) for t0, _, _, _, k in arcs if t >= t0)
+        hot = sum(k * math.exp(-(t - t0) / .28) for t0, _, _, _, k, _ in arcs if t >= t0)
         ember.data.energy = 12 * hot
         Y.rotation_euler.x = PULL * (1 if L > 0 and int(t * 22) % 2 else 0)
     return pose

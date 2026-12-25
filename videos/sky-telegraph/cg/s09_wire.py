@@ -20,9 +20,10 @@ def build(S):
     Z = side * (3.5 * n(1 / 90, 1) + 1.0 * n(1 / 25, 2)) + .10 * n(1 / 3, 3) * np.clip(1 - R / 200, 0, 1) + np.clip((R - 700) / 3000, 0, 1) * np.maximum(70 + 120 * n(1 / 900, 4), 0)
     from _camp import _grid, skylight, AIR
     far = 1 - np.exp(-R / 2600)[..., None]
-    grass = np.array([.060, .050, .024]) * (1 + .4 * n(1 / 7, 5))[..., None]
+    grass = np.array([.012, .012, .010]) * (1 + .4 * n(1 / 7, 5))[..., None]
     _grid(S, X, Y, Z, np.clip(grass, .004, 1) * (1 - far), AIR * 1.6 * far, "land")
-    S.scatter(S.wire([(0, 0, 0), (.02, .02, .55), (.10, .07, 1)], .012, mat=S.mat("leaf", "#8a7646", .9, wear=0), name="stem"), *grass_at(q, 90000), name="grass")
+    from _camp import tufts
+    S.scatter(tufts(S, ("#3c3b26", "#4a4230", "#33391f", "#544a34"), .012), *grass_at(q, 60000), name="grass")
     steel, tie, rock = S.mat("steel", "#b9b4b0", .16, wear=.3), S.mat("wood", "#2a1a12", .9), S.mat("concrete", "#4c4541", .95, wear=.5)
     for s in (-1, 1):
         S.box((.075, 900, .16), (-6 + s * .72, 440, .34), steel, bevel=.02, name="rail")
@@ -46,12 +47,12 @@ def build(S):
     pts = []
     W = tops + [-.68, -.19, -.17]
     for a_, b_ in zip(W[:-1], W[1:]):
-        pts += list(sag(a_, b_, .75, 26)[:-1])
+        pts += list(sag(a_, b_, 1.25, 26)[:-1])
     _, run = live_wire(S, pts, .014, name="line")
     pts2 = []
     W2 = tops + [.68, -.19, -.17]
     for a_, b_ in zip(W2[:-1], W2[1:]):
-        pts2 += list(sag(a_, b_, .70, 18)[:-1])
+        pts2 += list(sag(a_, b_, 1.40, 18)[:-1])
     _, run2 = live_wire(S, pts2, .014, name="line2")
     lamps = [S.light((0, 0, 0), kind="point", color="#ffb25a", power=1.0, size=.25, name=f"run{i}") for i in range(3)]
     skylight(S, .55)
@@ -71,12 +72,12 @@ def build(S):
 
     def pose(t):
         best = max((g for g in go if g <= t), default=None)
-        still = .16 + .30 * (t > go[0])
+        still = .10 + .12 * (t > go[0])
         for r_, off in ((run, 0.0), (run2, .16)):
             if best is None:
                 r_(-99, 1, 0, .1)
             else:
-                r_(cy(best) - 10 + v * (t - best - off), 26, 190, still)
+                r_(cy(best) - 10 + v * (t - best - off), 17, 190, still)
         for l, g in zip(lamps, go):
             y = cy(g) - 10 + v * (t - g)
             c = on(min(max(y, -20), 900))
@@ -92,4 +93,4 @@ def grass_at(q, k):
     side = np.clip((np.abs(x + 6) - 5) / 60, 0, 1)
     P = lambda f: np.stack([x * f, y * f, 0 * x], -1)
     z = side * (3.5 * noise3(P(1 / 90), 1) + 1.0 * noise3(P(1 / 25), 2))
-    return np.stack([x, y, z - .02], 1), q.uniform(.35, 1.0, len(x)), np.stack([q.uniform(-.3, .3, len(x)), q.uniform(-.3, .3, len(x)), q.uniform(0, TAU, len(x))], 1)
+    return np.stack([x, y, z - .02], 1), q.uniform(.40, .95, len(x)), np.stack([q.uniform(-.12, .12, len(x)), q.uniform(-.12, .12, len(x)), q.uniform(0, TAU, len(x))], 1)

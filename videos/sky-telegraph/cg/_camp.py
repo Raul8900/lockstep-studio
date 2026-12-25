@@ -211,6 +211,26 @@ def lake(S, ripple=1.0):
     return o
 
 
+def tufts(S, colours=("#5a5a34", "#6b5d38", "#4c5630", "#7a6a42"), w=.010):
+    """Four tufts of grass, a metre tall, each blade bent its own way."""
+    blades = []
+    for s in range(4):                                                           # tufts
+        c = np.random.RandomState(60 + s)
+        V, F = [], []
+        for b in range(13):
+            a, l, w, h = c.uniform(0, TAU), c.uniform(.15, .55), w, c.uniform(.55, 1.0)
+            dx, dy = math.cos(a), math.sin(a)
+            i = len(V)
+            for f in (0, .4, .75, 1):
+                bx, by = dx * l * f * f, dy * l * f * f
+                V += [(bx - dy * w * (1 - f), by + dx * w * (1 - f), h * f), (bx + dy * w * (1 - f), by - dx * w * (1 - f), h * f)]
+            F += [(i + 2 * k, i + 2 * k + 1, i + 2 * k + 3, i + 2 * k + 2) for k in range(3)]
+        me = bpy.data.meshes.new("tuft")
+        me.from_pydata(V, [], F)
+        blades.append(S._obj(me, "tuft", mat=S.mat("leaf", colours[s], .8, wear=0)))
+    return blades
+
+
 def bank(S, grass=26000):
     x, y = np.meshgrid(np.linspace(-8, 30, 420), np.linspace(10.2, 26, 260))
     z = shore_height(x, y)
@@ -225,21 +245,7 @@ def bank(S, grass=26000):
     edge = np.clip((pz - .03) / .10, 0, 1)
     ok = (pz > .02) & (clear > 1.0) & (q.uniform(0, 1, len(px)) < .25 + .75 * np.clip(clear - 1.2, 0, 1))
     px, py, pz, edge, clear = (v[ok][:grass] for v in (px, py, pz, edge, clear))
-    blades = []
-    for s in range(4):                                                           # tufts
-        c = np.random.RandomState(60 + s)
-        V, F = [], []
-        for b in range(13):
-            a, l, w, h = c.uniform(0, TAU), c.uniform(.15, .55), .010, c.uniform(.55, 1.0)
-            dx, dy = math.cos(a), math.sin(a)
-            i = len(V)
-            for f in (0, .4, .75, 1):
-                bx, by = dx * l * f * f, dy * l * f * f
-                V += [(bx - dy * w * (1 - f), by + dx * w * (1 - f), h * f), (bx + dy * w * (1 - f), by - dx * w * (1 - f), h * f)]
-            F += [(i + 2 * k, i + 2 * k + 1, i + 2 * k + 3, i + 2 * k + 2) for k in range(3)]
-        me = bpy.data.meshes.new("tuft")
-        me.from_pydata(V, [], F)
-        blades.append(S._obj(me, "tuft", mat=S.mat("leaf", ("#5a5a34", "#6b5d38", "#4c5630", "#7a6a42")[s], .8, wear=0)))
+    blades = tufts(S)
     hh = q.uniform(.10, .30, len(px)) * (.45 + .55 * np.clip((clear - 1) / 1.4, 0, 1)) * (.7 + .5 * edge)
     S.scatter(blades, np.stack([px, py, pz - .01], 1), hh, name="grass")
     # stones: the fire's ring, and some at the water
@@ -313,7 +319,7 @@ def person(S, at, turn=0.0, pose=None, hat=True, coat="#3a2f28", trousers="#2c2a
         w = S.empty((0, 0, 0), "waist")
         w.parent, w.parent_type, w.parent_bone = arm, "BONE", "J_Bip_C_Hips"
         w.location = (0, -P["J_Bip_C_Hips"].length + .10, 0)
-        c = S.lathe([(.128, 0), (.150, -.10), (.188, -.28), (.222, -long), (.212, -long), (.178, -.28), (.120, 0)], mat=cloth, name="coat", seg=48)
+        c = S.lathe([(.128, 0), (.145, -.10), (.168, -.28), (.182, -long), (.172, -long), (.158, -.28), (.120, 0)], mat=cloth, name="coat", seg=48)
         c.scale = (1.0, .74, 1.0)
         c.parent = w
         c.rotation_euler = (-pi / 2, 0, 0)

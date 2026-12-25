@@ -9,7 +9,7 @@ START, END = at('now', 'in') - .10, at('now', 'in', 2) - .10
 def build(S):
     S.center, S.size = Vector((0, 900, 40)), 60
     go = at('now', 'blacked') - .12
-    sky = Sky(S, bright=lambda t: 1.5 + 9 * tw(t, go, go + 1.3), pace=1.3, stars=.35, lift=.20)
+    sky = Sky(S, bright=lambda t: 1.5 + 8 * tw(t, go, go + 1.3), pace=1.3, stars=.35, lift=.20)
     S.env([sky.round((1024, 512))])
     S.paint(sky.seen, under=True)
     q = np.random.RandomState(13)
@@ -43,8 +43,10 @@ def build(S):
     some = N.step(rnd.outputs[0], .66, .68)
     clear = N.math("EXPONENT", N.mul(N.math("MAXIMUM", N.sub(s.outputs[1], 500), 0), -1 / 1500))                      # the far ones sink into the cold air
     hue = N.new("ShaderNodeMixRGB", _in=(N.math("FRACT", N.mul(rnd.outputs[0], 37.0)), (1.0, .42, .11, 1), (1.0, .72, .42, 1)))
-    N.set(b.inputs["Base Color"], N.new("ShaderNodeMixRGB", _in=(top, (.060, .056, .062, 1), (.74, .80, .92, 1))))
-    N.set(b.inputs["Roughness"], .8)
+    glass = N.mul(pane, N.sub(1, top))
+    wall = N.new("ShaderNodeMixRGB", _in=(glass, (.050, .046, .052, 1), (.004, .004, .006, 1)))
+    N.set(b.inputs["Base Color"], N.new("ShaderNodeMixRGB", _in=(top, wall, (.62, .68, .80, 1))))
+    N.set(b.inputs["Roughness"], N.sub(.8, N.mul(glass, .72)))
     N.set(b.inputs["Emission Color"], hue)
     N.set(b.inputs["Emission Strength"], N.mul(N.mul(N.mul(N.mul(pane, some), clear), N.sub(1, top)), N.mul(on, N.add(.10, N.mul(N.math("POWER", N.math("FRACT", N.mul(rnd.outputs[0], 91.0)), 2.5), 1.2)))))
     def solid(parts):
@@ -111,6 +113,15 @@ def build(S):
     N.set(b.inputs["Emission Color"], (1.0, .47, .13, 1))
     N.set(b.inputs["Emission Strength"], N.mul(on, N.add(.012, N.mul(N.add(N.mul(lx, dot_x), N.mul(ly, dot_y)), .42))))
     S.box((5200, 4300, .2), (0, 2150, -.1), g, name="snow")
+    # cars still moving on the snow; a hospital's few windows
+    head, tail_ = (S.mat("glow", c, **{"Emission Strength": e}) for c, e in (("#fff0cf", 26), ("#ff2a18", 9)))
+    k = 90
+    cx = np.round(q.uniform(-8, 9, k)) * 92 + 46 + q.choice([-3.2, 3.2], k)
+    cy = q.uniform(330, 1900, k)
+    for s in (-.8, .8):
+        for lamp_, side in ((head, 1), (tail_, -1)):
+            ok = np.sign(cx % 92 - 46 + 1e-6) == side
+            S.scatter(S.ball(1, mat=lamp_, seg=8, name="lamp"), np.stack([cx[ok] + s, cy[ok], np.full(ok.sum(), .9)], 1), .75, name=f"cars{side}{s}")
     # hills beyond, the power lines' country
     a, r = np.radians(np.linspace(-50, 50, 600)), np.geomspace(3900, 26000, 160)
     A, R = np.meshgrid(a, r)
@@ -124,7 +135,7 @@ def build(S):
     for at_, col, e in (((-30, -50, 60), "#ff6a58", 1.5), ((40, 60, 40), "#7dffb0", .5)):
         l = S.light(at_, to=(0, 40, 0), kind="sun", color=col, power=1, size=40)
         l.data.energy = e
-        S.on_frame(lambda t, l=l, e=e: setattr(l.data, "energy", e * (.02 + .62 * tw(t, go, go + 1.3))))
+        S.on_frame(lambda t, l=l, e=e: setattr(l.data, "energy", e * (.02 + .16 * tw(t, go, go + 1.3))))
     S.light((20, -30, 60), to=(0, 40, 0), kind="sun", color="#9fb8ff", power=1, size=2).data.energy = .20
     S.camera([(START, dict(eye=(-215, 330, 96), to=(60, 1400, 190), lens=32, blur=0)), (END, dict(eye=(-120, 470, 150), to=(105, 1400, 300), lens=29))], hand=.04, near=1)
     S.cam.data.clip_end = 1e5

@@ -70,8 +70,8 @@ def build(S):
     S.wire([(1.02, .98, .06), (.2, 1.18, .06), (-.55, 1.06, .055)], .028, mat=S.mat("wood", "#1a0f0a", .3), name="pen")
     S.lathe([(.0, -.0), (.03, .02), (.034, .16), (.03, .18), (0, .18)], at=(1.02, .98, .06), axis="x", mat=brass, name="ferrule")
     # window light, low, and what the fire throws
-    S.light((-2.6, 2.2, 2.0), to=(0, 0, 0), color="#ffd9a8", power=1.5, size=.7)
-    S.light((3.0, -2.0, 2.6), to=(0, 0, 0), color="#7f9cd0", power=.35, size=2.5)
+    day = [S.light((-2.6, 2.2, 2.0), to=(0, 0, 0), color="#ffd9a8", power=1.5, size=.7), S.light((3.0, -2.0, 2.6), to=(0, 0, 0), color="#7f9cd0", power=.35, size=2.5)]
+    full = [l.data.energy for l in day]
     c = np.argwhere(mask > .5).mean(0)
     P = Vector(((c[1] / w - .5) * W, (.5 - c[0] / h) * H, .03))
     lamp = S.light((P.x, P.y, .16), kind="point", color="#ffb45c", power=1.0, size=.03, name="spark")
@@ -87,8 +87,12 @@ def build(S):
         a = ease_(t, two - .05, fi + .1)
         f = a * (1 + .10 * math.sin(t * 31) * a) + 2.6 * ease_(t, fi, END) ** 2
         glow.default_value = 7 * f + 9 * f * ease_(t, fi, END)
-        lamp.data.energy = .55 * f
+        lamp.data.energy = 1.1 * f
+        for l, e in zip(day, full):
+            l.data.energy = e * (1 - .80 * ease_(t, two - .1, fi + .15))
     S.track(glow)
+    for l in day:
+        S.track(l.data, "energy")
     S.track(lamp.data, "energy")
     return pose
 

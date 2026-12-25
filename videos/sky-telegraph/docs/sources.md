@@ -42,3 +42,4 @@
 - **The mountains.** Elevation: Terrain Tiles (Mapzen / AWS Open Data; in the United States from USGS 3DEP, public domain),
   https://registry.opendata.aws/terrain-tiles/. The place shown is Crater Lake and the Maroon Bells, Colorado: the newspaper
   account says only that the camp was in the Rocky Mountains.
+- The State House dome in Boston's window is painted, not gold: it was gilded in 1874 (Wikipedia, "Massachusetts State House").

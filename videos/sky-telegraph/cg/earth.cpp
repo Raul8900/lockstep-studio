@@ -139,9 +139,10 @@ V3 shade(V2 p, const Frame& f) {
         F edge = exp(-sq((front - .30f) / (.26f + .5f * f.u(40)))) * (.05f + sat((th - 1.35f) * .9f));
         F shock = exp(-sq((bow - .12f) / .17f)) * ins * sat((th - 1.25f) * .9f) / (1.f + rr * .035f);
         g += (m * .9f + edge * (1.6f + f.u(40)) + ins * .012f) * out * ds;
-        hot += (fine * 1.2f + edge * edge * (2.f + 3.f * f.u(40)) + shock * 2.6f) * out * ds;
+        hot += (fine * 1.2f + edge * edge * (2.f + 3.f * f.u(40)) + shock * 5.2f) * out * ds;
       }
       float k = f.u(26);
+      c = sel(in, c * exp(-(g * .10f + hot * .22f) * k), c);                            // the stars go out behind it
       c += sel(in, V3(1.f, .07f, .02f) * (g * .17f * k) + V3(1.f, .38f, .11f) * (hot * .25f * k) + V3(1.f, .72f, .42f) * (hot * hot * .05f * k), V3());
     }
   }

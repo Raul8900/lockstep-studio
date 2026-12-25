@@ -60,11 +60,16 @@ class Earth:
         self.maps = maps(project)
 
     def __call__(self, w, h, cam, sun=(1, 0, 0), t=0.0, city=0.0, fail=(1, 0, 0), spread=0.0, aurora=0.0, colat=.42, red=.5, front=99.0, plasma=0.0,
-                 stand=5.0, stars=.5, expo=1.0, moon=1.0, close=False, rays=1.0, ground=1.0, aa=1, lines=(), fray=1.0, wide=1.0, far=False, round_=.008, ragged=1.0, wall=0.0, wind=None):
+                 stand=5.0, stars=.5, expo=1.0, moon=1.0, close=False, rays=1.0, ground=1.0, aa=1, lines=(), fray=1.0, wide=1.0, far=False, round_=.008, ragged=1.0, wall=0.0, wind=None, clear=1.0):
         s = np.asarray(sun, float)
         s = s / np.linalg.norm(s)
         u = [cam, s, t, city, np.asarray(fail, float), spread, aurora, colat, red, ground, front, plasma, stand, stars, expo, moon, REGION if close else (0, 0, 0, 0), rays, fray, wide, round_, ragged, wall, s if wind is None else np.asarray(wind, float) / np.linalg.norm(wind)]
         a = self.L(w, h, u, [self.maps["day-far" if far else "day"], self.maps["night"], self.maps["ne"]], aa=aa)
+        if len(lines) and clear < 1:                                                # over the Earth's own face the lines are faint, so it stays blue
+            e = np.asarray(cam, float)[:3]
+            D = np.linalg.norm(e)
+            dim = lambda P: clear + (1 - clear) * np.clip(((1 - ((P - e) @ (-e / D)) / np.linalg.norm(P - e, axis=1)) * 2 * D * D - 1) / .5, 0, 1)
+            lines = [(P, wd, np.broadcast_to(np.asarray(co, float), (len(P), 3)) * dim(np.asarray(P, float))[:, None]) for P, wd, co in lines]
         if len(lines):
             strokes(a, cam, lines, self.keep, ball=((0, 0, 0), 1.0))
         return a
