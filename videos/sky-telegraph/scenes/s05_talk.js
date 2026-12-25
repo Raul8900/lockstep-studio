@@ -2,7 +2,7 @@
 /* TALK: Boston asks; Portland lifts the wire off the battery and it falls; nothing, no music (held); the dead sounder wakes. */
 (window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
   const s = (x, n, e) => at('talk', x, n, e);
-  const c = { please: s('please'), will: s('will'), i: s('i'), so: s('so', 1, 't1'), battery: s('battery', 1, 't1'), port: s('battery', 1, 't1') + 0.22, dead: s('dead', 1, 't1'), fall: s('dead') - 0.05, wake: s('working') - 0.42, we: s('we'), aurora: s('aurora'),
+  const c = { please: s('please'), will: s('will'), i: s('i'), so: s('so', 1, 't1'), battery: s('battery', 1, 't1'), port: s('battery', 1, 't1') + 0.22, line: s('line'), dead: s('dead', 1, 't1'), fall: s('dead') - 0.05, wake: s('working') - 0.42, we: s('we'), aurora: s('aurora'),
     alone: s('alone', 1, 't1'), how: s('how'), writing: s('writing', 1, 't1'), very: s('very'), indeed: s('indeed', 1, 't1'), reply: s('very') - 0.12, coast: s('much') - 0.10, much: s('much'), on: s('on', 1, 't1'), two: s('two'), talked: s('talked'), out: at('now', 'in') - 0.10 };
   const boston = useCG('s12_boston'), port = useCG('s13_portland'), wake = useCG('s14_wakes'), reply = useCG('s14b_reply'), coast = useCG('s15_coast');
   const off = c.so + 0.05, first = c.wake + 0.34;
@@ -19,8 +19,8 @@
   addScene('talk', (ctx, t) => {
     const v = cg(ctx, t < c.port ? boston : t < c.wake ? port : t < c.reply ? wake : t < c.coast ? reply : coast, t);
     onTheWire(ctx, 'BOSTON', t, c.please, c.battery); onTheWire(ctx, 'PORTLAND', t, c.i, c.so);
-    onTheWire(ctx, 'BOSTON', t, c.we, c.writing); onTheWire(ctx, 'PORTLAND', t, c.very, c.on);
-    if (t >= c.port && t < c.wake) withAlpha(ctx, 1 - tw(t, c.wake - 1.6, c.wake - 1.2), () => nameTag(ctx, 'Portland, Maine', 'the other end of the wire', 70, 320, { p: prog(t, c.port + 0.1, c.port + 0.6), size: 54 }));
+    onTheWire(ctx, 'FROM BOSTON', t, c.we, c.writing); onTheWire(ctx, 'FROM PORTLAND', t, c.very, c.on);
+    if (t >= c.port && t < c.wake) withAlpha(ctx, 1 - tw(t, c.line - 0.2, c.line + 0.15), () => nameTag(ctx, 'Portland, Maine', 'the other end of the wire', 70, 320, { p: prog(t, c.port + 0.1, c.port + 0.6), size: 54 }));
     if (t >= c.coast) {
       const a = tw(t, c.coast + 0.5, c.coast + 0.9), b = v.at('boston'), p = v.at('portland');
       placeName(ctx, 'Boston', b[0] - 36, b[1] + 16, a, 'right'); placeName(ctx, 'Portland', p[0] + 30, p[1] - 44, a, 'center');

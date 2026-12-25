@@ -18,6 +18,7 @@
     else if (t < c.hit) film(ctx, blue, t - c.week, { dur: c.hit - c.week, focus: [0.5, 0.56] });
     else cg(ctx, dark, t);
     if (t < c.real) nameTag(ctx, 'Quebec', '13 March 1989', 70, 372, { p: prog(t, c.eighty, c.eighty + 0.55), size: 54 });
-    else if (t < c.hit) withAlpha(ctx, 1 - tw(t, c.hit - 0.3, c.hit - 0.05), () => nameTag(ctx, '23 July 2012', 'the real eruption, filmed by NASA', 70, 372, { p: prog(t, c.twelve, c.twelve + 0.55), size: 54 }));
+    else if (t < c.week) nameTag(ctx, '23 July 2012', 'the real eruption, filmed by NASA', 70, 372, { p: prog(t, c.twelve, c.twelve + 0.55), size: 54 });
+    else if (t < c.hit) nameTag(ctx, 'The same eruption', 'the glare blocked, to show the cloud', 70, 372, { p: prog(t, c.week - 0.3, c.week + 0.2), size: 54 });
   }, { at: c.in });
 });

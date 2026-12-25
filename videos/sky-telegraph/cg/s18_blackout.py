@@ -10,7 +10,7 @@ def build(S):
     go = at('now', 'shut') - .1
 
     def seen(t, w, h):
-        return G(w, h, S.view(), ll(-14, 128), t=t - START, city=1.9, fray=.22, wide=2.6, rays=.5, fail=ll(51, -72), spread=.02 + 1.25 * clamp((t - go) / (END - go + .3)) ** 1.15 if t > go else 0.0, aurora=.12 + .24 * tw(t, START, go + .6), colat=.60, red=.75, stars=.55, moon=1.0, expo=1.1, aa=1)
+        return G(w, h, S.view(), ll(-14, 128), t=t - START, city=1.9, fray=.22, wide=2.6, rays=.5, fail=ll(51, -72), spread=.02 + 1.30 * clamp((t - go) / (at('now', 'plugs', edge='t1') - go)) ** .85 if t > go else 0.0, aurora=.12 + .24 * tw(t, START, go + .6), colat=.60, red=.75, stars=.55, moon=1.0, expo=1.1, aa=1)
     S.paint(seen)
     K = []
     for q in (0, .5, 1):

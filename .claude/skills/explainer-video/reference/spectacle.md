@@ -131,13 +131,8 @@ Give a glow structure before brightness: strands with dark between them read as 
 - `lockstep cg <v> <shot> --every 30` renders one final frame a second, which the full run then keeps: review those, not drafts.
 - A simulation is kept (`out/cg/_sim/`) and a place is kept (`out/cg/_places/`): render those first, alone, then the frames.
 
-## Where this comes from
+## Lessons of the storm (videos/sky-telegraph)
 
-- "Civilization inside a GPU", a 4K film written by Claude Code in Blender, with its costs and its fog-as-a-sum:
-  https://dev.to/_903a3934b362f0afe2a8/a-4k-short-film-written-by-claude-code-in-blender-the-code-the-trick-and-the-bill-510n
-- A directory of films made in code, with prompts: https://pdoom.video
-- Draft, look, fix, for hours, as the working loop: https://runtimewire.com/article/claude-opus-5-6-code-to-video-rendering
-- One ease per role, cuts at peak speed, landed things dead still: https://vanja.io/motion-graphics-claude-code/
 - **Light the thing that acts.** The best beat of the telegraph story, a dead machine waking, was first lit for mood: nobody could see the
   machine. Before the mood, check three things at phone size: the part that moves is in profile, it is the brightest thing after the
   light source, and the line that feeds it runs unbroken from one end of the frame to the other.
@@ -152,3 +147,18 @@ Give a glow structure before brightness: strands with dark between them read as 
 - **Profile before waiting.** `py-spy record` on the render for a minute showed the time going to a sky lit at 2048 pixels that 1024
   shows just as well (0.7 of 255 levels apart). Compare one frame, then start the long run.
 - **Check the date of the background too.** The dome in Boston's window was gold, and was gilded fifteen years after the story.
+- **Every line has its own picture.** Say each sentence, then look only at its frames: do they show it? "The storm was fighting their batteries" was said over a
+  calm desk, and two cold viewers nearly left there. Two seconds of the two currents pushing on one wire fixed it.
+- **After the loudest shot, the quiet one needs an event.** A still, grey object after lightning reads as "the end". Go close, bring the sun in low, and let
+  every tap throw a spark.
+- **A landmark is read in half a second.** A nameless city is boxes; one hotel on a cliff is a place. But test it cold: a correct dome was taken for a
+  mosque, and a white steeple says New England at once.
+- **Time a change to its words, not to the end of its shot.** Lights that go out over a whole shot are still on when the voice says they are off.
+
+## Where this comes from
+
+- "Civilization inside a GPU", a 4K film written by Claude Code in Blender, with its costs and its fog-as-a-sum:
+  https://dev.to/_903a3934b362f0afe2a8/a-4k-short-film-written-by-claude-code-in-blender-the-code-the-trick-and-the-bill-510n
+- A directory of films made in code, with prompts: https://pdoom.video
+- Draft, look, fix, for hours, as the working loop: https://runtimewire.com/article/claude-opus-5-6-code-to-video-rendering
+- One ease per role, cuts at peak speed, landed things dead still: https://vanja.io/motion-graphics-claude-code/

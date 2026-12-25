@@ -46,7 +46,7 @@ def build(S):
     dot.visible_shadow = False
     lamp = S.light((0, 0, 0), kind="point", color="#bcd2ff", power=1.0, size=.10, name="flash")
     lamp.visible_glossy = lamp.visible_camera = False
-    hit = [(t0, .16, 1.0), (t0 + .24, .10, .7), (at('sparks', 'forehead') - .02, .34, 1.0), (at('sparks', 'forehead') + .42, .07, .5)]
+    hit = [(t0, .34, 1.0), (t0 + .50, .16, .7), (at('sparks', 'forehead') - .02, .52, 1.0), (at('sparks', 'forehead') + .62, .10, .5)]
     shower(S, "sparks", [(t0 + .02, tuple(tip), .7), (hit[2][0] + .02, tuple(tip), 1.0)], n=190, floor=0, speed=(7, 27), size=.0034, power=320)
     S.anchor("arc", offset=tuple((F + tip) / 2))
     a, b = START, END
@@ -56,7 +56,7 @@ def build(S):
         S.shake(x[0], .010, .3)
 
     power = lambda t: max((f * (.6 + .4 * math.sin(t * 190) ** 2) for x, d, f in hit if x <= t < x + d), default=0)
-    back = lambda t: -.075 * sum(tw(t, x, x + .09) for x, _, f in hit if f == 1.0) * (1 - .35 * tw(t, hit[2][0] + .35, b))       # his head goes back
+    back = lambda t: -.075 * sum(tw(t, x, x + .09) for x, _, f in hit if f == 1.0) * (1 - .35 * tw(t, hit[2][0] + .50, b))       # his head goes back
 
     def brow(t):
         q, a_ = F - base, back(t)
