@@ -37,7 +37,8 @@
   (https://science.nasa.gov/science-news/science-at-nasa/2014/23jul_superstorm/).
 - **2012.** 23 July 2012: "at least as strong as the 1859 Carrington event"; "If the eruption had occurred only one week earlier, Earth would have
   been in the line of fire" (D. Baker), and such a storm could cause blackouts "disabling everything that plugs into a wall socket" (the same NASA page).
-  The film on screen is that eruption, seen by NASA's STEREO-A, which it hit.
+  The film on screen is that eruption: "On July 23, 2012, a massive cloud of solar material erupted off the sun's right side" (https://svs.gsfc.nasa.gov/11558,
+  credit NASA/SDO/STEREO/ESA/SOHO/Wiessinger). The page does not say which spacecraft took which view, so the label says only "filmed by NASA".
 - **The mountains.** Elevation: Terrain Tiles (Mapzen / AWS Open Data; in the United States from USGS 3DEP, public domain),
   https://registry.opendata.aws/terrain-tiles/. The place shown is Crater Lake and the Maroon Bells, Colorado: the newspaper
   account says only that the camp was in the Rocky Mountains.

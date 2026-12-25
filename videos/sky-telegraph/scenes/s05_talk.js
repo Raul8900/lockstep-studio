@@ -23,7 +23,7 @@
     if (t >= c.port && t < c.wake) withAlpha(ctx, 1 - tw(t, c.wake - 1.6, c.wake - 1.2), () => nameTag(ctx, 'Portland, Maine', 'the other end of the wire', 70, 372, { p: prog(t, c.port + 0.1, c.port + 0.6), size: 54 }));
     if (t >= c.coast) {
       const a = tw(t, c.coast + 0.5, c.coast + 0.9), b = v.at('boston'), p = v.at('portland');
-      placeName(ctx, 'Boston', b[0] + 10, b[1] + 92, a, 'center'); placeName(ctx, 'Portland', p[0] + 20, p[1] - 52, a, 'center');
+      placeName(ctx, 'Boston', b[0] - 36, b[1] + 16, a, 'right'); placeName(ctx, 'Portland', p[0] + 30, p[1] - 44, a, 'center');
     }
   }, { at: c.please - 0.10 });
 });

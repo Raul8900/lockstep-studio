@@ -22,11 +22,11 @@ def build(S):
         return G(w, h, S.view(), ll(6, 6), t=t - START, aurora=1.3, colat=.52, red=.8, close=True, stars=.5, expo=1.05, ground=.62, lines=L, aa=1)
     S.paint(seen)
     e0, e1 = ll(40.4, -67.0, 1.095), ll(41.7, -68.3, 1.060)
-    z0, z1 = ll(45.5, -74.5, 1.0), ll(47.0, -77.0, 1.0)
+    z0, z1 = ll(44.2, -72.3, 1.0), ll(44.3, -72.5, 1.0)
     K = []
     for q in (0, .5, 1):
         e, z = e0 + (e1 - e0) * q, z0 + (z1 - z0) * q
-        K.append((START + (END - START) * q, dict(eye=tuple(e), to=tuple(z), lens=26, blur=0, roll=roll_for(e, z, e))))
+        K.append((START + (END - START) * q, dict(eye=tuple(e), to=tuple(z), lens=23, blur=0, roll=roll_for(e, z, e))))
     S.camera(K, hand=.02, near=.001)
     S.anchor("boston", offset=tuple(ll(*BOSTON, 1.001)))
     S.anchor("portland", offset=tuple(ll(*PORTLAND, 1.001)))

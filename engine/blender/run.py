@@ -54,19 +54,23 @@ def uses(project, shot):
             continue
         seen[n] = src = f.read_bytes()
         text = src.decode("utf8", "replace")
-        todo += [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
+        todo += [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(\w+)", text, re.M)]
         todo += re.findall(r"[\w-]+\.cpp", text)
     light = REPO_LIGHT if any(n.endswith(".cpp") or b"Light" in t or b"aurora" in t.lower() for n, t in seen.items()) else []
     return [seen[n] for n in sorted(seen)] + [f.read_bytes() for f in light]
 
 
 def stamp(project, shot):
-    """What a shot's picture depends on: the files it is made of and the words' timing (not how the words are written)."""
-    h = hashlib.sha1()
+    """What a shot's picture depends on: the files it is made of and when the words of the beats it names are spoken (not how
+    they are written, nor the rest of the narration)."""
+    h, beats = hashlib.sha1(), set()
     for src in uses(project, shot):
         h.update(src)
+        beats |= set(re.findall(r"""\bat\(\s*['"](\w+)['"]""", src.decode("utf8", "replace")))
     try:
         for w in json.load(open(project / "data/words.json")):
+            if w["beat"] not in beats:
+                continue
             h.update(f"{w['beat']} {re.sub(r'[^a-z0-9]', '', w['w'].lower())} {w['t0']:.3f} {w['t1']:.3f}".encode())
     except (OSError, ValueError, KeyError, TypeError):
         w = project / "data/words.json"
@@ -143,7 +147,7 @@ def settings(S, tier, threads=0):
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold = max(1, round(spp * (1 if callable(k) else k))), True, thr
     c.use_animated_seed = False                    # a new seed each frame shimmers more after denoising (measured)
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
-    c.denoising_input_passes, c.denoising_prefilter = "RGB_ALBEDO_NORMAL", "ACCURATE" if tier == "best" else "FAST"
+    c.denoising_input_passes, c.denoising_prefilter = "RGB_ALBEDO_NORMAL", "ACCURATE" if tier in ("final", "best") else "FAST"      # FAST leaves grain on soft edges
     try:
         c.denoising_quality = "HIGH" if tier == "best" else "BALANCED"
     except (AttributeError, TypeError):
@@ -197,10 +201,17 @@ def lens(S, w):
             src = n.outputs["Image"]
             if S._paint_under:
                 r.film_transparent = True
-                over = new("CompositorNodeAlphaOver")
-                L(src, over.inputs["Background"])
-                L(new("CompositorNodeRLayers").outputs["Image"], over.inputs["Foreground"])
-                src = over.outputs["Image"]
+                rl, dn = new("CompositorNodeRLayers"), new("CompositorNodeDenoise")
+                L(rl.outputs["Alpha"], dn.inputs["Image"])       # Cycles cleans the colour, not the alpha: soft edges would be grainy
+                hole, over = new("ShaderNodeMix"), new("ShaderNodeMix")
+                hole.data_type = over.data_type = "RGBA"
+                over.blend_type, over.inputs["Factor"].default_value = "ADD", 1.0
+                L(dn.outputs["Image"], hole.inputs["Factor"])
+                L(src, hole.inputs["A"])
+                hole.inputs["B"].default_value = (0, 0, 0, 1)
+                L(hole.outputs["Result"], over.inputs["A"])
+                L(rl.outputs["Image"], over.inputs["B"])
+                src = over.outputs["Result"]
         else:
             src = new("CompositorNodeRLayers").outputs["Image"]
         img = src
