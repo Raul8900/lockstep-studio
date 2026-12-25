@@ -3,7 +3,7 @@
 ## Audience and promise
 
 Someone scrolling at night who has never heard of the Carrington Event and thinks the northern lights are pretty and
-far away. In about 70 seconds they get a story they will retell: two telegraph men unplugged their batteries and talked
+far away. In under ninety seconds they get a story they will retell: two telegraph men unplugged their batteries and talked
 for two hours on the electricity of the aurora. They stop for a sky no camera ever caught: crimson from one horizon to the other, over
 people making breakfast at midnight.
 
@@ -56,7 +56,7 @@ One world: the night of 1-2 September 1859, lit by one light, the aurora. It is 
 violet at the hem) and lights everything else: the lake, the snow, the watch glass, the wire. The hero is **the current**: red and gold light that leaves the Sun, crosses space, shakes
 the field, runs down the wire, jumps from a forehead and at last carries a conversation. Where it goes, the camera goes.
 
-The Rockies are real: the elevation data of the Elk Mountains, Colorado, with the peaks seen across a lake.
+The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon Bells seen across Crater Lake (the camp's own place is not recorded; the label claims none).
 
 **People** are silhouettes and shadows against the light: the camp round its fire, the operator bent over the sounder with the window behind, a hand's shadow at the key. This departs from
 the house rule (people as toon characters) on purpose: the goal comes first, and a cartoon face would break a picture whose whole power is one light source; nobody in this
@@ -73,7 +73,7 @@ cloud; "everything that plugs into a wall" is the lights of the Earth going out.
 | 2 | hook 2 | the fire, a coffee pot and a pan, two figures, the red sky behind | low slide | path-traced, same world |
 | 3 | hook 3 | a pocket watch, five past midnight, the aurora sliding over its glass | macro push | path-traced |
 | 4 | hook 4 | straight up into the crown: rays closing on one point, folding, pulsing (held) | tilt up and slow roll | light |
-| 5 | sun 1 | **real:** Carrington's own drawing, 1859; his two patches ignite | push into the spots | photograph (Wikimedia, public domain) |
+| 5 | sun 1 | **real:** Carrington's own drawing, 1859; his two patches ignite | push into the spots | photograph (scan of the plate, ESO; public domain) |
 | 6 | sun 1-2 | the spots as they would look: granules, dark hearts, two ribbons of white fire, loops, the cloud thrown off | pull back fast | light |
 | 7 | sun 2 | the cloud crossing the dark to a small blue Earth; a clock runs 18 hours | the camera rides its front | light |
 | 8 | field 1 | the Earth inside its lines of force; the front hits, they crush and ring; the crowns light (held) | orbit | light |
@@ -83,6 +83,7 @@ cloud; "everything that plugs into a wall" is the lights of the Earth going out.
 | 12 | sparks 2 - talk 1 | the brass key at Boston in morning light; the key taps the words | macro slide | path-traced |
 | 13 | talk 2-3 | Portland: a wire lifted off the battery's post; then everything still, silent (held) | hold | path-traced |
 | 14 | talk 4-5 | the sounder wakes by itself and hammers; the current glows in the wire; the wire out of the window | push along the wire | path-traced |
+| 14b | talk 5 | Boston hears the answer: the same desk, the sounder rattling it out, the wire bright | hold, slow slide | path-traced |
 | 15 | talk 6 | the coast from space: Boston and Portland joined by one thread of light under the curtain (held) | glide | light |
 | 16 | now 1 | Quebec: a winter city under the aurora goes dark block by block | crane | path-traced |
 | 17 | now 2 | **real:** the eruption of 23 July 2012 seen by NASA's STEREO-A | the film's own | NASA, public domain |
@@ -93,15 +94,16 @@ Path-traced shots are rendered at the engine's final tier; times per frame are n
 
 ## Pacing
 
-About 72 s. The mechanism is short on purpose (four steps: fired, crossed, shook, shoved), each with its own shot; the time goes to the dialogue.
+86.6 s, longer than the usual 45-60, on purpose: the actors' takes and the two real silences are the video, and cutting them to reach a length would cut the
+reason to watch. The setup (sun and field) is already two sentences each. The mechanism is short on purpose (four steps: fired, crossed, shook, shoved), each with its own shot; the time goes to the dialogue.
 
 | Beat | Seconds | Pace |
 |---|---|---|
 | hook | 13 | brisk, then a held second under the crown |
 | sun | 12 | brisk |
-| field | 10 | slow: hit, shake, wire |
-| sparks | 11 | quick |
-| talk | 21 | slowest; two real silences (the dead line, the last look down on the coast) |
+| field | 8 | slow: hit, shake, wire |
+| sparks | 10 | quick |
+| talk | 24 | slowest; two real silences (the dead line, the last look down on the coast) |
 | now | 14 | steady, grave |
 | loop | 5 | easy, runs into the first line |
 

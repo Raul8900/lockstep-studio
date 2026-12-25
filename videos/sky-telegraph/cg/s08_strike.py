@@ -15,11 +15,11 @@ def build(S):
     def seen(t, w, h):
         d = t - hit
         x = 7.2 - 7.5 * d if d < 0 else 7.2 - 4.2 * (1 - math.exp(-d / .5)) - 3.0 * d
-        crush = 6.0 - 2.7 * (1 - math.exp(-max(d, 0) / .22)) * (1 - .22 * ease(t, hit + 1.2, END)) + .35 * math.exp(-max(d, 0) / .9) * math.sin(max(d, 0) * 9)
+        crush = 6.0 - 3.2 * (1 - math.exp(-max(d, 0) / .22)) * (1 - .22 * ease(t, hit + 1.2, END)) + .35 * math.exp(-max(d, 0) / .9) * math.sin(max(d, 0) * 9)
         ring = clamp(max(d, 0) / .12) * math.exp(-max(d, 0) / 3.2)
         hot = clamp(d / .15 + .25) * (.95 - .35 * ease(t, hit + 1.5, END))
-        G_ = G(w, h, S.view(), lit, t=2.2 * d, front=x, plasma=1.0, stand=crush, aurora=.35 + 1.25 * ease(t, hit + .3, hit + 2.4), red=.7, colat=.42 + .19 * ease(t, hit + .2, hit + 2.6), stars=.5,
-               lines=field(SUN, t=t, stand=crush, ring=ring, phase=9.5 * max(d, 0), hot=hot), aa=1)
+        G_ = G(w, h, S.view(), lit, t=2.2 * d, front=x, plasma=1.0, stand=crush, aurora=.35 + 1.25 * ease(t, hit + .3, hit + 2.4), red=.7, colat=.42 + .19 * ease(t, hit + .2, hit + 2.6), stars=.5, far=True, ground=.72,
+               lines=field(SUN, t=t, stand=crush, around=15, wide=.014, ring=ring, phase=9.5 * max(d, 0), hot=hot), aa=1)
         return G_ * (1 + .8 * math.exp(-(d / .10) ** 2))
     S.paint(seen)
     up = SUN + np.array([-.35, 0, 0])

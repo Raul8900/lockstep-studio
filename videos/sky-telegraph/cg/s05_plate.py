@@ -31,7 +31,10 @@ def build(S):
     ink = np.clip((a - .06) / .84, 0, 1)[..., None]
     page = paper * ink + np.array([.022, .017, .014]) * (1 - ink)
     pic, _ = S.picture("plate", page[::-1].astype("f4"))
-    fire, _ = S.picture("fire", (m1[..., None] * np.array([1.0, .93, .80]) * 1.0 + m2[..., None] * np.array([1.0, .62, .25]) * .16 + m3[..., None] * np.array([1.0, .40, .12]) * .10)[::-1].astype("f4"))
+    rag = 1.1 * (n(7, 9) - .5) + .8 * (n(8, 22) - .5) + .5 * (n(9, 4) - .5)
+    heat = np.clip(b(mask, 7) * 1.35 + rag * np.clip(b(mask, 16) * 3, 0, 1) * .75 - .12, 0, 1.3)
+    hot = np.stack([heat ** 1.1, .66 * heat ** 1.6, .20 * heat ** 3.6], -1)
+    fire, _ = S.picture("fire", (hot + m2[..., None] * np.array([1.0, .50, .13]) * .05 + m3[..., None] * np.array([1.0, .46, .12]) * .07)[::-1].astype("f4"))
     mat = bpy.data.materials.new("page")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -83,7 +86,7 @@ def build(S):
     def pose(t):
         a = ease_(t, two - .05, fi + .1)
         f = a * (1 + .10 * math.sin(t * 31) * a) + 2.6 * ease_(t, fi, END) ** 2
-        glow.default_value = 26 * f
+        glow.default_value = 7 * f + 9 * f * ease_(t, fi, END)
         lamp.data.energy = .55 * f
     S.track(glow)
     S.track(lamp.data, "energy")

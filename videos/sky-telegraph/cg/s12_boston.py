@@ -45,10 +45,10 @@ def desk(S, m):
     return L
 
 
-def morning(S):
-    S.sky(height=14, turn=.9, strength=.55)
+def morning(S, dim=1.0):
+    S.sky(height=14, turn=.9, strength=.34 * dim)
     s = S.light((7.5, 8.2, 7.2), to=(0, 0, .4), kind="sun", color="#ffd59a", power=1, size=1.2)
-    s.data.energy = 6.5
+    s.data.energy = 5.0 * dim
     S.light((-6, -6, 6), to=(0, 0, .3), color="#9fbbe0", power=.35, size=5)
     S.motes(90, box=(6, 7, 3.7), r=.006, power=.8)
 
@@ -59,9 +59,9 @@ def build(S):
     L = desk(S, m)
     morning(S)
     mid = at('talk', 'please') - .3
-    S.camera([(START, dict(eye=(2.3, -4.0, 1.9), to=(.05, .05, .45), lens=44, focus=(0, -.6, .55), blur=.022)),
-              (mid, dict(eye=(1.2, -3.7, 1.45), to=(.02, -.1, .50), lens=48, blur=.020)),
-              (END, dict(eye=(.35, -3.1, 1.15), to=(0, -.2, .52), lens=50, focus=(0, -.72, .56)))], hand=.2, near=.05)
+    S.camera([(START, dict(eye=(4.0, -4.2, 2.1), to=(.05, .15, .62), lens=42, focus=(0, -.6, .55), blur=.010)),
+              (mid, dict(eye=(3.3, -2.9, 1.25), to=(.05, -.12, .52), lens=46, blur=.010)),
+              (END, dict(eye=(2.75, -2.35, .98), to=(.06, -.30, .46), lens=48, focus=(.1, -.62, .5)))], hand=.2, near=.05)
     S.bloom, S.halation = .32, .06
 
     def pose(t):

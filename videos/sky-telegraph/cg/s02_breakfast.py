@@ -15,8 +15,8 @@ def build(S):
     bank(S, 9000)
     lake(S)
     fl, _ = fire_light(S, .20)
-    skylight(S)
-    logs(S, fx, fy, z)
+    skylight(S, .8)
+    logs(S, fx, fy + .14, z, .92)
     flames(S, (fx, fy + .06, z + .01), .62)
     # two flat stones at the fire's near edge carry the pan
     rock = S.mat("concrete", "#4a4340", .9, wear=.8)
@@ -25,8 +25,9 @@ def build(S):
         o.scale = (sx, sx * .8, .085)
     skillet(S, (fx, fy - .30, z + .150), -.55)
     pot(S, (fx + .43, fy - .06, z + .135), 2.6)
-    person(S, (fx - .62, fy + .95, float(shore_height(np.array([fx - .62]), np.array([fy + .95]))[0])), -.95, CROUCH, long=0, coat="#5a4634")
-    person(S, (fx + .95, fy + 1.9, float(shore_height(np.array([fx + .95]), np.array([fy + 1.9]))[0])), .2, STAND, coat="#46362c")
+    on = lambda x, y: (x, y, float(shore_height(np.array([x]), np.array([y]))[0]))
+    person(S, on(fx + .98, fy + 1.95), .2, STAND, coat="#241b16", trousers="#1a1718")
+    person(S, on(fx - .70, fy + 2.75), -.15, POINT, coat="#1f2028", trousers="#191618")
     # the trodden ground: gravel, twigs, needles
     q = np.random.RandomState(5)
     n = 5200

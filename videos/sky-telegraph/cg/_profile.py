@@ -32,7 +32,29 @@ def outline(nod=-.24, lean=-.13):
     return spline(turned(p, lean, np.array([-.3, -2.4])), 6)
 
 
-def relief(S, P, scale, at_, mat, depth=.55, n=520, name="figure"):
+def placed(p, nod=-.24, lean=-.13):
+    """Points of the head, moved as the outline is."""
+    return turned(turned(p, nod, np.array([-.12, -.10])), lean, np.array([-.3, -2.4]))
+
+
+def oval(x, y, rx, ry, a=0.0):
+    t = np.linspace(0, TAU, 28, endpoint=False)
+    u, v = rx * np.cos(t), ry * np.sin(t)
+    return np.stack([x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a)], 1)
+
+
+HAIR, SKIN = (.028, .016, .010), (.34, .17, .10)
+# what is where on the head: polygon, colour, how far it stands out, how soft its edge
+FACE = [([(-.9, 1.3), (.9, 1.3), (.9, -.10), (.35, -.40), (-.9, -.18)], HAIR, 0, 1),
+        ([(-.42, -.02), (-.10, -.10), (.02, -.45), (-.45, -.45)], (.22, .10, .06), -.02, 2),
+        ([(.33, .87), (.70, .87), (.70, .125), (.41, .118), (.31, .165), (.21, .235), (.145, .33), (.115, .46), (.14, .58), (.20, .67), (.25, .78)], SKIN, 0, 3),
+        (oval(.02, .43, .062, .108, .18), SKIN, .055, 2), (oval(.030, .435, .030, .066, .18), (.13, .055, .035), -.03, 2),
+        (oval(.345, .505, .034, .013, -.1), (.015, .010, .010), -.012, 1), ([(.27, .575), (.36, .605), (.42, .585), (.42, .570), (.35, .582), (.27, .555)], HAIR, .012, 1),
+        ([(.40, .176), (.50, .182), (.50, .172), (.40, .168)], (.10, .035, .028), -.006, 1),
+        ([(-.42, -.36), (-.38, -.13), (-.14, -.25), (.09, -.19), (.16, -.33), (-.05, -.46)], (.62, .58, .50), .035, 2)]
+
+
+def relief(S, P, scale, at_, mat, depth=.55, n=520, name="figure", paint=()):
     """The outline filled and swollen like a cushion, facing -y (and flat behind)."""
     from PIL import Image, ImageDraw, ImageFilter
     P = np.asarray(P)
@@ -46,6 +68,19 @@ def relief(S, P, scale, at_, mat, depth=.55, n=520, name="figure"):
     for r, k in ((2, .10), (5, .16), (11, .22), (22, .26), (44, .26)):             # soft shoulders at every size
         b = np.asarray(Image.fromarray((m * 255).astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4") / 255
         z += k * np.clip(b * 2 - 1, 0, 1) ** .55
+    tint = np.broadcast_to(np.array([.016, .013, .013]), m.shape + (3,)).astype("f4").copy()
+    for poly, col, lift, soft in paint:
+        g = Image.new("L", (w * 2, h * 2))
+        ImageDraw.Draw(g).polygon([((x - lo[0]) / (hi[0] - lo[0]) * w * 2, (y - lo[1]) / (hi[1] - lo[1]) * h * 2) for x, y in poly], fill=255)
+        k = (np.asarray(g.filter(ImageFilter.GaussianBlur(soft * 2)).resize((w, h), Image.LANCZOS), "f4") / 255)
+        z += lift / depth * k
+        tint = tint * (1 - k[..., None]) + np.array(col, "f4") * k[..., None]
+    if paint:                                                                      # hair and wool: fine lines, and what they stand out by
+        dark = (tint.max(-1) < .05)
+        r = np.random.RandomState(4)
+        s = np.asarray(Image.fromarray(r.uniform(0, 255, (h // 14 + 2, w // 2 + 2)).astype("u1")).resize((w, h), Image.BICUBIC), "f4") / 255
+        z += dark * (s - .5) * .035
+        tint *= np.where(dark, .7 + .8 * s, 1)[..., None]
     inside = m > .5
     y, x = np.mgrid[0:h, 0:w]
     X, Z = (lo[0] + (x + .5) / w * (hi[0] - lo[0])) * scale, (lo[1] + (y + .5) / h * (hi[1] - lo[1])) * scale
@@ -58,4 +93,12 @@ def relief(S, P, scale, at_, mat, depth=.55, n=520, name="figure"):
     me.from_pydata(V.tolist(), [], q.tolist())
     for f in me.polygons:
         f.use_smooth = True
+    if paint:
+        at = me.attributes.new("tint", "FLOAT_COLOR", "POINT")
+        at.data.foreach_set("color", np.concatenate([tint[inside], np.ones((int(inside.sum()), 1))], 1).astype("f4").ravel())
+        mat = mat.copy()
+        nt = mat.node_tree
+        a = nt.nodes.new("ShaderNodeAttribute")
+        a.attribute_name = "tint"
+        nt.links.new(a.outputs["Color"], next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED").inputs["Base Color"])
     return S._obj(me, name, at_, mat=mat)

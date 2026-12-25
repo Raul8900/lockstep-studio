@@ -40,12 +40,13 @@ def build(S):
     rnd = N.new("ShaderNodeTexWhiteNoise", out=None, _in=(c,))
     fx, fy = N.math("FRACT", fu), N.math("FRACT", fv)
     pane = N.mul(N.mul(N.step(fx, .16, .22), N.sub(1, N.step(fx, .78, .84))), N.mul(N.step(fy, .28, .34), N.sub(1, N.step(fy, .78, .84))))
-    some = N.step(rnd.outputs[0], .60, .62)
-    hue = N.new("ShaderNodeMixRGB", _in=(N.math("FRACT", N.mul(rnd.outputs[0], 37.0)), (1.0, .56, .22, 1), (1.0, .84, .62, 1)))
-    N.set(b.inputs["Base Color"], N.new("ShaderNodeMixRGB", _in=(top, (.055, .050, .052, 1), (.42, .46, .54, 1))))
+    some = N.step(rnd.outputs[0], .66, .68)
+    clear = N.math("EXPONENT", N.mul(N.math("MAXIMUM", N.sub(s.outputs[1], 500), 0), -1 / 1500))                      # the far ones sink into the cold air
+    hue = N.new("ShaderNodeMixRGB", _in=(N.math("FRACT", N.mul(rnd.outputs[0], 37.0)), (1.0, .42, .11, 1), (1.0, .72, .42, 1)))
+    N.set(b.inputs["Base Color"], N.new("ShaderNodeMixRGB", _in=(top, (.060, .056, .062, 1), (.74, .80, .92, 1))))
     N.set(b.inputs["Roughness"], .8)
     N.set(b.inputs["Emission Color"], hue)
-    N.set(b.inputs["Emission Strength"], N.mul(N.mul(N.mul(pane, some), N.sub(1, top)), N.mul(on, N.add(.25, N.mul(N.math("POWER", N.math("FRACT", N.mul(rnd.outputs[0], 91.0)), 2.5), 5.5)))))
+    N.set(b.inputs["Emission Strength"], N.mul(N.mul(N.mul(N.mul(pane, some), clear), N.sub(1, top)), N.mul(on, N.add(.10, N.mul(N.math("POWER", N.math("FRACT", N.mul(rnd.outputs[0], 91.0)), 2.5), 1.2)))))
     def solid(parts):
         """Boxes (x0, x1, y0, y1, z0, z1) and gables as one shape, in a unit cube standing on z = 0."""
         V, F = [], []
@@ -105,7 +106,7 @@ def build(S):
     line = lambda v, step, off, wid: N.math("EXPONENT", N.mul(N.math("POWER", N.div(N.mul(N.sub(N.math("FRACT", N.add(N.mul(v, 1 / step), off)), .5), step), wid), 2), -1))
     lx, ly = line(s.outputs[0], 92, .5 + 46 / 92 + .02, 11), line(s.outputs[1], 84, .5 - 210 / 84 + .48, 10)
     dot_x, dot_y = N.add(.35, line(s.outputs[1], 28, 0, 7)), N.add(.35, line(s.outputs[0], 28, 0, 7))
-    N.set(b.inputs["Base Color"], (.42, .46, .54, 1))
+    N.set(b.inputs["Base Color"], (.70, .77, .90, 1))
     N.set(b.inputs["Roughness"], .9)
     N.set(b.inputs["Emission Color"], (1.0, .47, .13, 1))
     N.set(b.inputs["Emission Strength"], N.mul(on, N.add(.012, N.mul(N.add(N.mul(lx, dot_x), N.mul(ly, dot_y)), .42))))
@@ -115,15 +116,17 @@ def build(S):
     A, R = np.meshgrid(a, r)
     X, Y = R * np.sin(A), R * np.cos(A)
     n = noise3(np.stack([X / 5200, Y / 5200, 0 * X], -1).reshape(-1, 3), 5).reshape(X.shape) + .4 * noise3(np.stack([X / 1500, Y / 1500, 0 * X], -1).reshape(-1, 3), 6).reshape(X.shape)
-    Z = np.clip((R - 3900) / 5200, 0, 1) * np.maximum(260 + 420 * n, 0)
-    far = 1 - np.exp(-R / 30000)[..., None]
-    _grid(S, X, Y, Z, np.array([.30, .33, .40]) * (1 - far) * (.6 + .5 * np.clip(n, 0, 1))[..., None], AIR * .22 * far, "hills")
+    Z = np.clip((R - 3900) / 4200, 0, 1) * np.maximum(300 + 620 * n, 30)
+    far = 1 - np.exp(-R / 22000)[..., None]
+    f1 = noise3(np.stack([X / 420, Y / 420, 0 * X], -1).reshape(-1, 3), 7).reshape(X.shape) + .7 * noise3(np.stack([X / 170, Y / 170, 0 * X], -1).reshape(-1, 3), 8).reshape(X.shape)
+    wood = np.clip(.5 + 2.2 * f1 + 1.2 * np.gradient(Z, axis=1) / 40, 0, 1)                      # firs on the slopes, snow in the cuts
+    _grid(S, X, Y, Z, np.array([.62, .69, .82]) * (1 - far) * (.10 + .90 * wood)[..., None], AIR * .22 * far, "hills")
     for at_, col, e in (((-30, -50, 60), "#ff6a58", 1.5), ((40, 60, 40), "#7dffb0", .5)):
         l = S.light(at_, to=(0, 40, 0), kind="sun", color=col, power=1, size=40)
         l.data.energy = e
-        S.on_frame(lambda t, l=l, e=e: setattr(l.data, "energy", e * (.02 + .34 * tw(t, go, go + 1.3))))
-    S.light((20, -30, 60), to=(0, 40, 0), kind="sun", color="#9fb8ff", power=1, size=2).data.energy = .07
-    S.camera([(START, dict(eye=(-190, -160, 250), to=(70, 1400, 175), lens=33, blur=0)), (END, dict(eye=(-90, 40, 320), to=(110, 1400, 330), lens=29))], hand=.04, near=1)
+        S.on_frame(lambda t, l=l, e=e: setattr(l.data, "energy", e * (.02 + .62 * tw(t, go, go + 1.3))))
+    S.light((20, -30, 60), to=(0, 40, 0), kind="sun", color="#9fb8ff", power=1, size=2).data.energy = .20
+    S.camera([(START, dict(eye=(-215, 330, 96), to=(60, 1400, 190), lens=32, blur=0)), (END, dict(eye=(-120, 470, 150), to=(105, 1400, 300), lens=29))], hand=.04, near=1)
     S.cam.data.clip_end = 1e5
     S.bloom, S.halation = .40, .08
     return lambda t: None

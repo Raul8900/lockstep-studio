@@ -14,7 +14,7 @@
 - **Two beads of fire.** R. C. Carrington, "Description of a Singular Appearance seen in the Sun on September 1, 1859", MNRAS 20, 13 (1859)
   (https://ui.adsabs.harvard.edu/abs/1859MNRAS..20...13C/abstract), and the account at https://www.nationalacademies.org/read/10249/chapter/5:
   while drawing sunspots at 11:18 on 1 September, "two patches of intensely bright and white light broke out"; gone in five minutes. The drawing
-  on screen is his own, with the patches marked A, B, then C, D. "The day before": the camp woke after midnight, on 2 September.
+  on screen is his own, with the patches marked A, B, then C, D (scan: https://supernova.eso.org/exhibition/images/carrington-sunspots-rp-enlarged-3k/). "The day before": the camp woke after midnight, on 2 September.
 - **Eighteen hours.** The cloud (a coronal mass ejection) took about 17.6 hours; most take days (https://en.wikipedia.org/wiki/Carrington_Event).
   "Electrified gas" is plasma: https://science.nasa.gov/science-news/science-at-nasa/2014/23jul_superstorm/ calls them "billion-ton clouds of
   magnetized plasma".
@@ -38,3 +38,6 @@
 - **2012.** 23 July 2012: "at least as strong as the 1859 Carrington event"; "If the eruption had occurred only one week earlier, Earth would have
   been in the line of fire" (D. Baker), and such a storm could cause blackouts "disabling everything that plugs into a wall socket" (the same NASA page).
   The film on screen is that eruption, seen by NASA's STEREO-A, which it hit.
+- **The mountains.** Elevation: Terrain Tiles (Mapzen / AWS Open Data; in the United States from USGS 3DEP, public domain),
+  https://registry.opendata.aws/terrain-tiles/. The place shown is Crater Lake and the Maroon Bells, Colorado: the newspaper
+  account says only that the camp was in the Rocky Mountains.

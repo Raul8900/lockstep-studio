@@ -3,7 +3,7 @@
 // tex 0 day, 1 night lights, 2 one region in detail (31-34)
 // u: 0-11 camera · 12-14 towards the Sun · 15 time · 16 city lights · 17-19 where the lights fail from · 20 how far it has spread, radians ·
 //    21 aurora · 22 its distance from the magnetic pole, radians · 23 how red (0 green .. 1 crimson) · 24 how bright the ground · 25 the plasma's
-//    front, along the Sun's direction · 26 plasma · 27 where the field stands off · 28 stars · 29 exposure · 30 moonlight · 36 how frayed the curtains · 37 how wide ·
+//    front, along the Sun's direction · 26 plasma · 27 where the field stands off · 28 stars · 29 exposure · 30 moonlight · 36 how frayed the curtains · 37 how wide · 38 how round the cloud's front · 39 how ragged · 40 how solid its edge · 41-43 where it comes from ·
 //    31-34 the region: west, east, south, north, in turns and half turns (0..1) · 35 how sharp the aurora's rays
 #include "light.hpp"
 
@@ -111,10 +111,10 @@ V3 shade(V2 p, const Frame& f) {
   }
   if (f.u(26) > 0) {   // the Sun's cloud, parted by the field
     float X = f.u(25), so = f.u(27);
-    V3 U = norm(cross(S, V3(.13f, .37f, .92f))), W = cross(U, S);
+    V3 S = u3(f, 41), U = norm(cross(S, V3(.13f, .37f, .92f))), W = cross(U, S);
     // only where it is: between its front and its tail
     F ds_ = dot(r.d, S), os = dot(r.o, S), inv = 1.f / sel(abs(ds_) < 1e-4f, 1e-4f, ds_);
-    F s0 = (X - 2.4f - os) * inv, s1 = (X + 40.f - os) * inv;
+    F s0 = (X - 2.4f * f.u(39) - os) * inv, s1 = (X + 40.f - os) * inv;
     V2 bb = ball(r.o, r.d, 60.f);
     F a = max(max(min(s0, s1), bb.x), 0.f), e = min(min(max(s0, s1), bb.y), tmax);
     I in = e > a;
@@ -128,7 +128,7 @@ V3 shade(V2 p, const Frame& f) {
         F s = dot(q, S), x = dot(q, U), y = dot(q, W), rr = x * x + y * y;
         F bow = s - so * 1.15f + rr * (.26f / so);                                      // above 0: outside the field's bow
         F wave = 1.5f * noise(V3(x * .16f, y * .16f, t * .1f), 111) + .5f * noise(V3(x * .55f, y * .55f, t * .2f), 116);
-        F front = s - X - rr * .008f + wave;                                            // how far behind the front
+        F front = s - X - rr * f.u(38) + wave * f.u(39);                                            // how far behind the front
         F ins = smoothstep(-.1f, .5f, front) * exp(-max(front, 0.f) / 13.f);
         F push = exp(-max(bow, 0.f) * .55f);
         V3 k((x * (1.f - .45f * push)) * .26f, (y * (1.f - .45f * push)) * .26f, (s + rr * .02f * push + t * 1.6f) * .075f);
@@ -136,10 +136,10 @@ V3 shade(V2 p, const Frame& f) {
         F th = ridged(k * 1.7f, 5, 115, .62f);
         F m = sat((th - 1.62f) * 1.5f) * ins, fine = sat((th - 1.95f) * 2.4f) * ins;
         F out = smoothstep(-.10f, .30f, bow);
-        F edge = exp(-sq((front - .30f) / .26f)) * (.05f + sat((th - 1.35f) * .9f));
+        F edge = exp(-sq((front - .30f) / (.26f + .5f * f.u(40)))) * (.05f + sat((th - 1.35f) * .9f));
         F shock = exp(-sq((bow - .12f) / .17f)) * ins * sat((th - 1.25f) * .9f) / (1.f + rr * .035f);
-        g += (m * .9f + edge * 1.6f + ins * .012f) * out * ds;
-        hot += (fine * 1.2f + edge * edge * 2.f + shock * 2.6f) * out * ds;
+        g += (m * .9f + edge * (1.6f + f.u(40)) + ins * .012f) * out * ds;
+        hot += (fine * 1.2f + edge * edge * (2.f + 3.f * f.u(40)) + shock * 2.6f) * out * ds;
       }
       float k = f.u(26);
       c += sel(in, V3(1.f, .07f, .02f) * (g * .17f * k) + V3(1.f, .38f, .11f) * (hot * .25f * k) + V3(1.f, .72f, .42f) * (hot * hot * .05f * k), V3());

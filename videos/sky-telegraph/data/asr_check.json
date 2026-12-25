@@ -3,8 +3,8 @@
  "ref_words": 236,
  "errors": 2,
  "spacing_variants": [],
- "timing_matched_words": 218,
- "timing_median_ms": -105.11886444091844,
- "timing_mean_abs_ms": 82.20152777105294,
- "timing_p95_abs_ms": 194.93113555908064
+ "timing_matched_words": 219,
+ "timing_median_ms": -105.03756675720055,
+ "timing_mean_abs_ms": 73.5642545814384,
+ "timing_p95_abs_ms": 194.9999332428006
 }

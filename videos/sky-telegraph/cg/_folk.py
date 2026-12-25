@@ -55,36 +55,63 @@ def logs(S, x, y, z, k=1.0):
     S.scatter(S.ball(1, mat=ember, seg=6, name="ember"), P, q.uniform(.010, .026, 60) * k, name="embers")
 
 
-def bedroll(S, x, y, turn, colour):
+def bedroll(S, x, y, turn, colour, seed=1):
+    """Where someone slept until a minute ago: a blanket on the grass, thrown back, a saddlebag for a pillow. They slept in the
+    open air (the account of 1859 says so): no tents."""
     z = float(shore_height(np.array([x]), np.array([y]))[0])
-    wool = S.mat("velvet", colour, .95, wear=0)
     g = S.empty((x, y, z), "bedroll")
     g.rotation_euler = (0, 0, turn)
-    b = S.box((.74, 1.75, .13), (0, 0, .07), wool, bevel=.06, parent=g, name="blanket")
-    q = np.random.RandomState(int(abs(x * 100)))
-    k = q.uniform(0, 6, 3)
-    b2 = S.box((.70, 1.05, .20), (.02, -.30, .14), wool, bevel=.09, parent=g, name="fold")
-    b2.rotation_euler = (0, .03, .07)
-    s = S.box((.40, .26, .16), (0, .78, .16), S.mat("matte", "#4a3324", .7), bevel=.07, parent=g, name="saddlebag")
+    n = 70
+    u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n))
+    f = lambda k, s: noise3(np.stack([u * k + seed * 9, v * k * 1.3, 0 * u], -1).reshape(-1, 3), s).reshape(u.shape)
+
+    def cloth(name, w, l, y0, lift, col, k=1.0):
+        edge = np.clip((1 - np.maximum(np.abs(u), np.abs(v))) * 5, 0, 1) ** .6
+        h = edge * (lift + k * (.10 * f(1.7, 3) + .06 * f(4, 4) + .03 * np.sin(u * 9 + 3 * v + 4 * f(1.1, 5)))) + .02
+        X, Y = u * w * (1 + .10 * f(1.2, 6)), y0 + v * l * (1 + .06 * f(1.3, 7))
+        me = bpy.data.meshes.new(name)
+        i = np.arange(n * n).reshape(n, n)
+        me.from_pydata(np.stack([X, Y, np.maximum(h, .015)], -1).reshape(-1, 3).tolist(), [], np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4).tolist())
+        for p in me.polygons:
+            p.use_smooth = True
+        S._obj(me, name, mat=S.mat("velvet", col, .95, wear=0)).parent = g
+    cloth("canvas", .52, 1.05, 0, .05, "#6e5a3c", .3)
+    cloth("blanket", .50, .62, -.36, .13, colour)
+    S.box((.46, .28, .20), (0, .80, .14), S.mat("matte", "#4a3324", .7), bevel=.08, parent=g, name="saddlebag").rotation_euler = (.1, 0, .2)
+    return g
+
+
+def packs(S, x, y, turn):
+    """What a party carries over a mountain: canvas bales roped, a keg, a rifle leaning."""
+    z = float(shore_height(np.array([x]), np.array([y]))[0])
+    g = S.empty((x, y, z), "packs")
+    g.rotation_euler = (0, 0, turn)
+    canvas, rope = S.mat("velvet", "#8a744c", .95, wear=0), S.mat("velvet", "#b79a62", .95, wear=0)
+    for (w, d, h), at_, r in (((.80, .50, .42), (0, 0, .21), .05), ((.62, .46, .36), (.66, .10, .18), -.25), ((.60, .42, .30), (.22, .03, .57), .18)):
+        o = S.box((w, d, h), at_, canvas, bevel=.13, rot=(0, 0, r), parent=g, name="bale")
+        for k in (-.22, .22):
+            S.box((.022, d + .02, h + .02), (at_[0] + k * w, at_[1], at_[2]), rope, bevel=.01, rot=(0, 0, r), parent=g, name="rope")
+    S.cyl(.17, .40, at=(-.62, -.05, .20), mat=S.mat("wood", "#5a3a20", .7), parent=g, bevel=.02, name="keg")
+    S.wire([(.98, -.30, .02), (.80, .02, .95)], .018, mat=S.mat("iron", "#2a2628", .4), parent=g, name="barrel")
     return g
 
 
 def everyone(S):
     f = lambda x, y: (x, y, float(shore_height(np.array([x]), np.array([y]))[0]))
     fx, fy = FIRE
-    person(S, f(fx - 1.55, fy + .55), -.35, STAND, coat="#46362c")
-    person(S, f(fx + 1.0, fy + .25), 1.35, CROUCH, long=0, coat="#5a4634", trousers="#34302f")
-    person(S, f(fx + 2.55, fy + 1.0), .25, POINT, coat="#3b3a44")
-    person(S, f(fx - 2.75, fy + .1), -.9, SIT, long=0, coat="#6a5a48", hat=False)
-    bedroll(S, fx - 2.9, fy - .35, 1.25, "#5a3a30")
-    bedroll(S, fx + 3.6, fy + .3, -1.0, "#3c4450")
-    bedroll(S, fx + 4.7, fy + 1.0, -1.3, "#5a4c38")
+    person(S, f(fx - 1.55, fy + .55), -.35, STAND, coat="#2b211b", trousers="#1d1a1c")
+    person(S, f(fx + .98, fy + .30), 1.35 - pi, CROUCH, long=0, coat="#33261c", trousers="#1f1b1b")
+    person(S, f(fx + 2.55, fy + 1.0), .25, POINT, coat="#22222a", trousers="#1b181a")
+    bedroll(S, fx - 2.9, fy - .10, 1.30, "#5e4a34", 1)
+    bedroll(S, fx + 3.9, fy + .25, -1.15, "#9a4a3a", 2)
+    bedroll(S, fx - 3.6, fy + 1.5, .9, "#54657c", 3)
+    packs(S, fx - 2.0, fy + 1.35, .2)
     z = f(fx, fy)[2]
     logs(S, fx, fy, z)
     flames(S, (fx, fy - .02, z + .03), .95)
 
 
-FIRST = dict(eye=(-.35, 4.2, .92), to=(0, 104, 30), lens=24, roll=0)                  # the video's first frame, and its last
+FIRST = dict(eye=(-.20, 6.9, 1.02), to=(0, 104, 27), lens=24, roll=0)                  # the video's first frame, and its last
 
 
 def camp(S, zero=0.0):

@@ -21,7 +21,7 @@ V3 skin(V2 g, F mu, float t, float far) {
   V2 w(g.x + .02f * noise(g * 7.f, 71), g.y + .02f * noise(g * 7.f, 72));
   V3 line(cos(psi), sin(psi), phi * .10f);
   F fib = noise(V3(line.x * 7.f, line.y * 7.f, phi * 1.1f - t * .10f), 5) * .8f + noise(V3(line.x * 17.f, line.y * 17.f, phi * 2.6f - t * .22f), 6) * .75f + noise(V3(line.x * 38.f, line.y * 38.f, phi * 5.f - t * .4f), 7) * .5f;
-  F calm = smoothstep(1.2f, 4.6f, near + .8f * fbm(g * 1.3f, 3, 9));                       // far from the spots the threads give way to boiling
+  F calm = smoothstep(1.0f, 2.6f, near + .8f * fbm(g * 1.3f, 3, 9));                       // far from the spots the threads give way to boiling
   // boiling: cells in cells, warped
   V2 q = w * 17.f + V2(noise(g * 5.f + V2(t * .05f, 0.f), 3), noise(g * 5.f, 4)) * 1.1f;
   F fx = floor(q.x), fy = floor(q.y), d1 = splat(9.f), d2 = splat(9.f), id{};
@@ -39,7 +39,7 @@ V3 skin(V2 g, F mu, float t, float far) {
   F broil = fbm(g * 2.2f + V2(0.f, t * .03f), 5, 21, .6f);                                 // the great slow pattern over it
   F threads = ridged(V2(g.x * 6.f + .5f * noise(g * 3.f, 22), g.y * 6.f + t * .05f), 4, 23, .6f) - 1.1f;
   F rough = cell * mix(.55f, .30f, far) + broil * .42f + threads * .34f;
-  F e = mix(.34f + fib * .42f + broil * .18f, .30f + rough * .75f, calm);
+  F e = mix(.34f + fib * .42f + broil * .18f, .26f + rough * .67f, calm);
   // the spots, cut into it
   for (auto& s : SPOTS) {
     V2 d(g.x - s[0], g.y - s[1]);
@@ -69,7 +69,7 @@ F ribbons(V2 g, float part, float t) {
   F ends = smoothstep(-.86f, -.58f, g.x) * smoothstep(1.02f, .70f, g.x);
   F kern = .35f + 1.3f * smoothstep(-.1f, .5f, noise(V2(g.x * 15.f, splat(t * 1.3f)), 35)) + .5f * noise(V2(g.x * 44.f, splat(t * 2.f)), 36);
   F behind = exp(-sat(-a) * 11.f) * smoothstep(.02f, -.02f, a) + exp(-sat(b) * 11.f) * smoothstep(-.02f, .02f, b);
-  return ends * ((exp(-sq(a / wa)) + exp(-sq(b / wb))) * max(kern, .12f) + behind * .05f);
+  return ends * ((exp(-sq(a / wa)) + exp(-sq(b / wb))) * max(kern, .12f) + behind * .006f);
 }
 
 V3 shade(V2 p, const Frame& f) {
@@ -118,18 +118,19 @@ V3 shade(V2 p, const Frame& f) {
         F x = q.x + y * .35f;                                                       // sheared: the loops lean across
         F rad = sqrt(y * y + sq(z * .80f));
         F s1 = noise(V2(x * 21.f, rad * 5.f), 51), s2 = noise(V2(x * 55.f, rad * 9.f), 52);
-        F fine = sat(s1 * 1.5f + s2 * 1.1f - .18f);
-        F d = fine * fine * smoothstep(part + .01f, part + .06f, rad) * smoothstep(part + .62f, part + .12f, rad) * smoothstep(-.80f, -.50f, x) * smoothstep(.98f, .62f, x) * sel(z > 0.f, 1.f, 0.f);
+        F fine = sat(s1 * 2.3f + s2 * 1.7f - .80f);
+        F high = .24f + .52f * sat(.5f + noise(V2(x * 5.f, splat(t * .1f)), 53) * 1.2f);                 // some loops tall, some low
+        F d = fine * fine * smoothstep(part + .01f, part + .06f, rad) * sat((part + high - rad) / (high * .45f)) * sat((part + high - rad) / (high * .45f)) * smoothstep(-.84f, -.40f, x) * smoothstep(1.02f, .50f, x) * smoothstep(-.01f, .10f, z);
         glow += d * ds;
         hot += d * ds * smoothstep(part + .20f, part + .05f, rad);
       }
-      c += sel(in, V3(1.f, .46f, .15f) * (glow * loops * 22.f) + V3(1.f, .82f, .62f) * (hot * loops * 34.f), V3());
+      c += sel(in, V3(1.f, .46f, .15f) * (glow * loops * 22.f) + V3(1.f, .82f, .62f) * (hot * loops * 15.f), V3());
     }
   }
   if (rope > 0) {   // the rope: an arch with both feet on the Sun, its strands twisted round it; before it, a thin bright front
-    float R0 = .35f + rope * 6.6f, zc = -.15f + rope * 5.4f, thick = .10f + rope * 2.5f;
+    float R0 = .35f + rope * 6.6f, zc = -.15f + rope * 7.4f, thick = .10f + rope * 2.5f;
     V3 cc(.1f, 0.f, zc);
-    V2 sh = ball(r.o - cc, r.d, R0 + thick * 1.7f);
+    V2 sh = ball(r.o - cc, r.d, R0 * 1.35f + thick * 1.7f);
     F a = max(sh.x, 0.f), b = min(sh.y, tmax);
     I in = b > a;
     if (any(in)) {
@@ -138,8 +139,8 @@ V3 shade(V2 p, const Frame& f) {
       for (int i = 0; i < n; i++) {
         V3 q = r.o + r.d * (a + ds * (float(i) + jit)) - cc;
         q = q + V3(noise(q * (1.6f / thick), 61), noise(q * (1.6f / thick), 62), noise(q * (1.6f / thick), 63)) * (.16f * thick);
-        F ang = atan2(q.x, q.z), rr = len(V2(q.x * 1.12f, q.z)), y = q.y;
-        F narrow = .42f + .58f * smoothstep(2.9f, .9f, abs(ang));                    // thin at the feet, full at the crown
+        F ang = atan2(q.x, q.z), rr = len(V2(q.x * 1.24f, sel(q.z < 0.f, q.z * .72f, q.z))), y = q.y;
+        F narrow = .22f + .78f * smoothstep(2.6f, .7f, abs(ang));                    // thin at the feet, full at the crown
         V2 tube((rr - R0) / (thick * narrow), y / (thick * 1.25f * narrow));
         F m = len(tube), th = atan2(tube.y, tube.x) + ang * 2.6f + t * .25f;
         V2 cs(cos(th), sin(th));
@@ -152,7 +153,8 @@ V3 shade(V2 p, const Frame& f) {
         g3 += ds * fr * (.6f + .8f * sat(s1 + .3f));
       }
       float k = 1.f / thick;
-      c += sel(in, V3(1.f, .30f, .085f) * (g1 * k * 2.6f) + V3(1.f, .66f, .36f) * (g1 * g1 * k * k * 1.9f + g2 * k * 7.f) + V3(1.f, .34f, .20f) * (g3 * k * .30f), V3());
+      c = sel(in, c * exp(-(g1 * k * 1.6f + g3 * k * .12f)), c);                      // it hides what is behind it
+      c += sel(in, V3(1.f, .30f, .085f) * (g1 * k * 2.6f) + V3(1.f, .66f, .36f) * (g1 * g1 * k * k * 1.9f + g2 * k * 7.f) + V3(1.f, .34f, .20f) * (g3 * k * .85f * smoothstep(.10f, .34f, rope)), V3());
     }
   }
   return c * f.u(17);

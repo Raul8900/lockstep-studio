@@ -121,6 +121,38 @@ def boom(dur, r, f0=48.0, grit=0.3):
     return unit(sub + 0.32 * knock + grit * unit(air) * 0.8)
 
 
+def edges(y, a=0.15, b=0.4):
+    """A sound that goes on for a while, brought in over a and out over b seconds."""
+    t = np.arange(len(y)) / SR
+    return y * np.minimum(1, t / max(1e-3, a)) * np.minimum(1, (t[-1] - t) / max(1e-3, b))
+
+
+def pops(n, r, rate, lo, hi, tau=(0.0004, 0.004), big=3.0):
+    """Little explosions at random moments, most small and a few large, each a burst of its own pitch."""
+    y = np.zeros(n + SR // 4)
+    for i in np.flatnonzero(r.random(n) < rate / SR):
+        a, f, d = r.random() ** big, np.exp(r.uniform(np.log(lo), np.log(hi))), r.uniform(*tau)
+        m = int(min(0.2, d * 9) * SR)
+        t = np.arange(m) / SR
+        y[i:i + m] += a * np.exp(-t / d) * (0.6 * np.sin(2 * np.pi * f * t + r.uniform(0, 6.28)) + 0.6 * r.standard_normal(m))
+    return y[:n]
+
+
+def discharge(dur, r, p=1.0):
+    """Electricity through air: a crack, then the arc re-striking a hundred-odd times a second, never quite evenly."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    gate, i = np.zeros(n), 0
+    while i < n:
+        m = int(SR / (118 * p) * r.uniform(0.6, 1.5))
+        gate[i:i + m] = r.uniform(0.25, 1.0) * np.exp(-np.arange(min(m, n - i)) / (0.0022 * SR))
+        i += m
+    hiss = high(r.standard_normal(n), 1700) + 0.7 * band(r.standard_normal(n), 500, 2600)
+    crack = low(r.standard_normal(n), 9000) * np.exp(-t / 0.006) * 2.2
+    die = np.minimum(1, (dur - t) / (dur * 0.55)) ** 1.3
+    return unit((unit(hiss * gate) * (0.55 + 0.45 * np.exp(-t / 0.08)) + 0.25 * unit(band(gate - gate.mean(), 90, 900))) * die + unit(crack) * 0.9)
+
+
 def make(typ, e, r):
     """(mono sound, gain, reverb send) for a foley cue, or None if it is not one of these"""
     p, d = e.get("pitch", 1.0), e.get("dur")
@@ -172,7 +204,25 @@ def make(typ, e, r):
     if typ == "beat":         # a heartbeat: lub-dub
         lub, dub = boom(0.34, r, 52 * p, 0.15), boom(0.28, r, 63 * p, 0.12)
         return mix((lub, 0, 1), (dub, 0.21, 0.7)), 0.55, 0.12
+    if typ == "crackle":      # a wood fire: its breath, and the sap in the logs going off
+        n = int((d or 3.0) * SR)
+        breath = unit(band(r.standard_normal(n), 90, 700)) * (0.7 + 0.3 * unit(low(r.standard_normal(n), 3)))
+        return edges(unit(0.30 * breath + unit(pops(n, r, 26, 700 * p, 5200 * p)) + 0.5 * unit(pops(n, r, 3, 240 * p, 900 * p, (0.004, 0.012)))), 0.25, 0.5), 0.30, 0.10
+    if typ == "sizzle":       # fat in a hot pan
+        n = int((d or 2.0) * SR)
+        return edges(unit(unit(pops(n, r, 900, 2600 * p, 9500 * p, (0.0003, 0.0012), 2.0)) + 0.35 * unit(high(r.standard_normal(n), 3800))), 0.08, 0.35), 0.16, 0.06
+    if typ == "arc":          # a spark jumping a gap: a crack and the buzz of the arc
+        return discharge(d or 0.35, r, p), 0.42, 0.30
+    if typ == "hum":          # a wire carrying current, a machine under load: a chord on one low note, beating
+        n = int((d or 2.0) * SR)
+        t = np.arange(n) / SR
+        y = sum(a * np.sin(2 * np.pi * 110 * p * k * (1 + 0.0012 * q) * t + q) for k, a in ((1, 0.8), (2, 1.0), (3, 0.5), (4, 0.45), (6, 0.25), (8, 0.12)) for q in (0, 1.7, 3.1))
+        return edges(unit(y) * (0.8 + 0.2 * np.sin(2 * np.pi * 5.3 * t)), 0.3, 0.5), 0.20, 0.30
+    if typ == "rumble":       # something enormous moving: the ground, a storm, a field
+        n = int((d or 2.0) * SR)
+        x = unit(band(r.standard_normal(n), 34 * p, 150 * p)) * (0.6 + 0.4 * unit(low(r.standard_normal(n), 7)))
+        return edges(unit(x + 0.45 * unit(np.tanh(4 * band(x, 60, 320)))), 0.12, 0.8), 0.50, 0.35
     return None
 
 
-TYPES = ("click", "clack", "clunk", "jam", "tap", "ting", "scrape", "spring", "sheet", "air", "rush", "boom", "drop", "suck", "beat")
+TYPES = ("crackle", "sizzle", "arc", "hum", "rumble", "click", "clack", "clunk", "jam", "tap", "ting", "scrape", "spring", "sheet", "air", "rush", "boom", "drop", "suck", "beat")

@@ -23,6 +23,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -37,17 +38,39 @@ from common import project_dir  # noqa: E402
 FPS = 30
 #        width, height, samples, noise threshold (GPU: the second row)
 # CPU "final" was chosen by eye against 810 x 1440 at 10 samples: no difference at full size, 37 % of the time
+REPO_LIGHT = sorted(p for p in (Path(__file__).resolve().parent.parent / "light").glob("*") if p.suffix in (".cpp", ".hpp", ".py"))
 TIERS = {"draft": (540, 960, 4, 0.1), "final": (720, 1280, 6, 0.04), "best": (1080, 1920, 24, 0.02)}
 GPU_TIERS = {"draft": (540, 960, 16, 0.05), "final": (1080, 1920, 64, 0.015), "best": (1080, 1920, 192, 0.008)}
 
 
+def uses(project, shot):
+    """The files a shot is made of: its own code, the helper modules it imports (and theirs), the pictures in C++ they
+    name, and the light renderer."""
+    cg, seen, todo = project / "cg", {}, [f"{shot}.py"]
+    while todo:
+        n = todo.pop()
+        f = cg / n
+        if n in seen or not f.exists():
+            continue
+        seen[n] = src = f.read_bytes()
+        text = src.decode("utf8", "replace")
+        todo += [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
+        todo += re.findall(r"[\w-]+\.cpp", text)
+    light = REPO_LIGHT if any(n.endswith(".cpp") or b"Light" in t or b"aurora" in t.lower() for n, t in seen.items()) else []
+    return [seen[n] for n in sorted(seen)] + [f.read_bytes() for f in light]
+
+
 def stamp(project, shot):
-    """What a shot's picture depends on: its own code, helper modules beside it, and the words' timing."""
+    """What a shot's picture depends on: the files it is made of and the words' timing (not how the words are written)."""
     h = hashlib.sha1()
-    for f in [project / "cg" / f"{shot}.py", *sorted((project / "cg").glob("_*.py"))]:
-        h.update(f.read_bytes())
-    w = project / "data/words.json"
-    h.update(w.read_bytes() if w.exists() else b"")
+    for src in uses(project, shot):
+        h.update(src)
+    try:
+        for w in json.load(open(project / "data/words.json")):
+            h.update(f"{w['beat']} {re.sub(r'[^a-z0-9]', '', w['w'].lower())} {w['t0']:.3f} {w['t1']:.3f}".encode())
+    except (OSError, ValueError, KeyError, TypeError):
+        w = project / "data/words.json"
+        h.update(w.read_bytes() if w.exists() else b"")
     return h.hexdigest()[:16]
 
 

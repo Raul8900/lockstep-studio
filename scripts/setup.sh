@@ -40,6 +40,8 @@ echo "== tools"
 for t in python3 node ffmpeg ffprobe curl; do
   if command -v "$t" >/dev/null 2>&1; then ok "$t"; else miss "$t (install it with your system package manager)"; fi
 done
+if command -v g++ >/dev/null 2>&1 || command -v clang++ >/dev/null 2>&1; then ok "c++ compiler (engine/light: auroras, suns, planets)"
+else note "no c++ compiler: shots painted by engine/light cannot be drawn (apt install g++, or xcode-select --install)"; fi
 if node -e "try{require('playwright')}catch(e){require((process.env.NODE_PATH||'/opt/node22/lib/node_modules')+'/playwright')}" >/dev/null 2>&1; then
   ok "playwright (node module)"
 else

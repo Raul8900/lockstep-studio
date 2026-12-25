@@ -52,6 +52,24 @@ def build(S):
     S.camera([(START, dict(eye=(0, -6, 1), to=(0, 0, 0), lens=50, blur=.006)), (END, dict(eye=(.6, -4, .3)))])
 ```
 
+## Light that is worked out, not built (engine/light/)
+
+An aurora, the Sun, a glowing cloud, a planet from space: these are light with no surface, and a path tracer is slow and
+noisy at them. `engine/light` runs a small C++ function for every pixel instead (`lockstep doctor` checks for the compiler):
+clean, 1-5 s a frame at full size, and its picture goes through the same lens, film and grade as every other shot.
+
+| Call | Makes |
+|---|---|
+| `Light(HERE / "sun.cpp", S.project / "out/cg/_light")` | a picture function: `L(w, h, numbers, [maps], aa=1)` -> `[h, w, 3]` linear light. `light.hpp` has the vectors, noise, `ray()`, `ball()`, `smoothstep`; numbers arrive as `f.u(i)` |
+| `S.paint(fn)` | the whole shot is that picture: `fn(t, w, h)`, steered by `S.camera` through `S.view()` |
+| `S.paint(fn, under=True)` | it is the background, and what the scene holds is path-traced in front of it |
+| `S.env([("live", fn, (w, h), k)])` | and it lights the scene and is mirrored in it, moving: a lake, a lens, a watch glass under an aurora |
+| `aurora.Curtains(lines)` + `aurora.cpp` | auroras: curtains drawn on a map in km, folded, streaked with rays; green low, red high, violet at the hem. `lean` places the crown they all run up to |
+| `lines.strokes(img, cam, lines, keep, ball)` | glowing lines in space (a field, an orbit, a wire seen from space), hidden behind a planet |
+
+`videos/sky-telegraph/cg/` uses all of it: `_sky.py` (one aurora for every shot), `sun.cpp`, `earth.cpp`.
+Give a glow structure before brightness: strands with dark between them read as fire, the same light spread evenly reads as glass.
+
 ## What was learned making them
 
 - **Bright subject, dark place.** The film on a bubble returns at most 8 % of the light. Against a pale photographed sky it

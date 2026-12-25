@@ -1,4 +1,5 @@
-"""The cloud crosses the dark: the camera flies inside it, down on a small blue Earth."""
+"""The cloud crosses the dark: a wall of fire falling on a small blue Earth, eighteen hours in three seconds. It ends where
+the strike begins (s08), the same camera and the same sky, so the hit comes with no cut."""
 from _space import *
 
 START, END = at('sun', 'earth') - .05, at('field', 'hit') - .12
@@ -6,24 +7,35 @@ SUN = np.array([.55, -.10, .83])
 SUN = SUN / np.linalg.norm(SUN)
 SIDE = np.cross(SUN, [0, 1, 0])
 SIDE /= np.linalg.norm(SIDE)
+LAST = np.array((2, -13.5, 4.2))
 
 
 def build(S):
     light_only(S, .36, .07)
     G = Earth(S.project)
-    up = np.cross(SIDE, SUN)
-    s = lambda t: 47 - 31 * ease(t, START - .8, END + .5, 1.7)
-    front = lambda t: s(t) - 1.0 - 6.0 * ease(t, START, START + 1.2)
+    hit = at('field', 'hit') + .10
+    lit = SUN + np.array([.2, -.9, 0])
+    near = 7.2 + 7.5 * (hit - END)
+    FAR = 17.0
+    front = lambda t: near + FAR * (1 - clamp((t - START) / (END - START))) ** 1.15
+    far = lambda t: clamp((front(t) - near) / FAR)
+
+    wall = lambda t: ease(far(t), 0, .22)
 
     def seen(t, w, h):
-        return G(w, h, S.view(), SUN + np.array([.05, -.45, .1]), t=3 * (t - START), front=front(t), plasma=1.15, stand=6.0, aurora=.25, red=.4, colat=.42, stars=.55, expo=1.0, aa=1,
-                 lines=field(SUN, t=t - START, stand=6.0, bright=.55, wide=.010) if t > START + 1.0 else ())
+        d = t - hit
+        return G(w, h, S.view(), lit, t=2.2 * d, front=front(t), plasma=1.0 + .25 * far(t), round_=.008 + .017 * wall(t), wind=SUN + np.array([.2, -.9, 0]) * (1 - wall(t)), ragged=1 + .8 * far(t), wall=.7 * wall(t), stand=6.0, aurora=.35, red=.7, colat=.42, stars=.5, far=True, ground=.72,
+                 lines=field(SUN, t=t, stand=6.0, around=15, wide=.014, bright=1.0), aa=1)
     S.paint(seen)
+    up = SUN + np.array([-.35, 0, 0])
+    s0 = LAST @ SUN
+    P = LAST - SUN * s0
     K = []
-    for u in np.linspace(0, 1, 7):
+    for u in np.linspace(0, 1, 9):
         t = START + (END - START) * u
-        e = SUN * s(t) + SIDE * (3.4 - 1.6 * u) + up * (2.6 - 2.0 * u)
-        to = up * (.9 - .6 * u)
-        K.append((t, dict(eye=tuple(e), to=tuple(to), lens=30, blur=0, roll=roll_for(e, to, up * 1.0 + SIDE * (.30 - .30 * u)))))
+        k = far(t)
+        e = P * (1 + 2.3 * k) + SUN * (s0 + 8.5 * k)
+        to = SUN * (1.9 + 8.6 * k)
+        K.append((t, dict(eye=tuple(e), to=tuple(to), lens=30, blur=0, roll=roll_for(e, to, up))))
     S.camera(K, hand=.0)
     return lambda t: None

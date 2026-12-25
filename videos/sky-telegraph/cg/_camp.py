@@ -255,12 +255,14 @@ def bank(S, grass=26000):
     return o
 
 
-def skylight(S, power=1.0, red=1.0):
-    """What a sky like that throws on the land: rose from everywhere behind the camera, green-white low from the left."""
-    ls = [S.light((-30, -50, 48), to=(0, 40, 0), kind="sun", color="#ff5a4c", power=1.0, size=40, name="rose"),
+def skylight(S, power=1.0, red=1.0, day=1.0):
+    """What a sky like that throws on the land. People took it for morning, so it lights like one: a broad pale light down
+    from the crown (ahead, high up), rose from everywhere behind the camera, green-white low from the left."""
+    ls = [S.light((-14, 62, 58), to=(0, 10, 0), kind="sun", color="#ffd9c6", power=1.0, size=14, name="crown"),
+          S.light((-30, -50, 48), to=(0, 40, 0), kind="sun", color="#ff8a74", power=1.0, size=40, name="rose"),
           S.light((-60, 40, 26), to=(0, 40, 0), kind="sun", color="#c8ffcf", power=1.0, size=25, name="green"),
           S.light((50, 60, 50), to=(0, 40, 0), kind="sun", color="#ff3a34", power=1.0, size=40, name="crimson")]
-    for l, k in zip(ls, (6.0 * red, 2.8, 3.6 * red)):
+    for l, k in zip(ls, (13.0 * day, 9.5 * red, 4.6, 5.0 * red)):
         l.data.energy = k * power
         l.visible_glossy = False
     return ls
@@ -302,6 +304,10 @@ def person(S, at, turn=0.0, pose=None, hat=True, coat="#3a2f28", trousers="#2c2a
         b.rotation_euler = [math.radians(q) for q in v]
     if pose and "hips" in pose:
         P["J_Bip_C_Hips"].location = pose["hips"]
+    for side in "LR":                                                             # heavy wool trousers and boots, not a drawing's thin legs
+        P[f"J_Bip_{side}_UpperLeg"].scale = (1.38, 1, 1.30)
+        P[f"J_Bip_{side}_LowerLeg"].scale = (1.18, 1, 1.18)
+        P[f"J_Bip_{side}_Foot"].scale = (.92, .92, .92)
     bpy.context.view_layer.update()
     if long:                                                                      # the skirt of a long coat, from the waist, following the hips
         w = S.empty((0, 0, 0), "waist")

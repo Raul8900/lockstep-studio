@@ -62,7 +62,7 @@ BEATS = [
      "direction": "Grave and close, a warning.",
      "takes": [
          ("In [1989](nineteen eighty-nine), {p:=0.18} a solar storm half as strong blacked out Quebec.", 0.35),
-         ("In [2012](twenty twelve), {p:=0.25} one just as strong crossed Earth's path. {p:=0.42} A week earlier, {p:=0.22} it would have hit us, {p:=0.28} and it could have shut down everything that plugs into a wall.", 0.42),
+         ("In [2012](twenty twelve), {p:=0.25} one just as strong crossed Earth's path. {p:=0.85} A week earlier, {p:=0.22} it would have hit us, {p:=0.28} and it could have shut down everything that plugs into a wall.", 0.42),
      ]},
     {"id": "loop", "title": "Check the clock", "speed": 1.05,
      "direction": "Dry, warm, a private joke; the last word hangs, unfinished, leading straight on.",

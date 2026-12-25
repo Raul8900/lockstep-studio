@@ -238,6 +238,12 @@ one line, `("Five cuts. One straight line.", 1.3, "almost a whisper")`.
 - `aiden` moves more; `ryan` is steadier and deeper. Kokoro (`af_heart`) needs no extra setup and
   records in seconds: use it for a draft, or where the voice environment is not installed.
 
+**Other people's lines.** When someone in the story said it, let them say it: `CAST = {"boston": {"voice": "ryan", "wire": True,
+"speed": .98, "direction": "..."}}` in `script.py`, and `{"as": "boston"}` as the third element of a line. All of a person's lines are
+recorded as one performance, so the voice stays theirs; `"wire": True` puts them down an old line; `"voice": "designed"` builds a voice from
+its direction (age, place, manner). Their real words may be cut, never changed, and the screen says who is speaking. The voices are
+actors: never imitate a real person whose voice is known.
+
 ### Captions
 
 Two to four words a phrase, cut where a speaker would breathe; a number stays with its unit; a

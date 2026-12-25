@@ -1,56 +1,33 @@
-"""Storyboard for “The Night the Sky Ran the Telegraph”.
+"""Storyboard for “The Night the Sky Ran the Telegraph”, read by `lockstep docs`."""
 
-Read by `lockstep docs` to write docs/visual_storyboard.md. One tuple per sequence (a sequence is
-one continuous shot or idea, usually 2-6 seconds):
-
-  (title, start, end,
-   what fills the frame, media, camera, overlays, timing, transition out, sound, purpose)
-
-Times are looked up, never typed in: at(beat, word[, nth, edge]) is the moment a word is spoken,
-S(beat_id) is where a beat's scene starts, dur is the length of the video. Sequences must be
-contiguous: each one starts where the previous one ends, 0 -> dur.
-"""
-
-# What the overlay colours mean in this video (shown in the conventions section).
-COLOUR_LANGUAGE = "Yellow = the key word and the number to remember · Blue = the ocean · Green = the laser · White = everything else."
+COLOUR_LANGUAGE = "Crimson and green = the aurora's own colours (oxygen high and low) · White-gold in a wire = current from the sky · Warm gold = the key word, and who is speaking down the line."
 
 
 def sequences(at, S, dur):
+    CG = "Path traced (cg/{}.py); the sky is computed curtain by curtain and lights the scene."
+    LT = "Computed light (cg/{}.py, engine/light)."
     return [
-     ("The Moon is leaving", 0.0, S("drift"),
-      "A NASA photograph: the full Moon over the US Capitol at dusk.",
-      "moon-capitol (NASA, public domain).",
-      "Starts tight on the Moon (2.1×) and pulls back to the whole city by the end of the line, so the Moon shrinks away as it is said.",
-      "None: the picture carries the hook.",
-      "The pull-back runs linearly from 0 s to 0.4 s after “us”.",
-      "Hard cut.",
-      "A swell under the first words; a whoosh into “running”.",
-      "Open the question in the first second: why would the Moon leave?"),
-     ("Four centimetres a year", S("drift"), at("drift", "pushed"),
-      "A 3D Earth and Moon in black space with stars, wrapped in NASA's maps.",
-      "earth-map (NASA Blue Marble, public domain), moon-map (Solar System Scope, CC BY 4.0).",
-      "From high behind the Earth, the camera dollies in; the Moon hangs above and slides away along its orbit.",
-      "“3.8 cm — further every year” counts up and lands on “four”.",
-      "The drift spans “every” to just after “out”; the number counts for 0.9 s from “four”.",
-      "Continuous.",
-      "An impact on “four”.",
-      "Make the drift concrete with one number."),
-     ("Pushed by the tides", at("drift", "pushed"), S("proof"),
-      "The same world, closer: the ocean's bulge appears as a pale shell leaning towards the Moon.",
-      "As above.",
-      "Closer and to the side: the Earth fills the lower half.",
-      "A pointer: “OCEAN TIDE”.",
-      "The shell fades in over 0.8 s around “tides”.",
-      "Hard cut.",
-      "A swell on “tides”.",
-      "Give the cause in one picture."),
-     ("Mirrors on the Moon", S("proof"), dur,
-      "NASA film of the Apollo 11 moonwalk, then the laser-ranging mirror the astronauts left, then a green laser from the sky landing on it.",
-      "apollo-moonwalk (NASA film, public domain), retroreflector (NASA photograph AS11-40-5952, public domain).",
-      "The film pushes in gently and plays through a held moment (the voice silent 1.2 s); the photograph pushes in on the mirror.",
-      "A pointer “MIRROR” on the array; the laser beam and its glow.",
-      "The photograph cuts in 0.3 s before “mirrors”; the beam draws down on “lasers”.",
-      "End of video.",
-      "A whoosh into the cut; a blip on “mirrors”; a zip and a chime on the laser.",
-      "Prove it: a real mirror, still in use."),
+     ("A wrong morning", 0.0, at("hook", "they") - .10, "A camp by a mountain lake at night, bright as day under a crimson and green sky, all of it mirrored in the water.", CG.format("s01_camp"),
+      "Slow push over the lake.", "None.", "Under way on frame one.", "Hard cut.", "Fire, air, a swell.", "Stop the thumb: what is wrong with this picture?"),
+     ("Breakfast", at("hook", "they") - .10, at("hook", "it") - .10, "Bacon in a pan on the fire, a coffee pot, people up and dressed.", CG.format("s02_breakfast"), "Low slide.", "None.", "The pan on “breakfast”.", "Hard cut.",
+      "Crackle and sizzle.", "The absurd detail that makes it true."),
+     ("Past midnight", at("hook", "it") - .10, at("hook", "it", 2) - .10, "A gold watch: five past twelve.", CG.format("s03_watch"), "Macro push.", "None.", "Read on “midnight”.", "Cut on an indrawn breath.", "Ticking, one heartbeat.", "The trap closes."),
+     ("The crown", at("hook", "it", 2) - .10, at("hook", "them", 1, "t1") + .10, "Straight up: rays closing on one point overhead.", CG.format("s04_crown"), "Tilt up and slow roll.", "None.", "Held after “lights”.", "Hard cut.", "The widest swell.", "Awe."),
+     ("His drawing", at("hook", "them", 1, "t1") + .10, at("sun", "burst") - .10, "Carrington's own drawing of the spots; the two patches he marked take light.", "carrington-plate (1859, public domain), lit and filmed in 3D.", "Push into the spots.",
+      "His name and the date.", "They light on “beads”.", "Match cut: the two patches become the two ribbons.", "Paper, two glass notes.", "Evidence."),
+     ("Two beads of fire", at("sun", "burst") - .10, at("sun", "earth") - .05, "The Sun's surface: two ribbons of white fire, loops, the cloud thrown off.", LT.format("s06_sun"), "Pull back fast.", "None.", "The flash on “burst”; the cloud leaves on “fired”.", "Hard cut.", "Breath, hit, rush.", "Scale."),
+     ("Eighteen hours", at("sun", "earth") - .05, at("field", "hit") - .12, "The cloud crossing the dark to a small blue Earth.", LT.format("s07_cloud"), "Rides the front.", "Hours counting to 18.", "18 on “eighteen”.", "Hard cut on the hit.", "Eighteen ticks, a rise.", "Speed, felt."),
+     ("The hit", at("field", "hit") - .12, at("field", "electricity") - .10, "The field crushed, ringing like a struck bell; the crowns light (held).", LT.format("s08_strike"), "Orbit in.", "None.", "The hit on “hit”; it rings after “shook”.", "Hard cut.", "The one great hit, then a long rumble.", "The cause, seen."),
+     ("The longest wires", at("field", "electricity") - .10, at("field", "telegraph", 1, "t1") + .12, "Poles and wire under the red sky; light races along the wire over our heads.", CG.format("s09_wire"), "Low flight along the line.", "None.", "A pulse on “electricity”, “longest”, “telegraph”.", "Hard cut.", "A hum and three passes.", "From space to a thing you can touch."),
+     ("Machines spat fire", at("field", "telegraph", 1, "t1") + .12, at("sparks", "spark") - .22, "A telegraph sounder throws arcs and sparks.", CG.format("s10_sparks"), "Close, unsteady.", "None.", "An arc on each word.", "Hard cut.", "Arcs, sizzle.", "Danger."),
+     ("The forehead", at("sparks", "spark") - .22, at("sparks", "storm") - .10, "An operator in silhouette against a red window; the arc from his forehead.", CG.format("s11_forehead"), "Slow push.", "Place and date.", "The arc on “leapt” and “forehead”.", "Hard cut.", "A crack and a low hit.", "The detail they will repeat."),
+     ("Boston asks", at("sparks", "storm") - .10, at("talk", "battery", 1, "t1") + .22, "Next morning: a brass key on a desk taps by itself to an unseen hand.", CG.format("s12_boston"), "Macro slide.", "Place, date, and who speaks.", "The key sends the very words.", "Hard cut.", "The key, and nothing else.", "A calm after the fire."),
+     ("The dead line", at("talk", "battery", 1, "t1") + .22, at("talk", "working") - .42, "Portland: the battery's wire is lifted off and falls to the desk. Everything still (held).", CG.format("s13_portland"), "Hold.", "Place, and who speaks.", "The wire falls after “so”; silence through “dead”.", "Hard cut.", "No music at all.", "The question: will it work?"),
+     ("It wakes", at("talk", "working") - .42, at("talk", "very") - .12, "The sounder hammers with no battery; the line glows, out of the window to the pole.", CG.format("s14_wakes"), "Along the wire, out.", "BOSTON.", "The first click breaks the silence.", "Hard cut.", "Morse; the music returns under it.", "The payoff."),
+     ("Very well indeed", at("talk", "very") - .12, at("talk", "much") - .10, "Boston's sounder answers.", CG.format("s14b_reply"), "Close.", "PORTLAND.", "The clicks spell the words.", "Hard cut.", "Morse.", "Delight."),
+     ("Nothing but the sky", at("talk", "much") - .10, at("now", "in") - .10, "The coast from space: Boston and Portland joined by one thread of light under the aurora (held).", LT.format("s15_coast"), "Glide.", "Two names.", "Held after “sky”.", "Hard cut.", "The widest swell since the crown.", "Wonder."),
+     ("Quebec", at("now", "in") - .10, at("now", "in", 2) - .10, "A winter city under the aurora goes dark block by block.", CG.format("s16_quebec"), "Crane up.", "Place and date.", "The dark starts on “blacked”.", "Hard cut.", "A hum that stops; breakers.", "It is about us."),
+     ("2012", at("now", "in", 2) - .10, at("now", "hit") - .10, "The eruption of 23 July 2012.", "cme-2012 (NASA, STEREO-A, public domain).", "The film's own.", "Date and source.", "The blast on “crossed”.", "Hard cut.", "Rumble, a rise.", "Evidence."),
+     ("Everything that plugs in", at("now", "hit") - .10, at("loop", "so") - .12, "The night side of the Earth; its city lights go out in a wave.", LT.format("s18_blackout") + " City lights: NASA Black Marble.", "Slow orbit.", "None.", "The wave starts on “shut”.", "Hard cut.", "Breakers, falling.", "The stake."),
+     ("Check the clock", at("loop", "so") - .12, dur, "A clock on a dark sill at five past midnight, a red morning in the window; out over the sill to the first frame.", CG.format("s19_window"), "Push through the window.", "None.", "Arrives on frame one on “because”.", "Loop.", "Ticking; the fire again.", "Send them round once more."),
     ]

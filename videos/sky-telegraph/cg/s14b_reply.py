@@ -10,20 +10,20 @@ def build(S):
     S.center, S.size = Vector((0, 0, .6)), 3
     m = metals(S)
     L = desk(S, m)
-    morning(S)
+    morning(S, .55)
     room(S)
     g, Y, (pa, pb) = sounder(S, m, (1.9, .6, 0), -.5)
     bpy.context.view_layer.update()
     c = g.matrix_basis @ pb
-    _, run = live_wire(S, [tuple(c), (c.x + .3, c.y + .4, .55), (3.2, 3.2, .06), (3.3, 4.6, .6), (3.4, 5.2, 1.5), (3.4, 9, 3)], .026, base="#2a4a38", name="line", metal=False)
+    _, run = live_wire(S, [tuple(c), (c.x + .3, c.y + .4, .55), (3.2, 3.2, .06), (3.3, 4.6, .6), (3.4, 5.2, 1.5), (3.4, 9, 3)], .013, base="#2a4a38", name="line", metal=False)
     lamp = S.light((c.x, c.y - .2, .9), kind="point", color="#ffc070", power=1.0, size=.2, name="glow")
-    S.camera([(START, dict(eye=(3.55, 3.3, .95), to=(2.0, .55, .72), lens=48, focus=tuple(c), blur=.016)), (END, dict(eye=(3.05, 2.9, 1.10), to=(1.95, .45, .80)))], hand=.2, near=.05)
+    S.camera([(START, dict(eye=(3.9, -3.3, 1.75), to=(1.95, .3, .95), lens=46, focus=(1.8, -.3, 1.1), blur=.012)), (END, dict(eye=(3.3, -2.9, 1.55), to=(1.95, .35, .95)))], hand=.2, near=.05)
     S.bloom, S.halation = .40, .08
 
     def pose(t):
         k = down(REPLY, t)
         Y.rotation_euler.x = PULL * k
-        run(99, 1, 0, 1.2 + 5.5 * k)
+        run(99, 1, 0, 2.4 + 12 * k)
         lamp.data.energy = 4 + 22 * k
         L.rotation_euler.x = -.007
     return pose

@@ -39,7 +39,7 @@ def build(S):
     tops = np.stack([PX + 0 * ys, ys, H + 0 * ys], 1) + jit
     pole = S.lathe([(0, -.6), (.17, -.6), (.155, 1.5), (.11, 7.35), (0, 7.42)], mat=wood, name="pole", seg=24)
     S.scatter(pole, tops - [0, 0, H], 1.0, turn=np.stack([q.normal(0, .012, len(ys)), q.normal(0, .015, len(ys)), 0 * ys], 1), name="poles")
-    S.scatter(S.box((1.7, .11, .13), (0, 0, 0), wood, bevel=.015, name="arm"), tops + [0, -.13, -.42], 1.0, name="arms")
+    S.scatter(S.box((1.7, .11, .13), (0, 0, 0), wood, bevel=.015, name="arm"), tops + [0, -.13, -.42], 1.0, turn=np.zeros(len(tops)), name="arms")
     ins = S.lathe([(0, 0), (.020, 0), (.020, .10), (.060, .10), (.068, .13), (.050, .17), (.056, .20), (.045, .26), (0, .275)], mat=glass, name="insulator", seg=32)
     IN = np.concatenate([tops + [s * .68, -.13, -.36] for s in (-1, 1)])
     S.scatter(ins, IN, 1.0, name="insulators")
@@ -71,17 +71,17 @@ def build(S):
 
     def pose(t):
         best = max((g for g in go if g <= t), default=None)
-        still = .5 + 1.2 * (t > go[0])
+        still = .16 + .30 * (t > go[0])
         for r_, off in ((run, 0.0), (run2, .16)):
             if best is None:
                 r_(-99, 1, 0, .1)
             else:
-                r_(cy(best) - 10 + v * (t - best - off), 22, 130, still)
+                r_(cy(best) - 10 + v * (t - best - off), 26, 190, still)
         for l, g in zip(lamps, go):
             y = cy(g) - 10 + v * (t - g)
             c = on(min(max(y, -20), 900))
             l.location = (c[0], c[1], c[2] - .15)
-            l.data.energy = 5200 * (0 <= t - g < 1.6) * clamp((t - g) / .05) * math.exp(-(t - g) * 1.2)
+            l.data.energy = 15000 * (0 <= t - g < 1.6) * clamp((t - g) / .05) * math.exp(-(t - g) * 1.2)
     return pose
 
 

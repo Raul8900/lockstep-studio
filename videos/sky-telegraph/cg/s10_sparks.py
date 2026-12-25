@@ -7,7 +7,7 @@ START, END = at('field', 'telegraph', edge='t1') + .12, at('sparks', 'spark') - 
 def build(S):
     S.center, S.size = Vector((0, 0, 1)), 3
     m = metals(S)
-    sky = Sky(S, bright=10, pace=1.5, lift=.42)
+    sky = Sky(S, bright=9, pace=1.5, lift=.26, stars=0)
     S.env([sky.round((1024, 512))])
     S.paint(sky.seen, under=True)
     office(S, m, 6.0)
@@ -24,16 +24,17 @@ def build(S):
         S.box((1.5, 2.2, .012), (x, y, .012 + .012 * abs(r)), paper, rot=(0, 0, r), name="form")
     fires = at('sparks', 'machines') - .05, at('sparks', 'spat') - .02, at('sparks', 'fire') - .04, at('sparks', 'fire') + .34
     arcs = [(fires[0], .20, A, B, .55), (fires[1], .30, B, C, .9), (fires[2], .55, A, C, 1.0), (fires[3], .40, D, E_, .9)]
-    one = bolt(S, "arc", r=.011)
+    one = bolt(S, "arc", r=.015)
     two = bolt(S, "arc2", r=.008)
     lamp = S.light((0, 0, 1.4), kind="point", color="#b4ccff", power=1.0, size=.06, name="flash")
     ember = S.light((0, -.6, .5), kind="point", color="#ff9a3c", power=1.0, size=.3, name="embers")
     lamp.visible_glossy = ember.visible_glossy = lamp.visible_camera = ember.visible_camera = False
-    shower(S, "sparks", [(t + .02, tuple(b), k) for t, _, _, b, k in arcs] + [(fires[2] + .22, tuple(B), .8)], n=130, floor=.0, speed=(6, 26), size=.0062, power=26)
+    shower(S, "sparks", [(t + .02, tuple(b), k) for t, _, _, b, k in arcs] + [(fires[2] + .22, tuple(B), .8)], n=210, floor=.0, speed=(8, 34), size=.0050, power=70)
     S.light((-5, -4, 5), to=(0, 0, .8), color="#ffb070", power=.30, size=2.2)
-    S.light((5, 7, 7), to=(0, 0, .8), color="#ff3a30", power=1.1, size=4)
+    S.light((5, 7, 7), to=(0, 0, .8), color="#4dffa0", power=.75, size=4)
+    S.light((-7, 6, 6), to=(0, 0, 1), color="#a060ff", power=.8, size=4)
     a, b = START, END
-    S.camera([(a, dict(eye=(1.6, -5.2, 2.0), to=(-.05, .1, .95), lens=42, focus=(0, -.5, 1.0), blur=.020)), (b, dict(eye=(.7, -4.3, 1.75), to=(-.05, .1, 1.0)))], hand=.35, near=.05)
+    S.camera([(a, dict(eye=(1.6, -5.2, 2.0), to=(-.05, .1, 1.0), lens=44, focus=(0, -.3, 1.0), blur=.012)), (b, dict(eye=(.7, -4.3, 1.75), to=(-.05, .1, 1.0)))], hand=.35, near=.05)
     for f in fires[1:]:
         S.shake(f, .012, .3)
     S.bloom, S.halation = .45, .10

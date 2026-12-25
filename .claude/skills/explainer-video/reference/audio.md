@@ -194,6 +194,9 @@ glass ceramic stone wood plastic paper`), `pitch` (smaller = higher), and `x` (w
 | `air`, `rush` | the camera moves; a fast fly-through (`dur`) | felt more than heard: 0.4–0.7 |
 | `suck` → `boom` | the breath before a hit, then the hit | the one or two biggest moments of the video |
 | `drop`, `beat` | the floor falls away; a heartbeat | dread |
+| `crackle`, `sizzle` | a wood fire; fat in a hot pan (`dur`) | the room tone of a place with a fire in it |
+| `arc`, `hum` | a spark jumping a gap (`dur` 0.2–0.6); a wire or machine under load (`dur`) | electricity |
+| `rumble` | something enormous moving (`dur`) | the ground, a storm, a planet's field |
 
 ### Silence
 

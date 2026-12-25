@@ -17,11 +17,11 @@ def build(S):
         k = on(t, START, START + .5)
         beat = .5 + .5 * np.sin((u * 5 - t * 1.5) * TAU) ** 4 + .4 * np.sin((u * 7 + t * 2.1) * TAU) ** 6            # both ways at once
         gold = np.array([3.4, 1.9, .75])
-        L = [(thread, np.full(60, .00055), gold * (beat * k)[:, None]), (thread, np.full(60, .0016), gold * (.10 * beat * k)[:, None])]
-        L += [(dots(p), np.full(2, .0015), np.tile(gold * 1.3 * k, (2, 1))) for p in (A, B)] + [(dots(p), np.full(2, .0045), np.tile(gold * .12 * k, (2, 1))) for p in (A, B)]
-        return G(w, h, S.view(), ll(8, -20), t=t - START, aurora=1.3, colat=.52, red=.8, close=True, stars=.5, expo=1.05, lines=L, aa=1)
+        L = [(thread, np.full(60, .00026), gold * (beat * k)[:, None]), (thread, np.full(60, .0011), gold * (.10 * beat * k)[:, None])]
+        L += [(dots(p), np.full(2, .00055), np.tile(gold * 1.3 * k, (2, 1))) for p in (A, B)] + [(dots(p), np.full(2, .0020), np.tile(gold * .12 * k, (2, 1))) for p in (A, B)]
+        return G(w, h, S.view(), ll(6, 6), t=t - START, aurora=1.3, colat=.52, red=.8, close=True, stars=.5, expo=1.05, ground=.62, lines=L, aa=1)
     S.paint(seen)
-    e0, e1 = ll(40.2, -66.5, 1.135), ll(41.6, -67.4, 1.105)
+    e0, e1 = ll(40.4, -67.0, 1.095), ll(41.7, -68.3, 1.060)
     z0, z1 = ll(45.5, -74.5, 1.0), ll(47.0, -77.0, 1.0)
     K = []
     for q in (0, .5, 1):

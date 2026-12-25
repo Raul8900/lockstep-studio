@@ -87,11 +87,14 @@ def sounder(S, m, at=(0, 0, 0), turn=0.0):
     S.cyl(.028, .30, at=(0, .42, -.02), mat=m["steel"], parent=Y, name="tail screw")
     S.lathe([(0, 0), (.07, 0), (.075, .02), (.075, .05), (.07, .07), (0, .07)], at=(0, .42, .07), mat=m["brass"], parent=Y, seg=18, name="tail nut")
     # the anvil: an arch over the lever's far end, whose screws it strikes
-    S.wire([(-.20, -1.0, .26), (-.20, -1.0, 1.26), (-.12, -1.0, 1.44), (0, -1.0, 1.49), (.12, -1.0, 1.44), (.20, -1.0, 1.26), (.20, -1.0, .26)], .045, mat=m["brass"], parent=g, name="arch")
+    S.wire([(-.20, -1.0, .20), (-.20, -1.0, 1.26), (-.12, -1.0, 1.44), (0, -1.0, 1.49), (.12, -1.0, 1.44), (.20, -1.0, 1.26), (.20, -1.0, .20)], .045, mat=m["brass"], parent=g, name="arch")
+    for s in (-1, 1):                                                              # its feet, screwed to the board
+        S.lathe([(0, 0), (.115, 0), (.115, .025), (.070, .045), (.070, .11), (.062, .12), (0, .12)], at=(s * .20, -1.0, .20), mat=m["brass"], parent=g, seg=32, name="foot")
     S.box((.42, .09, .07), (0, -1.0, 1.02), m["brass"], bevel=.015, parent=g, name="anvil")
     S.cyl(.035, .30, at=(0, -1.0, 1.42), mat=m["steel"], parent=g, name="upper stop")
     S.lathe([(0, 0), (.075, 0), (.08, .02), (.08, .05), (.07, .07), (0, .07)], at=(0, -1.0, 1.52), mat=m["brass"], parent=g, seg=18, name="stop nut")
     S.spring(.04, .009, 9, .34, .30, at=(0, .74, .84), mat=m["steel"], parent=g, name="spring")
+    S.lathe([(0, 0), (.075, 0), (.075, .03), (.034, .05), (.034, .54), (.060, .56), (.060, .62), (0, .62)], at=(0, .74, .23), mat=m["brass"], parent=g, seg=32, name="spring post")
     a, b = post(S, g, (-.46, .90, .20), m), post(S, g, (.46, .90, .20), m)
     for x in (-.40, .40):
         for y in (-.68, .60):
@@ -150,7 +153,7 @@ def bolt(S, name, n=5, segs=26, r=.010, colour="#a9c4ff", power=60.0):
         sp.points.add(segs - 1)
         objs.append(S._obj(cu, f"{name}{i}", mat=g))
 
-    def put(t, a, b, k=1.0, wild=.16, seed=0):
+    def put(t, a, b, k=1.0, wild=.16, seed=0, fork=.30):
         f = int(round(t * 30))
         a, b = np.asarray(a, float), np.asarray(b, float)
         L = np.linalg.norm(b - a)
@@ -162,7 +165,7 @@ def bolt(S, name, n=5, segs=26, r=.010, colour="#a9c4ff", power=60.0):
             for o_ in (2, 4, 8, 16):                                                   # crooked at every scale
                 kx = np.linspace(0, 1, o_ + 1)
                 d += np.stack([np.interp(u, kx, q.uniform(-1, 1, o_ + 1)) for _ in range(3)], 1) / o_ ** .85
-            end = b if i == 0 else a + (b - a) * q.uniform(.3, .8) + q.uniform(-1, 1, 3) * L * .30
+            end = b if i == 0 else a + (b - a) * q.uniform(.3, .8) + q.uniform(-1, 1, 3) * L * fork
             P = a + (end - a) * u[:, None] + d * np.sin(pi * u)[:, None] ** .7 * L * wild * 1.6
             if not on:
                 P = np.tile(np.array([[0, 0, -900.0]]), (segs, 1))
@@ -184,13 +187,13 @@ def shower(S, name, bursts, n=240, seed=4, floor=None, speed=(6, 22), size=.012,
     life = q.uniform(.16, .62, (k, n))
     keep = q.uniform(0, 1, (k, n))
     glow = S.mat("glow", colour, **{"Emission Strength": power})
-    m = 4                                                                           # each a short row of dots: a streak
+    m = 2
 
     def fn(t):
         P, R = [], []
         for i, (t0, at_, many) in enumerate(bursts):
             for j in range(m):
-                a = t - t0 - j * .0045
+                a = t - t0 - j * .003
                 b = np.maximum(a, 0)[None] if np.ndim(a) else max(a, 0.0)
                 p = np.asarray(at_, float) + v[i] * b * math.exp(-1.2 * b) + np.array([0, 0, -.5 * g * b * b])
                 if floor is not None:
@@ -240,6 +243,9 @@ def outside(S, seed=1, sea=True):
         n = 34
         mx, my = q.uniform(-300, 300, n), q.uniform(600, 900, n)
         S.scatter(mast, np.stack([mx, my, np.full(n, -50.0)], 1), np.stack([np.full(n, 1.6), np.full(n, 1.6), q.uniform(60, 95, n)], 1), name="masts")
+    for tx, ty, tz in ((-150, 330, 62), (118, 520, 86), (-330, 620, 74), (330, 700, 90)):                                  # steeples, over the roofs
+        S.box((15, 15, 90 + tz * .45), (tx, ty, -45 + tz * .22 - 10), S.mat("matte", "#b8b0a2", .9, wear=.3), name="tower")
+        S.lathe([(0, 0), (9, 0), (7.4, 3), (0, 1.0 * (tz * .62))], at=(tx, ty, tz * .45 - 10), mat=S.mat("matte", "#3f4a48", .7), seg=8, name="spire")
     S.box((9000, 40, 170), (0, 3000, -60), haze, name="far shore")
 
 

@@ -8,7 +8,7 @@ def ribbon(S, at, turn, seed, mat, L=.19, w=.030):
     q = np.random.RandomState(seed)
     u, v = np.meshgrid(np.linspace(-.5, .5, n), np.linspace(-.5, .5, m), indexing="ij")
     p = q.uniform(0, TAU, 4)
-    amp = .0055 + .0045 * np.sin(u * 9 + p[0])
+    amp = .0030 + .0022 * np.sin(u * 9 + p[0])
     z = amp * np.sin(u * 34 + p[1] + 1.4 * np.sin(u * 8 + p[2])) * (.5 + .9 * np.abs(v)) + .006 + .005 * np.cos(v * 5 + u * 6)
     y = w * v * (1 + .15 * np.sin(u * 21 + p[3])) + .006 * np.sin(u * 11 + p[1])
     V = np.stack([u * L, y, z], -1).reshape(-1, 3)
@@ -20,7 +20,7 @@ def ribbon(S, at, turn, seed, mat, L=.19, w=.030):
     s = v + .13 * np.sin(u * 13 + p[2]) + .05 * np.sin(u * 31)
     fat = np.clip(1.2 - np.abs(s - .16) / .10, 0, 1) + np.clip(1.2 - np.abs(s + .40) / .08, 0, 1)
     fat = np.clip(fat, 0, 1)[..., None]
-    c = np.array([.11, .014, .007]) * (1 - fat) + np.array([.34, .15, .05]) * fat
+    c = np.array([.085, .010, .005]) * (1 - fat) + np.array([.24, .085, .022]) * fat
     c = c * (.75 + .35 * np.clip(z / .008, 0, 1))[..., None]
     a.data.foreach_set("color", np.concatenate([c, np.ones((n, m, 1))], -1).astype("f4").ravel())
     for f in me.polygons:
@@ -32,13 +32,13 @@ def ribbon(S, at, turn, seed, mat, L=.19, w=.030):
 
 
 def bacon_mat(S):
-    m = S.mat("flesh", "#a04030", .28, wear=0)
+    m = S.mat("flesh", "#a04030", .62, wear=0)
     nt = m.node_tree
     a = nt.nodes.new("ShaderNodeAttribute")
     a.attribute_name = "tint"
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     nt.links.new(a.outputs["Color"], b.inputs["Base Color"])
-    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = .5, .16
+    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0, .30
     b.inputs["Subsurface Weight"].default_value = 0
     return m
 
@@ -53,8 +53,8 @@ def skillet(S, at, turn=0.0):
     fat = S.mat("glass", "#ffdca0", .02, wear=0)
     f = S.cyl(.126, .003, at=(0, 0, .0022), mat=S.mat("plastic", "#5a2f12", .06, wear=0, **{"Coat Weight": 1.0}), parent=g, name="grease")
     bm = bacon_mat(S)
-    for i, (y, t) in enumerate(((-.078, .06), (-.030, -.05), (.020, .09), (.070, -.02))):
-        r = ribbon(S, (.004 * (-1) ** i, y, .004), t, 5 + i, bm, L=.205 - .55 * abs(y) * .9, w=.040)
+    for i, (y, t) in enumerate(((-.078, .05), (-.027, -.04), (.026, .05), (.078, -.03))):
+        r = ribbon(S, (.004 * (-1) ** i, y, .004), t, 5 + i, bm, L=.205 - .55 * abs(y) * .9, w=.037)
         r.parent = g
     q = np.random.RandomState(8)
     B = np.stack([q.uniform(-.115, .115, 260), q.uniform(-.115, .115, 260), np.full(260, .0040)], 1)

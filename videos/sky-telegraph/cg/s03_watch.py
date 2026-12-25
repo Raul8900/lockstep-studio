@@ -34,7 +34,7 @@ def build(S0):
     S0.env([sky.round((2048, 1024))], seen="#050205")
     brass, dark = S0.mat("gold", "#d8a552", .20, wear=.7), S0.mat("gold", "#6e4c22", .35, wear=.9)
     enamel = S0.mat("ceramic", "#efe6d2", .22, wear=.25)
-    blue = S0.mat("steel", "#1c2a5c", .22, wear=.2)
+    blue = S0.mat("plastic", "#05070f", .38, wear=0)
     ink = S0.mat("matte", "#0c0a0c", .5, wear=0)
     g = S0.empty((0, 0, 0), "watch")
     S.lathe([(0, -.0075), (.0175, -.0072), (.0228, -.0045), (.0243, 0), (.0236, .0032), (.0222, .0046), (.0212, .0042), (.0208, .0030), (.0206, .0008), (0, .0008)], mat=brass, parent=g, name="case", segs=160)
@@ -60,7 +60,7 @@ def build(S0):
         pts = [(-w * .35, -tail), (w * .35, -tail), (w * .30, L * .50), (w * 1.35, L * .68), (w * .25, L * .80), (0, L), (-w * .25, L * .80), (-w * 1.35, L * .68), (-w * .30, L * .50)]
         S.prism(pts, .00022, at=(0, 0, z), mat=blue, parent=h, name=name, axis="z")
         return h
-    H, M = hand(.0098, .00085, .0018, name="hour"), hand(.0166, .00062, .0022, name="minute")
+    H, M = hand(.0098, .00130, .0018, name="hour"), hand(.0166, .00098, .0022, name="minute")
     sec = S0.empty((0, -1.18, 0), "sec")
     sec.parent = g
     S.box((.00012, .0052, .00012), (0, .0012, .0014), blue, parent=sec, name="s")
@@ -83,18 +83,21 @@ def build(S0):
     me = bpy.data.meshes.new("wool")
     i = np.arange(260 * 260).reshape(260, 260)
     me.from_pydata((np.stack([x, y, zz], -1).reshape(-1, 3) * up).tolist(), [], np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4).tolist())
-    S0._obj(me, "wool", mat=S0.mat("velvet", "#4a2c2a", .95, wear=0))
+    S0._obj(me, "wool", mat=S0.mat("velvet", "#1d1114", .95, wear=0))
     k = 26000
     P = np.stack([q.uniform(-.13, .13, k), q.uniform(-.10, .15, k), np.zeros(k)], 1)
     P[:, 2] = -.0078 + .0042 * noise3(np.stack([P[:, 0] * 26, P[:, 1] * 26, 0 * P[:, 0]], 1), 3) * np.clip((np.hypot(P[:, 0], P[:, 1]) - .02) / .03, 0, 1) + .012 * np.clip((np.hypot(P[:, 0], P[:, 1]) - .035) / .08, 0, 1) ** 2
     P = P[np.hypot(P[:, 0], P[:, 1]) > .024]
-    fz = S.wire([(0, 0, 0), (.0006, .0002, .0009), (.0014, .0002, .0011)], .000045, mat=S0.mat("velvet", "#74463c", .95, wear=0), name="fuzz")
+    fz = S.wire([(0, 0, 0), (.0006, .0002, .0009), (.0014, .0002, .0011)], .000045, mat=S0.mat("velvet", "#3a2220", .95, wear=0), name="fuzz")
     S0.scatter(fz, P * up, q.uniform(.7, 1.8, len(P)), turn=np.stack([q.uniform(-.6, .6, len(P)), q.uniform(-.6, .6, len(P)), q.uniform(0, TAU, len(P))], 1), name="nap")
-    S0.light((-10, -5, 10), to=(0, 0, 0), color="#ffc79a", power=.55, size=5)                              # the fire, off to the side
-    S0.light((7, 12, 11), to=(0, 0, 0), color="#ffd9c8", power=.32, size=14)
+    # the fire, off to the side; the sky's own white, red and green, which alone may show in the glass
+    for l in (S0.light((-10, -5, 10), to=(0, 0, 0), color="#ffc79a", power=.42, size=5), S0.light((5, 12, 13), to=(0, 0, 0), color="#ffe6dc", power=.40, size=9)):
+        l.visible_glossy = False
+    S0.light((11, 7, 3.0), to=(0, 0, 0), color="#ff2a30", power=.55, size=4)
+    S0.light((-11, 8, 3.0), to=(0, 0, 0), color="#6dffa0", power=.30, size=4)
     g.rotation_euler = (0, 0, -.10)
     a, b = START, END
-    S0.camera([(a, dict(eye=(.6, -6.2, 9.2), to=(0, .35, 0), lens=50, focus=(0, .2, .2), blur=.045)), (b, dict(eye=(-.4, -4.8, 7.4), to=(0, .45, 0)))], hand=.12, near=.4)
+    S0.camera([(a, dict(eye=(.6, -6.2, 9.2), to=(0, .35, 0), lens=50, focus=(0, .75, .2), blur=.009)), (b, dict(eye=(-.4, -4.8, 7.4), to=(0, .45, 0)))], hand=.12, near=.4)
     S0.bloom, S0.halation = .30, .06
 
     def pose(t):

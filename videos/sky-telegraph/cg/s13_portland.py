@@ -30,10 +30,10 @@ def lead_curve(a, e, rest, n=40):
 LOOSE = lambda a: Vector((a.x - 1.15, a.y - 2.25, .03))
 
 
-def grey(S, dim=1.0):
-    S.sky(height=20, turn=2.2, strength=.55 * dim)
+def grey(S, dim=1.0, sun=1.0):
+    S.sky(height=20, turn=2.2, strength=.32 * dim, power=sun)
     s = S.light((-7, 8.4, 6.4), to=(0, 0, .4), kind="sun", color="#ffe2b4", power=1, size=1.6)
-    s.data.energy = 4.2 * dim
+    s.data.energy = 4.2 * dim * sun
     S.light((6, -6, 6), to=(0, 0, .3), color="#a7bfe2", power=.40 * dim, size=5)
     S.motes(80, box=(6, 7, 3.7), r=.006, power=.7)
 
