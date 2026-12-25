@@ -1,0 +1,131 @@
+{
+ "palette": "wonder",
+ "key": "F# minor",
+ "bpm": 86,
+ "motif": {
+  "steps": [
+   0,
+   2,
+   4,
+   2
+  ],
+  "beats": [
+   0.0,
+   1.5,
+   2.0,
+   3.0
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "t0": 0.0,
+   "t1": 12.227,
+   "mood": "wonder",
+   "bpm": 88.3,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "bVI",
+    "bIII",
+    "IV",
+    "i"
+   ]
+  },
+  {
+   "id": "sun",
+   "t0": 12.227,
+   "t1": 25.499,
+   "mood": "build",
+   "bpm": 85.9,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "iv",
+    "bVI",
+    "bVII",
+    "V",
+    "iv"
+   ]
+  },
+  {
+   "id": "field",
+   "t0": 25.499,
+   "t1": 33.245,
+   "mood": "dark",
+   "bpm": 85.2,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "i",
+    "iv"
+   ]
+  },
+  {
+   "id": "sparks",
+   "t0": 33.245,
+   "t1": 43.383,
+   "mood": "build",
+   "bpm": 88.8,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "iv",
+    "bVI",
+    "bVII",
+    "V"
+   ]
+  },
+  {
+   "id": "talk",
+   "t0": 43.383,
+   "t1": 67.239,
+   "mood": "mystery",
+   "bpm": 85.5,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "bVI",
+    "iv",
+    "V",
+    "i",
+    "bVI",
+    "iv",
+    "V",
+    "i"
+   ]
+  },
+  {
+   "id": "now",
+   "t0": 67.239,
+   "t1": 81.692,
+   "mood": "dark",
+   "bpm": 87.2,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "i",
+    "iv",
+    "iv",
+    "bVI"
+   ]
+  },
+  {
+   "id": "loop",
+   "t0": 81.692,
+   "t1": 86.862,
+   "mood": "wonder",
+   "bpm": 81.2,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "i",
+    "bVI"
+   ]
+  }
+ ]
+}

@@ -80,12 +80,13 @@ cloud; "everything that plugs into a wall" is the lights of the Earth going out.
 | 9 | field 2 | poles and wire under the red sky; light races along the wire, straight past the lens | flight along the wire | path-traced |
 | 10 | sparks 1 | the sounder and its coils spit fire | macro | path-traced |
 | 11 | sparks 1 | the operator in silhouette, bent to the sounder; the arc from the forehead; "Washington, D.C., 28 August" | slow push, a flash | path-traced |
-| 12 | sparks 2 - talk 1 | the brass key at Boston in morning light; the key taps the words | macro slide | path-traced |
+| 11b | sparks 2 | night, the battery's row of cells: its blue current pushes out along the wire, the storm's red comes in at the window; they meet, spit, and the storm drives it back until the cells arc | push in | path-traced |
+| 12 | sparks 3 - talk 1 | the brass key at Boston in morning light; the key taps the words | macro slide | path-traced |
 | 13 | talk 2-3 | Portland: a wire springs clear of the battery's post and hangs there; the camera finds the dead sounder; on "dead" the wire drops to the desk (held, silent) | hold | path-traced |
 | 14 | talk 4-5 | the sounder wakes by itself and hammers; the current glows in the wire; the wire out of the window | push along the wire | path-traced |
 | 14b | talk 5 | Boston hears the answer: the same desk, the sounder rattling it out, the wire bright | hold, slow slide | path-traced |
 | 15 | talk 6 | the coast from space: Boston and Portland joined by one thread of light under the curtain (held) | glide | light |
-| 16 | now 1 | Quebec: a winter city under the aurora goes dark block by block | crane | path-traced |
+| 16 | now 1 | Quebec: the Chateau Frontenac floodlit on its cliff over the old town; the city behind goes dark, then the hotel, on "Quebec" | slow rise | path-traced |
 | 17 | now 2 | **real:** the eruption of 23 July 2012, filmed by NASA | the film's own | NASA, public domain |
 | 18 | now 2 | the night side of the Earth, its city lights going out in a wave | slow orbit | light (NASA Black Marble) |
 | 19 | loop | a dark room, an alarm clock on the sill, red morning in the window; out through it to shot 1 | push through | path-traced, shot 1's world |
@@ -125,3 +126,14 @@ dark for 1989 and 2012. Effects: fire, water, the watch; a deep boom and a ringi
 - **A pretty screensaver.** Prevented: every shot is the current doing the next thing to somebody.
 - **The aurora looking like a gradient.** Prevented: it is ray-marched as folded sheets with rays, and checked against photographs of coronal auroras.
 - **Confusion about who is speaking.** Prevented: two voices unlike the narrator and each other, through the wire, and the places named on screen.
+
+## Retrospective
+
+- **Reviews.** Two rounds with a fresh reviewer on stills (3 of 22 passed the second), two cold viewers on filmstrips of finished builds. The viewers found what the
+  reviewer could not: a line whose picture did not show it (the storm and the batteries), and lights still on under "shut down everything".
+- **What paid most.** Giving that line its own two-second shot; a landmark (the Chateau Frontenac) in place of an anonymous city; light that arrives with the word.
+- **What cost most.** Timing a wave of light to the end of a shot, not to its words; a landmark that was right but reads wrong at a glance (a State House dome, taken
+  for a mosque); two copies of one rule in the engine, which stopped the first full build after hours of rendering.
+- **Render times** on 4 CPU cores, per frame as delivered (two at a time): desks and people 6 to 7 s, the closing window 11 to 13 s, the city 5 to 6 s, the Sun and
+  the Earth 3 to 4 s. The whole picture is 2,466 path-traced or ray-marched frames; compositing them with captions takes under a minute.
+- **Not judged by anyone but the maker:** the last version of the Boston key shot. **Not heard by anyone:** the mix.

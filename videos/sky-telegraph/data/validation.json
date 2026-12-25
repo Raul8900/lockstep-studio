@@ -1,0 +1,77 @@
+{
+ "file": {
+  "path": "dist/sky_telegraph_vertical.mp4",
+  "size_mb": 173.3,
+  "container": "QuickTime / MOV",
+  "duration_s": 86.867,
+  "overall_bitrate_mbps": 15.96,
+  "faststart": true
+ },
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 4.2,
+  "width": 1080,
+  "height": 1920,
+  "aspect": "9:16",
+  "pix_fmt": "yuv420p",
+  "fps": 30.0,
+  "frames": 2606,
+  "bitrate_mbps": 15.68,
+  "color": "bt709/bt709/bt709 tv"
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bitrate_kbps": 265,
+  "duration_s": 86.866
+ },
+ "decode_errors": 0,
+ "black_segments": [],
+ "freeze_segments": [],
+ "encode_fidelity": {
+  "ssim_all": 0.981157,
+  "psnr_avg_db": 44.052564
+ },
+ "loudness": {
+  "integrated_lufs": -14.0,
+  "range_lu": 2.4,
+  "true_peak_dbtp": -4.5
+ },
+ "sync": {
+  "narration_lag_ms_in_mp4": 0,
+  "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
+ },
+ "final_mix_asr": {
+  "wer_percent": 1.27,
+  "errors": 3,
+  "words": 236,
+  "diffs": [
+   "['week machines -> weak machine', 'leapt -> left']"
+  ]
+ },
+ "caption_timing_crosscheck": {
+  "matched_words": 219,
+  "median_offset_ms": -105,
+  "mean_abs_dev_ms": 73,
+  "p95_abs_dev_ms": 195,
+  "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"
+ },
+ "captions": {
+  "phrases": 95,
+  "two_line": 0,
+  "max_width_px": 780,
+  "x_extent": [
+   150,
+   930
+  ],
+  "y_extent": [
+   1320,
+   1480
+  ],
+  "min_on_screen_s": 0.34,
+  "max_words": 4
+ }
+}

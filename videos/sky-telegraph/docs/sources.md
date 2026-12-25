@@ -42,4 +42,7 @@
 - **The mountains.** Elevation: Terrain Tiles (Mapzen / AWS Open Data; in the United States from USGS 3DEP, public domain),
   https://registry.opendata.aws/terrain-tiles/. The place shown is Crater Lake and the Maroon Bells, Colorado: the newspaper
   account says only that the camp was in the Rocky Mountains.
-- The State House dome in Boston's window is painted, not gold: it was gilded in 1874 (Wikipedia, "Massachusetts State House").
+- The steeple in Boston's window is of the Old North Church's kind: its first (1740) fell in October 1804, a new one by Bulfinch stood from 1806 or 1807 until
+  Hurricane Carol in 1954 (City of Boston, https://boston.gov/node/67406; Old North, https://www.oldnorth.com/).
+- Quebec, 13 March 1989: the whole of Hydro-Quebec's grid failed (https://hydroquebec.com/learning/notions-de-base/tempete-mars-1989.html). No source was found for how the
+  Chateau Frontenac was lit that night: the floodlights are the picture's.
