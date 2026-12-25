@@ -138,3 +138,17 @@ Give a glow structure before brightness: strands with dark between them read as 
 - A directory of films made in code, with prompts: https://pdoom.video
 - Draft, look, fix, for hours, as the working loop: https://runtimewire.com/article/claude-opus-5-6-code-to-video-rendering
 - One ease per role, cuts at peak speed, landed things dead still: https://vanja.io/motion-graphics-claude-code/
+- **Light the thing that acts.** The best beat of the telegraph story, a dead machine waking, was first lit for mood: nobody could see the
+  machine. Before the mood, check three things at phone size: the part that moves is in profile, it is the brightest thing after the
+  light source, and the line that feeds it runs unbroken from one end of the frame to the other.
+- **Show what is missing.** "No battery" is a wire's bare end hanging clear of its post, in the same frame as the post; then lying on
+  the desk beside the machine that runs anyway. An absence needs an object.
+- **White hearts, dark gaps.** Light that should blind reads by its range: the middle of a ray, a spark, a flare goes nearly white, its
+  edge keeps the colour, and next to it is almost black. Brightening everything only turned the sky pink.
+- **Thin and bright beats wide and dim.** Sparks a third of the size and six times as strong stopped looking like wood shavings; ribbons of fire
+  that change width stopped looking like neon.
+- **When the power goes, the glass stays.** A thing that stops glowing must still be there: dark panes that mirror the sky, a few
+  cars, less light on the snow. Otherwise it looks unfinished.
+- **Profile before waiting.** `py-spy record` on the render for a minute showed the time going to a sky lit at 2048 pixels that 1024
+  shows just as well (0.7 of 255 levels apart). Compare one frame, then start the long run.
+- **Check the date of the background too.** The dome in Boston's window was gold, and was gilded fifteen years after the story.
