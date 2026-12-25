@@ -19,7 +19,6 @@ the narration's timing changed. A render cut short carries on where it stopped. 
 one, at full size and more samples.
 """
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -34,48 +33,13 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from common import project_dir  # noqa: E402
+from stamps import stamp  # noqa: E402
 
 FPS = 30
 #        width, height, samples, noise threshold (GPU: the second row)
 # CPU "final" was chosen by eye against 810 x 1440 at 10 samples: no difference at full size, 37 % of the time
-REPO_LIGHT = sorted(p for p in (Path(__file__).resolve().parent.parent / "light").glob("*") if p.suffix in (".cpp", ".hpp", ".py"))
 TIERS = {"draft": (540, 960, 4, 0.1), "final": (720, 1280, 6, 0.04), "best": (1080, 1920, 24, 0.02)}
 GPU_TIERS = {"draft": (540, 960, 16, 0.05), "final": (1080, 1920, 64, 0.015), "best": (1080, 1920, 192, 0.008)}
-
-
-def uses(project, shot):
-    """The files a shot is made of: its own code, the helper modules it imports (and theirs), the pictures in C++ they
-    name, and the light renderer."""
-    cg, seen, todo = project / "cg", {}, [f"{shot}.py"]
-    while todo:
-        n = todo.pop()
-        f = cg / n
-        if n in seen or not f.exists():
-            continue
-        seen[n] = src = f.read_bytes()
-        text = src.decode("utf8", "replace")
-        todo += [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(\w+)", text, re.M)]
-        todo += re.findall(r"[\w-]+\.cpp", text)
-    light = REPO_LIGHT if any(n.endswith(".cpp") or b"Light" in t or b"aurora" in t.lower() for n, t in seen.items()) else []
-    return [seen[n] for n in sorted(seen)] + [f.read_bytes() for f in light]
-
-
-def stamp(project, shot):
-    """What a shot's picture depends on: the files it is made of and when the words of the beats it names are spoken (not how
-    they are written, nor the rest of the narration)."""
-    h, beats = hashlib.sha1(), set()
-    for src in uses(project, shot):
-        h.update(src)
-        beats |= set(re.findall(r"""\bat\(\s*['"](\w+)['"]""", src.decode("utf8", "replace")))
-    try:
-        for w in json.load(open(project / "data/words.json")):
-            if w["beat"] not in beats:
-                continue
-            h.update(f"{w['beat']} {re.sub(r'[^a-z0-9]', '', w['w'].lower())} {w['t0']:.3f} {w['t1']:.3f}".encode())
-    except (OSError, ValueError, KeyError, TypeError):
-        w = project / "data/words.json"
-        h.update(w.read_bytes() if w.exists() else b"")
-    return h.hexdigest()[:16]
 
 
 def shots_of(project):

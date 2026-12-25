@@ -141,12 +141,14 @@ const clampN = (x, a, b) => (x < a ? a : x > b ? b : (x === x ? x : a));
 /* ---------- path-traced shots (engine/blender/run.py) ----------
    What is rendered of cg/<shot>.py: the frames of each tier whose stamp still matches the shot's code and the
    narration's timing. A final render refuses a shot that is missing frames or out of date. */
+let CG_STAMPS = null, CG_ASKED = 0;
 function cgStamp(shot) {
-  const h = require('crypto').createHash('sha1'), dir = path.join(PROJECT, 'cg');
-  h.update(fs.readFileSync(path.join(dir, shot + '.py')));
-  for (const f of fs.readdirSync(dir).filter((f) => /^_.*\.py$/.test(f)).sort()) h.update(fs.readFileSync(path.join(dir, f)));
-  try { h.update(fs.readFileSync(path.join(DATA, 'words.json'))); } catch (e) { /* no narration yet */ }
-  return h.digest('hex').slice(0, 16);
+  if (!CG_STAMPS || Date.now() - CG_ASKED > 2000) {             // one rule for both renderers: engine/blender/stamps.py
+    const r = spawnSync('python3', [path.join(ENGINE, 'blender', 'stamps.py'), PROJECT], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error('blender/stamps.py failed: ' + (r.stderr || r.error));
+    CG_STAMPS = JSON.parse(r.stdout); CG_ASKED = Date.now();
+  }
+  return CG_STAMPS[shot];
 }
 function cgInfo(shot) {
   if (!/^\w[\w.-]*$/.test(shot) || !fs.existsSync(path.join(PROJECT, 'cg', shot + '.py'))) throw new Error(`no path-traced shot cg/${shot}.py`);
