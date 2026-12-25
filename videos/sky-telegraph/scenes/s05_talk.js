@@ -20,7 +20,7 @@
     const v = cg(ctx, t < c.port ? boston : t < c.wake ? port : t < c.reply ? wake : t < c.coast ? reply : coast, t);
     onTheWire(ctx, 'BOSTON', t, c.please, c.battery); onTheWire(ctx, 'PORTLAND', t, c.i, c.so);
     onTheWire(ctx, 'BOSTON', t, c.we, c.writing); onTheWire(ctx, 'PORTLAND', t, c.very, c.on);
-    if (t >= c.port && t < c.wake) withAlpha(ctx, 1 - tw(t, c.wake - 1.6, c.wake - 1.2), () => nameTag(ctx, 'Portland, Maine', 'the other end of the wire', 70, 372, { p: prog(t, c.port + 0.1, c.port + 0.6), size: 54 }));
+    if (t >= c.port && t < c.wake) withAlpha(ctx, 1 - tw(t, c.wake - 1.6, c.wake - 1.2), () => nameTag(ctx, 'Portland, Maine', 'the other end of the wire', 70, 320, { p: prog(t, c.port + 0.1, c.port + 0.6), size: 54 }));
     if (t >= c.coast) {
       const a = tw(t, c.coast + 0.5, c.coast + 0.9), b = v.at('boston'), p = v.at('portland');
       placeName(ctx, 'Boston', b[0] - 36, b[1] + 16, a, 'right'); placeName(ctx, 'Portland', p[0] + 30, p[1] - 44, a, 'center');
