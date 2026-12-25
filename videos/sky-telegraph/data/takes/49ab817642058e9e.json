@@ -1,0 +1,134 @@
+{
+ "voice": "aiden",
+ "text": "The day before, an astronomer had seen two beads of white fire burst out of the Sun.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Building, urgent: something is on its way.",
+ "rate": 0.988,
+ "words": [
+  "The",
+  "day",
+  "before,",
+  "an",
+  "astronomer",
+  "had",
+  "seen",
+  "two",
+  "beads",
+  "of",
+  "white",
+  "fire",
+  "burst",
+  "out",
+  "of",
+  "the",
+  "Sun."
+ ],
+ "times": [
+  [
+   0.125,
+   0.205
+  ],
+  [
+   0.24,
+   0.385
+  ],
+  [
+   0.42,
+   0.945
+  ],
+  [
+   1.275,
+   1.355
+  ],
+  [
+   1.4,
+   1.925
+  ],
+  [
+   1.96,
+   2.105
+  ],
+  [
+   2.15,
+   2.505
+  ],
+  [
+   2.55,
+   2.985
+  ],
+  [
+   3.0,
+   3.335
+  ],
+  [
+   3.38,
+   3.465
+  ],
+  [
+   3.57,
+   3.795
+  ],
+  [
+   3.88,
+   4.3
+  ],
+  [
+   4.42,
+   4.725
+  ],
+  [
+   4.77,
+   4.895
+  ],
+  [
+   4.92,
+   4.995
+  ],
+  [
+   5.02,
+   5.135
+  ],
+  [
+   5.18,
+   5.545
+  ]
+ ],
+ "chosen": 4828033,
+ "tries": [
+  {
+   "heard": "The day before, an astronomer had seen two beads of white fire burst out of the sun.",
+   "wrong": 0.0,
+   "range": 16.475,
+   "hole": 0.12,
+   "wpm": 188.192,
+   "floor": -41.612,
+   "clip": 0.0,
+   "conf": 0.573,
+   "score": 9.91,
+   "seed": 4828033
+  },
+  {
+   "heard": "The day before, an astronomer had seen two beads of white fire burst out of the sun.",
+   "wrong": 0.0,
+   "range": 15.495,
+   "hole": 0.135,
+   "wpm": 195.59,
+   "floor": -34.913,
+   "clip": 0.0,
+   "conf": 0.649,
+   "score": 9.182,
+   "seed": 4828034
+  },
+  {
+   "heard": "The day before, an astronomer had seen two beads of white fire burst out of the sun.",
+   "wrong": 0.0,
+   "range": 22.0,
+   "hole": 0.155,
+   "wpm": 194.656,
+   "floor": -58.269,
+   "clip": 0.0,
+   "conf": 0.617,
+   "score": 8.873,
+   "seed": 4828035
+  }
+ ]
+}

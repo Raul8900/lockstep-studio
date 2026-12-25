@@ -1,0 +1,124 @@
+{
+ "voice": "aiden",
+ "text": "The storm was fighting their batteries. So the next morning, Boston asked Portland something strange.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Quick, amazed, nearly laughing at how mad this is.",
+ "rate": 1.18,
+ "words": [
+  "The",
+  "storm",
+  "was",
+  "fighting",
+  "their",
+  "batteries.",
+  "So",
+  "the",
+  "next",
+  "morning,",
+  "Boston",
+  "asked",
+  "Portland",
+  "something",
+  "strange."
+ ],
+ "times": [
+  [
+   0.1,
+   0.185
+  ],
+  [
+   0.22,
+   0.555
+  ],
+  [
+   0.6,
+   0.82
+  ],
+  [
+   0.86,
+   1.105
+  ],
+  [
+   1.13,
+   1.275
+  ],
+  [
+   1.3,
+   1.755
+  ],
+  [
+   2.21,
+   2.285
+  ],
+  [
+   2.32,
+   2.405
+  ],
+  [
+   2.44,
+   2.58
+  ],
+  [
+   2.62,
+   3.04
+  ],
+  [
+   3.16,
+   3.475
+  ],
+  [
+   3.52,
+   3.645
+  ],
+  [
+   3.77,
+   4.185
+  ],
+  [
+   4.25,
+   4.575
+  ],
+  [
+   4.62,
+   5.1
+  ]
+ ],
+ "chosen": 10216147,
+ "tries": [
+  {
+   "heard": "The storm was fighting their batteries. So the next morning, Boston asked Portland something strange",
+   "wrong": 0.0,
+   "range": 12.545,
+   "hole": 0.185,
+   "wpm": 123.119,
+   "floor": -51.928,
+   "clip": 0.0,
+   "conf": 0.975,
+   "score": 7.937,
+   "seed": 10216145
+  },
+  {
+   "heard": "The storm was fighting their batteries, so the next morning, Boston asked Portland something strange.",
+   "wrong": 0.0,
+   "range": 14.25,
+   "hole": 0.135,
+   "wpm": 151.515,
+   "floor": -58.281,
+   "clip": 0.0,
+   "conf": 0.96,
+   "score": 8.975,
+   "seed": 10216146
+  },
+  {
+   "heard": "The storm was fighting their batteries, so the next morning, Boston asked Portland something strange.",
+   "wrong": 0.0,
+   "range": 15.655,
+   "hole": 0.145,
+   "wpm": 157.205,
+   "floor": -47.209,
+   "clip": 0.0,
+   "conf": 0.967,
+   "score": 9.159,
+   "seed": 10216147
+  }
+ ]
+}

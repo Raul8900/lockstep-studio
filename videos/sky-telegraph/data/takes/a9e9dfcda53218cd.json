@@ -1,0 +1,194 @@
+{
+ "voice": "aiden",
+ "text": "In twenty twelve, one just as strong crossed Earth's path. A week earlier, it would have hit us, and it could have shut down everything that plugs into a wall.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Grave and close, a warning.",
+ "rate": 0.99,
+ "words": [
+  "In",
+  "twenty twelve,",
+  "one",
+  "just",
+  "as",
+  "strong",
+  "crossed",
+  "Earth's",
+  "path.",
+  "A",
+  "week",
+  "earlier,",
+  "it",
+  "would",
+  "have",
+  "hit",
+  "us,",
+  "and",
+  "it",
+  "could",
+  "have",
+  "shut",
+  "down",
+  "everything",
+  "that",
+  "plugs",
+  "into",
+  "a",
+  "wall."
+ ],
+ "times": [
+  [
+   0.125,
+   0.225
+  ],
+  [
+   0.27,
+   0.97
+  ],
+  [
+   1.43,
+   1.615
+  ],
+  [
+   1.66,
+   1.86
+  ],
+  [
+   1.915,
+   2.065
+  ],
+  [
+   2.11,
+   2.525
+  ],
+  [
+   2.61,
+   2.945
+  ],
+  [
+   3.085,
+   3.395
+  ],
+  [
+   3.46,
+   3.76
+  ],
+  [
+   4.44,
+   4.505
+  ],
+  [
+   4.54,
+   4.705
+  ],
+  [
+   4.765,
+   5.235
+  ],
+  [
+   5.54,
+   5.635
+  ],
+  [
+   5.66,
+   5.785
+  ],
+  [
+   5.81,
+   5.915
+  ],
+  [
+   5.94,
+   6.075
+  ],
+  [
+   6.12,
+   6.295
+  ],
+  [
+   6.815,
+   6.925
+  ],
+  [
+   6.96,
+   7.005
+  ],
+  [
+   7.13,
+   7.275
+  ],
+  [
+   7.3,
+   7.425
+  ],
+  [
+   7.46,
+   7.61
+  ],
+  [
+   7.705,
+   8.02
+  ],
+  [
+   8.17,
+   8.675
+  ],
+  [
+   8.7,
+   8.835
+  ],
+  [
+   8.925,
+   9.265
+  ],
+  [
+   9.3,
+   9.525
+  ],
+  [
+   9.57,
+   9.635
+  ],
+  [
+   9.68,
+   10.1
+  ]
+ ],
+ "chosen": 11135456,
+ "tries": [
+  {
+   "heard": "In 2012, one just as strong crossed Earth's path. A week earlier, it would have hit us, and it could have shut down everything that plugs into a wall.",
+   "wrong": 0.0,
+   "range": 16.25,
+   "hole": 0.545,
+   "wpm": 181.818,
+   "floor": -60.277,
+   "clip": 0.0,
+   "conf": 0.766,
+   "score": 9.37,
+   "seed": 11135455
+  },
+  {
+   "heard": "In 2012, one just as strong crossed Earth's path. A week earlier, it would have hit us, and it could have shut down everything that plugs into a wall.",
+   "wrong": 0.0,
+   "range": 17.11,
+   "hole": 0.15,
+   "wpm": 185.798,
+   "floor": -59.616,
+   "clip": 0.0,
+   "conf": 0.957,
+   "score": 9.951,
+   "seed": 11135456
+  },
+  {
+   "heard": "In 2012, one just as strong crossed Earth's path. A week earlier, it would have hit us, and it could have shut down everything that plugs into a wall.",
+   "wrong": 0.0,
+   "range": 15.215,
+   "hole": 0.175,
+   "wpm": 175.492,
+   "floor": -54.024,
+   "clip": 0.0,
+   "conf": 0.836,
+   "score": 9.763,
+   "seed": 11135457
+  }
+ ]
+}

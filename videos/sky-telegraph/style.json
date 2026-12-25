@@ -1,0 +1,16 @@
+{
+  "name": "crimson-corona",
+  "about": "One light, the aurora: crimson over green over black, with brass and firelight for the people. The grade is in the light itself. White captions, the key word in pale brass.",
+  "palette": {
+    "bg": "#050406",
+    "accent": "#FFD27A",
+    "alert": "#FF5A4A",
+    "good": "#8CF0B0",
+    "subject": "#FFF3E6",
+    "data": "#FFC6A0"
+  },
+  "grade": { "contrast": 1.0, "saturate": 1.0, "brightness": 1.0 },
+  "captions": { "key": "#FFD27A", "size": 72, "y": 1400 },
+  "post": { "bloom": 0, "vignette": 0.16, "scrim": 0 },
+  "transition": { "default": "cut", "duration": 0.3 }
+}

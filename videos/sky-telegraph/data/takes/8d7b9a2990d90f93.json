@@ -1,0 +1,139 @@
+{
+ "voice": "aiden",
+ "text": "It had fired a cloud of electrified gas at Earth, so fast it got here in eighteen hours.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Building, urgent: something is on its way.",
+ "rate": 1.021,
+ "words": [
+  "It",
+  "had",
+  "fired",
+  "a",
+  "cloud",
+  "of",
+  "electrified",
+  "gas",
+  "at",
+  "Earth,",
+  "so",
+  "fast",
+  "it",
+  "got",
+  "here",
+  "in",
+  "eighteen",
+  "hours."
+ ],
+ "times": [
+  [
+   0.125,
+   0.205
+  ],
+  [
+   0.24,
+   0.36
+  ],
+  [
+   0.52,
+   0.835
+  ],
+  [
+   0.86,
+   0.88
+  ],
+  [
+   0.925,
+   1.385
+  ],
+  [
+   1.42,
+   1.505
+  ],
+  [
+   1.55,
+   2.175
+  ],
+  [
+   2.22,
+   2.475
+  ],
+  [
+   2.52,
+   2.595
+  ],
+  [
+   2.685,
+   2.915
+  ],
+  [
+   3.41,
+   3.715
+  ],
+  [
+   3.8,
+   4.145
+  ],
+  [
+   4.265,
+   4.405
+  ],
+  [
+   4.46,
+   4.645
+  ],
+  [
+   4.68,
+   4.845
+  ],
+  [
+   4.88,
+   5.0
+  ],
+  [
+   5.085,
+   5.585
+  ],
+  [
+   5.625,
+   6.09
+  ]
+ ],
+ "chosen": 9272220,
+ "tries": [
+  {
+   "heard": "It had fired a cloud of electrified gas at Earth so fast it got here in 18 hours.",
+   "wrong": 0.0,
+   "range": 12.83,
+   "hole": 0.08,
+   "wpm": 218.182,
+   "floor": -57.01,
+   "clip": 0.0,
+   "conf": 0.658,
+   "score": 9.202,
+   "seed": 9272218
+  },
+  {
+   "heard": "It had fired a cloud of electrified gas at Earth. So fast it got here in 18 hours.",
+   "wrong": 0.0,
+   "range": 13.01,
+   "hole": 0.07,
+   "wpm": 213.228,
+   "floor": -56.99,
+   "clip": 0.0,
+   "conf": 0.582,
+   "score": 9.317,
+   "seed": 9272219
+  },
+  {
+   "heard": "It had fired a cloud of electrified gas at Earth, so fast it got here in 18 hours.",
+   "wrong": 0.0,
+   "range": 10.895,
+   "hole": 0.155,
+   "wpm": 182.125,
+   "floor": -47.639,
+   "clip": 0.0,
+   "conf": 0.707,
+   "score": 9.508,
+   "seed": 9272220
+  }
+ ]
+}

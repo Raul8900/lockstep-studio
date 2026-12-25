@@ -1,0 +1,94 @@
+{
+ "voice": "aiden",
+ "text": "With no battery, the line should have gone dead.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Very quiet, holding your breath.",
+ "rate": 0.9,
+ "words": [
+  "With",
+  "no",
+  "battery,",
+  "the",
+  "line",
+  "should",
+  "have",
+  "gone",
+  "dead."
+ ],
+ "times": [
+  [
+   0.13,
+   0.25
+  ],
+  [
+   0.275,
+   0.485
+  ],
+  [
+   0.57,
+   1.09
+  ],
+  [
+   1.94,
+   2.045
+  ],
+  [
+   2.08,
+   2.415
+  ],
+  [
+   2.46,
+   2.655
+  ],
+  [
+   2.68,
+   2.785
+  ],
+  [
+   2.83,
+   3.065
+  ],
+  [
+   3.15,
+   3.56
+  ]
+ ],
+ "chosen": 2184997,
+ "tries": [
+  {
+   "heard": "With no battery, the line should have gone dead.",
+   "wrong": 0.0,
+   "range": 10.86,
+   "hole": 0.09,
+   "wpm": 195.652,
+   "floor": -47.194,
+   "clip": 0.0,
+   "conf": 0.314,
+   "score": 8.957,
+   "seed": 2184996
+  },
+  {
+   "heard": "With no battery, the line should have gone dead.",
+   "wrong": 0.0,
+   "range": 13.77,
+   "hole": 0.065,
+   "wpm": 202.247,
+   "floor": -63.621,
+   "clip": 0.0,
+   "conf": 0.383,
+   "score": 9.19,
+   "seed": 2184997
+  },
+  {
+   "heard": "The no battery, the line should have gone dead!",
+   "wrong": 0.079,
+   "range": 7.94,
+   "hole": 0.065,
+   "wpm": 228.33,
+   "floor": -27.993,
+   "clip": 0.0,
+   "conf": 0.299,
+   "score": 4.084,
+   "seed": 2184998
+  }
+ ]
+}

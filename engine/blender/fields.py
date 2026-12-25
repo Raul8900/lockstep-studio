@@ -113,6 +113,22 @@ class Fields:
         for fn in self._hooks:
             fn(t)
 
+    # -------------------------------------------------------------- light worked out ray by ray (engine/light)
+    def paint(self, fn, under=False):
+        """The picture is worked out by fn(t, w, h) -> [h, w, 3] linear light, bottom row first (a Light, engine/light:
+        an aurora, the Sun, a glowing cloud, a planet's air) instead of being path-traced. It gets the same lens, film
+        and grade as every other shot. S.camera(...) steers it: give fn's picture S.view(). under=True: it is the
+        background, and what the scene holds is path-traced in front of it (S.env's ("live", ...) lights that with it)."""
+        self._paint, self._paint_under = fn, under
+        if not under:
+            self.sharp = True
+
+    def view(self):
+        """Where the camera is this moment, as the twelve numbers a Light's ray() takes. Inside paint's fn, or on_frame."""
+        m = self.cam.matrix_world
+        c = [np.array(m.col[i][:3]) for i in range(4)]
+        return np.concatenate([c[3], c[0], c[1], -c[2] * self.cam.data.lens / 12]).astype("f4")
+
     # -------------------------------------------------------------- many, and moving
     def points(self, fn, n, mat=None, name="points"):
         """n spheres. fn(t) -> (P [n, 3], r) where r is one radius or [n] radii (0 hides one). They are true spheres
@@ -296,6 +312,8 @@ class Fields:
           ("dome", (x, y, z), width, colour, k)    a soft light from that direction; width 0.1 a window, 1 half the sky
           ("glow", (x, y, z), width, colour, k)    the glow round a low sun: brightest there, fading with no edge anywhere
           ("strip", (x, y, z), (w, h), colour, k)  a tall or wide panel that way, soft at its edges: a window, a lamp
+          ("live", fn, (w, h), k)                  a sky that moves: fn(t) -> [h, w, 3] linear light all round, bottom row first,
+                                                   its middle along +x, as a Light draws it (engine/light/aurora.cpp)
           ("ramp", [(degrees up, colour), ...], k) a sky by height: S.env([("ramp", [(-2, "#0a0a14"), (0, "#ff9a5a"), (20, "#2a2050")], 1)])
         seen: what the camera sees instead, a colour or a list of the same kind (None: it sees the surroundings). S.film()
         reflects `parts`, so a bubble can carry a bright sky in front of a dark one."""
@@ -332,6 +350,14 @@ class Fields:
                 m.inputs["Rotation"].default_value[2] = turn
                 N.set(m.inputs[0], d)
                 N.set(e.inputs[0], m.outputs[0])
+                c = N.scale(e.outputs[0], k)
+            elif kind == "live":
+                fn, size, k = a[0], a[1], a[2] if len(a) > 2 else 1.0
+                im, put = self.picture("live", np.zeros((size[1], size[0], 3), "f4"))
+                self.on_frame(lambda t, put=put, fn=fn: put(fn(t)))
+                e = N.nt.nodes.new("ShaderNodeTexEnvironment")
+                e.image = im
+                N.set(e.inputs[0], d)
                 c = N.scale(e.outputs[0], k)
             elif kind == "ramp":
                 stops, k = a[0], a[1] if len(a) > 1 else 1.0

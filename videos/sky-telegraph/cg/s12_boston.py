@@ -1,0 +1,69 @@
+"""Boston, the next morning: sun on the desk, and the key taps out a strange request."""
+from _telegraph import *
+
+START, END = at('sparks', 'storm') - .10, at('talk', 'battery', edge='t1') + .22
+
+
+def morse(words, t0, unit=.058):
+    """When the key is down: [(from, to), ...]."""
+    code = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..".split()))
+    out, t = [], t0
+    for ch in words:
+        if ch == " ":
+            t += 4 * unit
+            continue
+        for d in code[ch]:
+            n = 1 if d == "." else 3
+            out.append((t, t + n * unit))
+            t += (n + 1) * unit
+        t += 2 * unit
+    return out
+
+
+def down(marks, t, soft=.012):
+    return max((clamp((t - a) / soft) * clamp((b + soft - t) / soft) for a, b in marks if a <= t <= b + soft), default=0.0)
+
+
+TAPS = morse("CUT OFF YOUR BATTERY", at('talk', 'please') - .10, .046)
+EARLY = morse("PO PO BN", at('sparks', 'boston') - .3, .052)
+
+
+def desk(S, m):
+    office(S, m, 5.2)
+    outside(S, 1)
+    k, L, (pa, pb) = key(S, m, (0, 0, 0), .18)
+    bpy.context.view_layer.update()
+    a, b = k.matrix_basis @ pa, k.matrix_basis @ pb
+    S.wire([tuple(a), (a.x - .5, a.y + .3, .40), (a.x - 1.4, a.y + 1.2, .05), (-4.5, 2.6, .04), (-8, 2.9, .04)], .024, mat=m["silk"], name="wire")
+    S.wire([tuple(b), (b.x + .4, b.y + .4, .38), (b.x + 1.2, b.y + 1.5, .05), (3.0, 3.3, .04), (3.3, 4.7, .9)], .024, mat=m["silk"], name="wire")
+    paper = S.mat("matte", "#e6dabb", .85, wear=.2)
+    for x, y, r in ((-2.6, -.7, .22), (-2.5, -.55, .10), (2.2, -1.1, -.28)):
+        S.box((1.7, 2.5, .012), (x, y, .012 + .02 * abs(r)), paper, rot=(0, 0, r), name="form")
+    S.wire([(1.7, -1.9, .10), (2.6, -.4, .10)], .045, mat=S.mat("wood", "#c08a3a", .4), name="pencil")
+    # an inkwell
+    S.lathe([(0, 0), (.34, 0), (.36, .04), (.36, .34), (.20, .44), (.17, .56), (.20, .58), (.13, .58), (.13, .40), (0, .10)], at=(-1.65, 1.6, 0), mat=S.mat("glass", "#a8c8c0", .02, wear=0), name="inkwell")
+    return L
+
+
+def morning(S):
+    S.sky(height=14, turn=.9, strength=.55)
+    s = S.light((7.5, 8.2, 7.2), to=(0, 0, .4), kind="sun", color="#ffd59a", power=1, size=1.2)
+    s.data.energy = 6.5
+    S.light((-6, -6, 6), to=(0, 0, .3), color="#9fbbe0", power=.35, size=5)
+    S.motes(90, box=(6, 7, 3.7), r=.006, power=.8)
+
+
+def build(S):
+    S.center, S.size = Vector((0, 0, .6)), 3
+    m = metals(S)
+    L = desk(S, m)
+    morning(S)
+    mid = at('talk', 'please') - .3
+    S.camera([(START, dict(eye=(2.3, -4.0, 1.9), to=(.05, .05, .45), lens=44, focus=(0, -.6, .55), blur=.022)),
+              (mid, dict(eye=(1.2, -3.7, 1.45), to=(.02, -.1, .50), lens=48, blur=.020)),
+              (END, dict(eye=(.35, -3.1, 1.15), to=(0, -.2, .52), lens=50, focus=(0, -.72, .56)))], hand=.2, near=.05)
+    S.bloom, S.halation = .32, .06
+
+    def pose(t):
+        L.rotation_euler.x = DOWN * (max(down(EARLY, t), down(TAPS, t)) - .15) * 1.15
+    return pose

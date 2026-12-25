@@ -1,0 +1,109 @@
+{
+ "voice": "aiden",
+ "text": "That week, machines spat fire. A spark leapt from one operator's forehead.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Quick, amazed, nearly laughing at how mad this is.",
+ "rate": 1.18,
+ "words": [
+  "That",
+  "week,",
+  "machines",
+  "spat",
+  "fire.",
+  "A",
+  "spark",
+  "leapt",
+  "from",
+  "one",
+  "operator's",
+  "forehead."
+ ],
+ "times": [
+  [
+   0.1,
+   0.215
+  ],
+  [
+   0.285,
+   0.455
+  ],
+  [
+   0.725,
+   1.145
+  ],
+  [
+   1.18,
+   1.395
+  ],
+  [
+   1.49,
+   1.8
+  ],
+  [
+   2.085,
+   2.155
+  ],
+  [
+   2.18,
+   2.405
+  ],
+  [
+   2.435,
+   2.78
+  ],
+  [
+   2.81,
+   2.925
+  ],
+  [
+   2.99,
+   3.115
+  ],
+  [
+   3.16,
+   3.605
+  ],
+  [
+   3.65,
+   4.055
+  ]
+ ],
+ "chosen": 14763185,
+ "tries": [
+  {
+   "heard": "That weak machine spat fire, a spark leapt from one operator's forehead.",
+   "wrong": 0.033,
+   "range": 22.6,
+   "hole": 0.145,
+   "wpm": 145.455,
+   "floor": -66.056,
+   "clip": 0.0,
+   "conf": 0.557,
+   "score": 7.557,
+   "seed": 14763183
+  },
+  {
+   "heard": "That week, machines spat fire. A spark leapt from one operator's forehead.",
+   "wrong": 0.0,
+   "range": 14.175,
+   "hole": 0.14,
+   "wpm": 141.454,
+   "floor": -57.48,
+   "clip": 0.0,
+   "conf": 0.607,
+   "score": 8.631,
+   "seed": 14763184
+  },
+  {
+   "heard": "That weak machine spat fire. A spark leapt from one operator's forehead.",
+   "wrong": 0.033,
+   "range": 16.8,
+   "hole": 0.11,
+   "wpm": 154.176,
+   "floor": -39.734,
+   "clip": 0.0,
+   "conf": 0.547,
+   "score": 8.747,
+   "seed": 14763185
+  }
+ ]
+}

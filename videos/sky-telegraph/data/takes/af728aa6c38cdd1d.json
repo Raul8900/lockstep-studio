@@ -1,0 +1,84 @@
+{
+ "voice": "aiden",
+ "text": "When it hit, Earth's magnetic field shook.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Physical and heavy, each blow felt.",
+ "rate": 1.1,
+ "words": [
+  "When",
+  "it",
+  "hit,",
+  "Earth's",
+  "magnetic",
+  "field",
+  "shook."
+ ],
+ "times": [
+  [
+   0.11,
+   0.255
+  ],
+  [
+   0.3,
+   0.375
+  ],
+  [
+   0.42,
+   0.57
+  ],
+  [
+   1.02,
+   1.305
+  ],
+  [
+   1.34,
+   1.785
+  ],
+  [
+   1.94,
+   2.205
+  ],
+  [
+   2.35,
+   2.59
+  ]
+ ],
+ "chosen": 11498124,
+ "tries": [
+  {
+   "heard": "When it hit, Earth's magnetic field shook.",
+   "wrong": 0.0,
+   "range": 10.125,
+   "hole": 0.205,
+   "wpm": 156.425,
+   "floor": -59.62,
+   "clip": 0.0,
+   "conf": 0.963,
+   "score": 8.67,
+   "seed": 11498122
+  },
+  {
+   "heard": "When it hit, Earth's magnetic field shook.",
+   "wrong": 0.0,
+   "range": 6.54,
+   "hole": 0.17,
+   "wpm": 144.33,
+   "floor": -55.804,
+   "clip": 0.0,
+   "conf": 0.986,
+   "score": 7.013,
+   "seed": 11498123
+  },
+  {
+   "heard": "When it hit, Earth's magnetic field shook.",
+   "wrong": 0.0,
+   "range": 11.905,
+   "hole": 0.165,
+   "wpm": 162.791,
+   "floor": -59.359,
+   "clip": 0.0,
+   "conf": 0.958,
+   "score": 9.492,
+   "seed": 11498124
+  }
+ ]
+}

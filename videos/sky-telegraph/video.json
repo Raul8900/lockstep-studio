@@ -1,0 +1,17 @@
+{
+  "title": "The Night the Sky Ran the Telegraph",
+  "output": "sky_telegraph_vertical",
+  "max_seconds": 90,
+  "loop": true,
+  "chapters": [
+    { "id": "hook", "mood": "wonder" },
+    { "id": "sun", "mood": "build" },
+    { "id": "field", "mood": "dark" },
+    { "id": "sparks", "mood": "build" },
+    { "id": "talk", "mood": "mystery" },
+    { "id": "now", "mood": "dark" },
+    { "id": "loop", "mood": "wonder" }
+  ],
+  "music": { "palette": "wonder", "bpm": "auto", "rel_db": -8.0 },
+  "mix": { "sfx_db": 0.5, "duck_sfx_db": -3.0 }
+}

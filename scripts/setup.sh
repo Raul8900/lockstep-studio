@@ -4,7 +4,7 @@
 #
 #   scripts/setup.sh              voice model, Python packages, fonts, tool checks
 #   scripts/setup.sh --with-asr   also the speech-recognition models used for QA (~950 MB download)
-#   scripts/setup.sh --with-voice     also the acted voice: Qwen3-TTS and its word aligner (~6 GB on disk)
+#   scripts/setup.sh --with-voice     also the acted voice: Qwen3-TTS and its word aligner (~10 GB on disk)
 #   scripts/setup.sh --with-blender   also Blender's renderer for path-traced shots (~400 MB download, 1 GB on disk)
 #   scripts/setup.sh --full           all of the above: what a new video should be made with
 #   scripts/setup.sh --check      report what is present, change nothing
@@ -99,7 +99,7 @@ if [ "$CHECK" = 0 ] && [ "$WITH_VOICE" = 1 ]; then
   fi
   "$V/bin/python" -c "
 from huggingface_hub import snapshot_download as s
-s('Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice'); s('facebook/wav2vec2-base-960h', ignore_patterns=['*.h5', '*.msgpack', 'pytorch_model.bin'])" >/dev/null 2>&1 || miss "voice model download (huggingface.co)"
+s('Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice'); s('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign'); s('facebook/wav2vec2-base-960h', ignore_patterns=['*.h5', '*.msgpack', 'pytorch_model.bin'])" >/dev/null 2>&1 || miss "voice model download (huggingface.co)"
 fi
 if "$V/bin/python" -c "import importlib.util as u, sys; sys.exit(any(u.find_spec(m) is None for m in ('qwen_tts', 'sherpa_onnx', 'pedalboard')))" >/dev/null 2>&1 && ls -d "$HF_HOME"/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-CustomVoice/snapshots/*/ >/dev/null 2>&1; then ok "Qwen3-TTS (voices aiden, ryan) and wav2vec2 aligner"
 else note "not installed — only the quick Kokoro voices (scripts/setup.sh --with-voice)"; fi

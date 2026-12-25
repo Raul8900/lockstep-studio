@@ -1,0 +1,109 @@
+{
+ "voice": "aiden",
+ "text": "It was the northern lights, so bright you could read by them.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Matter of fact at first, as if nothing were odd; then the trap closes. Hushed awe.",
+ "rate": 0.967,
+ "words": [
+  "It",
+  "was",
+  "the",
+  "northern",
+  "lights,",
+  "so",
+  "bright",
+  "you",
+  "could",
+  "read",
+  "by",
+  "them."
+ ],
+ "times": [
+  [
+   0.115,
+   0.255
+  ],
+  [
+   0.3,
+   0.475
+  ],
+  [
+   0.52,
+   0.635
+  ],
+  [
+   0.68,
+   1.105
+  ],
+  [
+   1.15,
+   1.78
+  ],
+  [
+   2.33,
+   2.665
+  ],
+  [
+   2.75,
+   3.085
+  ],
+  [
+   3.12,
+   3.25
+  ],
+  [
+   3.28,
+   3.435
+  ],
+  [
+   3.48,
+   3.715
+  ],
+  [
+   3.76,
+   3.945
+  ],
+  [
+   3.99,
+   4.28
+  ]
+ ],
+ "chosen": 11090853,
+ "tries": [
+  {
+   "heard": "It was the Northern Lights, so bright you could read by them.",
+   "wrong": 0.0,
+   "range": 14.755,
+   "hole": 0.05,
+   "wpm": 187.256,
+   "floor": -68.748,
+   "clip": 0.0,
+   "conf": 0.547,
+   "score": 9.83,
+   "seed": 11090853
+  },
+  {
+   "heard": "It was the Northern Lights, so bright you could read by them.",
+   "wrong": 0.0,
+   "range": 12.375,
+   "hole": 0.085,
+   "wpm": 208.092,
+   "floor": -55.858,
+   "clip": 0.0,
+   "conf": 0.523,
+   "score": 9.303,
+   "seed": 11090854
+  },
+  {
+   "heard": "It was the Northern Lights, so bright you could read by them.",
+   "wrong": 0.0,
+   "range": 12.145,
+   "hole": 0.065,
+   "wpm": 241.611,
+   "floor": -24.944,
+   "clip": 0.0,
+   "conf": 0.54,
+   "score": 7.191,
+   "seed": 11090855
+  }
+ ]
+}

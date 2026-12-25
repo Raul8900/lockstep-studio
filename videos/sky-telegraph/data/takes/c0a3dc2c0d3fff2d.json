@@ -1,0 +1,104 @@
+{
+ "voice": "aiden",
+ "text": "In eighteen fifty-nine, campers high in the Rockies woke to bright daylight.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Matter of fact at first, as if nothing were odd; then the trap closes.",
+ "rate": 1.18,
+ "words": [
+  "In",
+  "eighteen fifty-nine,",
+  "campers",
+  "high",
+  "in",
+  "the",
+  "Rockies",
+  "woke",
+  "to",
+  "bright",
+  "daylight."
+ ],
+ "times": [
+  [
+   0.11,
+   0.23
+  ],
+  [
+   0.29,
+   1.24
+  ],
+  [
+   1.52,
+   1.835
+  ],
+  [
+   1.86,
+   2.035
+  ],
+  [
+   2.06,
+   2.115
+  ],
+  [
+   2.14,
+   2.215
+  ],
+  [
+   2.24,
+   2.605
+  ],
+  [
+   2.67,
+   2.89
+  ],
+  [
+   3.06,
+   3.19
+  ],
+  [
+   3.22,
+   3.435
+  ],
+  [
+   3.515,
+   3.865
+  ]
+ ],
+ "chosen": 12624860,
+ "tries": [
+  {
+   "heard": "In 1859, campers high in the Rockies woke to bright daylight.",
+   "wrong": 0.0,
+   "range": 15.9,
+   "hole": 0.2,
+   "wpm": 148.649,
+   "floor": -56.648,
+   "clip": 0.0,
+   "conf": 0.774,
+   "score": 9.015,
+   "seed": 12624860
+  },
+  {
+   "heard": "In 1859, campers high in the Rockies woke to bright daylight.",
+   "wrong": 0.0,
+   "range": 15.735,
+   "hole": 0.1,
+   "wpm": 152.601,
+   "floor": -31.774,
+   "clip": 0.0,
+   "conf": 0.809,
+   "score": 8.329,
+   "seed": 12624861
+  },
+  {
+   "heard": "In 1859, campers high in the Rockies woke to bright daylight.",
+   "wrong": 0.0,
+   "range": 15.95,
+   "hole": 0.155,
+   "wpm": 157.706,
+   "floor": -28.974,
+   "clip": 0.0,
+   "conf": 0.597,
+   "score": 8.269,
+   "seed": 12624862
+  }
+ ]
+}

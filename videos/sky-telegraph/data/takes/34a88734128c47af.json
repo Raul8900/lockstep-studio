@@ -1,0 +1,99 @@
+{
+ "voice": "aiden",
+ "text": "For two hours, they talked on nothing but the sky.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Very quiet, holding your breath. Wonder, smiling. Slow on the last three words.",
+ "rate": 1.161,
+ "words": [
+  "For",
+  "two",
+  "hours,",
+  "they",
+  "talked",
+  "on",
+  "nothing",
+  "but",
+  "the",
+  "sky."
+ ],
+ "times": [
+  [
+   0.1,
+   0.215
+  ],
+  [
+   0.3,
+   0.505
+  ],
+  [
+   0.57,
+   1.01
+  ],
+  [
+   1.7,
+   1.825
+  ],
+  [
+   1.895,
+   2.165
+  ],
+  [
+   2.33,
+   2.465
+  ],
+  [
+   2.57,
+   2.985
+  ],
+  [
+   3.22,
+   3.32
+  ],
+  [
+   3.39,
+   3.495
+  ],
+  [
+   3.54,
+   3.98
+  ]
+ ],
+ "chosen": 3451017,
+ "tries": [
+  {
+   "heard": "For two hours, they talked on nothing but the sky.",
+   "wrong": 0.0,
+   "range": 6.375,
+   "hole": 0.225,
+   "wpm": 152.672,
+   "floor": -48.136,
+   "clip": 0.0,
+   "conf": 0.968,
+   "score": 7.435,
+   "seed": 3451015
+  },
+  {
+   "heard": "For two hours, they talked on nothing but the sky.",
+   "wrong": 0.0,
+   "range": 14.96,
+   "hole": 0.155,
+   "wpm": 148.148,
+   "floor": -61.95,
+   "clip": 0.0,
+   "conf": 0.367,
+   "score": 9.254,
+   "seed": 3451016
+  },
+  {
+   "heard": "For two hours, they talked on nothing but the sky.",
+   "wrong": 0.0,
+   "range": 13.975,
+   "hole": 0.295,
+   "wpm": 148.148,
+   "floor": -64.441,
+   "clip": 0.0,
+   "conf": 0.97,
+   "score": 9.254,
+   "seed": 3451017
+  }
+ ]
+}

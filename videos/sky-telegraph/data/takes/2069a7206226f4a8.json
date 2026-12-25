@@ -1,0 +1,74 @@
+{
+ "voice": "aiden",
+ "text": "It was just past midnight.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Matter of fact at first, as if nothing were odd; then the trap closes. Lower, slower. Let it chill.",
+ "rate": 1.035,
+ "words": [
+  "It",
+  "was",
+  "just",
+  "past",
+  "midnight."
+ ],
+ "times": [
+  [
+   0.12,
+   0.215
+  ],
+  [
+   0.24,
+   0.405
+  ],
+  [
+   0.47,
+   0.715
+  ],
+  [
+   0.845,
+   1.21
+  ],
+  [
+   1.29,
+   1.77
+  ]
+ ],
+ "chosen": 2124201,
+ "tries": [
+  {
+   "heard": "It was just past midnight.",
+   "wrong": 0.0,
+   "range": 8.25,
+   "hole": 0.16,
+   "wpm": 153.453,
+   "floor": -32.545,
+   "clip": 0.0,
+   "conf": 0.459,
+   "score": 7.106,
+   "seed": 2124199
+  },
+  {
+   "heard": "It was just past midnight.",
+   "wrong": 0.0,
+   "range": 10.64,
+   "hole": 0.12,
+   "wpm": 157.068,
+   "floor": -28.971,
+   "clip": 0.0,
+   "conf": 0.953,
+   "score": 7.773,
+   "seed": 2124200
+  },
+  {
+   "heard": "It was just past midnight.",
+   "wrong": 0.0,
+   "range": 10.085,
+   "hole": 0.13,
+   "wpm": 174.927,
+   "floor": -28.967,
+   "clip": 0.0,
+   "conf": 0.53,
+   "score": 8.116,
+   "seed": 2124201
+  }
+ ]
+}

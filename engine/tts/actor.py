@@ -1,7 +1,7 @@
 """The acted voice: Qwen3-TTS (Apache-2.0), directed in words, several takes of each line, the best one kept.
 
 Run by synth.py in the voice environment (models/voice); not called by hand. Reads a job on stdin:
-  {"voice": "aiden", "out": dir, "takes": [{"key": hash, "text": spoken text, "words": [...], "direction": "...", "wpm": 195}], "tries": 3}
+  {"out": dir, "takes": [{"key": hash, "voice": "aiden", "text": spoken text, "words": [...], "direction": "...", "wpm": 195}], "tries": 3}
 and writes <key>.flac and <key>.json (word times, the score of every try) for each take not already there. A take
 that has been recorded is never recorded again unless its words, direction or voice change: a good performance stays.
 
@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from align import align, letters  # noqa: E402
 
 MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+DESIGN = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"         # voice "designed": the direction describes who is speaking as well as how
 SR = 24000
 
 
@@ -129,10 +130,15 @@ def main():
     from qwen_tts import Qwen3TTSModel
     torch.set_num_threads(os.cpu_count() or 4)
     gpu = torch.cuda.is_available()
-    m = Qwen3TTSModel.from_pretrained(MODEL, device_map="cuda" if gpu else "cpu", dtype=torch.bfloat16)
+    todo.sort(key=lambda t: t["voice"] == "designed")               # one model in memory at a time
+    m = have = None
     ear = Ear(job["models"])
     t0 = time.time()
     for k, t in enumerate(todo):
+        want = DESIGN if t["voice"] == "designed" else MODEL
+        if want != have:
+            m = None
+            m, have = Qwen3TTSModel.from_pretrained(want, device_map="cuda" if gpu else "cpu", dtype=torch.bfloat16), want
         best = None
         tries = []
         for i in range(job.get("tries", 3) + 2):                    # two more only when none is good enough
@@ -140,8 +146,8 @@ def main():
                 break
             seed = int(t["key"][:6], 16) + i
             torch.manual_seed(seed)
-            wav, sr = m.generate_custom_voice(text=t["text"], language="English", speaker=job["voice"], instruct=t["direction"],
-                                              max_new_tokens=int(12 * (4 + len(t["words"]) * 0.9)))
+            say = dict(text=t["text"], language="English", instruct=t["direction"], max_new_tokens=int(12 * (4 + len(t["words"]) * 0.9)))
+            wav, sr = m.generate_voice_design(**say) if have == DESIGN else m.generate_custom_voice(speaker=t["voice"], **say)
             x = np.asarray(wav[0], np.float32)
             assert sr == SR
             if len(x) < 0.12 * SR * len(t["words"]):                 # it broke off
@@ -161,7 +167,7 @@ def main():
             times, _ = align(x, SR, t["words"])
         x = x / max(1e-6, float(np.abs(x).max())) * 0.89
         sf.write(out / (t["key"] + ".flac"), x, SR, subtype="PCM_16")
-        json.dump({"voice": job["voice"], "text": t["text"], "direction": t["direction"], "rate": round(rate, 3), "words": t["words"], "times": times, "chosen": n["seed"], "tries": tries},
+        json.dump({"voice": t["voice"], "text": t["text"], "direction": t["direction"], "rate": round(rate, 3), "words": t["words"], "times": times, "chosen": n["seed"], "tries": tries},
                   open(out / (t["key"] + ".json"), "w"), ensure_ascii=False, indent=1)
         flag = "" if n["wrong"] <= 0.03 else f"   CHECK: heard “{n['heard']}”"
         print(f"  take {k + 1}/{len(todo)}: best of {len(tries)}, score {n['score']:.1f}, pitch range {n['range']:.0f} st, {n['wpm'] * rate:.0f} wpm, {time.time() - t0:.0f}s{flag}", flush=True)

@@ -151,7 +151,13 @@ def actor_takes(voice, speed, tries):
     if not ACTOR_PY.exists():
         sys.exit(f"the acted voice {voice!r} is not installed: scripts/setup.sh --with-voice (about 6 GB), or use VOICE = \"af_heart\"")
     store = ROOT / "data/takes"                     # committed: a performance is recorded once and kept
-    jobs, index = [], {}
+    cast = getattr(S, "CAST", {})
+    jobs, index, roles = [], {}, {}
+
+    def job(who, line, spoken, how, wpm):
+        key = hashlib.sha1(json.dumps([who, line, how, wpm]).encode()).hexdigest()[:16]
+        jobs.append({"key": key, "voice": who, "text": line, "words": [w.replace("\u00a0", " ") for w in spoken], "direction": how, "wpm": wpm})
+        return key
     for beat in S.BEATS:
         for n, (text, _pause, *rest) in enumerate(beat["takes"]):
             shown, spoken, pauses = [], [], []
@@ -167,11 +173,23 @@ def actor_takes(voice, speed, tries):
                 spoken += [w for w in said if w.strip()]
             assert len(shown) == len(spoken), f"{beat['id']}: shown and spoken words differ in number: {text!r}"
             line = " ".join(spoken).replace("\u00a0", " ")
+            shown = [w.replace("\u00a0", " ") for w in shown]
+            who = next((r["as"] for r in rest if isinstance(r, dict) and "as" in r), None)
+            if who:                                 # a line of someone in the CAST: recorded with that person's other lines, as one performance
+                if who not in cast:
+                    sys.exit(f"beat {beat['id']!r}: nobody called {who!r} in CAST ({', '.join(cast) or 'it is empty'})")
+                r = roles.setdefault(who, {"lines": [], "words": [], "at": []})
+                r["at"].append(((beat["id"], n), len(r["words"]), shown, pauses))
+                r["lines"].append(line)
+                r["words"] += spoken
+                continue
             how = " ".join(x for x in (getattr(S, "DIRECTION", DIRECTION), beat.get("direction", ""), *(r for r in rest if isinstance(r, str))) if x)
-            wpm = round(WPM * float(beat.get("speed", speed)))
-            key = hashlib.sha1(json.dumps([voice, line, how, wpm]).encode()).hexdigest()[:16]
-            jobs.append({"key": key, "text": line, "words": [w.replace("\u00a0", " ") for w in spoken], "direction": how, "wpm": wpm})
-            index[beat["id"], n] = (key, [w.replace("\u00a0", " ") for w in shown], pauses)
+            index[beat["id"], n] = (job(voice, line, spoken, how, round(WPM * float(beat.get("speed", speed)))), 0, shown, pauses, None)
+    for who, r in roles.items():
+        c = cast[who]
+        key = job(c["voice"], " ".join(r["lines"]), r["words"], c["direction"], round(WPM * c.get("speed", 1.0)))
+        for k, i0, shown, pauses in r["at"]:
+            index[k] = (key, i0, shown, pauses, who)
     if any(not (store / (j["key"] + ".json")).exists() for j in jobs):
         print(f"recording {voice}: up to {tries} tries of each new line, the best one kept (about {'half a minute' if tries < 2 else 'two minutes'} a line on a CPU)", flush=True)
         env = {**os.environ, "HF_HOME": os.environ.get("HF_HOME", str(MODELS / "hf")), "PYTHONWARNINGS": "ignore", "TRANSFORMERS_VERBOSITY": "error"}
@@ -179,7 +197,7 @@ def actor_takes(voice, speed, tries):
         err = []
         th = threading.Thread(target=lambda: err.extend(p.stderr), daemon=True)
         th.start()
-        p.stdin.write(json.dumps({"voice": voice, "out": str(store), "models": str(MODELS), "tries": tries, "takes": jobs}))
+        p.stdin.write(json.dumps({"out": str(store), "models": str(MODELS), "tries": tries, "takes": jobs}))
         p.stdin.close()
         for ln in p.stdout:
             if ln.startswith("  "):
@@ -191,14 +209,30 @@ def actor_takes(voice, speed, tries):
         if f.stem not in keep and f.suffix in (".flac", ".json"):
             f.unlink()
     out = {}
-    for k, (key, shown, pauses) in index.items():
+    for k, (key, i0, shown, pauses, who) in index.items():
         a, _ = sf.read(store / f"{key}.flac", dtype="float32")
-        times = json.load(open(store / f"{key}.json", encoding="utf-8"))["times"]
+        every = json.load(open(store / f"{key}.json", encoding="utf-8"))["times"]
+        times = every[i0:i0 + len(shown)]
+        if who:                                     # this line out of the performance, cut in the silences round it
+            c0 = 0 if i0 == 0 else int((every[i0 - 1][1] + times[0][0]) / 2 * SR)
+            c1 = len(a) if i0 + len(shown) == len(every) else int((times[-1][1] + every[i0 + len(shown)][0]) / 2 * SR)
+            a, times = a[c0:c1], [(t0 - c0 / SR, t1 - c0 / SR) for t0, t1 in times]
+            if cast[who].get("wire"):
+                a = down_the_wire(a)
         words = [{"text": w, "s0": int(t0 * SR), "s1": min(len(a), int(t1 * SR))} for w, (t0, t1) in zip(shown, times)]
         e = np.sqrt(np.convolve(a * a, np.ones(1200) / 1200, "same"))
         a = a * (0.11 / max(1e-4, float(np.sqrt(np.mean(e[e > e.max() * 0.12] ** 2)))))         # every take equally loud
         out[k] = (a, words, pauses)
     return out
+
+
+def down_the_wire(x):
+    """A voice as if it came through an old line: no lows, no air, a little torn. Still every word clear."""
+    from scipy.signal import butter, sosfilt
+    y = sosfilt(butter(3, [240, 4300], "bp", fs=SR, output="sos"), x)
+    y = y + 0.5 * sosfilt(butter(2, [1300, 2900], "bp", fs=SR, output="sos"), x)
+    y = np.tanh(2.2 * y / max(1e-6, float(np.abs(y).max()))) * 0.6
+    return y.astype(np.float32)
 
 
 def trim_bounds(audio, words, pad=0.045):
@@ -307,7 +341,8 @@ def main():
         bspeed = float(beat.get("speed", speed))          # a beat can be slower (the explanation) or faster (the setup)
         if not 0.9 <= bspeed <= 1.3:
             sys.exit(f"beat {beat['id']!r}: speed {bspeed} is outside 0.9-1.3")
-        for n, (text, pause, *_) in enumerate(beat["takes"]):
+        for n, (text, pause, *rest) in enumerate(beat["takes"]):
+            who = next((r["as"] for r in rest if isinstance(r, dict) and "as" in r), None)
             tts_text = text.replace("*", "")
             audio, words, pause_after = acted[beat["id"], n] if acted else synth_take(re.sub(r"\[([^\]]+)\]\((?!/)[^)]*\)", r"\1", tts_text), voice, bspeed)
             audio, words = enforce_pauses(audio, words, pause_after)
@@ -323,6 +358,7 @@ def main():
                     "beat": beat["id"],
                     "take": take_no,
                     "cls": getattr(S, "HIGHLIGHT", {}).get(key),
+                    **({"who": who} if who else {}),
                 })
             if b0 is None:
                 b0 = all_words[-len(words)]["t0"]

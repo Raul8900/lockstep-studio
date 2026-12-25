@@ -1,0 +1,215 @@
+{
+ "meta": {
+  "voice": "aiden",
+  "speed": 1.08,
+  "sample_rate": 24000,
+  "duration": 86.181,
+  "speech_end": 86.0468,
+  "word_count": 224
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "title": "The wrong morning",
+   "t0": 0.1953,
+   "t1": 12.1266,
+   "speed": 1.05
+  },
+  {
+   "id": "sun",
+   "title": "Two beads of fire",
+   "t0": 13.1782,
+   "t1": 24.6143,
+   "speed": 1.08
+  },
+  {
+   "id": "field",
+   "title": "The field shakes",
+   "t0": 25.3094,
+   "t1": 33.1255,
+   "speed": 1.04
+  },
+  {
+   "id": "sparks",
+   "title": "Sparks",
+   "t0": 33.5888,
+   "t1": 43.1071,
+   "speed": 1.08
+  },
+  {
+   "id": "talk",
+   "title": "Boston to Portland",
+   "t0": 43.4826,
+   "t1": 66.2437,
+   "speed": 1.0
+  },
+  {
+   "id": "now",
+   "title": "It is not over",
+   "t0": 67.3388,
+   "t1": 80.6344,
+   "speed": 1.07
+  },
+  {
+   "id": "loop",
+   "title": "Check the clock",
+   "t0": 81.1317,
+   "t1": 86.0468,
+   "speed": 1.05
+  }
+ ],
+ "takes": [
+  {
+   "take": 0,
+   "beat": "hook",
+   "text": "In 1859, campers high in the Rockies woke to bright daylight.",
+   "t0": 0.1953,
+   "t1": 3.9497,
+   "pause_after": 0.24
+  },
+  {
+   "take": 1,
+   "beat": "hook",
+   "text": "They started making breakfast.",
+   "t0": 4.2586,
+   "t1": 5.5986,
+   "pause_after": 0.3
+  },
+  {
+   "take": 2,
+   "beat": "hook",
+   "text": "It was just past midnight.",
+   "t0": 6.0278,
+   "t1": 7.6777,
+   "pause_after": 0.45
+  },
+  {
+   "take": 3,
+   "beat": "hook",
+   "text": "It was the northern lights, so bright you could read by them.",
+   "t0": 8.2116,
+   "t1": 12.1266,
+   "pause_after": 0.95
+  },
+  {
+   "take": 4,
+   "beat": "sun",
+   "text": "The day before, an astronomer had seen two beads of white fire burst out of the Sun.",
+   "t0": 13.1782,
+   "t1": 18.4632,
+   "pause_after": 0.32
+  },
+  {
+   "take": 5,
+   "beat": "sun",
+   "text": "It had fired a cloud of electrified gas at Earth, so fast it got here in eighteen hours.",
+   "t0": 18.8643,
+   "t1": 24.6143,
+   "pause_after": 0.6
+  },
+  {
+   "take": 6,
+   "beat": "field",
+   "text": "When it hit, Earth's magnetic field shook.",
+   "t0": 25.3094,
+   "t1": 27.7894,
+   "pause_after": 0.8
+  },
+  {
+   "take": 7,
+   "beat": "field",
+   "text": "And every shake shoved electricity into the longest wires ever built. The telegraph.",
+   "t0": 28.6956,
+   "t1": 33.1255,
+   "pause_after": 0.32
+  },
+  {
+   "take": 8,
+   "beat": "sparks",
+   "text": "That week, machines spat fire. A spark leapt from one operator's forehead.",
+   "t0": 33.5888,
+   "t1": 37.5588,
+   "pause_after": 0.5
+  },
+  {
+   "take": 9,
+   "beat": "sparks",
+   "text": "The storm was fighting their batteries. So the next morning, Boston asked Portland something strange.",
+   "t0": 38.1473,
+   "t1": 43.1071,
+   "pause_after": 0.3
+  },
+  {
+   "take": 10,
+   "beat": "talk",
+   "text": "Please cut off your battery.",
+   "t0": 43.4826,
+   "t1": 45.3526,
+   "pause_after": 0.35
+  },
+  {
+   "take": 11,
+   "beat": "talk",
+   "text": "I will do so.",
+   "t0": 45.8526,
+   "t1": 47.0826,
+   "pause_after": 0.45
+  },
+  {
+   "take": 12,
+   "beat": "talk",
+   "text": "With no battery, the line should have gone dead.",
+   "t0": 47.7306,
+   "t1": 50.7561,
+   "pause_after": 1.2
+  },
+  {
+   "take": 13,
+   "beat": "talk",
+   "text": "We are working with the aid of the aurora alone. How do you receive my writing?",
+   "t0": 52.4061,
+   "t1": 57.7607,
+   "pause_after": 0.4
+  },
+  {
+   "take": 14,
+   "beat": "talk",
+   "text": "Very well indeed. Much better than when the batteries were on.",
+   "t0": 58.2363,
+   "t1": 62.1363,
+   "pause_after": 0.45
+  },
+  {
+   "take": 15,
+   "beat": "talk",
+   "text": "For two hours, they talked on nothing but the sky.",
+   "t0": 62.7537,
+   "t1": 66.2437,
+   "pause_after": 1.0
+  },
+  {
+   "take": 16,
+   "beat": "now",
+   "text": "In 1989, a solar storm half as strong blacked out Quebec.",
+   "t0": 67.3388,
+   "t1": 70.9788,
+   "pause_after": 0.35
+  },
+  {
+   "take": 17,
+   "beat": "now",
+   "text": "In 2012, one just as strong crossed Earth's path. A week earlier, it would have hit us, and it could have shut down everything that plugs into a wall.",
+   "t0": 71.4744,
+   "t1": 80.6344,
+   "pause_after": 0.42
+  },
+  {
+   "take": 18,
+   "beat": "loop",
+   "text": "So if you ever wake up, and it looks like morning, check the clock. Because",
+   "t0": 81.1317,
+   "t1": 86.0468,
+   "pause_after": 0.04
+  }
+ ]
+}

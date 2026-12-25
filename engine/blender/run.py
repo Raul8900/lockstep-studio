@@ -28,6 +28,8 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from common import project_dir  # noqa: E402
@@ -154,7 +156,7 @@ def settings(S, tier, threads=0):
 def lens(S, w):
     """What the glass and the film do to bright light, worked out on the light itself before it is graded: bloom (a
     soft glow), halation (red light scattered back through the film round a bright edge) and a wide streak."""
-    if not (S.bloom or S.halation or S.streak):
+    if not (S.bloom or S.halation or S.streak or S._paint):
         return
     import warnings
 
@@ -164,7 +166,21 @@ def lens(S, w):
         ng = bpy.data.node_groups.new("post", "CompositorNodeTree")
         new, L = ng.nodes.new, ng.links.new
         ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-        img = src = new("CompositorNodeRLayers").outputs["Image"]
+        if S._paint:                               # a picture worked out by engine/light takes the scene's place, or stands behind it
+            r = S.scene.render
+            im, S._put_paint = S.picture("paint", np.zeros((r.resolution_y, r.resolution_x, 3), "f4"))
+            n = new("CompositorNodeImage")
+            n.image = im
+            src = n.outputs["Image"]
+            if S._paint_under:
+                r.film_transparent = True
+                over = new("CompositorNodeAlphaOver")
+                L(src, over.inputs["Background"])
+                L(new("CompositorNodeRLayers").outputs["Image"], over.inputs["Foreground"])
+                src = over.outputs["Image"]
+        else:
+            src = new("CompositorNodeRLayers").outputs["Image"]
+        img = src
 
         def glare(kind, strength, size, thr, tint=None):
             g = new("CompositorNodeGlare")
@@ -212,6 +228,9 @@ def render_one(S, frame, path):
     S.scene.render.filepath = str(tmp)
     S.scene.frame_set(frame)
     S._before(frame / FPS)
+    if S._paint:
+        r = S.scene.render
+        S._put_paint(np.nan_to_num(S._paint(frame / FPS, r.resolution_x, r.resolution_y)))
     if callable(S.samples_scale):
         S.scene.cycles.samples = max(1, round(S._spp * S.samples_scale(frame / FPS)))
     bpy.ops.render.render(write_still=True)
@@ -226,6 +245,7 @@ def render_one(S, frame, path):
 
 
 def worker(project, shot, tier, frames, threads):
+    os.environ["LOCKSTEP_THREADS"] = str(threads)  # for a Light: this worker's share of the machine
     S, *_ = prepare(project, shot, tier, threads)
     d = project / "out/cg" / shot / tier
     for f in frames:

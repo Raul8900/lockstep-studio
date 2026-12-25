@@ -1,0 +1,124 @@
+{
+ "voice": "designed",
+ "text": "I will do so. Very well indeed. Much better than when the batteries were on.",
+ "direction": "A man of about sixty from the coast of Maine in the nineteenth century: a warm, gravelly, deep voice, unhurried and dry, slowly amazed, almost chuckling at the end. Clear, close recording.",
+ "rate": 0.928,
+ "words": [
+  "I",
+  "will",
+  "do",
+  "so.",
+  "Very",
+  "well",
+  "indeed.",
+  "Much",
+  "better",
+  "than",
+  "when",
+  "the",
+  "batteries",
+  "were",
+  "on."
+ ],
+ "times": [
+  [
+   0.06,
+   0.185
+  ],
+  [
+   0.22,
+   0.445
+  ],
+  [
+   0.48,
+   0.645
+  ],
+  [
+   0.77,
+   1.29
+  ],
+  [
+   1.785,
+   2.175
+  ],
+  [
+   2.22,
+   2.465
+  ],
+  [
+   2.51,
+   3.095
+  ],
+  [
+   3.83,
+   4.115
+  ],
+  [
+   4.16,
+   4.435
+  ],
+  [
+   4.46,
+   4.605
+  ],
+  [
+   4.64,
+   4.765
+  ],
+  [
+   4.8,
+   4.895
+  ],
+  [
+   4.92,
+   5.425
+  ],
+  [
+   5.46,
+   5.665
+  ],
+  [
+   5.75,
+   5.97
+  ]
+ ],
+ "chosen": 3857588,
+ "tries": [
+  {
+   "heard": "I will do so. Very well indeed. Much better than when the batteries were on.",
+   "wrong": 0.0,
+   "range": 7.96,
+   "hole": 0.085,
+   "wpm": 191.693,
+   "floor": -79.877,
+   "clip": 0.0,
+   "conf": 0.964,
+   "score": 7.836,
+   "seed": 3857587
+  },
+  {
+   "heard": "I will do so, very well indeed, much better than when the batteries were on.",
+   "wrong": 0.0,
+   "range": 12.27,
+   "hole": 0.105,
+   "wpm": 177.866,
+   "floor": -54.378,
+   "clip": 0.0,
+   "conf": 0.626,
+   "score": 9.625,
+   "seed": 3857588
+  },
+  {
+   "heard": "I will do so. Very well indeed. Much better than when the batteries were on.",
+   "wrong": 0.0,
+   "range": 10.9,
+   "hole": 0.165,
+   "wpm": 159.574,
+   "floor": -76.929,
+   "clip": 0.0,
+   "conf": 0.96,
+   "score": 9.448,
+   "seed": 3857589
+  }
+ ]
+}

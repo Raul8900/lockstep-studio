@@ -32,6 +32,7 @@ import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
 
 from fields import Fields, Nodes, fib, noise3  # noqa: E402,F401
+from light.light import Light, camera as light_camera  # noqa: E402,F401
 
 FPS, OUT_W, OUT_H = 30, 1080, 1920
 TAU = math.tau
@@ -148,6 +149,7 @@ class Stage(Fields):
         self.sharp = False                           # True: rendered at the full 1080 x 1920, not enlarged to it
         self.sky_light = True                      # False: surroundings are seen and mirrored but light nothing by themselves
         self._hooks, self._haze, self._env = [], None, None
+        self._paint, self._paint_under = None, False
         self.shutter = 0.5
         w = bpy.data.worlds.new("world")
         self.scene.world = w

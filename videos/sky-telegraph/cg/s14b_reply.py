@@ -1,0 +1,29 @@
+"""Boston hears the answer: the key's own desk again, the wire bright."""
+from _wire import live_wire
+from s12_boston import *
+
+START, END = at('talk', 'very') - .12, at('talk', 'much') - .10
+REPLY = morse("VERY WELL INDEED", START + .1, .046)
+
+
+def build(S):
+    S.center, S.size = Vector((0, 0, .6)), 3
+    m = metals(S)
+    L = desk(S, m)
+    morning(S)
+    room(S)
+    g, Y, (pa, pb) = sounder(S, m, (1.9, .6, 0), -.5)
+    bpy.context.view_layer.update()
+    c = g.matrix_basis @ pb
+    _, run = live_wire(S, [tuple(c), (c.x + .3, c.y + .4, .55), (3.2, 3.2, .06), (3.3, 4.6, .6), (3.4, 5.2, 1.5), (3.4, 9, 3)], .026, base="#2a4a38", name="line", metal=False)
+    lamp = S.light((c.x, c.y - .2, .9), kind="point", color="#ffc070", power=1.0, size=.2, name="glow")
+    S.camera([(START, dict(eye=(3.55, 3.3, .95), to=(2.0, .55, .72), lens=48, focus=tuple(c), blur=.016)), (END, dict(eye=(3.05, 2.9, 1.10), to=(1.95, .45, .80)))], hand=.2, near=.05)
+    S.bloom, S.halation = .40, .08
+
+    def pose(t):
+        k = down(REPLY, t)
+        Y.rotation_euler.x = PULL * k
+        run(99, 1, 0, 1.2 + 5.5 * k)
+        lamp.data.energy = 4 + 22 * k
+        L.rotation_euler.x = -.007
+    return pose

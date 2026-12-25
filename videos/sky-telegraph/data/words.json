@@ -1,0 +1,1830 @@
+[
+{
+"w": "In",
+"t0": 0.1953,
+"t1": 0.3152,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "1859,",
+"t0": 0.3752,
+"t1": 1.3253,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "campers",
+"t0": 1.6053,
+"t1": 1.9203,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "high",
+"t0": 1.9452,
+"t1": 2.1202,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "in",
+"t0": 2.1452,
+"t1": 2.2003,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "the",
+"t0": 2.2252,
+"t1": 2.3003,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "Rockies",
+"t0": 2.3253,
+"t1": 2.6902,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "woke",
+"t0": 2.7553,
+"t1": 2.9752,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "to",
+"t0": 3.1452,
+"t1": 3.2753,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "bright",
+"t0": 3.3053,
+"t1": 3.5202,
+"beat": "hook",
+"take": 0,
+"cls": null
+},
+{
+"w": "daylight.",
+"t0": 3.6002,
+"t1": 3.9497,
+"beat": "hook",
+"take": 0,
+"cls": "k"
+},
+{
+"w": "They",
+"t0": 4.2586,
+"t1": 4.3736,
+"beat": "hook",
+"take": 1,
+"cls": null
+},
+{
+"w": "started",
+"t0": 4.4186,
+"t1": 4.7236,
+"beat": "hook",
+"take": 1,
+"cls": null
+},
+{
+"w": "making",
+"t0": 4.7586,
+"t1": 5.0336,
+"beat": "hook",
+"take": 1,
+"cls": null
+},
+{
+"w": "breakfast.",
+"t0": 5.0786,
+"t1": 5.5986,
+"beat": "hook",
+"take": 1,
+"cls": "k"
+},
+{
+"w": "It",
+"t0": 6.0278,
+"t1": 6.1227,
+"beat": "hook",
+"take": 2,
+"cls": null
+},
+{
+"w": "was",
+"t0": 6.1478,
+"t1": 6.3128,
+"beat": "hook",
+"take": 2,
+"cls": null
+},
+{
+"w": "just",
+"t0": 6.3777,
+"t1": 6.6227,
+"beat": "hook",
+"take": 2,
+"cls": null
+},
+{
+"w": "past",
+"t0": 6.7527,
+"t1": 7.1178,
+"beat": "hook",
+"take": 2,
+"cls": null
+},
+{
+"w": "midnight.",
+"t0": 7.1978,
+"t1": 7.6777,
+"beat": "hook",
+"take": 2,
+"cls": "k"
+},
+{
+"w": "It",
+"t0": 8.2116,
+"t1": 8.3516,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "was",
+"t0": 8.3966,
+"t1": 8.5716,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "the",
+"t0": 8.6166,
+"t1": 8.7316,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "northern",
+"t0": 8.7766,
+"t1": 9.2016,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "lights,",
+"t0": 9.2465,
+"t1": 9.8766,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "so",
+"t0": 10.1766,
+"t1": 10.5116,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "bright",
+"t0": 10.5966,
+"t1": 10.9316,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "you",
+"t0": 10.9666,
+"t1": 11.0966,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "could",
+"t0": 11.1266,
+"t1": 11.2816,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "read",
+"t0": 11.3266,
+"t1": 11.5616,
+"beat": "hook",
+"take": 3,
+"cls": "k"
+},
+{
+"w": "by",
+"t0": 11.6066,
+"t1": 11.7916,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "them.",
+"t0": 11.8366,
+"t1": 12.1266,
+"beat": "hook",
+"take": 3,
+"cls": null
+},
+{
+"w": "The",
+"t0": 13.1782,
+"t1": 13.2582,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "day",
+"t0": 13.2932,
+"t1": 13.4382,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "before,",
+"t0": 13.4732,
+"t1": 13.9982,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "an",
+"t0": 14.2182,
+"t1": 14.2982,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "astronomer",
+"t0": 14.3432,
+"t1": 14.8682,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "had",
+"t0": 14.9032,
+"t1": 15.0482,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "seen",
+"t0": 15.0932,
+"t1": 15.4482,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "two",
+"t0": 15.4932,
+"t1": 15.9283,
+"beat": "sun",
+"take": 4,
+"cls": "k"
+},
+{
+"w": "beads",
+"t0": 15.9433,
+"t1": 16.2782,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "of",
+"t0": 16.3233,
+"t1": 16.4082,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "white",
+"t0": 16.5132,
+"t1": 16.7383,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "fire",
+"t0": 16.8233,
+"t1": 17.2432,
+"beat": "sun",
+"take": 4,
+"cls": "k"
+},
+{
+"w": "burst",
+"t0": 17.3633,
+"t1": 17.6682,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "out",
+"t0": 17.7132,
+"t1": 17.8382,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "of",
+"t0": 17.8633,
+"t1": 17.9383,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "the",
+"t0": 17.9632,
+"t1": 18.0783,
+"beat": "sun",
+"take": 4,
+"cls": null
+},
+{
+"w": "Sun.",
+"t0": 18.1232,
+"t1": 18.4632,
+"beat": "sun",
+"take": 4,
+"cls": "k"
+},
+{
+"w": "It",
+"t0": 18.8643,
+"t1": 18.9443,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "had",
+"t0": 18.9793,
+"t1": 19.0993,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "fired",
+"t0": 19.2593,
+"t1": 19.5743,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "a",
+"t0": 19.5993,
+"t1": 19.6193,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "cloud",
+"t0": 19.6643,
+"t1": 20.1243,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "of",
+"t0": 20.1593,
+"t1": 20.2443,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "electrified",
+"t0": 20.2893,
+"t1": 20.9142,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "gas",
+"t0": 20.9593,
+"t1": 21.2143,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "at",
+"t0": 21.2593,
+"t1": 21.3343,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "Earth,",
+"t0": 21.4243,
+"t1": 21.6543,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "so",
+"t0": 21.9343,
+"t1": 22.2393,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "fast",
+"t0": 22.3243,
+"t1": 22.6693,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "it",
+"t0": 22.7892,
+"t1": 22.9293,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "got",
+"t0": 22.9843,
+"t1": 23.1693,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "here",
+"t0": 23.2043,
+"t1": 23.3693,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "in",
+"t0": 23.4043,
+"t1": 23.5243,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "eighteen",
+"t0": 23.6093,
+"t1": 24.1093,
+"beat": "sun",
+"take": 5,
+"cls": "k"
+},
+{
+"w": "hours.",
+"t0": 24.1493,
+"t1": 24.6143,
+"beat": "sun",
+"take": 5,
+"cls": null
+},
+{
+"w": "When",
+"t0": 25.3094,
+"t1": 25.4544,
+"beat": "field",
+"take": 6,
+"cls": null
+},
+{
+"w": "it",
+"t0": 25.4994,
+"t1": 25.5744,
+"beat": "field",
+"take": 6,
+"cls": null
+},
+{
+"w": "hit,",
+"t0": 25.6194,
+"t1": 25.7693,
+"beat": "field",
+"take": 6,
+"cls": null
+},
+{
+"w": "Earth's",
+"t0": 26.2194,
+"t1": 26.5044,
+"beat": "field",
+"take": 6,
+"cls": null
+},
+{
+"w": "magnetic",
+"t0": 26.5394,
+"t1": 26.9844,
+"beat": "field",
+"take": 6,
+"cls": null
+},
+{
+"w": "field",
+"t0": 27.1394,
+"t1": 27.4044,
+"beat": "field",
+"take": 6,
+"cls": null
+},
+{
+"w": "shook.",
+"t0": 27.5494,
+"t1": 27.7894,
+"beat": "field",
+"take": 6,
+"cls": "k"
+},
+{
+"w": "And",
+"t0": 28.6956,
+"t1": 28.8906,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "every",
+"t0": 28.9156,
+"t1": 29.1756,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "shake",
+"t0": 29.2206,
+"t1": 29.4756,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "shoved",
+"t0": 29.5206,
+"t1": 29.7856,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "electricity",
+"t0": 29.8206,
+"t1": 30.4656,
+"beat": "field",
+"take": 7,
+"cls": "k"
+},
+{
+"w": "into",
+"t0": 30.5006,
+"t1": 30.6656,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "the",
+"t0": 30.7006,
+"t1": 30.7755,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "longest",
+"t0": 30.8006,
+"t1": 31.1056,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "wires",
+"t0": 31.1556,
+"t1": 31.5956,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "ever",
+"t0": 31.6406,
+"t1": 31.8156,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "built.",
+"t0": 31.8606,
+"t1": 32.1056,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "The",
+"t0": 32.4556,
+"t1": 32.5406,
+"beat": "field",
+"take": 7,
+"cls": null
+},
+{
+"w": "telegraph.",
+"t0": 32.5756,
+"t1": 33.1255,
+"beat": "field",
+"take": 7,
+"cls": "k"
+},
+{
+"w": "That",
+"t0": 33.5888,
+"t1": 33.7038,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "week,",
+"t0": 33.7737,
+"t1": 33.9438,
+"beat": "sparks",
+"take": 8,
+"cls": "k"
+},
+{
+"w": "machines",
+"t0": 34.2138,
+"t1": 34.6338,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "spat",
+"t0": 34.6688,
+"t1": 34.8838,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "fire.",
+"t0": 34.9788,
+"t1": 35.2888,
+"beat": "sparks",
+"take": 8,
+"cls": "k"
+},
+{
+"w": "A",
+"t0": 35.5888,
+"t1": 35.6587,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "spark",
+"t0": 35.6838,
+"t1": 35.9087,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "leapt",
+"t0": 35.9388,
+"t1": 36.2838,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "from",
+"t0": 36.3138,
+"t1": 36.4288,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "one",
+"t0": 36.4938,
+"t1": 36.6188,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "operator's",
+"t0": 36.6638,
+"t1": 37.1088,
+"beat": "sparks",
+"take": 8,
+"cls": null
+},
+{
+"w": "forehead.",
+"t0": 37.1538,
+"t1": 37.5588,
+"beat": "sparks",
+"take": 8,
+"cls": "k"
+},
+{
+"w": "The",
+"t0": 38.1473,
+"t1": 38.2323,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "storm",
+"t0": 38.2673,
+"t1": 38.6023,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "was",
+"t0": 38.6473,
+"t1": 38.8673,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "fighting",
+"t0": 38.9073,
+"t1": 39.1523,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "their",
+"t0": 39.1773,
+"t1": 39.3223,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "batteries.",
+"t0": 39.3473,
+"t1": 39.8023,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "So",
+"t0": 40.1523,
+"t1": 40.2273,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "the",
+"t0": 40.2623,
+"t1": 40.3473,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "next",
+"t0": 40.3823,
+"t1": 40.5223,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "morning,",
+"t0": 40.5623,
+"t1": 40.9823,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "Boston",
+"t0": 41.1823,
+"t1": 41.4973,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "asked",
+"t0": 41.5423,
+"t1": 41.6673,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "Portland",
+"t0": 41.7923,
+"t1": 42.2073,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "something",
+"t0": 42.2723,
+"t1": 42.5973,
+"beat": "sparks",
+"take": 9,
+"cls": null
+},
+{
+"w": "strange.",
+"t0": 42.6423,
+"t1": 43.1071,
+"beat": "sparks",
+"take": 9,
+"cls": "k"
+},
+{
+"w": "Please",
+"t0": 43.4826,
+"t1": 44.0276,
+"beat": "talk",
+"take": 10,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "cut",
+"t0": 44.0526,
+"t1": 44.2976,
+"beat": "talk",
+"take": 10,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "off",
+"t0": 44.3326,
+"t1": 44.4676,
+"beat": "talk",
+"take": 10,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "your",
+"t0": 44.4926,
+"t1": 44.6676,
+"beat": "talk",
+"take": 10,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "battery.",
+"t0": 44.7126,
+"t1": 45.3526,
+"beat": "talk",
+"take": 10,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "I",
+"t0": 45.8526,
+"t1": 45.9776,
+"beat": "talk",
+"take": 11,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "will",
+"t0": 46.0126,
+"t1": 46.2376,
+"beat": "talk",
+"take": 11,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "do",
+"t0": 46.2726,
+"t1": 46.4376,
+"beat": "talk",
+"take": 11,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "so.",
+"t0": 46.5626,
+"t1": 47.0826,
+"beat": "talk",
+"take": 11,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "With",
+"t0": 47.7306,
+"t1": 47.8506,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "no",
+"t0": 47.8756,
+"t1": 48.0856,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "battery,",
+"t0": 48.1705,
+"t1": 48.6906,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "the",
+"t0": 49.1406,
+"t1": 49.2456,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "line",
+"t0": 49.2806,
+"t1": 49.6156,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "should",
+"t0": 49.6606,
+"t1": 49.8555,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "have",
+"t0": 49.8806,
+"t1": 49.9856,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "gone",
+"t0": 50.0306,
+"t1": 50.2656,
+"beat": "talk",
+"take": 12,
+"cls": null
+},
+{
+"w": "dead.",
+"t0": 50.3506,
+"t1": 50.7561,
+"beat": "talk",
+"take": 12,
+"cls": "k"
+},
+{
+"w": "We",
+"t0": 52.4061,
+"t1": 52.5711,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "are",
+"t0": 52.6161,
+"t1": 52.7611,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "working",
+"t0": 52.8061,
+"t1": 53.2211,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "with",
+"t0": 53.2462,
+"t1": 53.3812,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "the",
+"t0": 53.4061,
+"t1": 53.5111,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "aid",
+"t0": 53.5912,
+"t1": 53.8612,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "of",
+"t0": 53.9061,
+"t1": 53.9712,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "the",
+"t0": 54.0062,
+"t1": 54.1312,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "aurora",
+"t0": 54.1762,
+"t1": 54.6512,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "alone.",
+"t0": 54.7762,
+"t1": 55.3812,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "How",
+"t0": 55.8812,
+"t1": 56.1362,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "do",
+"t0": 56.1712,
+"t1": 56.2562,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "you",
+"t0": 56.2912,
+"t1": 56.4162,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "receive",
+"t0": 56.4512,
+"t1": 56.9362,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "my",
+"t0": 56.9812,
+"t1": 57.1562,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "writing?",
+"t0": 57.2012,
+"t1": 57.7607,
+"beat": "talk",
+"take": 13,
+"cls": null,
+"who": "boston"
+},
+{
+"w": "Very",
+"t0": 58.2363,
+"t1": 58.6263,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "well",
+"t0": 58.6713,
+"t1": 58.9163,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "indeed.",
+"t0": 58.9613,
+"t1": 59.5463,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "Much",
+"t0": 59.9963,
+"t1": 60.2813,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "better",
+"t0": 60.3263,
+"t1": 60.6013,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "than",
+"t0": 60.6263,
+"t1": 60.7713,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "when",
+"t0": 60.8063,
+"t1": 60.9313,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "the",
+"t0": 60.9663,
+"t1": 61.0613,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "batteries",
+"t0": 61.0863,
+"t1": 61.5913,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "were",
+"t0": 61.6263,
+"t1": 61.8313,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "on.",
+"t0": 61.9163,
+"t1": 62.1363,
+"beat": "talk",
+"take": 14,
+"cls": null,
+"who": "portland"
+},
+{
+"w": "For",
+"t0": 62.7537,
+"t1": 62.8687,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "two",
+"t0": 62.9537,
+"t1": 63.1587,
+"beat": "talk",
+"take": 15,
+"cls": "k"
+},
+{
+"w": "hours,",
+"t0": 63.2236,
+"t1": 63.6637,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "they",
+"t0": 63.9637,
+"t1": 64.0887,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "talked",
+"t0": 64.1587,
+"t1": 64.4287,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "on",
+"t0": 64.5937,
+"t1": 64.7287,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "nothing",
+"t0": 64.8336,
+"t1": 65.2487,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "but",
+"t0": 65.4837,
+"t1": 65.5837,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "the",
+"t0": 65.6537,
+"t1": 65.7587,
+"beat": "talk",
+"take": 15,
+"cls": null
+},
+{
+"w": "sky.",
+"t0": 65.8037,
+"t1": 66.2437,
+"beat": "talk",
+"take": 15,
+"cls": "k"
+},
+{
+"w": "In",
+"t0": 67.3388,
+"t1": 67.3938,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "1989,",
+"t0": 67.4188,
+"t1": 68.2638,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "a",
+"t0": 68.4437,
+"t1": 68.4938,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "solar",
+"t0": 68.5288,
+"t1": 68.8137,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "storm",
+"t0": 68.8487,
+"t1": 69.1737,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "half",
+"t0": 69.2787,
+"t1": 69.4838,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "as",
+"t0": 69.5287,
+"t1": 69.5837,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "strong",
+"t0": 69.6088,
+"t1": 70.1238,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "blacked",
+"t0": 70.1587,
+"t1": 70.4137,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "out",
+"t0": 70.4537,
+"t1": 70.6587,
+"beat": "now",
+"take": 16,
+"cls": null
+},
+{
+"w": "Quebec.",
+"t0": 70.7087,
+"t1": 70.9788,
+"beat": "now",
+"take": 16,
+"cls": "k"
+},
+{
+"w": "In",
+"t0": 71.4744,
+"t1": 71.5744,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "2012,",
+"t0": 71.6194,
+"t1": 72.3194,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "one",
+"t0": 72.5694,
+"t1": 72.7544,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "just",
+"t0": 72.7994,
+"t1": 72.9994,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "as",
+"t0": 73.0544,
+"t1": 73.2044,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "strong",
+"t0": 73.2494,
+"t1": 73.6644,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "crossed",
+"t0": 73.7494,
+"t1": 74.0844,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "Earth's",
+"t0": 74.2244,
+"t1": 74.5344,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "path.",
+"t0": 74.5994,
+"t1": 74.8994,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "A",
+"t0": 75.3194,
+"t1": 75.3844,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "week",
+"t0": 75.4194,
+"t1": 75.5844,
+"beat": "now",
+"take": 17,
+"cls": "k"
+},
+{
+"w": "earlier,",
+"t0": 75.6443,
+"t1": 76.1144,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "it",
+"t0": 76.3344,
+"t1": 76.4294,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "would",
+"t0": 76.4544,
+"t1": 76.5794,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "have",
+"t0": 76.6044,
+"t1": 76.7094,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "hit",
+"t0": 76.7344,
+"t1": 76.8694,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "us,",
+"t0": 76.9144,
+"t1": 77.0894,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "and",
+"t0": 77.3694,
+"t1": 77.4794,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "it",
+"t0": 77.5144,
+"t1": 77.5594,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "could",
+"t0": 77.6844,
+"t1": 77.8294,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "have",
+"t0": 77.8544,
+"t1": 77.9794,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "shut",
+"t0": 78.0144,
+"t1": 78.1644,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "down",
+"t0": 78.2594,
+"t1": 78.5744,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "everything",
+"t0": 78.7244,
+"t1": 79.2294,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "that",
+"t0": 79.2543,
+"t1": 79.3894,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "plugs",
+"t0": 79.4794,
+"t1": 79.8194,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "into",
+"t0": 79.8544,
+"t1": 80.0794,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "a",
+"t0": 80.1244,
+"t1": 80.1894,
+"beat": "now",
+"take": 17,
+"cls": null
+},
+{
+"w": "wall.",
+"t0": 80.2344,
+"t1": 80.6344,
+"beat": "now",
+"take": 17,
+"cls": "k"
+},
+{
+"w": "So",
+"t0": 81.1317,
+"t1": 81.3267,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "if",
+"t0": 81.5117,
+"t1": 81.5917,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "you",
+"t0": 81.6817,
+"t1": 81.8467,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "ever",
+"t0": 82.0317,
+"t1": 82.2267,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "wake",
+"t0": 82.2617,
+"t1": 82.4567,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "up,",
+"t0": 82.4867,
+"t1": 82.7017,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "and",
+"t0": 83.0217,
+"t1": 83.1267,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "it",
+"t0": 83.1717,
+"t1": 83.2067,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "looks",
+"t0": 83.2567,
+"t1": 83.5267,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "like",
+"t0": 83.5717,
+"t1": 83.7767,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "morning,",
+"t0": 83.8217,
+"t1": 84.3017,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "check",
+"t0": 84.6217,
+"t1": 84.7318,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "the",
+"t0": 84.8217,
+"t1": 84.8717,
+"beat": "loop",
+"take": 18,
+"cls": null
+},
+{
+"w": "clock.",
+"t0": 84.9218,
+"t1": 85.1718,
+"beat": "loop",
+"take": 18,
+"cls": "k"
+},
+{
+"w": "Because",
+"t0": 85.4218,
+"t1": 86.0468,
+"beat": "loop",
+"take": 18,
+"cls": null
+}
+]

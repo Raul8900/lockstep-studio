@@ -1,0 +1,114 @@
+{
+ "voice": "aiden",
+ "text": "And every shake shoved electricity into the longest wires ever built. The telegraph.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Physical and heavy, each blow felt.",
+ "rate": 1.017,
+ "words": [
+  "And",
+  "every",
+  "shake",
+  "shoved",
+  "electricity",
+  "into",
+  "the",
+  "longest",
+  "wires",
+  "ever",
+  "built.",
+  "The",
+  "telegraph."
+ ],
+ "times": [
+  [
+   0.115,
+   0.31
+  ],
+  [
+   0.335,
+   0.595
+  ],
+  [
+   0.64,
+   0.895
+  ],
+  [
+   0.94,
+   1.205
+  ],
+  [
+   1.24,
+   1.885
+  ],
+  [
+   1.92,
+   2.085
+  ],
+  [
+   2.12,
+   2.195
+  ],
+  [
+   2.22,
+   2.525
+  ],
+  [
+   2.575,
+   3.015
+  ],
+  [
+   3.06,
+   3.235
+  ],
+  [
+   3.28,
+   3.525
+  ],
+  [
+   4.22,
+   4.305
+  ],
+  [
+   4.34,
+   4.89
+  ]
+ ],
+ "chosen": 10830726,
+ "tries": [
+  {
+   "heard": "and every shake shoved electricity into the longest wires ever built. The telegraph.",
+   "wrong": 0.0,
+   "range": 10.225,
+   "hole": 0.27,
+   "wpm": 128.607,
+   "floor": -58.535,
+   "clip": 0.0,
+   "conf": 0.945,
+   "score": 7.726,
+   "seed": 10830724
+  },
+  {
+   "heard": "And every shake shoved electricity into the longest wires ever built. The telegraph.",
+   "wrong": 0.0,
+   "range": 19.43,
+   "hole": 0.19,
+   "wpm": 144.311,
+   "floor": -60.188,
+   "clip": 0.0,
+   "conf": 0.972,
+   "score": 8.794,
+   "seed": 10830725
+  },
+  {
+   "heard": "and every shake shoved electricity into the longest wires ever built. The telegraph.",
+   "wrong": 0.0,
+   "range": 10.675,
+   "hole": 0.05,
+   "wpm": 176.072,
+   "floor": -66.807,
+   "clip": 0.0,
+   "conf": 0.964,
+   "score": 9.454,
+   "seed": 10830726
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "voice": "aiden",
+ "text": "They started making breakfast.",
+ "direction": "Tell it like a gripping true story to one friend beside a campfire: close to the microphone, real suspense, and lean on the surprising words. Matter of fact at first, as if nothing were odd; then the trap closes.",
+ "rate": 1.18,
+ "words": [
+  "They",
+  "started",
+  "making",
+  "breakfast."
+ ],
+ "times": [
+  [
+   0.1,
+   0.215
+  ],
+  [
+   0.26,
+   0.565
+  ],
+  [
+   0.6,
+   0.875
+  ],
+  [
+   0.92,
+   1.44
+  ]
+ ],
+ "chosen": 2145873,
+ "tries": [
+  {
+   "heard": "They started making breakfast.",
+   "wrong": 0.0,
+   "range": 9.075,
+   "hole": 0.045,
+   "wpm": 186.047,
+   "floor": -32.335,
+   "clip": 0.0,
+   "conf": 0.98,
+   "score": 8.066,
+   "seed": 2145872
+  },
+  {
+   "heard": "They started making breakfast.",
+   "wrong": 0.0,
+   "range": 11.54,
+   "hole": 0.045,
+   "wpm": 152.381,
+   "floor": -45.436,
+   "clip": 0.0,
+   "conf": 0.957,
+   "score": 8.978,
+   "seed": 2145873
+  },
+  {
+   "heard": "They started making breakfast",
+   "wrong": 0.0,
+   "range": 9.5,
+   "hole": 0.085,
+   "wpm": 149.533,
+   "floor": -31.59,
+   "clip": 0.0,
+   "conf": 0.987,
+   "score": 7.337,
+   "seed": 2145874
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+from _breakfast import *
+
+START, END = at('hook', 'they') - .10, at('hook', 'it') - .10
+Z = .66
+
+
+def build(S):
+    fx, fy = FIRE
+    z = float(shore_height(np.array([fx]), np.array([fy]))[0])
+    S.center, S.size = Vector((fx, fy, z + .3)), 1.0
+    sky = Sky(S)
+    S.env([sky.round()])
+    S.paint(sky.seen, under=True)
+    mountains(S)
+    bank(S, 9000)
+    lake(S)
+    fl, _ = fire_light(S, .20)
+    skylight(S)
+    logs(S, fx, fy, z)
+    flames(S, (fx, fy + .06, z + .01), .62)
+    # two flat stones at the fire's near edge carry the pan
+    rock = S.mat("concrete", "#4a4340", .9, wear=.8)
+    for dx, dy, sx in ((-.17, -.34, .13), (.16, -.33, .12), (.0, -.10, .10), (.43, -.10, .13)):
+        o = S.ball(1, at=(fx + dx, fy + dy, z + .05), mat=rock, name="hearth")
+        o.scale = (sx, sx * .8, .085)
+    skillet(S, (fx, fy - .30, z + .150), -.55)
+    pot(S, (fx + .43, fy - .06, z + .135), 2.6)
+    person(S, (fx - .62, fy + .95, float(shore_height(np.array([fx - .62]), np.array([fy + .95]))[0])), -.95, CROUCH, long=0, coat="#5a4634")
+    person(S, (fx + .95, fy + 1.9, float(shore_height(np.array([fx + .95]), np.array([fy + 1.9]))[0])), .2, STAND, coat="#46362c")
+    # the trodden ground: gravel, twigs, needles
+    q = np.random.RandomState(5)
+    n = 5200
+    x, y = fx + q.uniform(-1.6, 1.6, n), fy + q.uniform(-1.35, .9, n)
+    sz = .0035 + .018 * q.uniform(0, 1, n) ** 5
+    peb = [S.ball(1, mat=S.mat("concrete", c, .9, wear=.5), seg=8, name="pebble") for c in ("#6a5c50", "#4c443e", "#7c6a58")]
+    S.scatter(peb, np.stack([x, y, shore_height(x, y) + sz * .25], 1), np.stack([sz * 1.3, sz, sz * .7], 1), turn=np.stack([0 * x, 0 * x, q.uniform(0, TAU, n)], 1), name="gravel")
+    tw_ = S.wire([(-.5, 0, 0), (0, .04, .02), (.5, -.02, 0)], .012, mat=S.mat("wood", "#4a3422", .9), name="needle")
+    n = 2600
+    x, y = fx + q.uniform(-1.5, 1.5, n), fy + q.uniform(-1.3, .8, n)
+    S.scatter(tw_, np.stack([x, y, shore_height(x, y) + .004], 1), q.uniform(.02, .11, n), turn=np.stack([0 * x, q.uniform(-.15, .15, n), q.uniform(0, TAU, n)], 1), name="needles")
+    a, b = START, END
+    S.camera([(a, dict(eye=(fx - .28, fy - 1.28, z + .52), to=(fx + .06, fy - .10, z + .32), lens=27, focus=(fx, fy - .34, z + .16), blur=.006)),
+              (b, dict(eye=(fx - .05, fy - 1.16, z + .47), to=(fx + .08, fy - .08, z + .35)))], hand=.2, near=.02)
+    S.cam.data.clip_end = 1e5
+    S.bloom, S.halation = .28, .08
+    return lambda t: None
