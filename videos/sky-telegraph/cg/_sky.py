@@ -65,12 +65,12 @@ class Sky:
                 a = a + (k * G)[..., None].astype("f4") * np.array([1.0, .50, .46], "f4")
         return a
 
-    def round(self, size=(2048, 1024)):
+    def round(self, size=(1024, 512)):
         """The same sky as surroundings: S.env([sky.round()])."""
         w, h = size
 
         def fn(t):
-            a = self.L(w, h, aurora.pack(None, look=1, bright=self.strength(t), stars=0, steps=90, **self.k), self.map(t))
+            a = self.L(w, h, aurora.pack(None, look=1, bright=self.strength(t), stars=0, steps=64, **self.k), self.map(t))
             # its middle is +x with the camera's ahead (+y) a quarter turn to the left; turn it by whole pixels
             return np.roll(a, -round(self.turn / TAU * w), 1) if self.turn else a
         return ("live", fn, size, 1.0)

@@ -14,7 +14,7 @@ RING = [
 def build(S):
     S.center, S.size = Vector((0, 0, 0)), 10
     sky = Sky(S, RING, bright=lambda t: 13 * (1 + .5 * tw(t, START, START + 1.6)), pace=1.7, stars=.2, core=.8, crown=lambda t: 1.5 * tw(t, START + .3, START + 2.0) * (1 + .12 * math.sin(t * 5)))
-    S.env([sky.round((1024, 512))])
+    S.env([sky.round()])
     S.paint(sky.seen, under=True)
     # the clearing: spruces all round, leaning in as one looks up
     q = np.random.RandomState(6)

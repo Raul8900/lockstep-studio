@@ -81,12 +81,12 @@ cloud; "everything that plugs into a wall" is the lights of the Earth going out.
 | 10 | sparks 1 | the sounder and its coils spit fire | macro | path-traced |
 | 11 | sparks 1 | the operator in silhouette, bent to the sounder; the arc from the forehead; "Washington, D.C., 28 August" | slow push, a flash | path-traced |
 | 12 | sparks 2 - talk 1 | the brass key at Boston in morning light; the key taps the words | macro slide | path-traced |
-| 13 | talk 2-3 | Portland: a wire lifted off the battery's post; then everything still, silent (held) | hold | path-traced |
+| 13 | talk 2-3 | Portland: a wire springs clear of the battery's post and hangs there; the camera finds the dead sounder; on "dead" the wire drops to the desk (held, silent) | hold | path-traced |
 | 14 | talk 4-5 | the sounder wakes by itself and hammers; the current glows in the wire; the wire out of the window | push along the wire | path-traced |
 | 14b | talk 5 | Boston hears the answer: the same desk, the sounder rattling it out, the wire bright | hold, slow slide | path-traced |
 | 15 | talk 6 | the coast from space: Boston and Portland joined by one thread of light under the curtain (held) | glide | light |
 | 16 | now 1 | Quebec: a winter city under the aurora goes dark block by block | crane | path-traced |
-| 17 | now 2 | **real:** the eruption of 23 July 2012 seen by NASA's STEREO-A | the film's own | NASA, public domain |
+| 17 | now 2 | **real:** the eruption of 23 July 2012, filmed by NASA | the film's own | NASA, public domain |
 | 18 | now 2 | the night side of the Earth, its city lights going out in a wave | slow orbit | light (NASA Black Marble) |
 | 19 | loop | a dark room, an alarm clock on the sill, red morning in the window; out through it to shot 1 | push through | path-traced, shot 1's world |
 

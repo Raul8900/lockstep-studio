@@ -9,7 +9,7 @@ def build(S):
     S.center, S.size = Vector((0, 0, 4)), 6
     m = metals(S)
     sky = Sky(S, bright=11, pace=1.4, lift=.36, stars=0)
-    S.env([sky.round((1024, 512))])
+    S.env([sky.round()])
     S.paint(sky.seen, under=True)
     office(S, m, 7.0)
     cloth = S.mat("matte", "#0b0908", .9, wear=0)

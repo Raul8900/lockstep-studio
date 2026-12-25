@@ -8,7 +8,7 @@ def build(S):
     S.center, S.size = Vector((0, 0, 1)), 3
     m = metals(S)
     sky = Sky(S, bright=9, pace=1.5, lift=.26, stars=0)
-    S.env([sky.round((1024, 512))])
+    S.env([sky.round()])
     S.paint(sky.seen, under=True)
     office(S, m, 6.0)
     g, Y, (pa, pb) = sounder(S, m, (0, 0, 0), .55)

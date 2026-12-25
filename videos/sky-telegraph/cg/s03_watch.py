@@ -31,7 +31,7 @@ def build(S0):
     S0.center, S0.size = Vector((0, 0, 0)), 5
     # the sky, close and moving faster, sliding over the glass
     sky = Sky(S0, bright=4.5, veil=.4, stars=0, pace=1.6)
-    S0.env([sky.round((2048, 1024))], seen="#050205")
+    S0.env([sky.round()], seen="#050205")
     brass, dark = S0.mat("gold", "#d8a552", .20, wear=.7), S0.mat("gold", "#6e4c22", .35, wear=.9)
     enamel = S0.mat("ceramic", "#efe6d2", .22, wear=.25)
     blue = S0.mat("matte", "#04050a", .75, wear=0)
