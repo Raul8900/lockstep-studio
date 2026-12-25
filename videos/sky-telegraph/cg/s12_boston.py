@@ -31,6 +31,17 @@ EARLY = morse("PO PO BN", at('sparks', 'boston') - .3, .052)
 def desk(S, m):
     office(S, m, 5.2)
     outside(S, 1)
+    # the State House's front: a white colonnade over arches, a pediment, rows of windows
+    white, dark = S.mat("matte", "#d9d3c6", .8, wear=.2), S.mat("matte", "#2a2624", .5, wear=0)
+    S.scatter(S.cyl(1.7, 30, mat=white, name="column"), np.array([(-255 + 7.6 * (i - 3.5), 525, -10.0) for i in range(8)]), 1.0, turn=np.zeros(8), name="colonnade")
+    S.box((66, 8, 5), (-255, 526, 7.5), white, name="entablature")
+    S.box((66, 8, 3), (-255, 526, -26), white, name="balcony")
+    S.box((58, 1, 28), (-255, 529.4, -10), dark, name="loggia")
+    S.prism([(-28, 0), (28, 0), (0, 13)], 8, at=(-255, 545, 10), mat=white, axis="y", name="pediment")
+    S.box((114, 62, 3), (-255, 560, 10), white, name="cornice")
+    W = np.array([(-255 + s_ * x, 529.5, z) for s_ in (-1, 1) for x in (38, 48) for z in (-46, -26, -6)], float)
+    S.scatter(S.box((4.4, 1.2, 9), (0, 0, 0), dark, name="pane"), W, 1.0, turn=np.zeros(len(W)), name="panes")
+    S.scatter(S.box((6.2, .8, 11), (0, 0, 0), white, name="casing"), W + [0, .3, 0], 1.0, turn=np.zeros(len(W)), name="casings")
     k, L, (pa, pb) = key(S, m, (0, 0, 0), -.16)
     bpy.context.view_layer.update()
     a, b = k.matrix_basis @ pa, k.matrix_basis @ pb
