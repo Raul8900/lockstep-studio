@@ -4,11 +4,11 @@ from _telegraph import *
 from _hand import *
 from _wire import current_wire
 
-START, END = at('sparks', 'so') - .08, at('talk', 'battery', edge='t1') + .22
+START, END = at('talk', 'next') - .10, at('talk', 'battery', edge='t1') + .16
 
 
 TAPS = morse("CUT OFF YOUR BATTERY", at('talk', 'please') - .10, .046)
-EARLY = morse("PO PO BN", at('sparks', 'boston') - .3, .052)
+EARLY = morse("PO PO BN", at('talk', 'boston') - .3, .052)
 
 
 def boston(S):
@@ -78,7 +78,7 @@ def build(S):
     run = line(S, out(b))
     hand(S, L, at=(-.10, -.94, .160), turn=(-14, 0, -20), curl=REST, thumb=(30, 20, 20), spread=3, bend=6)
     k = Matrix.Rotation(-.16, 4, "Z") @ Vector(GAP)
-    b_, p_ = at('sparks', 'boston'), at('talk', 'please')
+    b_, p_ = at('talk', 'boston'), at('talk', 'please')
     S.camera([(START, dict(eye=(1.05, -2.25, .92), to=(.05, -.10, .52), lens=44, focus=tuple(k), blur=.010)),
               (b_ + .15, dict(eye=(1.55, -3.55, 1.30), to=(.10, .10, .86), lens=38, focus=(0, -.5, .5), blur=.007)),
               (p_ - .15, dict(eye=(1.10, -2.75, 1.04), to=(.04, -.12, .60), lens=42, blur=.009)),

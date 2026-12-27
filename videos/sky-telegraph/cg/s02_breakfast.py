@@ -1,6 +1,6 @@
 from _breakfast import *
 
-START, END = at('hook', 'and') + .02, at('hook', 'it') - .10
+START, END = at('night', 'that') - .10, at('night', "it's") - .10
 Z = .66
 
 

@@ -4,13 +4,16 @@ Run by synth.py in the voice environment (models/voice); not called by hand. Rea
   {"out": dir, "takes": [{"key": hash, "voice": "aiden", "text": spoken text, "words": [...], "direction": "...", "wpm": 195}], "tries": 3}
 and writes <key>.flac and <key>.json (word times, the score of every try) for each take not already there. A take
 that has been recorded is never recorded again unless its words, direction or voice change: a good performance stays.
-A take with "like": the key of another take is spoken in that take's voice (a designed narrator: made once, then kept).
+A take with "like": the key of another take is spoken in that take's voice and manner (the narrator: one short recording is
+made and settled once, then every beat is spoken as that same person on that same day).
+A take with "settle": true has its melody settled (below) before it is judged.
 
 How a take is judged, on what a listener would notice:
   words    it says exactly the text (transcribed back by Whisper): a wrong word costs more than anything else
   ease     pitch that moves as it does when a person talks: 6 to 11 semitones between its low and high notes. Less is flat;
            more is performed, and a performed voice is what listeners call "AI" (the first rule here rewarded it)
   melody   few big swings: up or down 5 semitones or more, a second of speech; talk has a stressed word now and then, not on every phrase
+  home     the voice at its own pitch: a narrator who comes back lower or higher is another man
   pace     near the words a minute asked for (a reading more than 6 % off is brought nearer without changing pitch, 10 % at most)
   flow     no hole over 0.45 s where the text has no punctuation, no clipping, clean silence behind the voice
 """
@@ -29,8 +32,11 @@ from align import align, letters  # noqa: E402
 
 MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
 DESIGN = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"         # voice "designed": the direction describes who is speaking as well as how
-SAME = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"                  # speaks on in the voice of a recording: only ever one that VoiceDesign made here
+SAME = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"                  # speaks on in the voice of a recording: only ever one of our own synthetic takes
 SR = 24000
+HOME = {"aiden": 138.0}                                 # Hz: where this voice sits when it talks (measured over a whole video of it)
+KNEE, PULL = 4.6, 0.75                                  # semitones a sentence may move from its own middle; how far that middle comes home
+FREE = 9.0                                              # the knee for what is spoken after a settled recording: that is lively talk already (10 to 11 semitones), only its register wanders
 
 
 def norm(words):
@@ -85,6 +91,40 @@ def hiss(x, word):
     return (k - on[0]) * 0.01
 
 
+def settle(x, words, times, home=None, knee=KNEE):
+    """The acting taken out of a melody and nothing else. The voice swings 14 to 20 semitones whatever it is told, and starts each
+    sentence in another register: that, not the voice, is what listeners call "AI". So each sentence's middle comes most of the way to one
+    home pitch, and what moves far from it is held in softly (small movements stay as they were spoken: stress, questions, endings).
+    Praat's overlap-add moves the pitch; timbre, timing and breath are the recording's."""
+    try:
+        import parselmouth
+        from parselmouth.praat import call
+    except ImportError:
+        print("  (praat-parselmouth is not installed: the melody is left as spoken; scripts/setup.sh --with-voice)", flush=True)
+        return x
+    man = call(parselmouth.Sound(x.astype(np.float64), SR), "To Manipulation", 0.01, 70, 400)
+    tier = call(man, "Extract pitch tier")
+    n = int(call(tier, "Get number of points"))
+    if n < 10:
+        return x
+    T = np.array([call(tier, "Get time from index", i + 1) for i in range(n)])
+    F = np.array([call(tier, "Get value at index", i + 1) for i in range(n)])
+    home = home or float(np.median(F))
+    st = 12 * np.log2(F / home)
+    ends = [i for i, w in enumerate(words) if re.search(r"[.?!]['\"”’)]?$", w)]
+    cut = [0.0] + [(times[e][1] + times[e + 1][0]) / 2 for e in ends if e + 1 < len(times)] + [1e9]
+    for a, b in zip(cut, cut[1:]):
+        m = (T >= a) & (T < b)
+        if m.sum() > 2:
+            c = np.median(st[m])
+            st[m] = c * (1 - PULL) + knee * np.tanh((st[m] - c) / knee)
+    call(tier, "Remove points between", 0, 1e9)
+    for t, v in zip(T, st):
+        call(tier, "Add point", float(t), float(home * 2 ** (v / 12)))
+    call([tier, man], "Replace pitch tier")
+    return call(man, "Get resynthesis (overlap-add)").values[0].astype(np.float32)[:len(x)]
+
+
 def swings(st, voiced, big=5.0):
     """How often the voice turns after moving `big` semitones, a second of voiced speech."""
     ok = np.asarray(voiced, bool) & ~np.isnan(st)
@@ -102,7 +142,7 @@ def swings(st, voiced, big=5.0):
     return float(turns / (len(c) * 256 / 16000))
 
 
-def judge(x, words, wpm, ear):
+def judge(x, words, wpm, ear, home=None):
     import librosa
     x16 = librosa.resample(x, orig_sr=SR, target_sr=16000)
     times, conf = align(x, SR, words)
@@ -115,6 +155,7 @@ def judge(x, words, wpm, ear):
     f0, v, _ = librosa.pyin(x16, fmin=65, fmax=420, sr=16000, frame_length=1024)
     f = f0[v & ~np.isnan(f0)]
     st = 12 * np.log2(f / np.median(f)) if len(f) > 20 else np.zeros(2)
+    n["pitch"] = float(np.median(f)) if len(f) > 20 else 0.0
     n["range"] = float(np.ptp(np.percentile(st, [5, 95])))
     n["swings"] = swings(12 * np.log2(f0 / np.median(f)) if len(f) > 20 else np.zeros(2), v)
     gaps = [(q[0] - p[1], w) for p, q, w in zip(times, times[1:], words)]
@@ -128,7 +169,9 @@ def judge(x, words, wpm, ear):
     s = 10.0
     s -= 40 * max(0, n["wrong"] - 0.03)
     s -= 0.5 * max(0, 6 - n["range"]) + 0.5 * max(0, n["range"] - 11)
-    s -= 3 * max(0, n["swings"] - 0.8)
+    s -= 1.5 * max(0, n["swings"] - 1.2)
+    if home and n["pitch"]:                                         # the same voice: within a semitone and a half of its home
+        s -= 1.5 * max(0, abs(12 * np.log2(n["pitch"] / home)) - 1.5)
     s -= 4 * max(0, abs(np.log(n["wpm"] / wpm)) - 0.06)
     s -= 6 * max(0, n["hole"] - 0.45)
     s -= 0.08 * max(0, n["floor"] + 42) + (3 if n["clip"] > 1e-4 else 0)
@@ -154,7 +197,7 @@ def main():
     torch.set_num_threads(os.cpu_count() or 4)
     gpu = torch.cuda.is_available()
     model = lambda t: SAME if t.get("like") else DESIGN if t["voice"] == "designed" else MODEL
-    todo.sort(key=lambda t: (DESIGN, SAME, MODEL).index(model(t)))   # one model in memory at a time, and a voice made before it is used
+    todo.sort(key=lambda t: (DESIGN, MODEL, SAME).index(model(t)))   # one model in memory at a time, and a voice made before it is used
     m = have = None
     known = {}
     ear = Ear(job["models"])
@@ -183,7 +226,10 @@ def main():
             assert sr == SR
             if len(x) < 0.12 * SR * len(t["words"]):                 # it broke off
                 continue
-            n, times = judge(x, t["words"], t["wpm"], ear)
+            home = HOME.get(t["voice"])
+            if t.get("settle"):
+                x = settle(x, t["words"], align(x, SR, t["words"])[0], home, FREE if t.get("like") else KNEE)
+            n, times = judge(x, t["words"], t["wpm"], ear, home)
             n["seed"] = seed
             tries.append({a: round(b, 3) if isinstance(b, float) else b for a, b in n.items()})
             if best is None or n["score"] > best[0]["score"]:
@@ -202,7 +248,7 @@ def main():
         json.dump({"voice": t["voice"], "text": t["text"], "direction": t["direction"], "rate": round(rate, 3), "words": t["words"], "times": times, "chosen": n["seed"], "tries": tries},
                   open(out / (t["key"] + ".json"), "w"), ensure_ascii=False, indent=1)
         flag = "" if n["wrong"] <= 0.03 else f"   CHECK: heard “{n['heard']}”"
-        print(f"  take {k + 1}/{len(todo)}: best of {len(tries)}, score {n['score']:.1f}, pitch range {n['range']:.0f} st, {n['swings']:.1f} swings/s, {n['wpm'] * rate:.0f} wpm, {time.time() - t0:.0f}s{flag}", flush=True)
+        print(f"  take {k + 1}/{len(todo)}: best of {len(tries)}, score {n['score']:.1f}, {n['pitch']:.0f} Hz, pitch range {n['range']:.0f} st, {n['swings']:.1f} swings/s, {n['wpm'] * rate:.0f} wpm, {time.time() - t0:.0f}s{flag}", flush=True)
 
 
 if __name__ == "__main__":

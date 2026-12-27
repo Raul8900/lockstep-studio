@@ -1,52 +1,41 @@
-"""Storyboard for “The Night the Sky Ran the Telegraph”, read by `lockstep docs`."""
+"""Storyboard for “He Got Shocked by the Sky”, read by `lockstep docs`."""
 
-COLOUR_LANGUAGE = "Crimson and green = the aurora's own colours (oxygen high and low) · White-gold in a wire = current from the sky · Warm gold = the key word, and who is speaking down the line."
+COLOUR_LANGUAGE = "Crimson and green = the aurora's own colours (oxygen high and low) · Blue-white = the spark · White-gold in a wire = current from the sky · Lamplight and screens = now, until they go out · Pale gold = the key word, and who is speaking down the line."
 
 
 def sequences(at, S, dur):
     CG = "Path traced (cg/{}.py); the sky is computed curtain by curtain and lights the scene."
     LT = "Computed light (cg/{}.py, engine/light)."
-    cut = {  # the shots' own cues (cg/*.py)
-        "s02": at("hook", "and") + .02, "s03": at("hook", "it") - .10, "s04": at("hook", "they'd") - .10, "s05": at("hook", "them", 1, "t1") + .10,
-        "s06": at("sun", "burst") - .10, "s07": at("sun", "aimed") - .08, "s08": at("field", "hit") - .12, "s09": at("field", "pushes") - .10,
-        "s10": at("field", "telegraph", 1, "t1") + .12, "s11": at("sparks", "one") - .12, "s11b": at("sparks", "storm") - .10, "s12": at("sparks", "so") - .08,
-        "s13": at("talk", "battery", 1, "t1") + .22, "s14": at("talk", "working") - .42, "s14b": at("talk", "very") - .12, "s15": at("talk", "much") - .10,
-        "s16": at("now", "in") - .10, "s17": at("now", "in", 2) - .10, "s18": at("now", "hit") - .10, "s19": at("loop", "so") - .12}
-    shots = [
-     ("s01", "A wrong morning", "A camp by a mountain lake at night, bright as day under a crimson and green sky, all of it mirrored in the water.", CG.format("s01_camp"),
-      "Slow push over the lake.", "None.", "Under way on frame one.", "Hard cut.", "Fire, air, a swell.", "Stop the thumb: what is wrong with this picture?"),
-     ("s02", "Breakfast", "Bacon in a pan on the fire, a coffee pot, men in 1859 clothes up and pointing.", CG.format("s02_breakfast"), "Low slide.", "None.", "The pan on “breakfast”.", "Hard cut.",
-      "Crackle and sizzle.", "The absurd detail that makes it true."),
-     ("s03", "Past midnight", "A gold watch: five past twelve.", CG.format("s03_watch"), "Macro push.", "None.", "Read on “midnight”.", "Cut on an indrawn breath.", "Ticking, one heartbeat.", "The trap closes."),
-     ("s04", "The crown", "Straight up: rays closing on one point overhead.", CG.format("s04_crown"), "Tilt up and slow roll.", "None.", "Held after “lights”.", "Hard cut.", "The widest swell.", "Awe."),
-     ("s05", "His drawing", "Carrington's own drawing of the spots; the two patches he marked take light.", "carrington-plate (1859, public domain), lit and filmed in 3D.", "Push into the spots.",
-      "His name and the date.", "They light on “beads”.", "Match cut: the two patches become the two ribbons.", "Paper, two glass notes.", "Evidence."),
-     ("s06", "Two beads of fire", "The Sun's surface with the spot group he drew: two ribbons of white fire between the spots, loops, the cloud thrown off.", LT.format("s06_sun"), "Pull back fast.", "None.",
-      "The fire on “burst”; the cloud leaves on “came”.", "Hard cut.", "Breath, hit, rush.", "Scale."),
-     ("s07", "Eighteen hours", "The cloud crossing the dark, from the Sun's side, to a small blue Earth.", LT.format("s07_cloud"), "Rides the front.", "Hours counting to 18.", "18 on “eighteen”.", "Hard cut on the hit.", "Eighteen ticks, a rise.", "Speed, felt."),
-     ("s08", "The hit", "The cloud piles up in a bright bow in front of the field; the field is pressed in on that side and rings like a struck bell (held).", LT.format("s08_strike"), "Orbit in.", "None.",
-      "The hit on “hit”; it rings after “shook”.", "Hard cut.", "The one great hit, then a long rumble.", "The cause, seen."),
-     ("s09", "Any long wire", "Poles and wire under the red sky; the wire brightens and dims as the current swings.", CG.format("s09_wire"), "Low flight along the line.", "None.",
-      "It glows from “electricity”.", "Hard cut.", "A hum and three passes.", "From space to a thing you can touch."),
-     ("s10", "Spitting sparks", "A telegraph key under an operator's hand; each time it opens, a white arc and a shower of sparks between its contacts.", CG.format("s10_sparks"), "Close.", "None.", "An arc on each break.", "Hard cut.", "Arcs, sizzle.", "Danger."),
-     ("s11", "The forehead", "An operator against a red window, a hand on the sounder's iron plate, his brow at the ground wire; a spark two or three centimetres long.", CG.format("s11_forehead"), "Slow push.", "Place and date.",
-      "The spark on “jumped”.", "Hard cut.", "A crack and a low hit.", "The detail they will repeat."),
-     ("s11b", "The fight", "The battery's wire over a compass: the needle swings east, west, east as the storm pulls with and against the battery.", CG.format("s11b_fight"), "Push in from above.", "None.", "It turns over on “fighting”.", "Hard cut.",
-      "Hum, a needle's tick.", "The question behind the idea."),
-     ("s12", "Boston asks", "Friday, half past eight in the morning: a hand on a brass key taps the words in American Morse.", CG.format("s12_boston"), "Macro slide.", "Place, date, and who speaks.", "The key sends the very words.", "Hard cut.",
-      "The key, and nothing else.", "A calm after the fire."),
-     ("s13", "The dead line", "Portland: the wire is lifted off the battery and set on the post that goes to the ground. Everything still (held).", CG.format("s13_portland"), "Hold.", "Place, “to the ground”, and who speaks.",
-      "The wire lands on “battery”; silence through “dead”.", "Hard cut.", "No music at all.", "The question: will it work?"),
-     ("s14", "It wakes", "The sounder hammers with no battery; the current comes in along the street's line, down to the desk.", CG.format("s14_wakes"), "Along the wire, out.", "FROM BOSTON.", "The first click breaks the silence.", "Hard cut.",
-      "Morse; the music returns under it.", "The payoff."),
-     ("s14b", "Very well indeed", "Boston's sounder answers.", CG.format("s14b_reply"), "Close.", "FROM PORTLAND.", "The clicks spell the words.", "Hard cut.", "Morse.", "Delight."),
-     ("s15", "Nothing but the sky", "The coast from space that morning: Boston and Portland joined by one thread of light, the aurora drawn in to the north (held).", LT.format("s15_coast"), "Glide.", "Two names; “the aurora is drawn in: daylight hid it”.",
-      "Held after “sky”.", "Hard cut.", "The widest swell since the crown.", "Wonder."),
-     ("s16", "Quebec", "Quebec's old town and the Chateau Frontenac under the aurora, in winter, go dark block by block.", CG.format("s16_quebec"), "Crane up.", "Place and date.", "The dark starts on “blacked”.", "Hard cut.", "A hum that stops; breakers.", "It is about us."),
-     ("s17", "2012", "The eruption of 23 July 2012.", "cme-2012 (NASA, STEREO-A, public domain).", "The film's own.", "Date and source.", "The blast on “crossed”.", "Hard cut.", "Rumble, a rise.", "Evidence."),
-     ("s18", "Everything that plugs in", "The night side of the Earth; its city lights go out in a wave.", LT.format("s18_blackout") + " City lights: NASA Black Marble.", "Slow orbit.", "None.", "The wave starts on “shut”.", "Hard cut.", "Breakers, falling.", "The stake."),
-     ("s19", "Check the clock", "A clock on a dark sill at five past midnight, a red morning in the window; out over the sill to the first frame.", CG.format("s19_window"), "Push through the window.", "None.", "Arrives on frame one on “because”.", "Loop.",
-      "Ticking; the fire again.", "Send them round once more."),
+    h, s, n, k, w, l = (lambda b: lambda x, i=1, e="t0": at(b, x, i, e))("hook"), *((lambda b: lambda x, i=1, e="t0": at(b, x, i, e))(b) for b in ("sun", "night", "talk", "now", "loop"))
+    C = "Hard cut."
+    rows = [  # start, title, picture, made with, move, on screen, cue, cut, sound, why
+        (0.0, "The spark", "A telegraph operator of 1859, his brow on a wire, an arc from it to a brass instrument, a red sky in the window.", CG.format("s01_spark"), "Push in.", "His name.", "In the air on frame one; again on “spark” and “forehead”.", C, "Arcs, a hit.", "Stop the thumb: how is he not dead?"),
+        (h("there") - .06, "Nothing plugged in", "A telegraph key throws sparks under a hand.", CG.format("s10_sparks"), "Macro push.", "None.", "An arc on each break.", C, "Arcs, sizzle.", "It is impossible."),
+        (h("his") - .06, "Jars of acid", "Glass jars, zinc, bubbles, the wire that leaves them.", CG.format("s11_jars"), "Slide along.", "None.", "The jars on “jars”.", C, "Fizz, a hum.", "What a telegraph ran on; needed later."),
+        (h("that") - .06, "It came from the sky", "Past his shoulder, out through the window, up into the aurora.", CG.format("s01c_sky"), "One flight.", "The date: the first storm.", "The sky swells on “small”.", C, "Rush, a boom.", "The promise of a bigger one."),
+        (s("four") - .10, "His drawing", "Carrington's own drawing of the spots; two patches take light.", "carrington-plate (1859, public domain), lit and filmed in 3D.", "Push into the spots.", "His name and the date.", "They light on “two”.", "Match cut to the Sun.", "Paper, two glass notes.", "Evidence."),
+        (s("burst") - .10, "Two blinding lights", "The spots he drew: ribbons of white fire, loops, the cloud thrown off.", LT.format("s06_sun"), "Pull back fast.", "None.", "The fire on “burst”.", C, "Breath, hit, rush.", "Scale."),
+        (s("billion") - .10, "Straight at us", "The cloud falls on a small blue Earth.", LT.format("s07_cloud"), "Rides the front.", "“Reaches Earth in” 18 hours, running down.", "One hour left at the cut.", C, "Ticks, a rise.", "A countdown."),
+        (n("that") - .10, "Breakfast", "Bacon in a pan, a coffee pot, men up and pointing.", CG.format("s02_breakfast"), "Low slide.", "Place and date.", "The pan on “breakfast”.", C, "Crackle and sizzle.", "The absurd detail."),
+        (n("it's") - .10, "Midnight", "A gold watch: just past twelve.", CG.format("s03_watch"), "Macro push.", "None.", "Read on “midnight”.", "Cut on an indrawn breath.", "Ticking, one heartbeat.", "The trap closes."),
+        (n("midnight", 1, "t1") + .14, "That sky", "The camp under a crimson sky, mirrored in the lake (held).", CG.format("s01_camp"), "Tilt up.", "None.", "No words.", C, "The widest swell.", "Awe."),
+        (n("storm's") - .30, "The hit", "The cloud crushes the lines of the Earth's field, which ring.", LT.format("s08_strike"), "Orbit in.", "None.", "The hit before “shaking”.", C, "The one great hit.", "The cause, seen."),
+        (n("telegraph") - .22, "The wires fill", "Poles and wire under the red sky; the current swells, dies, turns.", CG.format("s09_wire"), "Low flight along the line.", "None.", "It glows on “filling” and “electricity”.", C, "A hum and two passes.", "From space to a thing you can touch."),
+        (n("that's") - .10, "Our guy", "His eye, his brow, the arc.", CG.format("s01d_again"), "Push.", "None.", "The arc on “guy”.", C, "A crack.", "The first question, answered."),
+        (k("next") - .10, "Boston asks", "Half past eight in the morning: a hand on a brass key.", CG.format("s12_boston"), "Macro slide.", "Boston; “their real words, from 1859”.", "The key sends the very words.", C, "The key, and nothing else.", "A calm after the fire."),
+        (k("battery", 1, "t1") + .16, "The dead wire", "Portland: the wire comes off the battery and goes to the ground's post. Nothing moves (held).", CG.format("s13_portland"), "Hold.", "Place, “to the ground”.", "Silence after “dead”.", C, "No music at all.", "Will it work?"),
+        (k("how") - .42, "It wakes", "The sounder hammers with no battery.", CG.format("s14_wakes"), "Along the wire, out.", "BOSTON.", "The first click breaks the silence.", C, "Morse; the music returns.", "The payoff."),
+        (k("very") - .12, "Much better", "Boston's sounder answers.", CG.format("s14b_reply"), "Slow slide.", "PORTLAND.", "The clicks spell the words.", C, "Morse.", "Delight."),
+        (k("for") - .10, "On the sky", "The coast from space: Boston and Portland joined by one thread of light.", LT.format("s15_coast"), "Glide.", "Two names; “the aurora is drawn in: daylight hid it”.", "The thread on “telegraph”.", C, "The widest swell since the camp.", "Wonder."),
+        (w("now") - .10, "Everything plugged in", "A power strip, a laptop, a phone, a lamp, a city.", CG.format("s20_room"), "Rises off the plugs.", "None.", "The room opens on “around you”.", C, "A hum, a switch.", "It is about you."),
+        (w("in", 3) - .10, "Quebec", "Quebec's old town goes dark block by block.", CG.format("s16_quebec"), "Crane up.", "Place and date.", "The dark starts on “went”.", C, "Breakers.", "It has happened."),
+        (w("in", 5) - .10, "2012", "The eruption of 23 July 2012.", "cme-2012 (NASA, public domain).", "The film's own.", "Date and source.", "The cloud on “missed”.", C, "Rumble, a rush.", "Evidence."),
+        (w("if") - .10, "If it hadn't", "The night side of the Earth; its lights go out.", LT.format("s18_blackout") + " City lights: NASA Black Marble.", "Slow orbit.", "None.", "The wave starts at once.", C, "Breakers, falling.", "The stake."),
+        (w("no") - .10, "No lights, no phone", "The same desk: the lamp and the city go, then the phone.", CG.format("s20b_dark"), "Push.", "None.", "Each goes on its word.", C, "A clunk, a click.", "Your room."),
+        (w("you", 2) - .08, "No flush", "A toilet under a red window; the lever goes down, nothing comes.", CG.format("s21_toilet"), "Hold.", "“No power, no pumps” (NASA, 2014).", "The lever on “flush” and “toilet”.", C, "The lever, and silence.", "The laugh that makes it stick."),
+        (l("there") - .10, "Another one", "The Sun, close, loading up.", LT.format("s22_next"), "Push.", "None.", "Under way.", C, "A low swell.", "It is coming."),
+        (l("we'd") - .10, "Eighteen hours", "The phone: a solar storm, eighteen hours.", CG.format("s22b_warning"), "Push.", "None.", "The alert on “maybe”.", C, "An alert's chime.", "What it would look like."),
+        (l("and") - .10, "Totally fine", "The man, hair on end, blinks, and leans in again.", CG.format("s23_fine"), "Back to the first frame.", "None.", "The arc on the last frame.", "Loop.", "A rise, an arc.", "The answer, the joke, and round again."),
     ]
-    starts = [cut.get(s[0], 0.0) for s in shots] + [dur]
-    return [(s[1], starts[i], starts[i + 1]) + s[2:] for i, s in enumerate(shots)]
+    ends = [r[0] for r in rows[1:]] + [dur]
+    return [(r[1], r[0], e) + r[2:] for r, e in zip(rows, ends)]

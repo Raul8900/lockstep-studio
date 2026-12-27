@@ -184,7 +184,7 @@ out of the "ribbon" setup — the same total length.
 | 60 s | 175–195 |
 | 90 s | 265–290 |
 
-`SPEED` 1.0–1.08 for the designed narrator (172–185 words a minute while speaking), 1.1–1.2 for Kokoro (190–205); a beat can set its
+`SPEED` 1.08–1.15 for the full narrator (185–200 words a minute while speaking), 1.1–1.2 for Kokoro (190–205); a beat can set its
 own (`"speed": 1.0` for the explanation). Pauses after takes:
 0.15–0.35 s between sentences; 0.5–1 s before a reveal; 1–2.5 s where the picture should be watched
 (Pacing, above). `lockstep voice` prints each beat's length, words a minute and held time
@@ -193,7 +193,7 @@ own (`"speed": 1.0` for the explanation). Pauses after takes:
 ### `script.py`
 
 ```python
-VOICE = "designed"   # a voice made from NARRATOR and kept the same all through. Quick and even, no setup: "af_heart", "af_bella"
+VOICE = "aiden"      # one narrator, his melody settled, the same man all through. Quick and even, no setup: "af_heart", "af_bella"
 NARRATOR = "A man in his mid-forties with a warm, slightly husky, low voice. American. Relaxed, matter of fact, level tone, ... Close, dry recording."
 SPEED = 1.05
 BEATS = [
@@ -222,24 +222,28 @@ HIGHLIGHT = {"mould": "k", "dishes": "k"}   # the key word of a sentence, in the
 
 ### The voice
 
-It should sound like a person telling a friend something true, not like an actor. The storm video's first narration was directed line by
-line ("let it chill", "hushed awe"), a new intention for every sentence; the person who asked for it said "the intonation is too much and
-feels very AI". What was wrong, and the rules since:
+It should sound like a person telling a friend something true, not like an actor. Two versions of the storm video taught the rules. The first was
+directed line by line ("let it chill", "hushed awe"); the person who asked for it said "the intonation is too much and feels very AI". The second
+swapped the narrator for a low, calm, designed voice, and they said the voice had been good and only its melody wrong. So:
 
-- **One person, one manner.** `NARRATOR` describes who is talking and how, once: age, where from, the voice, "relaxed, matter of fact, level
-  tone, sentences settling low at the end". The engine makes that voice, keeps its first recording as the reference, and speaks every
-  beat in it. No directions per line: a new mood for every sentence is what sounds synthetic.
+- **One narrator, bright and quick.** `VOICE = "aiden"` is the default: a friend with a great story, about 195 words a minute. Do not
+  answer a note about the melody by changing the man, his pitch or his pace. A low, slow voice is for a character, or when somebody asks for one.
+- **The melody is settled, nothing else.** Whatever it is told, the stock voice swings 14 to 20 semitones and starts each sentence in another
+  register. The engine brings each sentence near his own pitch and holds in the big swings (`settle` in engine/tts/actor.py); the voice, its timing and
+  breath are the recording's.
+- **One recording, one manner.** He says one short thing first (`SAMPLE`), it is settled, and every beat is spoken as that man on that
+  day. No directions per line: a new mood for every sentence is what sounds synthetic.
 - **A beat is one reading.** Sentences recorded alone each start high and end like the last line of a play. Read together, they lean on
   each other. Leave most pauses to the speaker (`None`); set only the ones the picture needs.
-- **Judged on how little it forces.** Speakers judged moderately lively spread their pitch by about 2.8 semitones (standard deviation, some 9
+- **Lively, not performed, by the numbers.** Speakers judged moderately lively spread their pitch by about 2.8 semitones (standard deviation, some 9
   between the 5th and 95th percentile), very lively ones 4.8 (some 16) (Traunmüller & Eriksson, "The perceptual evaluation of F0 excursions in speech",
-  Lund Working Papers 43, table 1). The first narration ran at 14.5 on every line. `lockstep voice` keeps the take nearest natural: 6–11
-  semitones, few big swings (it prints them: "swings/s", under about 1), every word right, an ordinary pace.
-- **Choose the voice by its numbers, then by ear.** Told to be plain, `aiden` still spans 21 semitones and `ryan` 13; the designed narrator 5–9. Nobody here can
-  hear: send the person the first beats as soon as they are recorded, before anything is rendered to them.
+  Lund Working Papers 43, table 1). Aim at 8 to 11: `lockstep voice` prints it, with the pitch, the swings and the pace. Under 7 is flat.
+- **Nobody here can hear.** Send the person the narration as soon as it is recorded, before anything is rendered to it.
 - **The words carry the feeling.** Write lines a person would say aloud: "they'd been", not "they had been"; no "shoved", "leapt", "spat"
   where people say "pushes", "jumped"; a sentence, not a fragment for effect. If a line only works when it is performed, rewrite it.
-- The takes are kept in `data/takes/` and committed. Only a beat whose words, narrator or pace change is recorded again. Three to six
+- **Plain is not bland.** Calm sentences about interesting things still lose the thumb. Each line needs something at stake, something absurd or
+  something about the viewer; a line that only explains goes, or gives its fact to a line that has one of those.
+- The takes are kept in `data/takes/` and committed. Only a beat whose words, narrator or pace change is recorded again. Two
   minutes a beat on a CPU, with the machine to itself. Kokoro (`af_heart`) records in seconds: use it for drafts.
 
 **Other people's lines.** When someone in the story said it, let them say it: `CAST = {"boston": {"voice": "ryan", "wire": True,

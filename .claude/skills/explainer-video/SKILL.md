@@ -64,8 +64,8 @@ frame by frame (reference/story.md, reference/shots.md):
   built in code and cued from the same words (reference/cinema.md).
 - **One frame nobody has seen.** Every video has at least one shot of real spectacle, usually the hook: a scale, a
   landscape, a flow, a burst, with one bold idea in the picture itself (reference/spectacle.md).
-- **A voice that talks.** One narrator, described once, telling it plainly; each beat read in one go, the most natural of
-  several takes kept. Never performed, never directed line by line (reference/story.md, "The voice").
+- **A voice that talks.** One narrator, bright and quick, a friend with a great story; each beat read in one go, the most natural of
+  several takes kept, its melody settled by the engine. Never performed, never slow and solemn (reference/story.md, "The voice").
 - **Unskippable, tested.** The script passes the tests in reference/story.md ("Unskippable") and a
   fresh reader's STAY or SWIPE before it is recorded.
 - **The narration is the clock.** The voice is recorded first; every cut, move, overlay, sound
@@ -230,7 +230,7 @@ before recording anything. Then say every line aloud in your head as you would t
 
 ### 6. Voice and captions
 ```bash
-bin/lockstep voice <slug>             # designed: three to six minutes a beat, in the background; af_heart: seconds
+bin/lockstep voice <slug>             # aiden: about two minutes a beat, in the background; af_heart: seconds
 bin/lockstep check-voice <slug>       # transcribes it back; lists every word heard differently
 bin/lockstep words <slug>             # every word with its start time — your cue sheet
 bin/lockstep captions <slug> --draft  # then edit: 2–4 words a phrase, a number with its unit

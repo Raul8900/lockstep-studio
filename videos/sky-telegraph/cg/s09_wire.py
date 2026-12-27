@@ -3,12 +3,12 @@ back the other way, as the operators of 1859 felt it do. Metres."""
 from _wire import *
 from _sky import *
 
-START, END = at('field', 'pushes') - .10, at('field', 'telegraph', edge='t1') + .12
+START, END = at('night', 'telegraph') - .22, at('night', "that's") - .10
 
 
 def build(S):
     S.center, S.size = Vector((0, 40, 4)), 8
-    I, Q = swell([(START - 1, 0), (at('field', 'pushes') + .05, 0), (at('field', 'electricity') + .15, 1.0), (at('field', 'long') + .1, .85), (at('field', 'in') - .15, 0), (at('field', '1859', edge='t1') - .1, -.9), (at('field', 'meant'), -.75), (at('field', 'telegraph') - .12, 0), (at('field', 'telegraph') + .30, 1.0), (END + 1, .9)])
+    I, Q = swell([(START - 1, 0), (START + .10, .10), (at('night', 'filling') + .05, .75), (at('night', 'filling', edge='t1') + .10, .12), (at('night', 'electricity') + .30, -1.0), (END + .2, -.8), (END + 1, -.6)])
     sky = Sky(S, bright=lambda t: 11 + 4 * abs(I(t)), pace=1.6)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)

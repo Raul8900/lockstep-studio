@@ -1,9 +1,9 @@
-"""That week, telegraph machines had been spitting sparks: the key's two contacts part, and the storm's current jumps the gap: a white
+"""No power station on Earth, and yet: the key's two contacts part, and the storm's current jumps the gap: a white
 arc, a flame "about half the size of an ordinary jet of gas" (Springfield), "streams of fire" (Pittsburgh). Only there, where a circuit breaks."""
 from _telegraph import *
 from _hand import *
 
-START, END = at('field', 'telegraph', edge='t1') + .12, at('sparks', 'one') - .12
+START, END = at('hook', 'there') - .06, at('hook', 'his') - .06
 
 
 def build(S):
@@ -25,8 +25,8 @@ def build(S):
     for x, y, r in ((-1.9, .5, .3), (-1.75, .7, .12)):
         S.box((1.5, 2.2, .012), (x, y, .012 + .012 * abs(r)), paper, rot=(0, 0, r), name="form")
     gap = k @ Vector(GAP)
-    w, sp, en = at('sparks', 'telegraph'), at('sparks', 'spitting'), at('sparks', 'sparks')
-    fires = [(START + .22, .14, .55), (w + .12, .20, .8), (sp - .02, .30, 1.0), (en - .04, .42, 1.0), (en + .42, .20, .7)]         # the lever lifts: (when, how long it burns, how strong)
+    w, sp, en = at('hook', 'single'), at('hook', 'power'), at('hook', 'earth')
+    fires = [(START + .16, .14, .55), (w + .10, .20, .8), (sp + .10, .30, 1.0), (en - .10, .42, 1.0)]         # the lever lifts: (when, how long it burns, how strong)
     arc = bolt(S, "arc", n=2, segs=14, r=.0075, colour="#cfdcff", power=140)
     flame = tongue(S, tuple(gap), .30)
     shower(S, "sparks", [(t + .01, tuple(gap), f) for t, _, f in fires] + [(en + .16, tuple(gap), .8)], n=170, floor=.0, speed=(4, 15), size=.0022, power=460, near=4.0, colour="#ffa348", life=(.10, .34))

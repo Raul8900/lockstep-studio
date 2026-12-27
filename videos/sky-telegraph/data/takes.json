@@ -1,223 +1,240 @@
 {
  "meta": {
-  "voice": "designed",
-  "speed": 1.03,
+  "voice": "aiden",
+  "speed": 1.12,
   "sample_rate": 24000,
-  "duration": 93.074,
-  "speech_end": 92.9521,
-  "word_count": 236
+  "duration": 76.863,
+  "speech_end": 76.7441,
+  "word_count": 230
  },
  "beats": [
   {
    "id": "hook",
-   "title": "The wrong morning",
-   "t0": 0.1965,
-   "t1": 12.8069,
-   "speed": 1.03
+   "title": "The spark",
+   "t0": 0.1254,
+   "t1": 11.2153,
+   "speed": 1.12
   },
   {
    "id": "sun",
-   "title": "Two beads of fire",
-   "t0": 13.9921,
-   "t1": 27.2671,
-   "speed": 1.03
+   "title": "Two lights on the Sun",
+   "t0": 11.645,
+   "t1": 20.515,
+   "speed": 1.12
   },
   {
-   "id": "field",
-   "title": "The field shakes",
-   "t0": 28.0072,
-   "t1": 37.1938,
-   "speed": 1.03
-  },
-  {
-   "id": "sparks",
-   "title": "Sparks",
-   "t0": 37.6573,
-   "t1": 49.326,
-   "speed": 1.03
+   "id": "night",
+   "title": "Breakfast at midnight",
+   "t0": 20.9695,
+   "t1": 33.7587,
+   "speed": 1.12
   },
   {
    "id": "talk",
    "title": "Boston to Portland",
-   "t0": 49.826,
-   "t1": 71.455,
-   "speed": 1.03
+   "t0": 34.232,
+   "t1": 51.599,
+   "speed": 1.12
   },
   {
    "id": "now",
-   "title": "It is not over",
-   "t0": 72.5725,
-   "t1": 86.8959,
-   "speed": 1.03
+   "title": "Everything plugged in",
+   "t0": 52.1542,
+   "t1": 69.2342,
+   "speed": 1.12
   },
   {
    "id": "loop",
-   "title": "Check the clock",
-   "t0": 87.4871,
-   "t1": 92.9521,
-   "speed": 1.03
+   "title": "Eighteen hours",
+   "t0": 69.6642,
+   "t1": 76.7441,
+   "speed": 1.12
   }
  ],
  "takes": [
   {
    "take": 0,
    "beat": "hook",
-   "text": "In 1859, campers high in the Rockies woke to bright daylight, and started making breakfast.",
-   "t0": 0.1965,
-   "t1": 6.3265,
+   "text": "In 1859, a spark shot out of this man's forehead.",
+   "t0": 0.1254,
+   "t1": 3.6054,
    "pause_after": 0
   },
   {
    "take": 1,
    "beat": "hook",
-   "text": "It was just past midnight.",
-   "t0": 7.1465,
-   "t1": 8.6215,
-   "pause_after": 0.55
+   "text": "There wasn't a single power station on Earth. His telegraph ran on jars of acid.",
+   "t0": 3.8753,
+   "t1": 8.1104,
+   "pause_after": 0
   },
   {
    "take": 2,
    "beat": "hook",
-   "text": "They'd been woken by the northern lights, so bright you could read by them.",
-   "t0": 9.3269,
-   "t1": 12.8069,
-   "pause_after": 0.8
+   "text": "That spark came from the sky.",
+   "t0": 8.3554,
+   "t1": 9.7754,
+   "pause_after": 0
   },
   {
    "take": 3,
-   "beat": "sun",
-   "text": "The day before, an astronomer had seen two beads of white fire burst from the Sun.",
-   "t0": 13.9921,
-   "t1": 18.9321,
-   "pause_after": 0
+   "beat": "hook",
+   "text": "And that was the small storm.",
+   "t0": 9.9704,
+   "t1": 11.2153,
+   "pause_after": 0.3
   },
   {
    "take": 4,
    "beat": "sun",
-   "text": "With them came a cloud of electrified gas, aimed at Earth.",
-   "t0": 19.5171,
-   "t1": 22.8921,
+   "text": "Four days later, an astronomer is sketching sunspots, when two blinding lights burst out of the Sun.",
+   "t0": 11.645,
+   "t1": 16.825,
    "pause_after": 0
   },
   {
    "take": 5,
    "beat": "sun",
-   "text": "It usually takes days to get here. This one took eighteen hours.",
-   "t0": 23.2471,
-   "t1": 27.2671,
-   "pause_after": 0.45
+   "text": "It's just thrown a billion tons of electrified gas. Straight at us.",
+   "t0": 17.035,
+   "t1": 20.515,
+   "pause_after": 0.35
   },
   {
    "take": 6,
-   "beat": "field",
-   "text": "When it hit, Earth's magnetic field shook.",
-   "t0": 28.0072,
-   "t1": 30.2673,
-   "pause_after": 0.75
+   "beat": "night",
+   "text": "That night, campers in the Rockies wake up to daylight, and start making breakfast.",
+   "t0": 20.9695,
+   "t1": 24.6795,
+   "pause_after": 0
   },
   {
    "take": 7,
-   "beat": "field",
-   "text": "And a shaking magnetic field pushes electricity through any long wire. In 1859, that meant the telegraph.",
-   "t0": 31.2888,
-   "t1": 37.1938,
-   "pause_after": 0.3
+   "beat": "night",
+   "text": "It's midnight.",
+   "t0": 25.0095,
+   "t1": 25.6395,
+   "pause_after": 1.5
   },
   {
    "take": 8,
-   "beat": "sparks",
-   "text": "That week, telegraph machines had been spitting sparks. One jumped from an operator's forehead.",
-   "t0": 37.6573,
-   "t1": 43.4273,
-   "pause_after": 0.45
+   "beat": "night",
+   "text": "The storm's shaking Earth's magnetic field so hard, the telegraph wires are filling up with electricity.",
+   "t0": 27.2892,
+   "t1": 32.5443,
+   "pause_after": 0
   },
   {
    "take": 9,
-   "beat": "sparks",
-   "text": "The storm kept fighting their batteries. So that Friday morning, Boston asked Portland something strange.",
-   "t0": 44.191,
-   "t1": 49.326,
-   "pause_after": 0.35
+   "beat": "night",
+   "text": "That's what got our guy.",
+   "t0": 32.7693,
+   "t1": 33.7587,
+   "pause_after": 0.4
   },
   {
    "take": 10,
    "beat": "talk",
-   "text": "Please cut off your battery.",
-   "t0": 49.826,
-   "t1": 51.461,
-   "pause_after": 0.35
+   "text": "Next morning, Boston messages Portland.",
+   "t0": 34.232,
+   "t1": 36.387,
+   "pause_after": 0.25
   },
   {
    "take": 11,
    "beat": "talk",
-   "text": "I will do so.",
-   "t0": 51.9918,
-   "t1": 52.9718,
-   "pause_after": 0.45
+   "text": "Please cut off your battery.",
+   "t0": 36.777,
+   "t1": 38.137,
+   "pause_after": 0.25
   },
   {
    "take": 12,
    "beat": "talk",
-   "text": "With no battery, the line should have gone dead.",
-   "t0": 53.5799,
-   "t1": 56.6399,
-   "pause_after": 1.2
+   "text": "I will do so.",
+   "t0": 38.5677,
+   "t1": 39.5477,
+   "pause_after": 0.4
   },
   {
    "take": 13,
    "beat": "talk",
-   "text": "We are working with the aid of the aurora alone. How do you receive my writing?",
-   "t0": 58.168,
-   "t1": 63.068,
-   "pause_after": 0.45
+   "text": "No battery. That wire should be dead.",
+   "t0": 40.114,
+   "t1": 42.194,
+   "pause_after": 1.1
   },
   {
    "take": 14,
    "beat": "talk",
-   "text": "Very well indeed. Much better than when the batteries were on.",
-   "t0": 63.6795,
-   "t1": 67.9045,
-   "pause_after": 0.45
+   "text": "How do you receive my writing?",
+   "t0": 43.4751,
+   "t1": 44.7601,
+   "pause_after": 0.3
   },
   {
    "take": 15,
    "beat": "talk",
-   "text": "For two hours, they talked on nothing but the sky.",
-   "t0": 68.54,
-   "t1": 71.455,
-   "pause_after": 0.95
+   "text": "Very well indeed. Much better than when the batteries were on.",
+   "t0": 45.2216,
+   "t1": 49.1866,
+   "pause_after": 0.3
   },
   {
    "take": 16,
-   "beat": "now",
-   "text": "In 1989, a solar storm half as strong blacked out Quebec.",
-   "t0": 72.5725,
-   "t1": 76.8425,
-   "pause_after": 0
+   "beat": "talk",
+   "text": "For two hours, they ran the telegraph on the sky.",
+   "t0": 49.649,
+   "t1": 51.599,
+   "pause_after": 0.45
   },
   {
    "take": 17,
    "beat": "now",
-   "text": "In 2012, one just as strong crossed Earth's path.",
-   "t0": 77.3025,
-   "t1": 80.6675,
-   "pause_after": 0.7
+   "text": "Which was great, in 1859. Now look at everything plugged in around you.",
+   "t0": 52.1542,
+   "t1": 55.8342,
+   "pause_after": 0
   },
   {
    "take": 18,
    "beat": "now",
-   "text": "A week earlier, it would have hit us, and it could have shut down everything that plugs into a wall.",
-   "t0": 81.7409,
-   "t1": 86.8959,
-   "pause_after": 0.45
+   "text": "In 1989, a smaller storm hit Quebec. Six million people went dark, in under two minutes.",
+   "t0": 55.9792,
+   "t1": 61.5592,
+   "pause_after": 0
   },
   {
    "take": 19,
+   "beat": "now",
+   "text": "In 2012, the Sun threw a full-size one. It missed us by a week.",
+   "t0": 61.9592,
+   "t1": 65.2692,
+   "pause_after": 0
+  },
+  {
+   "take": 20,
+   "beat": "now",
+   "text": "If it hadn't? No lights. No phone. You couldn't even flush the toilet.",
+   "t0": 65.6442,
+   "t1": 69.2342,
+   "pause_after": 0.35
+  },
+  {
+   "take": 21,
    "beat": "loop",
-   "text": "So if you ever wake up and it looks like morning, check the clock. Because",
-   "t0": 87.4871,
-   "t1": 92.9521,
-   "pause_after": 0.04
+   "text": "There will be another one. We'd get maybe eighteen hours' warning.",
+   "t0": 69.6642,
+   "t1": 72.7492,
+   "pause_after": 0.35
+  },
+  {
+   "take": 22,
+   "beat": "loop",
+   "text": "And the guy with the spark? Totally fine. Which is insane, because",
+   "t0": 73.1342,
+   "t1": 76.7441,
+   "pause_after": 0.03
   }
  ]
 }

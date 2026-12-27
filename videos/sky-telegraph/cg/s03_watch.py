@@ -1,6 +1,6 @@
 from _sky import *
 
-START, END = at('hook', 'it') - .10, at('hook', "they'd") - .10
+START, END = at('night', "it's") - .10, at('night', 'midnight', edge='t1') + .14
 
 
 class Big:

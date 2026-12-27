@@ -1,13 +1,13 @@
 """The spots as they would look: two ribbons of white fire tear open between them, loops of fire rise, and the cloud is thrown off."""
 from _space import *
 
-START, END = at('sun', 'burst') - .10, at('sun', 'aimed') - .08
+START, END = at('sun', 'burst') - .10, at('sun', 'billion') - .10
 
 
 def build(S):
     light_only(S, .40, .08)
     L = Light(S.project / "cg/sun.cpp", S.project / KEEP)
-    off, fired = at('sun', 'sun', edge='t1'), at('sun', 'came')
+    off, fired = at('sun', 'sun', edge='t1'), at('sun', 'thrown') - .15
     fire = lambda t: .30 + .30 * math.exp(-((t - START - .30) / .35) ** 2) + .45 * ease(t, START + .3, off)
     rope = lambda t: .52 * clamp((t - fired + .10) / (END - fired + .10)) ** 1.5
 

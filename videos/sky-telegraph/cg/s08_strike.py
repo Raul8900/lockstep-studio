@@ -2,13 +2,13 @@
 light and spread towards the equator."""
 from _space import *
 
-START, END = at('field', 'hit') - .12, at('field', 'pushes') - .10
+START, END = at('night', "storm's") - .30, at('night', 'telegraph') - .22
 
 
 def build(S):
     light_only(S, .36, .07)
     G = Earth(S.project)
-    hit = at('field', 'hit') + .10
+    hit = START + .42
 
     def seen(t, w, h):
         d = t - hit

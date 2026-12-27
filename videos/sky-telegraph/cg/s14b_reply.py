@@ -1,8 +1,8 @@
 """Boston hears the answer: the key's own desk again, the wire bright."""
 from s12_boston import *
 
-START, END = at('talk', 'very') - .12, at('talk', 'much') - .10
-REPLY = morse("VERY WELL INDEED", START + .1, .046)
+START, END = at('talk', 'very') - .12, at('talk', 'for') - .10
+REPLY = morse("VERY WELL INDEED MUCH BETTER", START + .1, .046)
 
 
 def build(S):

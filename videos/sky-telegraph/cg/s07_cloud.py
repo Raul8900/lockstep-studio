@@ -3,14 +3,14 @@ the strike begins (s08), the same camera and the same sky, so the hit comes with
 over Asia, a little north of the equator; it lights the Earth from the side the cloud comes from."""
 from _space import *
 
-START, END = at('sun', 'aimed') - .08, at('field', 'hit') - .12
+START, END = at('sun', 'billion') - .10, at('night', 'that') - .10
 LAST = np.array((5.7, 13.1, 1.0))                                                   # on the storm's stage (_earth.py)
 
 
 def build(S):
     light_only(S, .36, .07)
     G = Earth(S.project)
-    hit = at('field', 'hit') + .10
+    hit = END + .25
     near = 9.2 + 9.0 * (hit - END)
     FAR = 21.0
     front = lambda t: near + FAR * (1 - clamp((t - START) / (END - START))) ** 1.15

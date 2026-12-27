@@ -49,18 +49,17 @@ FRAME = 600  # samples per duration frame
 
 # The acted voices (engine/tts/actor.py): Qwen3-TTS, directed in words, several tries of each line, the best kept.
 ACTORS = {
-    "designed": "a voice made from your own description of a person (NARRATOR in script.py) and kept the same all through: talks rather than performs, the default for a new video",
-    "ryan": "American English, male: a stock voice, deeper and steadier; swings about 13 semitones even when told to be plain",
-    "aiden": "American English, male: a stock voice, bright; swings about 21 semitones even when told to be plain, so it sounds acted",
+    "aiden": "American English, male: bright, quick, a friend with a great story; its melody settled (actor.py), the same man all through: the default for a new video",
+    "ryan": "American English, male: a stock voice, deeper and steadier; settled the same way",
+    "designed": "a voice made from your own description of a person (NARRATOR in script.py): for a character, or a narrator someone asks for",
 }
-NARRATOR = ("A man in his mid-forties with a warm, slightly husky, low voice. American. He talks the way a good documentary narrator talks off duty: "
-            "relaxed, matter of fact, unhurried, level tone, natural everyday phrasing, sentences settling low at the end. Close, dry recording.")
-# What a designed narrator says first, to be remembered by: plain talk, in the manner wanted, since the manner is remembered with the voice.
-SAMPLE = ("I grew up a few miles from the sea. Most evenings my father walked down to the harbour, and some nights he took me with him. "
-          "We didn't say much. We just stood there and watched the boats come in.")
+NARRATOR = ("An American man in his early thirties with a bright, clear, medium-pitched voice. He is telling friends a true story he loves: "
+            "quick, natural, relaxed speech, words running together, no drama. Close, dry recording.")
+# What a narrator says first, to be remembered by: the manner is remembered with the voice, so it is a story told quickly.
+SAMPLE = ("So in nineteen eleven, a man walks into the Louvre, takes the Mona Lisa off the wall, and walks out with her under his coat. "
+          "Nobody noticed for a whole day. When they finally did, the police questioned Picasso. And the guy who did it? He used to work there.")
 ACTOR_PY = Path(os.environ.get("LOCKSTEP_VOICE", MODELS / "voice/bin/python"))
-DIRECTION = ("Calm and plain. A person quietly telling a friend a true story: relaxed, even tone, natural everyday speech, "
-             "words running together, each sentence settling low at the end.")
+DIRECTION = ("Casual podcast host in the middle of a great story: bright, quick, natural speech, words running together, no drama.")
 WPM = 172          # words a minute at speed 1.0
 # How much is spoken in one breath of performance: "beat" (the default: a beat's lines are one reading, cut apart afterwards, so
 # the melody does not start over with every sentence) or "line" (every line recorded alone; it sounds acted).
@@ -166,16 +165,16 @@ def actor_takes(voice, speed, tries):
     if whole not in ("beat", "line"):
         sys.exit(f"PERFORM = {whole!r}: it is \"beat\" or \"line\"")
 
-    def job(who, line, spoken, how, wpm, like=None):
-        key = hashlib.sha1(json.dumps([who, line, how, wpm] + ([like] if like else [])).encode()).hexdigest()[:16]
-        jobs.append({"key": key, "voice": who, "text": line, "words": [w.replace("\u00a0", " ") for w in spoken], "direction": how, "wpm": wpm, **({"like": like} if like else {})})
+    def job(who, line, spoken, how, wpm, like=None, settle=True):
+        key = hashlib.sha1(json.dumps([who, line, how, wpm] + (["settled"] if settle else []) + ([like] if like else [])).encode()).hexdigest()[:16]
+        jobs.append({"key": key, "voice": who, "text": line, "words": [w.replace("\u00a0", " ") for w in spoken], "direction": how, "wpm": wpm, "settle": settle, **({"like": like} if like else {})})
         return key
     like = None
-    if voice == "designed":                         # the voice is made once, from its description, and every beat is spoken in it
-        like = job("designed", SAMPLE, SAMPLE.split(), getattr(S, "NARRATOR", NARRATOR), WPM)
+    if whole == "beat":                             # he says one short thing first; every beat is spoken as that man, in that manner
+        like = job(voice, SAMPLE, SAMPLE.split(), getattr(S, "NARRATOR", NARRATOR) if voice == "designed" else getattr(S, "DIRECTION", DIRECTION), round(WPM * speed))
         told = [b["id"] for b in S.BEATS if b.get("direction") or any(isinstance(r, str) for t in b["takes"] for r in t[2:])]
         if told:
-            print(f"  note: a designed narrator's manner is in NARRATOR; the directions in {', '.join(told)} are not used")
+            print(f"  note: the narrator's manner is set once, in {'NARRATOR' if voice == 'designed' else 'DIRECTION'}; the directions in {', '.join(told)} are not used")
     for beat in S.BEATS:
         for n, (text, _pause, *rest) in enumerate(beat["takes"]):
             shown, spoken, pauses = [], [], []
@@ -209,7 +208,7 @@ def actor_takes(voice, speed, tries):
             how = " ".join(x for x in (getattr(S, "DIRECTION", DIRECTION), beat.get("direction", ""), *(r for r in rest if isinstance(r, str))) if x)
             index[beat["id"], n] = (job(voice, line, spoken, "" if like else how, round(WPM * float(beat.get("speed", speed))), like), 0, shown, pauses, None)
     for r in roles.values():
-        key = job(r["voice"], " ".join(r["lines"]), r["words"], r["how"], r["wpm"], r.get("like"))
+        key = job(r["voice"], " ".join(r["lines"]), r["words"], r["how"], r["wpm"], r.get("like"), settle="like" in r)     # a CAST voice is a character: his melody is his own
         for k, i0, shown, pauses in r["at"]:
             index[k] = (key, i0, shown, pauses, r)
     if any(not (store / (j["key"] + ".json")).exists() for j in jobs):

@@ -8,7 +8,7 @@ people (a toon head drawn in code on an artist-rigged body), modelled from their
 licensed sources only as evidence (a real person's portrait included).
 The narration is recorded first and every cut, camera move, overlay, sound and caption is timed
 from its measured word timings. Shots that must look real (metal, glass, liquid, a mechanism) are
-path-traced with Blender Cycles, built in code like the rest; the voice talks plainly, one narrator, never performed.
+path-traced with Blender Cycles, built in code like the rest; one narrator with a bright, quick, natural voice, a friend with a great story, never performed.
 
 **The goal of every video:** a stranger scrolling stops at the first frame, stays to the last line,
 and tells someone one thing from it. When a rule and that goal disagree, say so in the brief and

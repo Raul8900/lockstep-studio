@@ -1,0 +1,143 @@
+{
+ "voice": "aiden",
+ "text": "Next morning, Boston messages Portland. No battery. That wire should be dead. For two hours, they ran the telegraph on the sky.",
+ "direction": "",
+ "rate": 1.0,
+ "words": [
+  "Next",
+  "morning,",
+  "Boston",
+  "messages",
+  "Portland.",
+  "No",
+  "battery.",
+  "That",
+  "wire",
+  "should",
+  "be",
+  "dead.",
+  "For",
+  "two",
+  "hours,",
+  "they",
+  "ran",
+  "the",
+  "telegraph",
+  "on",
+  "the",
+  "sky."
+ ],
+ "times": [
+  [
+   0.15,
+   0.37
+  ],
+  [
+   0.425,
+   0.785
+  ],
+  [
+   0.83,
+   1.245
+  ],
+  [
+   1.28,
+   1.77
+  ],
+  [
+   1.83,
+   2.305
+  ],
+  [
+   2.575,
+   2.705
+  ],
+  [
+   2.77,
+   3.245
+  ],
+  [
+   3.485,
+   3.655
+  ],
+  [
+   3.7,
+   3.995
+  ],
+  [
+   4.02,
+   4.195
+  ],
+  [
+   4.22,
+   4.315
+  ],
+  [
+   4.36,
+   4.655
+  ],
+  [
+   4.9,
+   5.005
+  ],
+  [
+   5.04,
+   5.195
+  ],
+  [
+   5.24,
+   5.585
+  ],
+  [
+   5.62,
+   5.725
+  ],
+  [
+   5.76,
+   5.905
+  ],
+  [
+   5.94,
+   6.035
+  ],
+  [
+   6.06,
+   6.515
+  ],
+  [
+   6.56,
+   6.625
+  ],
+  [
+   6.66,
+   6.735
+  ],
+  [
+   6.76,
+   6.85
+  ]
+ ],
+ "chosen": 11021556,
+ "tries": [
+  {
+   "heard": "Next morning, Boston messages Portland. No battery. That wire should be dead. For two hours they ran the telegraph on the sky.",
+   "wrong": 0.0,
+   "pitch": 133.809,
+   "range": 7.2,
+   "swings": 1.212,
+   "hole": 0.065,
+   "wpm": 196.575,
+   "floor": -55.466,
+   "clip": 0.0,
+   "conf": 0.904,
+   "score": 9.982,
+   "seed": 11021556
+  }
+ ],
+ "settled": {
+  "knee": 9.0,
+  "range": 9.1,
+  "swings": 1.56,
+  "pitch": 133
+ }
+}

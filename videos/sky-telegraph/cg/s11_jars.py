@@ -1,11 +1,9 @@
-"""The storm kept fighting their batteries. One wire, one current: the battery's, and the storm's on top of it, now against it (the line fades,
-goes dark: "neutralised, null"), now stronger the other way, now with it (it blazes). A compass lies under the wire, and its needle
-shows which way the current runs: at Springfield it "was deflected first to the west, and then to the east, while the waves of the
-aurora were in motion" (Prescott, 1860). Decimetres."""
+"""The telegraph's power in 1859: glass tumblers of acid, zinc and platinum in them, joined in a row, bubbling, and the wire that leaves
+them. No plug, no socket. Decimetres."""
 from _telegraph import *
 from _wire import *
 
-START, END = at('sparks', 'storm') - .10, at('sparks', 'so') - .08
+START, END = at('hook', 'his') - .06, at('hook', 'that') - .06
 
 
 def compass(S, m, at_):
@@ -36,9 +34,7 @@ def compass(S, m, at_):
 def build(S):
     S.center, S.size = Vector((0, 0, 1)), 3
     m = metals(S)
-    s0, k0, f0, b0 = at('sparks', 'storm'), at('sparks', 'kept'), at('sparks', 'fighting'), at('sparks', 'batteries')
-    # the battery alone; the storm against it; nothing; the storm has it; nothing; both together
-    I, Q = swell([(START - 1, .42), (START + .10, .42), (k0 + .05, .02), (f0 + .10, -.72), (f0 + .42, -.60), (b0 - .10, .02), (b0 + .28, 1.0), (END, .85), (END + 1, .7)])
+    I, Q = swell([(START - 1, .45), (at('hook', 'acid'), .45), (END, .8), (END + 1, .8)])                # the battery's own current
     sky = Sky(S, bright=lambda t: 9 + 4 * abs(I(t) - .42), pace=1.6, lift=.26, stars=0)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
@@ -66,9 +62,21 @@ def build(S):
     S.light((-5, -4, 5), to=(-.5, 0, .6), color="#ffb070", power=.42, size=2.2)
     S.light((5, 7, 7), to=(-1, 0, 1), color="#4dffa0", power=.42, size=4)
     S.light((-7, 6, 6), to=(-1, 0, 1), color="#ff4a5a", power=.60, size=4)
-    S.camera([(START, dict(eye=(1.25, -3.75, 3.15), to=(.10, 1.0, .96), lens=31, focus=(C.x, C.y, .15), blur=.007)),
-              (END, dict(eye=(.95, -3.00, 2.80), to=(.22, .70, .80), lens=32))], hand=.30, near=.05)
-    S.shake(b0 + .12, .010, .3)
+    # hydrogen, off the zinc
+    q = np.random.RandomState(8)
+    n = 520
+    ja, an, ra, ph, sp, sz_ = q.randint(0, 4, n), q.uniform(0, TAU, n), q.uniform(.415, .49, n), q.uniform(0, 1, n), q.uniform(.5, 1.1, n), q.uniform(.005, .013, n)
+
+    def bubbles(t):
+        u = (ph + t * sp) % 1
+        wob = .012 * np.sin(9 * u + 20 * ph)
+        return np.stack([-3.95 + 1.25 * ja + (ra + wob) * np.cos(an), 1.25 + (ra + wob) * np.sin(an), .27 + .80 * u], 1), sz_ * (.6 + .5 * u)
+    S.points(bubbles, n, S.mat("glow", "#f3ffd8", **{"Emission Strength": 1.6}), name="bubbles")
+    acid = S.light((-2.0, 2.6, .55), to=(-2.2, -1, .8), color="#c8ff7a", power=1.0, size=2.6, name="through the jars")
+    acid.visible_camera = acid.visible_glossy = False
+    acid.data.energy = 130
+    S.camera([(START, dict(eye=(-3.45, -1.05, 1.02), to=(-2.75, 1.25, .92), lens=33, focus=(-2.7, .75, .8), blur=.010)),
+              (END, dict(eye=(-1.35, -1.30, 1.30), to=(-.95, 1.25, 1.05), lens=33, focus=(-1.2, .75, .9)))], hand=.25, near=.05)
     S.bloom, S.halation = .45, .12
     # the needle follows the current, a little late, and swings past: worked out once, then read
     dt = 1 / 240

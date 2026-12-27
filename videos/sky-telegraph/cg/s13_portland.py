@@ -2,7 +2,7 @@
 earth to earth, with nothing in it to drive a current. Nothing moves."""
 from _telegraph import *
 
-START, END = at('talk', 'battery', edge='t1') + .22, at('talk', 'working') - .42
+START, END = at('talk', 'battery', edge='t1') + .16, at('talk', 'how') - .42
 
 
 def portland(S, m, wire=True):
@@ -100,7 +100,7 @@ def build(S):
         eye.rotation_euler = (.35 * k, -.30 * k, 0)
         Y.rotation_euler.x = 0
     S.anchor("ground", offset=tuple(G + Vector((0, 0, .10))))
-    dead = at('talk', 'line') - .1
+    dead = at('talk', 'wire') - .1
     S.camera([(START, dict(eye=(P.x - .85, P.y - 3.5, 2.45), to=(P.x + .10, P.y, 1.80), lens=46, focus=tuple(top), blur=.014)),
               (off, dict(eye=(P.x - .70, P.y - 3.8, 2.40), to=(P.x + .22, P.y - .1, 1.76), lens=45)),
               (on + .05, dict(eye=(-.10, -5.0, 2.25), to=(.72, -1.0, .78), lens=42, focus=tuple(end), blur=.012)),

@@ -93,11 +93,11 @@ echo "== acted voice (engine/tts/actor.py): Qwen3-TTS, directed, several takes a
 V="$MODELS/voice"; export HF_HOME="${HF_HOME:-$MODELS/hf}"
 if [ "$CHECK" = 0 ] && [ "$WITH_VOICE" = 1 ]; then
   command -v uv >/dev/null 2>&1 || pip install --quiet uv 2>&1 | grep -v "WARNING: Running pip as" || true
-  if ! "$V/bin/python" -c "import qwen_tts, sherpa_onnx, pedalboard, num2words" >/dev/null 2>&1; then
+  if ! "$V/bin/python" -c "import qwen_tts, sherpa_onnx, pedalboard, num2words, parselmouth" >/dev/null 2>&1; then
     # the CPU build of PyTorch unless there is an NVIDIA GPU
     IDX=(); command -v nvidia-smi >/dev/null 2>&1 || IDX=(--extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match)
     [ "$(uname -s)" = Darwin ] && IDX=()
-    uv venv --quiet --clear --python 3.12 "$V" && uv pip install --quiet --python "$V/bin/python" "${IDX[@]}" qwen-tts sherpa-onnx pedalboard num2words soundfile
+    uv venv --quiet --clear --python 3.12 "$V" && uv pip install --quiet --python "$V/bin/python" "${IDX[@]}" qwen-tts sherpa-onnx pedalboard num2words soundfile praat-parselmouth
   fi
   "$V/bin/python" -c "
 from huggingface_hub import snapshot_download as s

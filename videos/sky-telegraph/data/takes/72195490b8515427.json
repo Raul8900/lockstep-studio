@@ -1,0 +1,218 @@
+{
+ "voice": "aiden",
+ "text": "That night, campers in the Rockies wake up to daylight, and start making breakfast. It's midnight. The storm's shaking Earth's magnetic field so hard, the telegraph wires are filling up with electricity. That's what got our guy.",
+ "direction": "",
+ "rate": 0.94,
+ "words": [
+  "That",
+  "night,",
+  "campers",
+  "in",
+  "the",
+  "Rockies",
+  "wake",
+  "up",
+  "to",
+  "daylight,",
+  "and",
+  "start",
+  "making",
+  "breakfast.",
+  "It's",
+  "midnight.",
+  "The",
+  "storm's",
+  "shaking",
+  "Earth's",
+  "magnetic",
+  "field",
+  "so",
+  "hard,",
+  "the",
+  "telegraph",
+  "wires",
+  "are",
+  "filling",
+  "up",
+  "with",
+  "electricity.",
+  "That's",
+  "what",
+  "got",
+  "our",
+  "guy."
+ ],
+ "times": [
+  [
+   0.06,
+   0.225
+  ],
+  [
+   0.26,
+   0.465
+  ],
+  [
+   0.5,
+   0.915
+  ],
+  [
+   0.94,
+   1.005
+  ],
+  [
+   1.04,
+   1.115
+  ],
+  [
+   1.14,
+   1.585
+  ],
+  [
+   1.63,
+   1.825
+  ],
+  [
+   1.85,
+   1.99
+  ],
+  [
+   2.035,
+   2.125
+  ],
+  [
+   2.16,
+   2.545
+  ],
+  [
+   2.58,
+   2.675
+  ],
+  [
+   2.7,
+   2.925
+  ],
+  [
+   2.96,
+   3.255
+  ],
+  [
+   3.3,
+   3.77
+  ],
+  [
+   4.1,
+   4.245
+  ],
+  [
+   4.31,
+   4.73
+  ],
+  [
+   5.02,
+   5.105
+  ],
+  [
+   5.14,
+   5.515
+  ],
+  [
+   5.56,
+   5.885
+  ],
+  [
+   5.92,
+   6.175
+  ],
+  [
+   6.22,
+   6.7
+  ],
+  [
+   6.74,
+   6.985
+  ],
+  [
+   7.05,
+   7.225
+  ],
+  [
+   7.31,
+   7.685
+  ],
+  [
+   7.92,
+   8.0
+  ],
+  [
+   8.03,
+   8.495
+  ],
+  [
+   8.54,
+   8.885
+  ],
+  [
+   8.92,
+   9.025
+  ],
+  [
+   9.07,
+   9.295
+  ],
+  [
+   9.32,
+   9.385
+  ],
+  [
+   9.445,
+   9.545
+  ],
+  [
+   9.58,
+   10.275
+  ],
+  [
+   10.5,
+   10.685
+  ],
+  [
+   10.71,
+   10.815
+  ],
+  [
+   10.84,
+   10.975
+  ],
+  [
+   11.0,
+   11.095
+  ],
+  [
+   11.12,
+   11.505
+  ]
+ ],
+ "chosen": 7477590,
+ "tries": [
+  {
+   "heard": "That night campers in the Rockies wake up to daylight and start making breakfast. It's midnight. The storm's shaking Earth's magnetic field so hard, the telegraph wires are filling up with electricity. That's what got our guy.",
+   "wrong": 0.0,
+   "pitch": 139.331,
+   "range": 6.8,
+   "swings": 0.996,
+   "hole": 0.065,
+   "wpm": 206.128,
+   "floor": -42.53,
+   "clip": 0.0,
+   "conf": 0.848,
+   "score": 9.977,
+   "seed": 7477590
+  }
+ ],
+ "settled": {
+  "knee": 9.0,
+  "range": 8.4,
+  "swings": 1.23,
+  "pitch": 139
+ }
+}

@@ -1,0 +1,110 @@
+{
+ "voice": "designed",
+ "text": "Please cut off your battery. How do you receive my writing?",
+ "direction": "A man of about thirty-five from Boston: a plain, dry, medium-pitched voice. He speaks quietly and evenly, as to a colleague at work: matter of fact, unhurried, level tone, no acting. Clear, close recording.",
+ "rate": 0.94,
+ "words": [
+  "Please",
+  "cut",
+  "off",
+  "your",
+  "battery.",
+  "How",
+  "do",
+  "you",
+  "receive",
+  "my",
+  "writing?"
+ ],
+ "times": [
+  [
+   0.05,
+   0.365
+  ],
+  [
+   0.38,
+   0.545
+  ],
+  [
+   0.58,
+   0.705
+  ],
+  [
+   0.74,
+   0.885
+  ],
+  [
+   0.92,
+   1.41
+  ],
+  [
+   1.98,
+   2.065
+  ],
+  [
+   2.1,
+   2.155
+  ],
+  [
+   2.18,
+   2.305
+  ],
+  [
+   2.34,
+   2.675
+  ],
+  [
+   2.72,
+   2.845
+  ],
+  [
+   2.88,
+   3.265
+  ]
+ ],
+ "chosen": 9932780,
+ "tries": [
+  {
+   "heard": "Please cut off your battery. How do you receive my writing?",
+   "wrong": 0.0,
+   "pitch": 100.534,
+   "range": 11.395,
+   "swings": 1.157,
+   "hole": 0.035,
+   "wpm": 230.769,
+   "floor": -58.619,
+   "clip": 0.0,
+   "conf": 0.95,
+   "score": 8.796,
+   "seed": 9932780
+  },
+  {
+   "heard": "Please cut off your battery. How do you receive my writing?",
+   "wrong": 0.0,
+   "pitch": 94.617,
+   "range": 10.095,
+   "swings": 2.131,
+   "hole": 0.045,
+   "wpm": 246.269,
+   "floor": -62.766,
+   "clip": 0.0,
+   "conf": 0.966,
+   "score": 7.338,
+   "seed": 9932781
+  },
+  {
+   "heard": "Please cut off your battery. How do you receive my writing?",
+   "wrong": 0.0,
+   "pitch": 99.092,
+   "range": 8.735,
+   "swings": 1.42,
+   "hole": 0.045,
+   "wpm": 238.267,
+   "floor": -71.674,
+   "clip": 0.0,
+   "conf": 0.923,
+   "score": 8.535,
+   "seed": 9932782
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 """REAL: Carrington's own plate of 1859, on his desk. His two patches, A and B, catch fire."""
 from stage import *
 
-START, END = at('hook', 'them', edge='t1') + .10, at('sun', 'burst') - .10
+START, END = at('sun', 'four') - .10, at('sun', 'burst') - .10
 MW, MH = 3000, 1887
 
 
@@ -80,7 +80,7 @@ def build(S):
     P = Vector(((c[1] / w - .5) * W, (.5 - c[0] / h) * H, .03))
     lamp = S.light((P.x, P.y, .16), kind="point", color="#ffb45c", power=1.0, size=.03, name="spark")
     lamp.visible_glossy = False
-    two, fi = at('sun', 'two'), at('sun', 'white')
+    two, fi = at('sun', 'two'), at('sun', 'blinding')
     S.anchor("A", offset=(P.x, P.y, .03))
     S.camera([(START, dict(eye=(P.x - .55, P.y - 1.75, 2.15), to=(P.x - .20, P.y + .10, 0), lens=38, focus=(P.x, P.y, 0), blur=.012)),
               (two, dict(eye=(P.x - .28, P.y - 1.05, 1.22), to=(P.x - .06, P.y + .04, 0), blur=.012)),

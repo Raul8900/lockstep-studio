@@ -2,7 +2,7 @@
 still up there, over the whole of it; the day outshines it, so it is drawn as the ghost it would be to a better eye, and labelled so."""
 from _space import *
 
-START, END = at('talk', 'much') - .10, at('now', 'in') - .10
+START, END = at('talk', 'for') - .10, at('now', 'now') - .10
 
 
 def build(S):

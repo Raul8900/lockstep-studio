@@ -5,7 +5,7 @@ from _sky import *
 from fields import Nodes
 from _camp import AIR, _grid
 
-START, END = at('now', 'in') - .10, at('now', 'in', 2) - .10
+START, END = at('now', 'in', 3) - .10, at('now', 'in', 5) - .10
 
 C0 = Vector((20, 640, 40))                                                          # where the hotel stands
 
@@ -90,7 +90,7 @@ def level(x, y):
 
 def build(S):
     S.center, S.size = Vector((0, 900, 40)), 60
-    go = at('now', 'blacked') - .12
+    go = at('now', 'went') - .12
     sky = Sky(S, bright=lambda t: 1.5 + 8 * tw(t, go, go + 1.3), pace=1.3, stars=.35, lift=.20)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)

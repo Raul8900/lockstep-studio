@@ -1,0 +1,313 @@
+{
+ "voice": "aiden",
+ "text": "Which was great, in eighteen fifty-nine. Now look at everything plugged in around you. In nineteen eighty-nine, a smaller storm hit Quebec. Six million people went dark, in under two minutes. In twenty twelve, the Sun threw a full-size one. It missed us by a week. If it hadn't? No lights. No phone. You couldn't even flush the toilet.",
+ "direction": "",
+ "rate": 1.0,
+ "words": [
+  "Which",
+  "was",
+  "great,",
+  "in",
+  "eighteen fifty-nine.",
+  "Now",
+  "look",
+  "at",
+  "everything",
+  "plugged",
+  "in",
+  "around",
+  "you.",
+  "In",
+  "nineteen eighty-nine,",
+  "a",
+  "smaller",
+  "storm",
+  "hit",
+  "Quebec.",
+  "Six",
+  "million",
+  "people",
+  "went",
+  "dark,",
+  "in",
+  "under",
+  "two",
+  "minutes.",
+  "In",
+  "twenty twelve,",
+  "the",
+  "Sun",
+  "threw",
+  "a",
+  "full-size",
+  "one.",
+  "It",
+  "missed",
+  "us",
+  "by",
+  "a",
+  "week.",
+  "If",
+  "it",
+  "hadn't?",
+  "No",
+  "lights.",
+  "No",
+  "phone.",
+  "You",
+  "couldn't",
+  "even",
+  "flush",
+  "the",
+  "toilet."
+ ],
+ "times": [
+  [
+   0.24,
+   0.355
+  ],
+  [
+   0.38,
+   0.495
+  ],
+  [
+   0.54,
+   0.815
+  ],
+  [
+   0.86,
+   0.925
+  ],
+  [
+   0.96,
+   1.945
+  ],
+  [
+   2.165,
+   2.305
+  ],
+  [
+   2.34,
+   2.465
+  ],
+  [
+   2.49,
+   2.555
+  ],
+  [
+   2.6,
+   2.945
+  ],
+  [
+   2.98,
+   3.245
+  ],
+  [
+   3.28,
+   3.375
+  ],
+  [
+   3.42,
+   3.675
+  ],
+  [
+   3.7,
+   3.92
+  ],
+  [
+   4.065,
+   4.155
+  ],
+  [
+   4.2,
+   5.135
+  ],
+  [
+   5.405,
+   5.475
+  ],
+  [
+   5.52,
+   5.885
+  ],
+  [
+   5.92,
+   6.185
+  ],
+  [
+   6.22,
+   6.36
+  ],
+  [
+   6.42,
+   6.77
+  ],
+  [
+   7.135,
+   7.365
+  ],
+  [
+   7.43,
+   7.765
+  ],
+  [
+   7.78,
+   8.045
+  ],
+  [
+   8.08,
+   8.31
+  ],
+  [
+   8.33,
+   8.58
+  ],
+  [
+   8.715,
+   8.815
+  ],
+  [
+   8.86,
+   9.055
+  ],
+  [
+   9.1,
+   9.295
+  ],
+  [
+   9.34,
+   9.645
+  ],
+  [
+   10.045,
+   10.125
+  ],
+  [
+   10.16,
+   10.775
+  ],
+  [
+   10.82,
+   10.905
+  ],
+  [
+   10.94,
+   11.095
+  ],
+  [
+   11.14,
+   11.295
+  ],
+  [
+   11.34,
+   11.41
+  ],
+  [
+   11.44,
+   11.945
+  ],
+  [
+   12.03,
+   12.19
+  ],
+  [
+   12.465,
+   12.545
+  ],
+  [
+   12.58,
+   12.785
+  ],
+  [
+   12.82,
+   12.91
+  ],
+  [
+   12.96,
+   13.075
+  ],
+  [
+   13.12,
+   13.155
+  ],
+  [
+   13.18,
+   13.355
+  ],
+  [
+   13.73,
+   13.785
+  ],
+  [
+   13.82,
+   13.885
+  ],
+  [
+   13.92,
+   14.18
+  ],
+  [
+   14.425,
+   14.585
+  ],
+  [
+   14.63,
+   15.015
+  ],
+  [
+   15.22,
+   15.385
+  ],
+  [
+   15.43,
+   15.83
+  ],
+  [
+   16.14,
+   16.205
+  ],
+  [
+   16.23,
+   16.385
+  ],
+  [
+   16.41,
+   16.555
+  ],
+  [
+   16.58,
+   16.83
+  ],
+  [
+   16.875,
+   16.955
+  ],
+  [
+   16.985,
+   17.32
+  ]
+ ],
+ "chosen": 6925427,
+ "tries": [
+  {
+   "heard": "Which was great in 1859. Now look at everything plugged in around you. In 1989, a smaller storm hit Quebec. Six million people went dark in under two minutes. In 2012, the sun threw a full-size one. It missed us by a week. If it hadn't, no lights, no phone. You couldn't even flush the toilet.",
+   "wrong": 0.0,
+   "pitch": 140.138,
+   "range": 7.1,
+   "swings": 1.333,
+   "hole": 0.085,
+   "wpm": 197.705,
+   "floor": -58.461,
+   "clip": 0.0,
+   "conf": 0.94,
+   "score": 9.801,
+   "seed": 6925427
+  }
+ ],
+ "settled": {
+  "knee": 9.0,
+  "range": 8.7,
+  "swings": 1.42,
+  "pitch": 140
+ }
+}

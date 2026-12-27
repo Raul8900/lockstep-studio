@@ -1,0 +1,218 @@
+{
+ "voice": "aiden",
+ "text": "In eighteen fifty-nine, a spark shot out of this man's forehead. There wasn't a single power station on Earth. His telegraph ran on jars of acid. That spark came from the sky. And that was the small storm.",
+ "direction": "",
+ "rate": 0.94,
+ "words": [
+  "In",
+  "eighteen fifty-nine,",
+  "a",
+  "spark",
+  "shot",
+  "out",
+  "of",
+  "this",
+  "man's",
+  "forehead.",
+  "There",
+  "wasn't",
+  "a",
+  "single",
+  "power",
+  "station",
+  "on",
+  "Earth.",
+  "His",
+  "telegraph",
+  "ran",
+  "on",
+  "jars",
+  "of",
+  "acid.",
+  "That",
+  "spark",
+  "came",
+  "from",
+  "the",
+  "sky.",
+  "And",
+  "that",
+  "was",
+  "the",
+  "small",
+  "storm."
+ ],
+ "times": [
+  [
+   0.11,
+   0.225
+  ],
+  [
+   0.29,
+   1.355
+  ],
+  [
+   1.545,
+   1.625
+  ],
+  [
+   1.67,
+   2.045
+  ],
+  [
+   2.09,
+   2.355
+  ],
+  [
+   2.4,
+   2.505
+  ],
+  [
+   2.54,
+   2.595
+  ],
+  [
+   2.62,
+   2.795
+  ],
+  [
+   2.84,
+   3.12
+  ],
+  [
+   3.15,
+   3.59
+  ],
+  [
+   3.86,
+   3.975
+  ],
+  [
+   4.0,
+   4.215
+  ],
+  [
+   4.24,
+   4.305
+  ],
+  [
+   4.39,
+   4.715
+  ],
+  [
+   4.76,
+   5.095
+  ],
+  [
+   5.14,
+   5.545
+  ],
+  [
+   5.59,
+   5.675
+  ],
+  [
+   5.72,
+   5.935
+  ],
+  [
+   6.275,
+   6.375
+  ],
+  [
+   6.4,
+   6.875
+  ],
+  [
+   6.92,
+   7.115
+  ],
+  [
+   7.16,
+   7.255
+  ],
+  [
+   7.3,
+   7.575
+  ],
+  [
+   7.6,
+   7.685
+  ],
+  [
+   7.77,
+   8.095
+  ],
+  [
+   8.34,
+   8.465
+  ],
+  [
+   8.5,
+   8.77
+  ],
+  [
+   8.835,
+   9.025
+  ],
+  [
+   9.06,
+   9.185
+  ],
+  [
+   9.22,
+   9.295
+  ],
+  [
+   9.32,
+   9.76
+  ],
+  [
+   9.955,
+   10.015
+  ],
+  [
+   10.04,
+   10.155
+  ],
+  [
+   10.18,
+   10.305
+  ],
+  [
+   10.34,
+   10.435
+  ],
+  [
+   10.48,
+   10.775
+  ],
+  [
+   10.82,
+   11.2
+  ]
+ ],
+ "chosen": 8802235,
+ "tries": [
+  {
+   "heard": "In 1859, a spark shot out of this man's forehead. There wasn't a single power station on Earth. His telegraph ran on jars of acid. That spark came from the sky, and that was the small storm.",
+   "wrong": 0.0,
+   "pitch": 138.528,
+   "range": 7.7,
+   "swings": 1.057,
+   "hole": 0.07,
+   "wpm": 212.746,
+   "floor": -50.738,
+   "clip": 0.0,
+   "conf": 0.912,
+   "score": 9.85,
+   "seed": 8802235
+  }
+ ],
+ "settled": {
+  "knee": 9.0,
+  "range": 10.7,
+  "swings": 1.29,
+  "pitch": 139
+ }
+}

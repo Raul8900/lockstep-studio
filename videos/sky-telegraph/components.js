@@ -19,13 +19,14 @@ function onTheWire(ctx, name, t, a, b) {
   ctx.restore();
 }
 
-/* hours since the flash: a big figure that climbs with the cloud */
-function hoursSince(ctx, h, y, a) {
+/* the hours it has left to fall: a figure that runs down as the cloud comes */
+function hoursLeft(ctx, h, y, a) {
   if (a <= 0) return;
   ctx.save(); ctx.globalAlpha *= a; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 26;
-  const s = String(Math.round(h)), w1 = measure(ctx, '18', 190, 800, F.disp), w2 = measure(ctx, 'hours', 76, 700, F.disp), x0 = CX - (w1 + 22 + w2) / 2;
-  text(ctx, s, x0 + w1, y, { size: 190, weight: 800, family: F.disp, color: COL.ink, align: 'right' });
-  text(ctx, Math.round(h) === 1 ? 'hour' : 'hours', x0 + w1 + 22, y, { size: 76, weight: 700, family: F.disp, color: COL.accent });
+  const n = Math.max(1, Math.ceil(h - 0.001)), w1 = measure(ctx, '18', 210, 800, F.disp), word = n === 1 ? 'hour' : 'hours', w2 = measure(ctx, 'hours', 80, 700, F.disp), x0 = CX - (w1 + 22 + w2) / 2;
+  text(ctx, 'reaches Earth in', CX, y - 190, { size: 52, weight: 700, family: F.disp, color: COL.ink, align: 'center' });
+  text(ctx, String(n), x0 + w1, y, { size: 210, weight: 800, family: F.disp, color: n <= 3 ? COL.alert : COL.ink, align: 'right' });
+  text(ctx, word, x0 + w1 + 22, y, { size: 80, weight: 700, family: F.disp, color: COL.accent });
   ctx.restore();
 }
 

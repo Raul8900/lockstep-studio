@@ -1,5 +1,26 @@
 # Sources
 
+## What version 3 says that version 2 did not
+
+- **Two storms, the first the smaller.** 28-29 August and 2-3 September 1859: the aurora of the first reached about 25 degrees of magnetic latitude and lasted about a day, that of the second about 18 degrees and
+  42 hours (J. L. Green and S. Boardsen, "Duration and extent of the great auroral storm of 1859", Advances in Space Research 38 (2006) 130, https://ui.adsabs.harvard.edu/abs/2006AdSpR..38..130G/abstract). Royce's spark was in the
+  first, on 28 August: "And that was the small storm"; Carrington's lights came on 1 September: "Four days later".
+- **"There wasn't a single power station on Earth."** The first public electricity supplies were Godalming in 1881 and Holborn Viaduct and Pearl Street in 1882 (https://godalmingmuseum.co.uk/articles/electricity,
+  https://en.wikipedia.org/wiki/Holborn_Viaduct_power_station).
+- **"Jars of acid."** Grove cells: zinc in dilute sulphuric acid, platinum in nitric acid in a porous cup, in glass tumblers (Prescott, below, and https://en.wikipedia.org/wiki/Grove_cell).
+- **"A billion tons of electrified gas."** "Billion-ton clouds of magnetized plasma" (NASA, https://science.nasa.gov/science-news/science-at-nasa/2014/23jul_superstorm/): the usual size of such a cloud; the mass of this one was never measured.
+- **Quebec.** "Six million people ... in under two minutes": https://hydroquebec.com/learning/notions-de-base/tempete-mars-1989.html,
+  https://www.scientificamerican.com/article/geomagnetic-storm-march-13-1989-extreme-space-weather/. "A smaller storm": NASA, as above, calls a Carrington-class storm twice as bad.
+- **"You couldn't even flush the toilet."** "Most people wouldn't even be able to flush their toilet because urban water supplies largely rely on electric pumps" (NASA, the same page, 2014). It says "could" of such a storm, and "most people": so the
+  line is a warning about cities, not a certainty.
+- **"There will be another one."** The same page: a researcher put the chance of a Carrington-class storm at 12 percent in ten years. **"Maybe eighteen hours' warning":** the fastest clouds reach the Earth in 15 to 18 hours
+  (https://www.swpc.noaa.gov/phenomena/coronal-mass-ejections); how bad one is, is known only in the last 15 to 60 minutes. The warning on the phone is an illustration, no agency's.
+- **"Totally fine."** Royce wrote the account himself; the shock "stunned me for an instant" (below).
+- **The head.** Human Base Meshes 1.4.1, Blender Studio and the community, "public domain under the CC0 license" (https://download.blender.org/demo/asset-bundles/human-base-meshes/). The skin, eyes, hair and clothes are made here.
+
+## The rest
+
+
 - **The camp that made breakfast.** Rocky Mountain News, 17 September 1859, quoted in J. Green, S. Boardsen, S. Odenwald, J. Humble,
   K. Pazamickas, "Eyewitness reports of the great auroral storm of 1859", Advances in Space Research 38 (2006) 145-154
   (https://ntrs.nasa.gov/api/citations/20050210157/downloads/20050210157.pdf): "On the night of [September 1] we were high up on the Rocky
@@ -31,7 +52,7 @@
 - **The forehead.** F. W. Royce, operator, Washington, D.C., evening of 28 August (the first storm of that week, and so dated on screen), in the same chapter:
   his forehead grazed a ground wire, "I received a very severe electric shock, which stunned me for an instant. An old man who was sitting facing me ...
   said that he saw a spark of fire jump from my forehead to the sounder." He was leaning towards the sounder, "which is against the wall", one hand on its iron plate. The picture has the wall, the plate, the
-  hand, the wire at his brow and a spark of two or three centimetres (a few hundred volts leap no further). His face is invented.
+  wire at his brow, the sounder just past it, and a spark of about four centimetres (its length was not recorded; an arc drawn from a touch, not a bolt across a room). His face is invented.
 - **"The storm kept fighting their batteries."** The same chapter: with one direction of the auroral current the batteries' was strengthened, with the other "neutralised, null". The
   compass: at Springfield on 28 August a compass needle "was deflected first to the west, and then to the east, while the waves of the aurora were in motion". On screen it lies under the wire, so that it shows the wire's own
   current (Oersted's rule: current running south above the needle turns its north end east).

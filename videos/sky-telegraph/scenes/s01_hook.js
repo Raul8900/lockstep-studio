@@ -1,13 +1,20 @@
 'use strict';
-/* HOOK: the camp under a daylight-bright sky, breakfast, the watch at five past midnight, and straight up into the crown. */
+/* HOOK: the spark (already in the air on the first frame); a key throwing sparks with nothing plugged in; the jars; out of the window, into the sky that did it. */
 (window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
   const h = (x, n, e) => at('hook', x, n, e);
-  const c = { they: h('and') + 0.02, it: h('it') - 0.10, was: h("they'd") - 0.10, making: h('making'), midnight: h('midnight'), lights: h('lights'), out: h('them', 1, 't1') + 0.10 };
-  const camp = useCG('s01_camp'), food = useCG('s02_breakfast'), watch = useCG('s03_watch'), crown = useCG('s04_crown');
-  sfx(0.0, 'crackle', 0.55, { dur: c.they }); sfx(0.0, 'air', 0.5, { dur: 3.2 }); sfx(0.02, 'swell', 0.6, { dur: 3.6 });
-  sfx(c.they, 'crackle', 1.0, { dur: c.it - c.they, pitch: 0.9 }); sfx(c.they + 0.02, 'sizzle', 0.8, { dur: c.it - c.they }); sfx(c.making + 0.25, 'ting', 0.35, { of: 'iron', pitch: 0.5, x: 0.75 });
-  for (let i = 0; c.it + 0.05 + i * 0.2 < c.was - 0.05; i++) sfx(c.it + 0.05 + i * 0.2, 'click', 0.42 - 0.1 * (i % 2), { of: 'steel', pitch: 1.9 + 0.12 * (i % 2) });
-  sfx(c.midnight - 0.05, 'beat', 0.55);
-  sfx(c.was - 0.45, 'suck', 0.55, { dur: 0.45 }); sfx(c.was, 'swell', 0.9, { dur: 4.4 }); sfx(c.was + 0.02, 'rush', 0.6, { dur: 2.4 }); sfx(c.lights, 'rumble', 0.35, { dur: 3.0, pitch: 1.4 });
-  addScene('hook', (ctx, t) => { cg(ctx, t < c.they ? camp : t < c.it ? food : t < c.was ? watch : crown, t); });
+  const c = { key: h('there') - 0.06, jars: h('his') - 0.06, sky: h('that') - 0.06, spark: h('spark') - 0.03, head: h('forehead') - 0.02, small: h('small'), out: at('sun', 'four') - 0.10 };
+  const man = useCG('s01_spark'), key = useCG('s10_sparks'), jars = useCG('s11_jars'), sky = useCG('s01c_sky');
+  sfx(0.0, 'arc', 1.0, { dur: 0.32, pitch: 1.1 }); sfx(0.0, 'air', 0.35, { dur: 3.0 });
+  sfx(c.spark, 'arc', 0.8, { dur: 0.30, pitch: 1.35 }); sfx(c.head - 0.3, 'suck', 0.4, { dur: 0.3 }); sfx(c.head, 'arc', 1.0, { dur: 0.46, pitch: 1.1 }); sfx(c.head, 'impact', 0.5); sfx(c.head + 0.1, 'sizzle', 0.5, { dur: 0.7 });
+  // the lever closes, then breaks: the flash is at the break (the same times as cg/s10_sparks.py)
+  sfx(c.key, 'whoosh', 0.45);
+  [[c.key + 0.16, 0.14, 0.5], [h('single') + 0.10, 0.20, 0.7], [h('power') + 0.10, 0.30, 0.9], [h('earth') - 0.10, 0.42, 1.0]].forEach(([t, d, g], i) => {
+    sfx(t - 0.06, 'click', 0.35, { of: 'brass', pitch: 0.74, x: 0.5 }); sfx(t, 'arc', g, { dur: d, pitch: 1.15 - 0.05 * i, x: 0.5 }); sfx(t + 0.05, 'sizzle', 0.45 * g, { dur: 0.5, pitch: 0.8 }); });
+  sfx(c.jars, 'drop', 0.4); sfx(c.jars, 'sizzle', 0.7, { dur: c.sky - c.jars, pitch: 0.55 }); sfx(c.jars, 'hum', 0.6, { dur: c.sky - c.jars, pitch: 0.5 }); sfx(h('acid'), 'ting', 0.3, { of: 'glass', pitch: 0.8 });
+  sfx(c.sky - 0.05, 'rush', 0.8, { dur: 1.8 }); sfx(c.sky, 'swell', 0.7, { dur: 3.2 }); sfx(c.small - 0.35, 'suck', 0.6, { dur: 0.35 }); sfx(c.small, 'boom', 0.7, { dur: 2.0 }); sfx(c.small, 'rumble', 0.6, { dur: 1.6 });
+  addScene('hook', (ctx, t) => {
+    cg(ctx, t < c.key ? man : t < c.jars ? key : t < c.sky ? jars : sky, t);
+    if (t < c.key) withAlpha(ctx, 1 - tw(t, c.key - 0.22, c.key - 0.04), () => nameTag(ctx, 'Frederick Royce', 'telegraph operator, Washington', 70, 320, { p: prog(t, c.spark - 0.15, c.spark + 0.35), size: 54 }));
+    if (t >= c.sky) nameTag(ctx, '28 August 1859', 'the first storm', 70, 320, { p: prog(t, c.small - 0.25, c.small + 0.25), size: 54 });
+  });
 });
