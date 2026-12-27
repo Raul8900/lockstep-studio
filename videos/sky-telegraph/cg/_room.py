@@ -132,13 +132,13 @@ def room(S, on, sky=lambda t: .5, alert=None):
     for i in range(B):
         for z in np.arange(-8, bh[i] - 16, 6.4):
             for x in np.arange(-bw[i] / 2 + 2.4, bw[i] / 2 - 1.5, 4.6):
-                if q.uniform() < .34:
+                if q.uniform() < .17:
                     P.append((bx[i] + x, by[i] - 5.4, z))
                     T_.append(clamp((i + .5) / B) if False else abs(bx[i]) / 230)
     P, T_ = np.array(P), np.array(T_)
-    for j, c in enumerate(("#ffcf8a", "#ffe9c4", "#a9c8ff")):
-        k = np.arange(len(P)) % 3 == j
-        S.points(lambda t, k=k: (P[k], .62 * (on("city", t) > T_[k] * .98)), int(k.sum()), S.mat("glow", c, **{"Emission Strength": 7.0}), name="windows")
+    for j, c in enumerate(("#ffa646", "#ffd08a", "#8fb4ff")):
+        k = np.digitize(np.arange(len(P)) % 10, (6, 9)) == j
+        S.points(lambda t, k=k: (P[k], .62 * (on("city", t) > T_[k] * .98)), int(k.sum()), S.mat("glow", c, **{"Emission Strength": 30.0}), name="windows")
     S.light((-6, -7, 7), to=(0, .5, .5), color="#7f95ff", power=.16, size=5)                                     # a breath of night, so that nothing is a hole
 
     def pose(t):

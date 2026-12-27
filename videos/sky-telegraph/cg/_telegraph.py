@@ -191,7 +191,7 @@ def battery(S, m, at=(0, 0, 0), n=4, step=1.25, turn=0.0):
     g.rotation_euler = (0, 0, turn)
     glass = S.mat("glass", "#e6f3ee", .0, wear=0)
     acid = S.mat("glass", "#cfe6c8", .0, wear=0, IOR=1.33)
-    zinc = S.mat("steel", "#7d868f", .5, wear=1.0, brushed=.3)
+    zinc = S.mat("steel", "#4b535c", .5, wear=1.0, brushed=.3)
     clay = S.mat("concrete", "#c9a88c", .85, wear=.4)
     plat = S.mat("steel", "#f4f1ea", .34, wear=0, brushed=.2)
     S.box((n * step + .5, 1.55, .16), ((n - 1) * step / 2, 0, .08), m["wood"], bevel=.03, parent=g, name="tray")

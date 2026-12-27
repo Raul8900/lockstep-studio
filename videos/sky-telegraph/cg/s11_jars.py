@@ -62,21 +62,29 @@ def build(S):
     S.light((-5, -4, 5), to=(-.5, 0, .6), color="#ffb070", power=.42, size=2.2)
     S.light((5, 7, 7), to=(-1, 0, 1), color="#4dffa0", power=.42, size=4)
     S.light((-7, 6, 6), to=(-1, 0, 1), color="#ff4a5a", power=.60, size=4)
-    # hydrogen, off the zinc
+    # hydrogen, off the zinc: it streams up from spots on the metal, and froths where it breaks
     q = np.random.RandomState(8)
-    n = 520
-    ja, an, ra, ph, sp, sz_ = q.randint(0, 4, n), q.uniform(0, TAU, n), q.uniform(.415, .49, n), q.uniform(0, 1, n), q.uniform(.5, 1.1, n), q.uniform(.005, .013, n)
+    n, vents = 5200, 46
+    vj, va, vz = q.randint(0, 4, vents), q.uniform(-pi, 0, vents), q.uniform(.05, .55, vents)
+    v = q.randint(0, vents, n)
+    ph, sp, sz_ = q.uniform(0, 1, n), q.uniform(.9, 1.7, n), q.uniform(.0022, .0062, n) * (1 + 1.2 * (q.uniform(0, 1, n) > .95))
+    froth = q.uniform(0, 1, n) < .20
+    fa, fr, fj = q.uniform(0, TAU, n), q.uniform(.41, .512, n), q.randint(0, 4, n)
+    wa, wr = q.normal(0, .035, n), q.uniform(.408, .47, n)
 
     def bubbles(t):
         u = (ph + t * sp) % 1
-        wob = .012 * np.sin(9 * u + 20 * ph)
-        return np.stack([-3.95 + 1.25 * ja + (ra + wob) * np.cos(an), 1.25 + (ra + wob) * np.sin(an), .27 + .80 * u], 1), sz_ * (.6 + .5 * u)
-    S.points(bubbles, n, S.mat("glow", "#f3ffd8", **{"Emission Strength": 1.6}), name="bubbles")
+        an = va[v] + wa * (.3 + u) + .035 * np.sin(14 * u + 20 * vz[v] + 9 * t)
+        r = wr + .012 * np.sin(23 * u + 40 * ph)
+        up = np.stack([-3.95 + 1.25 * vj[v] + r * np.cos(an), 1.25 + r * np.sin(an), .27 + vz[v] + (.80 - vz[v]) * u], 1)
+        top = np.stack([-3.95 + 1.25 * fj + fr * np.cos(fa), 1.25 + fr * np.sin(fa), 1.082 + .006 * np.sin(31 * t + 50 * ph)], 1)
+        return np.where(froth[:, None], top, up), np.where(froth, 1.7 * sz_ * (.4 + .6 * u), sz_ * (.7 + .5 * u))
+    S.points(bubbles, n, S.mat("glow", "#efffc9", **{"Emission Strength": 2.6}), name="bubbles")
     acid = S.light((-2.0, 2.6, .55), to=(-2.2, -1, .8), color="#c8ff7a", power=1.0, size=2.6, name="through the jars")
     acid.visible_camera = acid.visible_glossy = False
-    acid.data.energy = 130
-    S.camera([(START, dict(eye=(-3.45, -1.05, 1.02), to=(-2.75, 1.25, .92), lens=33, focus=(-2.7, .75, .8), blur=.010)),
-              (END, dict(eye=(-1.35, -1.30, 1.30), to=(-.95, 1.25, 1.05), lens=33, focus=(-1.2, .75, .9)))], hand=.25, near=.05)
+    acid.data.energy = 210
+    S.camera([(START, dict(eye=(-3.25, -.95, .84), to=(-2.72, 1.25, .84), lens=36, focus=(-2.7, .75, .8), blur=.010)),
+              (END, dict(eye=(-1.35, -1.25, 1.24), to=(-.95, 1.25, 1.03), lens=33, focus=(-1.2, .75, .9)))], hand=.25, near=.05)
     S.bloom, S.halation = .45, .12
     # the needle follows the current, a little late, and swings past: worked out once, then read
     dt = 1 / 240

@@ -5,25 +5,27 @@ aurora. His face is nobody's: no portrait of him was found. Decimetres; he faces
 from _telegraph import *
 from _face import *
 
-YAW, LEAN = -62, 17
+YAW, LEAN = -54, 15
 PLACE = Matrix.Rotation(math.radians(YAW), 4, "Z") @ Matrix.Rotation(math.radians(LEAN), 4, "X")
-F = PLACE @ Vector((-.10, -1.045, 3.72))                                            # his forehead, on the wire
-TIP = F + Vector((-.36, -.02, -.20))                                                # the sounder's top screw: four centimetres off, no more
-C = F + Vector((.10, 0, -.50))                                                     # the middle of the first frame
+BROW = Vector((.17, -1.125, 3.66))
+F = PLACE @ BROW                                            # his forehead, on the wire
+TIP = F + Vector((-.43, -.02, -.13))                                                # the sounder's top screw: four centimetres off, no more
+C = F + Vector((.13, 0, -.52))                                                     # the middle of the first frame
 FIRST = dict(eye=(C.x - 1.7, C.y - 9.6, C.z + .35), to=(C.x - .02, C.y, C.z + .02), lens=86)
 WY = 4.2
+place = lambda a: Matrix.Rotation(math.radians(YAW - 3 * a), 4, "Z") @ Matrix.Rotation(math.radians(LEAN - 7 * a), 4, "X")     # thrown back by a
 
 
-def washington(S, hit, fear, jerk, look, wink=(), lit=None, bright=lambda t: 15, singed=False, town=False, jaw=lambda t: 0.0):
+def washington(S, hit, fear, jerk, look, wink=(), lit=None, bright=lambda t: 8.5, singed=False, town=False, jaw=lambda t: 0.0, shaved=False, crown=0.0, lines=None):
     """hit: [(when a spark starts, how long, how strong)]; fear(t) 0..1 in his face; jerk(t): how far his head is thrown back, 0..1, or
     pushed further in, below 0; look(t) -> yaw, pitch of the eyes; wink: moments he blinks."""
     m = metals(S)
     body = S.empty((0, 0, 0), "body")
     h = head(S, body)
-    groom(S, h, singed)
+    groom(S, h, singed, shaved)
     dressed(S, body)
     S.center, S.size = F.copy(), 4
-    sky = Sky(S, bright=bright, pace=1.4, lift=.40, stars=0)
+    sky = Sky(S, lines, bright=bright, pace=1.4, lift=.40, stars=0, crown=crown, core=.7 if crown else 0)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     sz = TIP.z - 1.56
@@ -59,19 +61,20 @@ def washington(S, hit, fear, jerk, look, wink=(), lit=None, bright=lambda t: 15,
     lamp = S.light((0, 0, 0), kind="point", color="#bcd2ff", power=1.0, size=.10, name="flash")
     lamp.visible_glossy = lamp.visible_camera = False
     if hit:
-        shower(S, "sparks", [(x, tuple(TIP), q) for x, _, q in hit], n=90, floor=sz, speed=(3, 12), size=.0045, power=420)
+        shower(S, "sparks", [(x, tuple(TIP), q) for x, _, q in hit], n=40, floor=sz, speed=(2, 9), size=.0034, power=420, life=(.08, .24), near=1.5)
     power = lambda t: max((q * (.62 + .38 * math.sin(t * 190) ** 2) for x, d_, q in hit if x <= t < x + d_), default=0)
-    S.on_frame(lambda t: arc(t, tuple(F), tuple(TIP), power(t), wild=.15, fork=.30, bow=(-.02, -.05, .06)) if power(t) else arc(t, (0, 0, -900), (0, 0, -901), 0))
+    at_brow = lambda t: place(jerk(t)) @ BROW                                      # it stays on his skin: drawn out as his head flies back
+    S.on_frame(lambda t: arc(t, tuple(at_brow(t)), tuple(TIP), power(t), wild=.13, fork=.26, bow=(-.02, -.06, .07)) if power(t) else arc(t, (0, 0, -900), (0, 0, -901), 0))
     shut = lambda t: max((math.exp(-((t - x) / .045) ** 2) for x in wink), default=0)
-    h["move"](lambda t: dict(wide=max(0, fear(t)) * (1 - shut(t)), blink=min(1, shut(t)), brow=.9 * max(0, fear(t)), jaw=.10 + .55 * max(0, fear(t)) + jaw(t), squint=max(0, -fear(t))))
+    h["move"](lambda t: dict(wide=1.15 * max(0, fear(t)) * (1 - shut(t)), blink=min(1, shut(t)), brow=.9 * max(0, fear(t)), jaw=.10 + .80 * max(0, fear(t)) + jaw(t), squint=max(0, -fear(t))))
     S.bloom, S.halation = .45, .12
 
     def pose(t):
         k = power(t)
-        lamp.location = F.lerp(TIP, .45) + Vector((-.08, -.28, .02))
-        lamp.data.energy = 210 * k
+        lamp.location = at_brow(t).lerp(TIP, .45) + Vector((-.08, -.28, .02))
+        lamp.data.energy = 24 * k
         a = jerk(t)
-        body.matrix_basis = Matrix.Rotation(math.radians(YAW - 3 * a), 4, "Z") @ Matrix.Rotation(math.radians(LEAN - 9 * a), 4, "X")
+        body.matrix_basis = place(a)
         h["look"](*look(t))
         Y.rotation_euler.x = PULL * (int(t * 9) % 3 == 0)
     return pose, power
@@ -83,7 +86,11 @@ def roofs(S, seed=4):
     n = 70
     x, y = q.uniform(-160, 200, n), 40 + 260 * q.uniform(0, 1, n) ** .8
     h = q.uniform(24, 40, n) * (1 + .15 * (y > 180))
-    S.scatter(S.box((1, 1, 1), mat=brick, name="house"), np.stack([x, y, -34 + h / 2 - 14], 1), np.stack([q.uniform(14, 26, n), q.uniform(14, 22, n), h], 1), name="town")
+    wx, dy = q.uniform(14, 26, n), q.uniform(14, 22, n)
+    S.scatter(S.box((1, 1, 1), mat=brick, name="house"), np.stack([x, y, -34 + h / 2 - 14], 1), np.stack([wx, dy, h], 1), name="town")
+    S.box((700, 330, 2), (20, 185, -46), dark, name="ground")
+    k = q.uniform(0, 1, n) < .45                                                    # somebody is up: lamplight in a window here and there
+    S.scatter(S.box((1.5, .3, 2.3), mat=S.mat("glow", "#ffb45e", **{"Emission Strength": 3.2}), name="lamplit"), np.stack([x + q.uniform(-.3, .3, n) * wx, y - dy / 2 - .2, -34 + h - 14 - q.uniform(4, 9, n)], 1)[k], 1.0, name="lamplit windows")
     S.scatter(S.prism([(-.56, 0), (.56, 0), (0, .5)], 1.06, mat=dark, axis="x", name="roof"), np.stack([x, y, -34 + h - 14], 1), np.stack([q.uniform(16, 26, n), q.uniform(16, 24, n), q.uniform(8, 14, n)], 1), name="roofs")
     S.scatter(S.box((1.8, 1.8, 9), mat=dark, name="stack"), np.stack([x + 3, y, -34 + h - 6], 1), 1.0, name="chimneys")
     wood, iron = S.mat("wood", "#120c08", .9), S.mat("iron", "#1a1518", .5)

@@ -14,6 +14,6 @@
   addScene('sun', (ctx, t) => {
     cg(ctx, t < c.burst ? plate : t < c.earth ? sun : cloud, t);
     if (t < c.burst) withAlpha(ctx, 1 - tw(t, c.burst - 0.45, c.burst - 0.15), () => nameTag(ctx, 'Richard Carrington', 'his real drawing, 1 September 1859', 70, 320, { p: prog(t, c.astro - 0.3, c.astro + 0.25), size: 54 }));
-    if (t >= c.earth) hoursLeft(ctx, left(t), 420, tw(t, c.earth, c.earth + 0.15));
+    if (t >= c.earth) hoursLeft(ctx, left(t), 512, tw(t, c.earth, c.earth + 0.15));
   }, { at: c.plate });
 });

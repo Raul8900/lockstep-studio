@@ -1,5 +1,5 @@
-"""The cloud crosses the dark: a wall of fire falling on a small blue Earth, eighteen hours in a few seconds. It ends where
-the strike begins (s08), the same camera and the same sky, so the hit comes with no cut. The Sun is where it was that night,
+"""The cloud crosses the dark: a wall of fire falling on a small blue Earth, eighteen hours in a few seconds. It fills
+the top of the picture all the way and ends a breath before it touches the field (the hit is s08's). The Sun is where it was that night,
 over Asia, a little north of the equator; it lights the Earth from the side the cloud comes from."""
 from _space import *
 
@@ -11,9 +11,8 @@ def build(S):
     light_only(S, .36, .07)
     G = Earth(S.project)
     hit = END + .25
-    near = 9.2 + 9.0 * (hit - END)
-    FAR = 21.0
-    front = lambda t: near + FAR * (1 - clamp((t - START) / (END - START))) ** 1.15
+    near, FAR = 8.7, 15.0
+    front = lambda t: near + FAR * (1 - clamp((t - START) / (END - START))) ** 1.1
     far = lambda t: clamp((front(t) - near) / FAR)
     wall = lambda t: ease(far(t), 0, .22)
 
@@ -26,8 +25,8 @@ def build(S):
     for u in np.linspace(0, 1, 13):
         t = START + (END - START) * u
         k = far(t)
-        e = stage(LAST[0] + 6.6 * k, LAST[1] * (1 + 1.55 * k), LAST[2] * (1 + 1.55 * k))
-        to = stage(1.9 + 7.0 * k, 0, 0)
+        e = stage(LAST[0] + 7.0 * k, LAST[1] * (1 + 1.65 * k), LAST[2] * (1 + 1.65 * k))
+        to = stage(5.0 + 10.0 * k, 0, 0)
         K.append((t, dict(eye=tuple(e), to=tuple(to), lens=30, blur=0, roll=roll_for(e, to, UP))))
     S.camera(K, hand=.0)
     return lambda t: None

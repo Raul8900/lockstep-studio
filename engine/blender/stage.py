@@ -671,8 +671,8 @@ class Stage(Fields):
 
     # -------------------------------------------------------------- animation
     def track(self, owner, prop="default_value"):
-        """Also animate something that is not an object's place: a light's energy (light.data, 'energy'), a shader
-        input (socket), a shape key (key, 'value'). Set it in pose(t) like anything else."""
+        """Also animate something that is not an object's place: a shader input (socket), a shape key (key,
+        'value'). A light's power and colour, and a material's colour, glow and alpha, are followed without asking. Set it in pose(t) like anything else."""
         self._tracked.append((owner, prop))
         return owner
 
@@ -725,6 +725,15 @@ class Stage(Fields):
         chans = [(o, p, n) for o in bpy.data.objects for p, n in (("location", 3), ("rotation_euler", 3), ("scale", 3), ("hide_render", 0))]
         self._apply_haze()
         cd = self.cam.data
+        have = {(o.as_pointer(), p) for o, p in self._tracked}
+        auto = [(l, p) for l in bpy.data.lights for p in ("energy", "color")]                 # a light dimmed or a glow turned up in pose(t) just works
+        for m in bpy.data.materials:
+            for n in m.node_tree.nodes if m.node_tree else ():
+                if n.type == "VALUE":
+                    auto.append((n.outputs[0], "default_value"))
+                elif n.type in ("BSDF_PRINCIPLED", "EMISSION"):
+                    auto += [(k, "default_value") for k in n.inputs if not k.is_linked and k.name in ("Strength", "Emission Strength", "Color", "Emission Color", "Base Color", "Alpha")]
+        self._tracked += [(o, p) for o, p in auto if (o.as_pointer(), p) not in have]
         chans += [(cd, "lens", 0), (cd.dof, "focus_distance", 0), (cd.dof, "aperture_fstop", 0)] + [(o, p, len(v) if hasattr(v := getattr(o, p), "__len__") else 0) for o, p in self._tracked]
         rec = [np.zeros((len(F), max(n, 1))) for *_, n in chans]
         vl, anchors = bpy.context.view_layer, {}

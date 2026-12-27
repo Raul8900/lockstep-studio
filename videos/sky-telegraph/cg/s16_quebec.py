@@ -67,7 +67,7 @@ def chateau(S, wall, globe, solid, go):
     S.scatter(S.cyl(.16, 5.0, mat=S.mat("iron", "#15151a", .5), name="post"), np.stack([C0.x + x, 0 * x + C0.y - 52, 0 * x + C0.z + 3.2], 1), 1.0, name="posts")
     S.scatter(globe, np.stack([C0.x + x, 0 * x + C0.y - 52, 0 * x + C0.z + 6.1], 1), .75, name="terrace lamps")
     # floodlights at its foot: out with the rest of the hill
-    off = go + (END - go - .25) * .60
+    off = at('now', 'dark') - .03
     for x, w in ((-58, 1), (-30, 1.2), (0, 1), (27, 1.2), (52, 1)):
         l = S.light(tuple(C0 + Vector((x, -21, 1.2))), to=tuple(C0 + Vector((x * .98, 0, 22))), color="#ffb469", power=1, size=5, name="flood")
         S.on_frame(lambda t, l=l, w=w, x=x: setattr(l.data, "energy", 15500 * w * (t < off + .10 * hash01(x))))
@@ -90,7 +90,7 @@ def level(x, y):
 
 def build(S):
     S.center, S.size = Vector((0, 900, 40)), 60
-    go = at('now', 'went') - .12
+    go, dk = at('now', 'people') - .10, at('now', 'dark')
     sky = Sky(S, bright=lambda t: 1.5 + 8 * tw(t, go, go + 1.3), pace=1.3, stars=.35, lift=.20)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
@@ -104,7 +104,7 @@ def build(S):
         r = N.new("ShaderNodeTexWhiteNoise", out=0, _in=(cell,))
         when = N.add(N.mul(N.sub(3600, s.outputs[1]), 1 / 3300), N.mul(r, .34))
         v = N.value(0)
-        S.on_frame(lambda t: setattr(v, "default_value", -1 + 0 * t if t < go else -.10 + 1.55 * clamp((t - go) / (END - go - .25)) ** .9))
+        S.on_frame(lambda t: setattr(v, "default_value", -1 + 0 * t if t < go else -.10 + 1.55 * clamp((t - go) / (dk + .55 - go)) ** .9))
         return s, N.sub(1, N.step(N.sub(v, when), 0, .012))
     # buildings: snow on top, windows in rows
     def facade(name, brick, some_):

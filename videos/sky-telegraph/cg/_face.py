@@ -20,7 +20,43 @@ def _mesh(D, k, name):
     return me, V
 
 
-def expression(V, wide=0.0, blink=0.0, jaw=0.0, brow=0.0, squint=0.0):
+def lower_lip(V, L, N):
+    """How far each point belongs to the lower jaw, 0..1, by the way over the skin, not by height: the lips touch, but the skin between them
+    runs in through the mouth, or round its corners. -> weights; and how far each is inside the mouth."""
+    import heapq
+    E_, i = [[] for _ in V], 0
+    for n in N:
+        f = L[i:i + n]
+        i += n
+        for a, b in zip(f, np.roll(f, -1)):
+            d = float(np.linalg.norm(V[a] - V[b]))
+            E_[a].append((int(b), d))
+            E_[b].append((int(a), d))
+
+    def way(seeds):
+        D = np.full(len(V), 9.0)
+        D[seeds] = 0
+        h = [(0.0, int(k)) for k in seeds]
+        while h:
+            d, k = heapq.heappop(h)
+            if d > D[k]:
+                continue
+            for b, e in E_[k]:
+                if d + e < D[b] - 1e-12 and d + e < 3.2:
+                    D[b] = d + e
+                    heapq.heappush(h, (d + e, b))
+        return D
+    x, y, z = V.T
+    mouth = (np.abs(x) < .20) & (y < -1.30)
+    skin = np.array([y[k] for k in range(len(V))]) - .22 * np.abs(x)                     # the outer sheet, not the gums behind it
+    up = np.where(mouth & (z > 2.315) & (z < 2.36) & (skin < -1.40 + .9 * x ** 2 - .22 * np.abs(x)))[0]
+    lo = np.where(mouth & (z > 2.20) & (z < 2.262) & (skin < -1.40 + .9 * x ** 2 - .22 * np.abs(x)))[0]
+    a, b = way(up), way(lo)
+    gum = np.where((np.abs(x) < .15) & (((np.abs(y + 1.397) < .012) & (z > 2.41) & (z < 2.46)) | ((np.abs(y + 1.355) < .025) & (z > 2.17) & (z < 2.24))))[0]
+    return smooth(a - b, -.012, .030), smooth(np.minimum(a, b) - way(gum), -.03, .05)
+
+
+def expression(V, wide=0.0, blink=0.0, jaw=0.0, brow=0.0, squint=0.0, lower=None):
     """The rest face -> the face: all 0..1."""
     P = V.copy()
     x, y, z = V.T
@@ -38,8 +74,7 @@ def expression(V, wide=0.0, blink=0.0, jaw=0.0, brow=0.0, squint=0.0):
         dy, dz = P[:, 1] - c[1], P[:, 2] - c[2]
         P[:, 1], P[:, 2] = c[1] + dy * ca + dz * sa, c[2] + dz * ca - dy * sa            # + : up and back over the ball
     # the jaw: round the joint in front of the ear, everything under the line of the lips
-    seam = 2.262 + .03 * smooth(np.abs(x), .10, .30)
-    w = smooth(seam - z, -.006, .012) * smooth(-y, .15, .75) * smooth(z, 1.55, 1.85) * (1 - smooth(np.abs(x), .22, .62) * smooth(z, 2.0, 2.3))
+    w = (lower if lower is not None else smooth(2.296 - z, -.006, .012)) * smooth(2.62 - z, 0, .25) * smooth(-y, .15, .75) * smooth(z, 1.55, 1.85) * (1 - smooth(np.abs(x), .22, .62) * smooth(z, 2.0, 2.3))
     a = np.radians(9 * jaw) * w
     j = np.array([0, -.15, 2.75])
     dy, dz = P[:, 1] - j[1], P[:, 2] - j[2]
@@ -140,6 +175,7 @@ def head(S, parent=None, at_=(0, 0, 0)):
     if parent:
         g.parent = parent
     me, V = _mesh(D, "head", "face")
+    low, inside = lower_lip(V, D["head_l"], D["head_n"].astype(int))
     x, y, z = V.T
     q = np.random.RandomState(5)
     # the colour of the skin: warmer where the blood is near, darker where he shaves, tired under the eyes
@@ -149,8 +185,9 @@ def head(S, parent=None, at_=(0, 0, 0)):
     cheeks = np.exp(-(((np.abs(x) - .50) / .26) ** 2 + ((z - 2.66) / .25) ** 2)) * (y < -.2)
     nose = np.exp(-((x / .17) ** 2 + ((z - 2.72) / .22) ** 2)) * (y < -1.15)
     c = mix(.55 * cheeks + .6 * nose, (.56, .20, .13))
-    lips = np.exp(-((x / .235) ** 2 + ((z - 2.262) / .070) ** 2) ** 2) * (y < -1.05)
+    lips = np.exp(-((x / .235) ** 2 + ((z - 2.285) / .070) ** 2) ** 2) * (y < -1.05)
     c = mix(.75 * np.clip(lips * 1.2, 0, 1), (.42, .13, .10))
+    c = mix(.94 * inside, (.05, .012, .010))
     beard = smooth(2.42 - z, 0, .25) * smooth(z, 1.62, 1.9) * smooth(-y, .1, .6) * (1 - lips)
     c = mix(.34 * beard, (.20, .13, .11))
     for s, e in EYES.items():
@@ -188,7 +225,7 @@ def head(S, parent=None, at_=(0, 0, 0)):
 
     def move(fn):
         """fn(t) -> the expression at t."""
-        S.deform(o, lambda t, _V: expression(rest, **fn(t)))
+        S.deform(o, lambda t, _V: expression(rest, lower=low, **fn(t)))
 
     def look(yaw, pitch):
         for E_ in eye.values():
@@ -233,11 +270,11 @@ def man_shape(V):
     return P
 
 
-def groom(S, h, singed=False):
+def groom(S, h, singed=False, shaved=False):
     """Hair parted on the left, moustache, side whiskers, brows and lashes, as men wore them in 1859."""
     g, V = h["group"], h["V"]
-    dark = hair_mat(S, "hair", .90, .30, .30)
-    whisk = hair_mat(S, "whiskers", .82, .55, .36)
+    dark = hair_mat(S, "hair", .80, .35, .28)
+    whisk = hair_mat(S, "whiskers", .48, .62, .30)
 
     def flow(p, k, part=.34):
         s = np.where(p[:, 0] > part, 1.0, -1.0)
@@ -262,9 +299,10 @@ def groom(S, h, singed=False):
     p, k = h["roots"](9000, lambda p: smooth(np.abs(p[:, 0]), .44, .52) * smooth(p[:, 2], 2.02, 2.16) * (1 - smooth(p[:, 2], 3.05, 3.25)) * smooth(-p[:, 1], .16, .26) * (1 - smooth(-p[:, 1] - .22 * (2.95 - p[:, 2]), .40, .54)), 3)
     d = np.tile([0, -.30, -1.0], (len(p), 1)) + .15 * k
     strands(S, g, "side whiskers", p, d, .20, whisk, 4, n=7, r=.0024, curl=.26, lift=.20, N0=k, follow=lie(V, .070, 5))
-    p, k = h["roots"](5200, lambda p: smooth(p[:, 2], 2.325, 2.36) * (1 - smooth(p[:, 2], 2.47, 2.54)) * (1 - smooth(np.abs(p[:, 0]), .26, .35)) * (p[:, 1] < -.95), 5, within=((-.4, -2, 2.28), (.4, -.9, 2.6)))
-    d = np.stack([np.sign(p[:, 0]) * (.35 + 1.5 * np.abs(p[:, 0]) / .3), 0 * p[:, 0] - .15, np.full(len(p), -.55)], 1)
-    strands(S, g, "moustache", p, d / np.linalg.norm(d, axis=1, keepdims=True), .17, whisk, 6, n=7, r=.0026, curl=.13, lift=.25, N0=k, follow=lie(V, .060, 7))
+    if not shaved:
+        p, k = h["roots"](3600, lambda p: smooth(p[:, 2], 2.33, 2.37) * (1 - smooth(p[:, 2] + .16 * np.abs(p[:, 0]), 2.50, 2.57)) * smooth(np.abs(p[:, 0]), .004, .022) * (1 - smooth(np.abs(p[:, 0]), .27, .36)) * (p[:, 1] < -.90), 5, within=((-.45, -2, 2.25), (.45, -.85, 2.62)))
+        d = np.stack([np.sign(p[:, 0]) * (.55 + 1.5 * np.abs(p[:, 0]) / .3), 0 * p[:, 0] - .10, -.85 + .4 * np.abs(p[:, 0])], 1)                # combed out from the middle, down over the lip
+        strands(S, g, "moustache", p, d / np.linalg.norm(d, axis=1, keepdims=True), .24, whisk, 6, n=9, r=.0034, curl=.07, lift=.30, N0=k, follow=lie(V, .085, 7))
     for s in (-1, 1):
         def arch(p, s=s):
             u = (p[:, 0] * s - .13) / .46
@@ -316,11 +354,12 @@ def dressed(S, parent, coat="#17120f"):
     cloth = S.mat("velvet", coat, .92, wear=0)
     linen, silk = S.mat("matte", "#cfc4b2", .85, wear=.1), S.mat("velvet", "#0c0a0a", .6, wear=0)
 
-    def loft(rings, mat, name, open_=0.0, thick=.05):
+    def loft(rings, mat, name, open_=0.0, thick=.05):                                 # open_: how far each side stands back from the middle, one or a ring each
         n = 96
         P = []
-        for (cx, cy, z, rx, ry, dip) in rings:
-            a = np.linspace(-pi / 2 + open_, 1.5 * pi - open_, n)
+        for k, (cx, cy, z, rx, ry, dip) in enumerate(rings):
+            o_ = open_[k] if isinstance(open_, (list, tuple)) else open_
+            a = np.linspace(-pi / 2 + o_, 1.5 * pi - o_, n)
             P.append(np.stack([cx + rx * np.cos(a), cy + ry * np.sin(a), z - dip * np.clip(-np.sin(a), 0, 1) ** 2], 1))
         P = np.array(P)
         i = np.arange(P.shape[0] * n).reshape(P.shape[0], n)
@@ -337,10 +376,11 @@ def dressed(S, parent, coat="#17120f"):
     loft([(0, .05, 1.92, .60, .62, .42), (0, .05, 1.70, .60, .64, .34), (0, .07, 1.42, .66, .72, .20)], linen, "collar", .20, .02)
     loft([(0, .04, 1.62, .635, .70, .24), (0, .04, 1.50, .665, .74, .22), (0, .05, 1.36, .66, .74, .20)], silk, "neckcloth", 0, .04)
     for s in (-1, 1):
-        q = S.ball(.17, at=(s * .16, -.76, 1.27), mat=silk, seg=32, name="bow", parent=parent)
-        q.scale, q.rotation_euler = (1.25, .40, .62), (0, s * .30, 0)
-    loft([(0, .16, 1.62, .74, .72, .55), (0, .14, 1.46, .86, .86, .62), (0, .12, 1.18, 1.30, 1.00, .50), (0, .14, .90, 1.85, 1.10, .25), (0, .16, .45, 2.20, 1.20, 0), (0, .16, -.3, 2.32, 1.28, 0), (0, .16, -2.6, 2.15, 1.25, 0)], cloth, "coat", .16, .07)
-    loft([(0, .06, 1.30, .72, .80, .30), (0, .06, .80, 1.2, 1.0, .1), (0, .06, -2.6, 1.6, 1.12, 0)], S.mat("velvet", "#2a2119", .9, wear=0), "waistcoat", 0, .03)
+        q = S.ball(.15, at=(s * .15, -.755, 1.30), mat=silk, seg=32, name="bow", parent=parent)
+        q.scale, q.rotation_euler = (1.15, .34, .50), (0, s * .22, 0)
+    loft([(0, .05, 1.40, .665, .725, .24), (0, .06, 1.16, .92, .90, .22), (0, .08, .85, 1.30, 1.00, .10), (0, .08, .3, 1.55, 1.06, 0), (0, .08, -2.6, 1.6, 1.08, 0)], linen, "shirt", 0, .02)
+    loft([(0, .08, 1.26, .92, .90, .40), (0, .08, .98, 1.22, 1.01, .22), (0, .08, .50, 1.52, 1.09, .06), (0, .08, 0, 1.62, 1.12, 0), (0, .08, -2.6, 1.66, 1.14, 0)], S.mat("velvet", "#3a2a1c", .9, wear=0), "waistcoat", [.62, .44, .22, .03, .03], .03)
+    loft([(0, .16, 1.64, .74, .72, .30), (0, .14, 1.46, .88, .88, .34), (0, .12, 1.18, 1.32, 1.02, .30), (0, .14, .88, 1.85, 1.12, .16), (0, .16, .42, 2.20, 1.22, 0), (0, .16, -.3, 2.32, 1.30, 0), (0, .16, -2.6, 2.15, 1.27, 0)], cloth, "coat", [1.05, .86, .74, .64, .54, .46, .42], .09)
 
 
 def _project():
