@@ -35,7 +35,7 @@ BEATS = [
         ("That night, campers in the Rockies wake up to daylight, and start making breakfast.", None),
         ("It's midnight.", 1.5),
         ("The storm's shaking Earth's magnetic field so hard, the telegraph wires are filling up with electricity.", None),
-        ("That's what got our guy.", 0.40),
+        ("Our guy got the small one.", 0.15476),
     ]},
     {"id": "talk", "title": "Boston to Portland", "takes": [
         ("Next morning, Boston messages Portland.", 0.25),

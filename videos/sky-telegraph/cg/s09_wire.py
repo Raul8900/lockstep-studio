@@ -3,7 +3,7 @@ back the other way, as the operators of 1859 felt it do. Metres."""
 from _wire import *
 from _sky import *
 
-START, END = at('night', 'telegraph') - .22, at('night', "that's") - .10
+START, END = at('night', 'telegraph') - .22, at('night', 'our') - .11
 
 
 def build(S):

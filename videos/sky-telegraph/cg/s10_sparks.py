@@ -13,8 +13,8 @@ def build(S):
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     office(S, m, 6.0)
-    g, L, (pa, pb) = key(S, m, (0, 0, 0), .34)
-    s, Y, (qa, qb) = sounder(S, m, (1.95, 2.15, 0), -.35)
+    g, L, (pa, pb) = key(S, m, (0, 0, 0), -.16)
+    s, Y, (qa, qb) = sounder(S, m, (-1.35, 2.35, 0), .30)
     bpy.context.view_layer.update()
     k, l = g.matrix_basis, s.matrix_basis
     a, b, c, d = k @ pa, k @ pb, l @ qa, l @ qb
@@ -37,12 +37,12 @@ def build(S):
     S.light((-5, -4, 5), to=(0, 0, .5), color="#ffb070", power=.40, size=2.2)
     S.light((5, 7, 7), to=(0, 0, .5), color="#4dffa0", power=.10, size=4)
     S.light((-7, 6, 6), to=(0, 0, .6), color="#ff5a48", power=.42, size=4)
-    S.camera([(START, dict(eye=(-1.10, -2.75, 1.02), to=(.10, .06, .50), lens=46, focus=tuple(gap), blur=.010)),
-              (END, dict(eye=(-.70, -1.95, .80), to=(.04, -.10, .42), lens=48))], hand=.3, near=.05)
+    S.camera([(START, dict(eye=(1.42, -3.15, 1.14), to=(.02, .02, .62), lens=42, focus=tuple(gap), blur=.010)),
+              (END, dict(eye=(.98, -2.25, .86), to=(-.02, -.16, .48), lens=44))], hand=.3, near=.05)
     for f, _, k_ in fires[2:4]:
         S.shake(f, .008, .3)
     S.bloom, S.halation = .45, .10
-    H = hand(S, L, at=(-.10, -.94, .160), turn=(-14, 0, 10), curl=REST, thumb=(30, 20, 20), spread=3, bend=6)
+    H = hand(S, L, at=(-.10, -.94, .160), turn=(-14, 0, -20), curl=REST, thumb=(30, 20, 20), spread=3, bend=6)
     away = lambda t: tw(t, en + .02, en + .13) * (1 - .25 * tw(t, en + .3, END))                # the big one throws his hand off it
     hammer = Vector((0, -.46, -.18))                                               # the hammer's tip, on the lever
 

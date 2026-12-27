@@ -17,7 +17,7 @@
   "pix_fmt": "yuv420p",
   "fps": 30.0,
   "frames": 2306,
-  "bitrate_mbps": 15.85,
+  "bitrate_mbps": 15.84,
   "color": "bt709/bt709/bt709 tv"
  },
  "audio": {
@@ -32,8 +32,8 @@
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.981048,
-  "psnr_avg_db": 44.000764
+  "ssim_all": 0.981039,
+  "psnr_avg_db": 44.004007
  },
  "loudness": {
   "integrated_lufs": -14.0,

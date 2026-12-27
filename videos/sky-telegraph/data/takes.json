@@ -5,7 +5,7 @@
   "sample_rate": 24000,
   "duration": 76.863,
   "speech_end": 76.7441,
-  "word_count": 230
+  "word_count": 231
  },
  "beats": [
   {
@@ -26,7 +26,7 @@
    "id": "night",
    "title": "Breakfast at midnight",
    "t0": 20.9695,
-   "t1": 33.7587,
+   "t1": 34.0039,
    "speed": 1.12
   },
   {
@@ -127,10 +127,10 @@
   {
    "take": 9,
    "beat": "night",
-   "text": "That's what got our guy.",
-   "t0": 32.7693,
-   "t1": 33.7587,
-   "pause_after": 0.4
+   "text": "Our guy got the small one.",
+   "t0": 32.7843,
+   "t1": 34.0039,
+   "pause_after": 0.15476
   },
   {
    "take": 10,

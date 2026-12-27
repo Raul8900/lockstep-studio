@@ -19,7 +19,7 @@ script is bland, people would just skip this. Work on retention and better human
 ## Story
 
 The protagonist is Frederick Royce, telegraph operator. Line one shocks him; "how is he not dead?" stays open until the last line. Line two makes it impossible (no power station on Earth), line three points at the
-sky, line four promises worse. It comes: two lights on the Sun, a billion tons of gas, a countdown. Then the absurd (breakfast at midnight), the sky itself, held in silence, and the reason ("that's what got our guy"). The
+sky, line four promises worse. It comes: two lights on the Sun, a billion tons of gas, a countdown. Then the absurd (breakfast at midnight), the sky itself, held in silence, and the reason, with one more turn of the screw ("our guy got the small one"). The
 1859 telegraph call plays as a call. Then the turn: everything plugged in around you. Quebec, 2012, no lights, no phone, no toilet. One more is coming. And the man? Fine.
 
 **Loop pair:** "And the guy with the spark? Totally fine. Which is insane, because" -> "In 1859, a spark shot out of this man's forehead." In the picture he leans in and touches the wire again: the last frame is the first (but for his hair).
@@ -54,14 +54,14 @@ The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon 
 
 | # | Beat | Picture | Move | Made with |
 |---|---|---|---|---|
-| 1 | hook | the arc, close: brass, five centimetres of air, his brow, one eye on it; back to the whole man; it strikes again and throws him back, hair on end | pull back, then follow | path-traced |
-| 2 | hook | a telegraph key throwing sparks with nothing plugged in | macro push | path-traced |
+| 1 | hook | the arc, close: brass, five centimetres of air, his brow, one eye on it; then the man, black against the red window, struck again; then his face as the third one throws him back, hair on end | pull back, cut, follow | path-traced |
+| 2 | hook | a telegraph key throwing sparks with nothing plugged in, under the operator's hand | macro push | path-traced |
 | 3 | hook | glass jars of acid, bubbling, the wire that leaves them | slide along them | path-traced |
 | 4 | hook | past his shoulder, out through the window and up into the red sky; it swells on "small" | one flight | path-traced |
-| 5 | sun | **real:** Carrington's own drawing, 1859; his two patches ignite | push into the spots | photograph (scan of the plate, ESO; public domain) |
+| 5 | sun | the great spot group itself, laid out from his drawing; then **real:** Carrington's own drawing of it, 1859; his two patches ignite | push into the spots | photograph (scan of the plate, ESO; public domain) |
 | 6 | sun | the spots: two ribbons of white fire, loops, the cloud thrown off | pull back fast | light |
-| 7 | sun | the cloud falling on a small blue Earth; the hours run down, 18 to 1 | rides its front | light |
-| 8 | night | bacon, a coffee pot, daylight | low slide | path-traced |
+| 7 | sun | the cloud crossing the dark to a small blue Earth; the hours run down, 18 to 1 | the cloud comes down through the frame | light |
+| 8 | night | the camp lit like morning under the brightest sky, then bacon and a coffee pot | down from the sky, then a low slide | path-traced |
 | 9 | night | a pocket watch: just past midnight | macro push | path-traced |
 | 10 | night | the camp under a sky crimson from side to side (held, no words) | tilt up | path-traced |
 | 11 | night | the front hits; the field is crushed and rings | orbit | light |
@@ -71,8 +71,8 @@ The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon 
 | 15 | talk | Portland: the wire is lifted off the battery and set on the post to the ground; the dead sounder (held, silent) | hold | path-traced |
 | 16 | talk | the sounder wakes by itself | along the wire | path-traced |
 | 17 | talk | Boston hears the answer | slow slide | path-traced |
-| 18 | talk | New England from space that morning, one thread of light | glide | light |
-| 19 | now | a crowded power strip, a laptop, a phone, a lamp, a city in the window | rises off the plugs | path-traced |
+| 18 | talk | New England from space that morning, one thread of light (two and a half seconds) | glide | light |
+| 19 | now | plug by plug along a power strip, from "which was great"; then all that hangs on it | slide, then rises off the plugs | path-traced |
 | 20 | now | Quebec goes dark, 1989 | slow rise | path-traced |
 | 21 | now | **real:** the eruption of 23 July 2012, filmed by NASA | the film's own | NASA, public domain |
 | 22 | now | the night side of the Earth, its lights going out | orbit | light (NASA Black Marble) |
@@ -80,7 +80,7 @@ The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon 
 | 24 | now | a toilet; the lever goes down, and nothing comes | hold | path-traced |
 | 25 | loop | the Sun, close, loading up | push | light |
 | 26 | loop | the phone: a solar storm, eighteen hours | push | path-traced |
-| 27 | loop | the man, hair on end, totally fine, who leans in again | back to the first frame | path-traced |
+| 27 | loop | the man against the window as at the start, his hair on end and smoking; on "totally fine" his face; he leans in again | push, cut, back to the first frame | path-traced |
 
 Path-traced shots are rendered at the engine's final tier.
 
@@ -123,6 +123,12 @@ dark for 1989 and 2012. Effects: fire, water, the watch; a deep boom and a ringi
 
 ## Retrospective
 
+- **Version 3, the viewer's test, first round** (one cold viewer; one comparing versions 1, 2 and 3 without being told which was which, though it saw a task list that let it guess): the third version won,
+  clearly on the hook and the script, narrowly on the pictures. Both named the same weak seconds. One was an error: "That's what got our guy", said over the great storm, when he was hit by the small one
+  four days before; it is now "Our guy got the small one." The rest: his lit face held too long (now a silhouette in the window, at the start and before "totally fine"); "daylight" said over a dark
+  campfire (now the camp under the whole sky); a still drawing (now the spots first, then the drawing); a still map after the best line (now two and a half seconds, then the plugs); "How do you receive my
+  writing?" out of nowhere (now after Boston's own "We are working with the aid of the aurora alone", as a message).
+- **A mistake caught by the notes:** for an hour the key's shot had no hand, and its spark jumped a gap already open. A few hundred volts cannot. It flashes only as the contacts part, so the hand is back.
 - **Version 3, first review of the stills:** 2 of 15 passed. The fresh reviewer saw at once what its maker had stopped seeing: he sat through an electric shock with a calm face, the arc read as a lamp on his brow,
   the acid looked like an energy drink, the modern desk had nothing in focus. Fixing the arc's start (it was inside the head) turned the weakest shot into the first frame.
 - **Version 2, the person's verdict:** "Honestly don't think people will wanna watch this ... Previous voice was good just had intonation issues ... the whole script is bland." Told that a voice's melody was wrong, version 2

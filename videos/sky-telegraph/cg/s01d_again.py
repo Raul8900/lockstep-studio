@@ -1,7 +1,7 @@
 """The same spark, as close as it can be seen: the brass, four centimetres of air, his brow, and under it one eye."""
 from _washington import *
 
-START, END = at('night', "that's") - .10, at('talk', 'next') - .10
+START, END = at('night', 'our') - .14, at('talk', 'next') - .10
 
 
 def build(S):
