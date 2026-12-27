@@ -35,5 +35,5 @@ def spruce(S, seed=0, height=22.0, name="spruce"):
     V, F = np.concatenate(V), np.concatenate(F)
     me = bpy.data.meshes.new(name)
     me.from_pydata(V.tolist(), [], F.tolist())
-    o = S._obj(me, name, mat=S.mat("matte", "#22382c", .85, wear=0))
+    o = S._obj(me, name, mat=S.mat("matte", "#22382c", .95, wear=0, **{"Specular IOR Level": .08}))
     return o

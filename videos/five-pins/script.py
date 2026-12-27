@@ -5,6 +5,7 @@ The last line runs straight into the first: "…try not to think about it, becau
 
 VOICE = "aiden"
 SPEED = 1.12
+PERFORM = "line"        # recorded before a beat became one reading; its takes are kept
 LEAD_IN = 0.12
 TAIL = 0.10             # the loop: the last word hands over to the first
 

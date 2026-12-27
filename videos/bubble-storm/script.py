@@ -5,6 +5,7 @@ The last line runs straight into the first: "…next time you blow one, remember
 
 VOICE = "aiden"
 SPEED = 1.08
+PERFORM = "line"        # recorded before a beat became one reading; its takes are kept
 LEAD_IN = 0.15
 TRIES = 2
 TAIL = 0.10             # the loop: the last word hands over to the first

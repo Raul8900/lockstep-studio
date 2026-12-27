@@ -1,13 +1,15 @@
-"""The longest wires ever built: a telegraph line beside a railway, and light racing along it under the red sky. Metres."""
+"""A telegraph line beside a railway under the red sky. As the sky swings, a current swells in the whole line at once, dies, and comes
+back the other way, as the operators of 1859 felt it do. Metres."""
 from _wire import *
 from _sky import *
 
-START, END = at('field', 'electricity') - .10, at('field', 'telegraph', edge='t1') + .12
+START, END = at('field', 'pushes') - .10, at('field', 'telegraph', edge='t1') + .12
 
 
 def build(S):
     S.center, S.size = Vector((0, 40, 4)), 8
-    sky = Sky(S, bright=13, pace=1.6)
+    I, Q = swell([(START - 1, 0), (at('field', 'pushes') + .05, 0), (at('field', 'electricity') + .15, 1.0), (at('field', 'long') + .1, .85), (at('field', 'in') - .15, 0), (at('field', '1859', edge='t1') - .1, -.9), (at('field', 'meant'), -.75), (at('field', 'telegraph') - .12, 0), (at('field', 'telegraph') + .30, 1.0), (END + 1, .9)])
+    sky = Sky(S, bright=lambda t: 11 + 4 * abs(I(t)), pace=1.6)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     # the land: low hills, a cutting, the track
@@ -48,18 +50,16 @@ def build(S):
     W = tops + [-.68, -.19, -.17]
     for a_, b_ in zip(W[:-1], W[1:]):
         pts += list(sag(a_, b_, 1.25, 26)[:-1])
-    _, run = live_wire(S, pts, .014, name="line")
+    _, run = current_wire(S, pts, .014, name="line")
     pts2 = []
     W2 = tops + [.68, -.19, -.17]
     for a_, b_ in zip(W2[:-1], W2[1:]):
         pts2 += list(sag(a_, b_, 1.40, 18)[:-1])
-    _, run2 = live_wire(S, pts2, .014, name="line2")
-    lamps = [S.light((0, 0, 0), kind="point", color="#ffb25a", power=1.0, size=.25, name=f"run{i}") for i in range(3)]
+    _, run2 = current_wire(S, pts2, .014, name="line2")
+    lamps = [S.light((0, 0, 0), kind="point", color="#ffb25a", power=1.0, size=.25, name=f"glow{i}") for i in range(4)]
     skylight(S, .55)
     P = np.array(pts)
     on = lambda y: np.array([np.interp(y, P[:, 1], P[:, i]) for i in range(3)])
-    go = [at('field', 'electricity') + .1, at('field', 'longest') - .05, at('field', 'telegraph') - .08]
-    v = 88.0
     y0, y1 = -2.0, 44.0
     cy = lambda t: y0 + (y1 - y0) * (t - START) / (END - START)
     K = []
@@ -71,18 +71,13 @@ def build(S):
     S.bloom, S.halation = .42, .08
 
     def pose(t):
-        best = max((g for g in go if g <= t), default=None)
-        still = .10 + .12 * (t > go[0])
-        for r_, off in ((run, 0.0), (run2, .16)):
-            if best is None:
-                r_(-99, 1, 0, .1)
-            else:
-                r_(cy(best) - 10 + v * (t - best - off), 17, 190, still)
-        for l, g in zip(lamps, go):
-            y = cy(g) - 10 + v * (t - g)
-            c = on(min(max(y, -20), 900))
+        k = abs(I(t)) ** 2.0
+        run(.05 + 5.6 * k, 30 * Q(t))
+        run2(.05 + 5.0 * k, 30 * Q(t) + 3)
+        for i, l in enumerate(lamps):                                              # the wire's own light on the poles and the grass
+            c = on(cy(t) + 5 + 13 * i)
             l.location = (c[0], c[1], c[2] - .15)
-            l.data.energy = 15000 * (0 <= t - g < 1.6) * clamp((t - g) / .05) * math.exp(-(t - g) * 1.2)
+            l.data.energy = 2600 * k
     return pose
 
 

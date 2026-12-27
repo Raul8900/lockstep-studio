@@ -65,10 +65,14 @@ def build(S):
         q.use_smooth = True
     S._obj(me, "page", mat=mat)
     S.box((9, 7, .2), (0, 0, -.11), S.mat("wood", "#3a1f12", .35), name="desk")
-    # what lies on an observer's desk: a brass loupe's rim, a pen
-    brass = S.mat("brass", "#c8963e", .22, wear=.7)
-    S.wire([(1.02, .98, .06), (.2, 1.18, .06), (-.55, 1.06, .055)], .028, mat=S.mat("wood", "#1a0f0a", .3), name="pen")
-    S.lathe([(.0, -.0), (.03, .02), (.034, .16), (.03, .18), (0, .18)], at=(1.02, .98, .06), axis="x", mat=brass, name="ferrule")
+    # a draughtsman's pencil, straight, six-sided, sharpened, lying across the margin
+    a_, tip_ = -.20, Vector((-.62, 1.16, .034))
+    pen = S.empty(tuple(tip_), "pencil")
+    pen.rotation_euler = (0, 0, a_)
+    hexa = [(.030 * math.cos(TAU * i / 6 + .2), .030 * math.sin(TAU * i / 6 + .2)) for i in range(6)]
+    S.prism(hexa, 1.42, at=(.17 + .71, 0, 0), mat=S.mat("paint", "#5a1f16", .32, wear=.5), axis="x", bevel=.003, parent=pen, name="barrel")
+    S.lathe([(0, 0), (.0055, .016), (.0085, .045), (.0290, .172), (0, .172)], axis="x", mat=S.mat("wood", "#c99a62", .7), seg=36, parent=pen, name="cone")
+    S.lathe([(0, -.001), (.0058, .016), (.0092, .046), (0, .046)], axis="x", mat=S.mat("matte", "#1b1b1e", .35, wear=0), seg=24, parent=pen, name="lead")
     # window light, low, and what the fire throws
     day = [S.light((-2.6, 2.2, 2.0), to=(0, 0, 0), color="#ffd9a8", power=1.5, size=.7), S.light((3.0, -2.0, 2.6), to=(0, 0, 0), color="#7f9cd0", power=.35, size=2.5)]
     full = [l.data.energy for l in day]

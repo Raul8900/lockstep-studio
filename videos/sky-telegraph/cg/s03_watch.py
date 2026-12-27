@@ -1,6 +1,6 @@
 from _sky import *
 
-START, END = at('hook', 'it') - .10, at('hook', 'it', 2) - .10
+START, END = at('hook', 'it') - .10, at('hook', "they'd") - .10
 
 
 class Big:
@@ -72,10 +72,15 @@ def build(S0):
     c = S.lathe([(0, 0), (.0034, -.0002), (.0040, -.0012), (.0040, -.0040), (.0033, -.0050), (0, -.0052)], at=(0, .0292, -.0005), axis="y", mat=brass, parent=g, name="crown", segs=48)
     S.wire([(.0040 * math.cos(a) * 1.7, .0330 + .0062 * math.sin(a), -.0005) for a in np.linspace(-1.12, pi + 1.12, 30)], .0009, mat=brass, parent=g, name="bow")
     q = np.random.RandomState(2)
-    link = [S.lathe([(.0016, -.0004), (.0020, 0), (.0016, .0004), (.0012, 0), (.0016, -.0004)], mat=dark, name="link", segs=20)]
-    s = np.linspace(0, 1, 34)
-    cx, cy = .004 + .055 * s ** 1.1, .040 + .010 * np.sin(s * 5) - .035 * s ** 2
-    S0.scatter(link, np.stack([cx, cy, np.full(34, -.0045)], 1) * up, 1.0, turn=np.stack([np.arange(34) % 2 * 1.2, np.zeros(34), np.arctan2(np.gradient(cy), np.gradient(cx))], 1), which=np.zeros(34, "i4"), name="chain")
+    # the chain: oval links, each through the next, every other one on its edge; the first through the bow
+    oval = [((.0017 if abs(c) > 1e-9 else 0) * np.sign(c) + .00115 * c, .00115 * d, 0) for c, d in ((math.cos(a), math.sin(a)) for a in np.linspace(0, TAU, 28, endpoint=False))]
+    link = [S.wire(oval, .00042, mat=brass, closed=True, name="link")]
+    s = np.linspace(0, 1, 900)
+    px, py = .0005 + .058 * s ** 1.15, .0392 + .012 * np.sin(s * 4.6) - .030 * s ** 2
+    d_ = np.concatenate([[0], np.cumsum(np.hypot(np.diff(px), np.diff(py)))])
+    along = np.arange(.0004, d_[-1], .00405)
+    cx, cy, n_ = np.interp(along, d_, px), np.interp(along, d_, py), len(along)
+    S0.scatter(link, np.stack([cx, cy, np.full(n_, -.0042)], 1) * up, 1.0, turn=np.stack([np.arange(n_) % 2 * 1.15 + .2, np.zeros(n_), np.arctan2(np.gradient(cy), np.gradient(cx))], 1), which=np.zeros(n_, "i4"), name="chain")
     # on a wool blanket
     x, y = np.meshgrid(np.linspace(-.14, .14, 260), np.linspace(-.11, .16, 260))
     n = noise3(np.stack([x * 26, y * 26, 0 * x], -1).reshape(-1, 3), 3).reshape(x.shape)

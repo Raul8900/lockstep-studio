@@ -1,7 +1,7 @@
 """1859, the Rockies: a camp by a lake under a sky no camera ever caught."""
 from _folk import *
 
-START, END = 0.0, at('hook', 'they') - .10
+START, END = 0.0, at('hook', 'and') + .02
 
 
 def build(S):

@@ -44,7 +44,9 @@ def key(S, m, at=(0, 0, 0), turn=0.0):
     S.cyl(.050, .42, mat=m["steel"], axis="x", bevel=.01, parent=L, name="axle")
     S.lathe([(0, 0), (.05, 0), (.05, .05), (.20, .07), (.235, .10), (.225, .135), (.12, .155), (0, .16)], at=(0, -.98, .0), mat=m["black"], parent=L, name="knob")
     S.lathe([(0, .16), (.035, .16), (.03, .175), (0, .178)], at=(0, -.98, .0), mat=m["brass"], parent=L, seg=24, name="cap")
-    S.cyl(.032, .16, at=(0, -.46, -.10), mat=m["steel"], parent=L, bevel=.006, name="hammer")
+    S.cyl(.032, .25, at=(0, -.46, -.055), mat=m["steel"], parent=L, bevel=.006, name="hammer")                                    # through the lever, its point on the anvil's
+    S.lathe([(0, 0), (.056, 0), (.056, .035), (0, .035)], at=(0, -.46, -.005), mat=m["brass"], parent=L, seg=24, name="hammer nut")
+    S.lathe([(0, 0), (.088, 0), (.088, .014), (0, .014)], at=(0, -.28, .208), mat=m["black"], parent=g, seg=36, name="anvil's rubber")
     S.lathe([(0, 0), (.07, 0), (.06, .05), (.035, .055), (.032, .085), (0, .085)], at=(0, -.28, .21), mat=m["steel"], parent=g, seg=32, name="anvil")
     S.cyl(.03, .42, at=(0, .70, -.06), mat=m["steel"], parent=L, name="stop")
     S.lathe([(0, 0), (.075, 0), (.075, .05), (0, .05)], at=(0, .70, .07), mat=m["brass"], parent=L, seg=20, name="stop nut")
@@ -53,11 +55,87 @@ def key(S, m, at=(0, 0, 0), turn=0.0):
     b = post(S, g, (.36, .84, .16), m)
     for x, y_ in ((-.17, -.52), (.17, -.52), (0, .62)):
         screw(S, g, (x, y_, .21), .04, .035, m)
+    # the circuit closer: a flat brass arm on its own screw, swung out while the operator sends
+    c = S.empty((.24, -.16, .222), "closer")
+    c.parent, c.rotation_euler = g, (0, 0, -.62)
+    S.box((.062, .46, .016), (0, -.20, 0), m["brass"], bevel=.006, parent=c, name="closer")
+    S.lathe([(0, 0), (.045, 0), (.052, .02), (.050, .06), (.030, .078), (0, .08)], at=(0, -.40, .006), mat=m["black"], parent=c, seg=36, name="closer knob")
+    S.lathe([(0, 0), (.040, 0), (.034, .02), (0, .022)], at=(0, 0, .008), mat=m["steel"], parent=c, seg=24, name="closer screw")
     return g, L, (a, b)
 
 
 DOWN = .050
+GAP = (0, -.28, .300)                                                              # where the hammer meets the anvil, on the key
 
+# The code as it was sent in America in 1859 (American Morse, not the later international one): a dash is two dots long, L is one long
+# stroke, and C, O, R, Y and Z have a space inside them
+CODE = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (".-", "-...", ".. .", "-..", ".", ".-.", "--.", "....", "..", "-.-.", "-.-", "=", "--", "-.", ". .", ".....", "..-.", ". ..",
+                                               "...", "-", "..-", "...-", ".--", ".-..", ".. ..", "... .")))
+
+
+def morse(words, t0, unit=.058):
+    """When the key is down: [(from, to), ...]. The same as morse() in components.js."""
+    out, t = [], t0
+    for ch in words:
+        if ch == " ":
+            t += 3 * unit
+            continue
+        for d in CODE[ch]:
+            if d == " ":
+                t += unit
+                continue
+            n = {".": 1, "-": 2, "=": 4.5}[d]
+            out.append((t, t + n * unit))
+            t += (n + 1) * unit
+        t += 2 * unit
+    return out
+
+
+def down(marks, t, soft=.012):
+    return max((clamp((t - a) / soft) * clamp((b + soft - t) / soft) for a, b in marks if a <= t <= b + soft), default=0.0)
+
+
+def opened(marks, t, fade=.035):
+    """The spark is at the break: 1 as the contacts part, gone a frame or two later."""
+    return max((math.exp(-(t - b) / fade) for _, b in marks if 0 <= t - b < .16), default=0.0)
+
+
+def through(S, x, y, z=1.10):
+    """A wire's way out: a porcelain tube through the window's lower rail, never through the glass -> the points inside and outside."""
+    S.lathe([(.040, -.42), (.105, -.42), (.115, -.40), (.115, -.35), (.085, -.33), (.085, .33), (.115, .35), (.115, .40), (.105, .42), (.040, .42), (.040, -.42)], at=(x, y, z), axis="y",
+            mat=S.mat("ceramic", "#ece7da", .22, wear=.1), seg=48, name="porcelain")
+    return [(x, y - .60, z - .02), (x, y - .2, z), (x, y + .2, z), (x, y + .60, z + .02)]
+
+
+def ground(S, m, at, turn=0.0):
+    """The wire to the earth: a binding post on a block, and a bare copper wire that leaves it for a rod in the ground. -> its top."""
+    g = S.empty(at, "ground")
+    g.rotation_euler = (0, 0, turn)
+    S.box((.62, .52, .13), (0, 0, .065), m["wood"], bevel=.03, parent=g, name="block")
+    for s in (-1, 1):
+        screw(S, g, (s * .23, .0, .13), .035, .03, m)
+    q = post(S, g, (0, .06, .13), m, 1.0)
+    bpy.context.view_layer.update()
+    p = g.matrix_basis @ q
+    S.wire([(p.x, p.y, p.z), (p.x - .12, p.y - .22, p.z - .12), (p.x - .34, p.y - .55, .06), (p.x - 1.1, p.y - .95, .035), (p.x - 3.0, p.y - 1.05, .035), (p.x - 9, p.y - .9, .035)], .022, mat=m["copper"], name="earth wire")
+    return p
+
+
+def tongue(S, at, size=.25, name="jet"):
+    """The flame at a breaking contact, "about half the size of an ordinary jet of gas" -> put(t, how strong)."""
+    a = S.ball(1, at=at, mat=S.mat("glow", "#ff9a3a", **{"Emission Strength": 26}), seg=24, name=name)
+    b = S.ball(1, at=at, mat=S.mat("glow", "#cfe0ff", **{"Emission Strength": 120}), seg=20, name=name + " heart")
+    a.visible_shadow = b.visible_shadow = False
+    P = Vector(at)
+
+    def put(t, k):
+        f = 1 + .22 * math.sin(t * 97) + .14 * math.sin(t * 171 + 1)
+        h = size * k * f
+        a.scale = (max(size * .13 * k ** .5, 1e-4), max(size * .13 * k ** .5, 1e-4), max(h * .5, 1e-4))
+        a.location = P + Vector((size * .05 * math.sin(t * 61) * k, 0, h * .42)) if k > .02 else Vector((0, 0, -900))
+        b.scale = (max(size * .10 * k, 1e-4),) * 3
+        b.location = P if k > .02 else Vector((0, 0, -900))
+    return put
 
 def sounder(S, m, at=(0, 0, 0), turn=0.0):
     """-> group, the lever with its armature (turn about x by +PULL when the magnet pulls), the posts."""
@@ -82,7 +160,7 @@ def sounder(S, m, at=(0, 0, 0), turn=0.0):
         S.lathe([(0, 0), (.06, 0), (.06, .04), (.03, .05), (.03, .09), (0, .09)], at=(s * .25, .42, 1.20), axis="x", mat=m["steel"], parent=g, seg=24, name="pivot")
     Y = S.empty((0, .42, 1.20), "arm")
     Y.parent = g
-    S.box((.075, 1.62, .11), (0, -.28, 0), m["brass"], bevel=.018, parent=Y, name="lever")
+    S.box((.075, 2.06, .11), (0, -.50, 0), m["brass"], bevel=.018, parent=Y, name="lever")                         # its end lies between the two stops of the arch
     S.cyl(.038, .42, mat=m["steel"], axis="x", parent=Y, bevel=.008, name="axle")
     S.box((.80, .20, .055), (0, -.80, -.005), m["iron"], bevel=.012, parent=Y, name="armature")
     S.cyl(.028, .30, at=(0, .42, -.02), mat=m["steel"], parent=Y, name="tail screw")
@@ -91,8 +169,8 @@ def sounder(S, m, at=(0, 0, 0), turn=0.0):
     S.wire([(-.20, -1.0, .20), (-.20, -1.0, 1.26), (-.12, -1.0, 1.44), (0, -1.0, 1.49), (.12, -1.0, 1.44), (.20, -1.0, 1.26), (.20, -1.0, .20)], .045, mat=m["brass"], parent=g, name="arch")
     for s in (-1, 1):                                                              # its feet, screwed to the board
         S.lathe([(0, 0), (.115, 0), (.115, .025), (.070, .045), (.070, .11), (.062, .12), (0, .12)], at=(s * .20, -1.0, .20), mat=m["brass"], parent=g, seg=32, name="foot")
-    S.box((.42, .09, .07), (0, -1.0, 1.02), m["brass"], bevel=.015, parent=g, name="anvil")
-    S.cyl(.035, .30, at=(0, -1.0, 1.42), mat=m["steel"], parent=g, name="upper stop")
+    S.box((.42, .09, .07), (0, -1.0, 1.0565), m["brass"], bevel=.015, parent=g, name="anvil")                     # the lever strikes it: click
+    S.cyl(.035, .28, at=(0, -1.0, 1.396), mat=m["steel"], parent=g, name="upper stop")                          # and this, let go: clack
     S.lathe([(0, 0), (.075, 0), (.08, .02), (.08, .05), (.07, .07), (0, .07)], at=(0, -1.0, 1.52), mat=m["brass"], parent=g, seg=18, name="stop nut")
     S.spring(.04, .009, 9, .34, .30, at=(0, .74, .84), mat=m["steel"], parent=g, name="spring")
     S.lathe([(0, 0), (.075, 0), (.075, .03), (.034, .05), (.034, .54), (.060, .56), (.060, .62), (0, .62)], at=(0, .74, .23), mat=m["brass"], parent=g, seg=32, name="spring post")
@@ -115,7 +193,7 @@ def battery(S, m, at=(0, 0, 0), n=4, step=1.25, turn=0.0):
     acid = S.mat("glass", "#cfe6c8", .0, wear=0, IOR=1.33)
     zinc = S.mat("steel", "#7d868f", .5, wear=1.0, brushed=.3)
     clay = S.mat("concrete", "#c9a88c", .85, wear=.4)
-    plat = S.mat("steel", "#e4e2dc", .12, wear=.2)
+    plat = S.mat("steel", "#f4f1ea", .34, wear=0, brushed=.2)
     S.box((n * step + .5, 1.55, .16), ((n - 1) * step / 2, 0, .08), m["wood"], bevel=.03, parent=g, name="tray")
     for i in range(n):
         x = i * step
@@ -177,7 +255,7 @@ def bolt(S, name, n=5, segs=26, r=.010, colour="#a9c4ff", power=60.0):
     return put
 
 
-def shower(S, name, bursts, n=240, seed=4, floor=None, speed=(6, 22), size=.012, colour="#ffb257", power=40.0, up=.6, g=98.0, near=None):
+def shower(S, name, bursts, n=240, seed=4, floor=None, speed=(6, 22), size=.012, colour="#ffb257", power=40.0, up=.6, g=98.0, near=None, life=(.16, .62)):
     """Sparks thrown off: bursts = [(time, place, how many 0..1), ...]; they fly, fall, bounce once and go out."""
     q = np.random.RandomState(seed)
     k = len(bursts)
@@ -186,8 +264,8 @@ def shower(S, name, bursts, n=240, seed=4, floor=None, speed=(6, 22), size=.012,
     d /= np.linalg.norm(d, axis=-1, keepdims=True)
     v = d * q.uniform(speed[0], speed[1], (k, n, 1)) * q.uniform(.3, 1, (k, n, 1))
     if near is not None:                                                           # none straight at the lens
-        v[..., 1] = np.maximum(v[..., 1], -near)
-    life = q.uniform(.16, .62, (k, n))
+        v[..., 1] = np.clip(v[..., 1], -near, 2 * near)
+    life = q.uniform(*life, (k, n))
     keep = q.uniform(0, 1, (k, n))
     glow = S.mat("glow", colour, **{"Emission Strength": power})
     m = 2

@@ -1,0 +1,157 @@
+{
+ "voice": "designed",
+ "text": "Please cut off your battery. We are working with the aid of the aurora alone. How do you receive my writing?",
+ "direction": "A man of about thirty-five from Boston: a plain, dry, medium-pitched voice. He speaks quietly and evenly, as to a colleague at work: matter of fact, unhurried, level tone, no acting. Clear, close recording.",
+ "rate": 0.94,
+ "words": [
+  "Please",
+  "cut",
+  "off",
+  "your",
+  "battery.",
+  "We",
+  "are",
+  "working",
+  "with",
+  "the",
+  "aid",
+  "of",
+  "the",
+  "aurora",
+  "alone.",
+  "How",
+  "do",
+  "you",
+  "receive",
+  "my",
+  "writing?"
+ ],
+ "times": [
+  [
+   0.06,
+   0.53
+  ],
+  [
+   0.64,
+   0.815
+  ],
+  [
+   0.84,
+   0.975
+  ],
+  [
+   1.0,
+   1.135
+  ],
+  [
+   1.16,
+   1.695
+  ],
+  [
+   2.66,
+   2.745
+  ],
+  [
+   2.78,
+   2.855
+  ],
+  [
+   2.88,
+   3.155
+  ],
+  [
+   3.18,
+   3.27
+  ],
+  [
+   3.305,
+   3.425
+  ],
+  [
+   3.47,
+   3.605
+  ],
+  [
+   3.64,
+   3.695
+  ],
+  [
+   3.72,
+   3.835
+  ],
+  [
+   3.88,
+   4.325
+  ],
+  [
+   4.43,
+   4.98
+  ],
+  [
+   6.02,
+   6.165
+  ],
+  [
+   6.2,
+   6.285
+  ],
+  [
+   6.32,
+   6.435
+  ],
+  [
+   6.48,
+   6.855
+  ],
+  [
+   6.9,
+   7.015
+  ],
+  [
+   7.06,
+   7.56
+  ]
+ ],
+ "chosen": 7935932,
+ "tries": [
+  {
+   "heard": "Please cut off your battery. We are working with the aid of the Aurora alone. How do you receive my writing?",
+   "wrong": 0.0,
+   "range": 10.1,
+   "swings": 1.049,
+   "hole": 0.045,
+   "wpm": 235.955,
+   "floor": -61.318,
+   "clip": 0.0,
+   "conf": 0.951,
+   "score": 8.159,
+   "seed": 7935930
+  },
+  {
+   "heard": "Please cut off your battery. We are working with the aid of the Aurora alone. How do you receive my writing?",
+   "wrong": 0.0,
+   "range": 6.1,
+   "swings": 1.162,
+   "hole": 0.065,
+   "wpm": 246.575,
+   "floor": -72.284,
+   "clip": 0.0,
+   "conf": 0.987,
+   "score": 7.644,
+   "seed": 7935931
+  },
+  {
+   "heard": "Please cut off your battery. We are working with the aid of the Aurora alone. How do you receive my writing?",
+   "wrong": 0.0,
+   "range": 7.065,
+   "swings": 0.651,
+   "hole": 0.105,
+   "wpm": 215.017,
+   "floor": -63.548,
+   "clip": 0.0,
+   "conf": 0.956,
+   "score": 9.277,
+   "seed": 7935932
+  }
+ ]
+}

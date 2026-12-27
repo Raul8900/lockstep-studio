@@ -1,0 +1,130 @@
+{
+ "voice": "designed",
+ "text": "So if you ever wake up and it looks like morning, check the clock. Because",
+ "direction": "",
+ "rate": 0.94,
+ "words": [
+  "So",
+  "if",
+  "you",
+  "ever",
+  "wake",
+  "up",
+  "and",
+  "it",
+  "looks",
+  "like",
+  "morning,",
+  "check",
+  "the",
+  "clock.",
+  "Because"
+ ],
+ "times": [
+  [
+   0.405,
+   0.705
+  ],
+  [
+   0.79,
+   0.865
+  ],
+  [
+   0.9,
+   1.045
+  ],
+  [
+   1.09,
+   1.285
+  ],
+  [
+   1.33,
+   1.545
+  ],
+  [
+   1.575,
+   1.815
+  ],
+  [
+   1.885,
+   2.005
+  ],
+  [
+   2.04,
+   2.105
+  ],
+  [
+   2.14,
+   2.405
+  ],
+  [
+   2.45,
+   2.665
+  ],
+  [
+   2.71,
+   3.25
+  ],
+  [
+   3.885,
+   4.12
+  ],
+  [
+   4.2,
+   4.29
+  ],
+  [
+   4.33,
+   4.675
+  ],
+  [
+   5.365,
+   5.87
+  ]
+ ],
+ "chosen": 3181606,
+ "tries": [
+  {
+   "heard": "So if you ever wake up and it looks like morning check the clock because",
+   "wrong": 0.0,
+   "range": 4.03,
+   "swings": 0.0,
+   "hole": 0.1,
+   "wpm": 225.282,
+   "floor": -62.175,
+   "clip": 0.0,
+   "conf": 0.487,
+   "hiss": 0.16,
+   "score": 8.29,
+   "seed": 3181604
+  },
+  {
+   "heard": "So if you ever wake up and it looks like morning, check the clock, because...",
+   "wrong": 0.0,
+   "range": 6.97,
+   "swings": 2.033,
+   "hole": 0.105,
+   "wpm": 196.937,
+   "floor": -62.527,
+   "clip": 0.0,
+   "conf": 0.467,
+   "hiss": 0.13,
+   "score": 6.116,
+   "seed": 3181605
+  },
+  {
+   "heard": "So if you ever wake up and it looks like morning, check the clock. Because-",
+   "wrong": 0.0,
+   "range": 4.915,
+   "swings": 0.396,
+   "hole": 0.085,
+   "wpm": 195.865,
+   "floor": -73.884,
+   "clip": 0.0,
+   "conf": 0.503,
+   "hiss": 0.15,
+   "score": 9.292,
+   "seed": 3181606
+  }
+ ]
+}

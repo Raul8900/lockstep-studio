@@ -1,7 +1,7 @@
 {
   "title": "The Night the Sky Ran the Telegraph",
   "output": "sky_telegraph_vertical",
-  "max_seconds": 90,
+  "max_seconds": 95,
   "loop": true,
   "chapters": [
     { "id": "hook", "mood": "wonder" },

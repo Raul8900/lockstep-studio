@@ -1,84 +1,88 @@
-"""The storm was fighting their batteries: one wire, the battery's current pushing out of the cells, the storm's coming in at the
-window; where they meet it spits, and the storm drives the meeting place back on to the battery. Decimetres."""
+"""The storm kept fighting their batteries. One wire, one current: the battery's, and the storm's on top of it, now against it (the line fades,
+goes dark: "neutralised, null"), now stronger the other way, now with it (it blazes). A compass lies under the wire, and its needle
+shows which way the current runs: at Springfield it "was deflected first to the west, and then to the east, while the waves of the
+aurora were in motion" (Prescott, 1860). Decimetres."""
 from _telegraph import *
 from _wire import *
 
 START, END = at('sparks', 'storm') - .10, at('sparks', 'so') - .08
 
 
-def tug(S, points, r):
-    """The wire of the tug of war -> set(where they meet along y, how strong each side is)."""
-    m = S.mat("matte", "#1b2a22", .5, wear=0).copy()
-    N = Nodes(m.node_tree)
-    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    y = N.new("ShaderNodeSeparateXYZ", out=1, _in=(N.new("ShaderNodeNewGeometry", out=None).outputs["Position"],))
-    h, ours, theirs = N.value(0), N.value(0), N.value(0)
-    far = N.step(N.sub(y, h), -.02, .02)
-    near = N.math("EXPONENT", N.mul(N.math("ABSOLUTE", N.sub(y, h)), -5.0))
-    N.set(b.inputs["Emission Color"], N.new("ShaderNodeMixRGB", _in=(far, (.30, .62, 1.0, 1), (1.0, .10, .035, 1))))
-    N.set(b.inputs["Emission Strength"], N.add(N.add(N.mul(far, theirs), N.mul(N.sub(1, far), ours)), N.mul(near, 26)))
-    S.wire([tuple(p) for p in points], r, mat=m, name="line")
-
-    def put(at_, a, c):
-        h.default_value, ours.default_value, theirs.default_value = at_, a, c
-    return put
+def compass(S, m, at_):
+    """A desk compass, a hand wide -> its needle (turn about z)."""
+    x, y, z = at_
+    g = S.empty(at_, "compass")
+    S.lathe([(0, 0), (.62, 0), (.66, .03), (.68, .20), (.72, .23), (.72, .27), (.655, .27), (.64, .225), (.64, .10), (0, .10)], mat=m["brass"], parent=g, name="bowl")
+    S.lathe([(0, .100), (.638, .100), (.638, .106), (0, .106)], mat=S.mat("matte", "#e9e0c8", .7, wear=.15), parent=g, name="card")
+    ink, red = S.mat("matte", "#17120f", .6, wear=0), S.mat("matte", "#7c1f18", .6, wear=0)
+    for i in range(72):
+        a = TAU * i / 72
+        l = .075 if i % 9 == 0 else .05 if i % 3 == 0 else .03
+        S.box((.010 if i % 9 == 0 else .005, l, .002), ((.615 - l / 2) * math.sin(a), (.615 - l / 2) * math.cos(a), .1075), ink, rot=(0, 0, -a), parent=g, name="tick")
+    S.lathe([(.360, .1062), (.364, .1078), (.368, .1062)], mat=ink, parent=g, seg=96, name="ring")
+    for i, n in enumerate("NESW"):
+        a = TAU * i / 4
+        S.text(n, .135, .002, at=(.465 * math.sin(a), .465 * math.cos(a), .108), mat=red if n == "N" else ink, rot=(0, 0, 0), font="playfair-display", bevel=0, parent=g)
+        S.prism([(0, .33), (.052, .052), (0, 0), (-.052, .052)], .002, at=(0, 0, .1075), mat=ink if i % 2 == 0 else red, axis="z", parent=g, name="point").rotation_euler = (0, 0, -a)
+    N_ = S.empty((0, 0, .185), "needle")
+    N_.parent = g
+    S.prism([(0, .545), (.040, .03), (.040, -.03), (0, 0), (-.040, -.03), (-.040, .03)], .010, mat=S.mat("steel", "#24407c", .20, wear=.1), axis="z", parent=N_, name="north")
+    S.prism([(0, -.545), (-.040, .0), (.040, .0)], .009, mat=S.mat("steel", "#c9ccd2", .22, wear=.1), axis="z", parent=N_, name="south")
+    S.lathe([(0, -.075), (.012, -.075), (.012, .0), (.05, .004), (.045, .020), (.018, .034), (0, .036)], mat=m["brass"], parent=N_, seg=32, name="cap")
+    S.lathe([(0, .245), (.654, .245), (.654, .253), (0, .253)], mat=S.mat("glass", "#ffffff", 0, wear=0), parent=g, name="glass").visible_shadow = False
+    return N_
 
 
 def build(S):
     S.center, S.size = Vector((0, 0, 1)), 3
     m = metals(S)
-    sky = Sky(S, bright=10, pace=1.6, lift=.26, stars=0)
+    s0, k0, f0, b0 = at('sparks', 'storm'), at('sparks', 'kept'), at('sparks', 'fighting'), at('sparks', 'batteries')
+    # the battery alone; the storm against it; nothing; the storm has it; nothing; both together
+    I, Q = swell([(START - 1, .42), (START + .10, .42), (k0 + .05, .02), (f0 + .10, -.72), (f0 + .42, -.60), (b0 - .10, .02), (b0 + .28, 1.0), (END, .85), (END + 1, .7)])
+    sky = Sky(S, bright=lambda t: 9 + 4 * abs(I(t) - .42), pace=1.6, lift=.26, stars=0)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     office(S, m, 6.0)
-    g, (Q, P) = battery(S, m, (-3.95, .9, 0), 4)
+    g, (_, P) = battery(S, m, (-3.95, 1.25, 0), 4)
     bpy.context.view_layer.update()
     P = g.matrix_basis @ P
-    K = np.array([tuple(P), (P.x + .30, P.y + .18, 2.36), (P.x + .85, P.y + .75, 2.10), (P.x + 1.35, P.y + 1.9, 1.62), (P.x + 1.65, 4.3, 1.36), (P.x + 1.75, 5.6, 1.44), (P.x + 1.8, 6.6, 1.9), (P.x + 1.7, 9, 2.8), (1.2, 24, 6.4), (-.4, 60, 15.0), (-2.5, 100, 25)], float)
-    put = tug(S, K, .020)
-    u = np.linspace(0, 1, 400) * (len(K) - 1)
-    fine = np.stack([np.interp(u, np.arange(len(K)), K[:, i]) for i in range(3)], 1)
-    on = lambda y: Vector([float(np.interp(y, fine[:, 1], fine[:, i])) for i in range(3)])
-    pole = S.mat("wood", "#1c130c", .9)                                             # the street's pole, outside
-    S.cyl(1.2, 120, at=(1.2, 101.4, -33), mat=pole, name="pole")
-    S.box((19, 1.2, 1.4), (1.2, 100.4, 22.5), pole, name="arm")
-    paper = S.mat("matte", "#d9caa6", .9, wear=.2)
-    for x, y, r in ((1.55, -1.1, -.3), (1.7, -.9, -.12)):
-        S.box((1.5, 2.2, .012), (x, y, .012 + .012 * abs(r)), paper, rot=(0, 0, r), name="form")
-    s0, f0, b0 = at('sparks', 'storm'), at('sparks', 'fighting'), at('sparks', 'batteries')
-    y0 = P.y + .03
-    path = [(START, 5.2), (s0 + .28, 3.1), (s0 + .46, 3.9), (f0, 2.35), (f0 + .14, 2.75), (f0 + .42, 1.75), (b0 - .06, 1.95), (b0 + .10, y0), (END, y0)]
-    T_, Y_ = zip(*path)
-    meet = lambda t: float(np.interp(t, T_, Y_)) + .035 * math.sin(t * 61) * (t < b0)
-    cells = [g.matrix_basis @ Vector((i * 1.25, 0, 1.88)) for i in range(4)]
-    hits = [(s0 + .28, .14, .7), (f0, .22, .9), (f0 + .42, .16, .8), (b0 + .10, .62, 1.0)]
-    one, two, three = (bolt(S, f"arc{i}", r=.013 if i == 0 else .009, segs=30, power=80) for i in range(3))
-    shower(S, "sparks", [(t + .01, tuple(on(meet(t))), k) for t, _, k in hits] + [(b0 + .28, tuple(cells[2]), .8), (b0 + .46, tuple(cells[1]), .7)], n=300, floor=0, speed=(8, 32), size=.0030, power=420, near=8.0, colour="#ffa348")
-    lamp = S.light((0, 0, 2), kind="point", color="#c4d4ff", power=1.0, size=.08, name="flash")
-    glow = S.light((0, 0, 2), kind="point", color="#ff6a44", power=1.0, size=.25, name="glow")
-    lamp.visible_glossy = glow.visible_glossy = lamp.visible_camera = glow.visible_camera = False
-    S.light((-5, -4, 5), to=(-1, 0, 1), color="#ffb070", power=.34, size=2.2)
+    C = Vector((.62, -.62, 0))
+    needle = compass(S, m, tuple(C))
+    K = [tuple(P), (P.x + .18, P.y - .30, 2.24), (C.x - .32, C.y + .95, .98), (C.x - .10, C.y + .42, .50), (C.x, C.y, .43), (C.x + .16, C.y - .50, .40), (C.x + .62, C.y - .74, .16), (C.x + 1.2, C.y - .25, .05), (2.7, 1.6, .05), (3.12, 3.6, .05), (3.24, 4.8, .60)] + through(S, 3.3, 6.0) + \
+        [(3.42, 7.4, 1.6), (3.7, 9.5, 2.6), (4.8, 24, 6.4), (7.2, 60, 14.4), (9.2, 100, 23.6)]
+    _, run = current_wire(S, K, .020, base="#2a2118", name="line", axis="x", wave=.62, metal=False)
+    pole = S.mat("wood", "#1c130c", .9)
+    S.cyl(1.2, 120, at=(13.6, 101.4, -33), mat=pole, name="pole")
+    S.box((13, 1.2, 1.4), (13.6, 100.4, 21.5), pole, name="arm")
+    for x in (-4.4, 4.4):
+        S.cyl(.62, 2.0, at=(13.6 + x, 100.4, 23.2), mat=S.mat("glass", "#9fc4b8", .1), name="insulator")
+        S.wire([(13.6 + x, 100.4, 24), (13.6 + x + 60, 104, 19), (13.6 + x + 150, 108, 25)], .10, mat=S.mat("iron", "#15151a", .5), name="street wire")
+    paper = S.mat("matte", "#b9ab88", .9, wear=.2)
+    S.box((1.5, 2.2, .012), (-1.5, -1.5, .014), paper, rot=(0, 0, .25), name="form")
+    path = np.array(K[:9], float)
+    lamps = [S.light(tuple(p), kind="point", color="#ffb25a", power=1.0, size=.12, name="glow") for p in (path[2] + [0, -.12, .15], path[4] + [.1, -.1, .16], path[6] + [0, 0, .25])]
+    for l in lamps:
+        l.visible_glossy = l.visible_camera = False
+    S.light((-5, -4, 5), to=(-.5, 0, .6), color="#ffb070", power=.42, size=2.2)
     S.light((5, 7, 7), to=(-1, 0, 1), color="#4dffa0", power=.42, size=4)
     S.light((-7, 6, 6), to=(-1, 0, 1), color="#ff4a5a", power=.60, size=4)
-    S.camera([(START, dict(eye=(1.75, -3.9, 2.75), to=(.10, 1.6, 1.72), lens=35, focus=tuple(P), blur=.010)), (END, dict(eye=(1.15, -2.9, 2.45), to=(-.35, 1.2, 1.66), lens=37))], hand=.35, near=.05)
-    for t, _, k in hits[1:]:
-        S.shake(t, .012 * k, .3)
-    S.bloom, S.halation = .50, .12
-    force = lambda t: max((k * (.6 + .4 * math.sin(t * 181) ** 2) for x, d, k in hits if x <= t < x + d), default=0.0)
-
-    def strike(t):
-        k, p = force(t), on(meet(t))
-        put(meet(t), 5 + 2 * math.sin(t * 37), 9 + 5 * math.sin(t * 23) ** 2)
-        no = ((0, 0, -900), (0, 0, -901), 0)
-        a = (p, p + Vector((-.55, -.35, -.75 if t < b0 else .15)), k) if k else no
-        one(t, *a, bow=(-.05, -.1, .25))
-        late = t >= b0 + .10 and k > 0                                              # on to the cells, one after another
-        two(t, *((cells[3], cells[2], k) if late else no), seed=1, bow=(0, -.1, .42))
-        three(t, *((cells[2], cells[1], k) if late and t > b0 + .26 else no), seed=2, bow=(0, -.1, .42))
-    S.on_frame(strike)
+    S.camera([(START, dict(eye=(1.25, -3.75, 3.15), to=(.10, 1.0, .96), lens=31, focus=(C.x, C.y, .15), blur=.007)),
+              (END, dict(eye=(.95, -3.00, 2.80), to=(.22, .70, .80), lens=32))], hand=.30, near=.05)
+    S.shake(b0 + .12, .010, .3)
+    S.bloom, S.halation = .45, .12
+    # the needle follows the current, a little late, and swings past: worked out once, then read
+    dt = 1 / 240
+    T = np.arange(START - 1, END + .5, dt)
+    a, w, A = math.atan(1.7 * I(T[0])), 0.0, []
+    for t in T:
+        w += dt * (260 * (math.atan(1.7 * I(t)) - a) - 9 * w)
+        a += dt * w
+        A.append(a)
 
     def pose(t):
-        k, p = force(t), on(meet(t))
-        lamp.location, glow.location = p + Vector((-.1, -.35, .3)), p + Vector((0, -.2, .25))
-        lamp.data.energy, glow.data.energy = 60 * k, 7 + 14 * k
+        k = abs(I(t)) ** 2.4                                                        # dim, dark, bright, dark, blinding: the needle says how much
+        run(.01 + 11 * k, 1.5 * Q(t))
+        needle.rotation_euler.z = -float(np.interp(t, T, A))
+        for l in lamps:
+            l.data.energy = 9 * k
     return pose

@@ -1,4 +1,5 @@
-"""New England from space that morning: one thread of light between Boston and Portland, the last of the aurora over the edge of the world."""
+"""New England from space, a little after nine that morning: full daylight, one thread of light between Boston and Portland. The aurora is
+still up there, over the whole of it; the day outshines it, so it is drawn as the ghost it would be to a better eye, and labelled so."""
 from _space import *
 
 START, END = at('talk', 'much') - .10, at('now', 'in') - .10
@@ -19,10 +20,10 @@ def build(S):
         gold = np.array([3.4, 1.9, .75])
         L = [(thread, np.full(60, .00026), gold * (beat * k)[:, None]), (thread, np.full(60, .0011), gold * (.10 * beat * k)[:, None])]
         L += [(dots(p), np.full(2, .00055), np.tile(gold * 1.3 * k, (2, 1))) for p in (A, B)] + [(dots(p), np.full(2, .0020), np.tile(gold * .12 * k, (2, 1))) for p in (A, B)]
-        return G(w, h, S.view(), ll(6, 6), t=t - START, aurora=1.3, colat=.52, red=.8, close=True, stars=.5, expo=1.05, ground=.62, lines=L, aa=1)
+        return G(w, h, S.view(), TALK, t=t - START, aurora=.075, colat=.60, red=.6, rays=.2, fray=.4, wide=2.4, close=True, stars=0, expo=1.15, ground=.85, lines=L, aa=1)
     S.paint(seen)
-    e0, e1 = ll(40.4, -67.0, 1.095), ll(41.7, -68.3, 1.060)
-    z0, z1 = ll(44.2, -72.3, 1.0), ll(44.3, -72.5, 1.0)
+    e0, e1 = ll(41.0, -67.3, 1.080), ll(41.8, -68.2, 1.058)
+    z0, z1 = ll(44.2, -71.7, 1.0), ll(44.3, -72.0, 1.0)
     K = []
     for q in (0, .5, 1):
         e, z = e0 + (e1 - e0) * q, z0 + (z1 - z0) * q

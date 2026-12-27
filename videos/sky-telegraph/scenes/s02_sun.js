@@ -2,7 +2,7 @@
 /* SUN: the astronomer's own drawing (real, 1859); its two beads take fire and become the Sun; the cloud crosses to the Earth, hours counting. */
 (window.SCENE_DEFS = window.SCENE_DEFS || []).push(function () {
   const s = (x, n, e) => at('sun', x, n, e);
-  const c = { plate: at('hook', 'them', 1, 't1') + 0.10, astro: s('astronomer'), beads: s('beads'), burst: s('burst') - 0.10, fired: s('fired'), earth: s('earth') - 0.05, eighteen: s('eighteen'), hit: at('field', 'hit') - 0.12 };
+  const c = { plate: at('hook', 'them', 1, 't1') + 0.10, astro: s('astronomer'), beads: s('beads'), burst: s('burst') - 0.10, fired: s('came'), earth: s('aimed') - 0.08, eighteen: s('eighteen'), hit: at('field', 'hit') - 0.12 };
   const plate = useCG('s05_plate'), sun = useCG('s06_sun'), cloud = useCG('s07_cloud');
   sfx(c.plate - 0.05, 'sheet', 0.8); sfx(c.plate, 'air', 0.5, { dur: 1.8 });
   sfx(c.beads - 0.05, 'ting', 0.5, { of: 'glass', pitch: 0.7, x: 0.35 }); sfx(c.beads + 0.35, 'ting', 0.5, { of: 'glass', pitch: 0.95, x: 0.7 });

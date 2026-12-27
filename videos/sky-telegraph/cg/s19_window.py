@@ -1,4 +1,5 @@
-"""A dark bedroom now; an alarm clock on the sill; what looks like morning in the window. Out through it, to the first frame."""
+"""A dark bedroom now; an alarm clock on the sill; what looks like morning in the window: the same valley as in 1859, nobody camping in it.
+Out through it, to the first frame."""
 from _folk import *
 
 START, END = at('loop', 'so') - .12, at('loop', 'because', edge='t1') + .08
@@ -42,7 +43,7 @@ def clock(S, at_):
 
 
 def build(S):
-    camp(S, END)
+    camp(S, END, people=False)
     Y, Z, W = 3.18, .60, .62                                                       # the window: its wall, its sill, half its width
     white, wall = S.mat("paint", "#6f675c", .5, wear=.5), S.mat("matte", "#4a4644", .95)
     S.box((2 * W + .20, .26, .045), (-.30, Y - .06, Z - .022), white, bevel=.008, name="sill")

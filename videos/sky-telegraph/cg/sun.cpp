@@ -4,19 +4,23 @@
 // u: 0-11 camera · 12 time · 13 the fire (0..1.5) · 14 the loops · 15 how far the ribbons have parted · 16 the rope (0..1) · 17 exposure · 18 stars
 #include "light.hpp"
 
-// x, y, the dark heart's radius, the combed edge's, the pole's strength (whole numbers: the threads close round each spot)
-static const float SPOTS[][5] = {
-  {-.62f, .10f, .20f, .46f, 3}, {-.22f, -.22f, .13f, .30f, 1}, {-.98f, -.20f, .07f, .16f, 1}, {.50f, .06f, .16f, .37f, -2},
-  {.80f, -.26f, .10f, .24f, -2}, {.24f, .30f, .06f, .14f, -1}, {.06f, -.02f, .045f, .10f, 0}, {1.18f, .02f, .05f, .12f, 0}, {-.42f, .50f, .04f, .09f, 0}};
+// The great group of 1 September 1859, laid out from Carrington's own drawing (its six big spots and the small ones round them).
+// x, y · half its length, half its width (to the outside of the combed edge), its slant · the pole's strength (whole numbers: the threads close round each spot) · how much is dark heart
+static const float SPOTS[][7] = {
+  {.33f, .47f, .50f, .19f, -.03f, -1, .42f}, {-.53f, .17f, .47f, .30f, .17f, 2, .46f}, {.20f, -.10f, .42f, .31f, .10f, -1, .46f}, {-.48f, -.40f, .60f, .27f, -.32f, 2, .44f},
+  {.56f, .12f, .25f, .19f, .5f, -1, .44f}, {.76f, -.24f, .24f, .22f, .3f, -1, .46f},
+  {-1.62f, .12f, .12f, .10f, .2f, 0, .46f}, {-1.22f, .05f, .20f, .10f, .35f, 0, .40f}, {-2.05f, -.62f, .14f, .12f, .1f, 0, .5f}, {-1.44f, -.80f, .16f, .07f, .1f, 0, .4f}, {-1.02f, -.72f, .22f, .13f, -.05f, 0, .42f},
+  {.80f, .36f, .045f, .04f, 0, 0, .7f}, {-.20f, .72f, .05f, .045f, 0, 0, .7f}, {-1.10f, -.22f, .045f, .04f, 0, 0, .7f}, {.30f, .78f, .13f, .08f, 1.1f, 0, .45f}};
 
 V3 skin(V2 g, F mu, float t, float far) {
   // the field: how far along a line (phi), and which line (psi)
   F phi{}, psi{}, near = splat(9.f), shade = splat(1.f), heart{}, comb_near{};
   for (auto& s : SPOTS) {
     V2 d(g.x - s[0], g.y - s[1]);
-    F r2 = dot(d, d) + 1e-6f, r = sqrt(r2);
-    if (s[4] != 0) { phi += log(r2) * (.5f * s[4]); psi += atan2(d.y, d.x) * s[4]; }
-    near = min(near, r / s[3]);
+    F r2 = dot(d, d) + 1e-6f;
+    if (s[5] != 0) { phi += log(r2) * (.5f * s[5]); psi += atan2(d.y, d.x) * s[5]; }
+    V2 e_ = rot(d, -s[4]);
+    near = min(near, len(V2(e_.x / s[2], e_.y / s[3])));
   }
   V2 w(g.x + .02f * noise(g * 7.f, 71), g.y + .02f * noise(g * 7.f, 72));
   V3 line(cos(psi), sin(psi), phi * .10f);
@@ -43,14 +47,15 @@ V3 skin(V2 g, F mu, float t, float far) {
   // the spots, cut into it
   for (auto& s : SPOTS) {
     V2 d(g.x - s[0], g.y - s[1]);
-    d = rot(d, s[0] * 5.f); d.y = d.y * 1.2f;
-    F r = len(d) / s[3], a = atan2(d.y, d.x);
+    d = d + V2(noise(g * 6.f, 81), noise(g * 6.f, 82)) * (.16f * s[3]);              // no spot is an ellipse
+    d = rot(d, -s[4]);
+    F r = len(V2(d.x / s[2], d.y / s[3])), a = atan2(d.y / s[3], d.x / s[2]);
     V2 ring(cos(a), sin(a));
-    float m = 9.f + 26.f * s[3];
+    float m = 9.f + 13.f * (s[2] + s[3]);
     F comb = noise(V3(ring.x * m, ring.y * m, r * 2.f - t * .16f), 13) * .8f + noise(V3(ring.x * m * 2.3f, ring.y * m * 2.3f, r * 3.f - t * .25f), 14) * .6f;
     F rag = noise(V2(ring.x * 1.7f + s[0] * 9.f, ring.y * 1.7f), 11) * .16f;
-    float core = s[2] / s[3];
-    F inn = smoothstep(core * .80f, core * 1.25f, r + rag * .8f + comb * .13f), out = smoothstep(.72f, 1.12f, r + rag + comb * .20f);
+    float core = s[6];
+    F inn = smoothstep(core * .80f, core * 1.25f, r + rag * .8f + comb * .13f + .22f * noise(V2(d.x * 8.f + s[0] * 9.f, d.y * 5.f), 83)), out = smoothstep(.72f, 1.12f, r + rag + comb * .20f);
     F pen = .13f + .22f * sat(comb * .9f + .45f) + .06f * r;
     e = mix(mix(splat(.004f), pen, inn), e, out);
   }
@@ -69,7 +74,8 @@ V2 ribbons(V2 g, float part, float t) {                                         
   a = a + .016f * noise(V2(g.x * 23.f, splat(t * .8f)), 37) + .008f * noise(V2(g.x * 61.f, splat(t * 1.5f)), 38);
   b = b + .016f * noise(V2(g.x * 23.f, splat(t * .8f + 5.f)), 37) + .008f * noise(V2(g.x * 61.f, splat(t * 1.5f + 5.f)), 38);
   F wa = .007f + .030f * pow(sat(.5f + .8f * noise(V2(g.x * 5.f, splat(t * .5f)), 33)), 1.6f), wb = .007f + .030f * pow(sat(.5f + .8f * noise(V2(g.x * 5.f, splat(t * .5f + 9.f)), 34)), 1.6f);
-  F ends = smoothstep(-.86f, -.58f, g.x) * smoothstep(1.02f, .70f, g.x);
+  float far_ = .12f + .95f * std::min(1.f, std::max(0.f, (part - .05f) / .16f));               // from between the spots (his A and B) on towards C and D
+  F ends = smoothstep(-.62f, -.36f, g.x) * smoothstep(far_, far_ - .30f, g.x);
   F kern = .62f + .55f * noise(V2(g.x * 7.f, splat(t * 1.1f)), 35);
   F lick = .5f + .9f * noise(V2(g.x * 34.f, g.y * 16.f - t * 1.2f), 36) + .5f * noise(V2(g.x * 80.f, g.y * 40.f - t * 2.f), 39);        // its edge burns outward in tongues
   F behind = exp(-sat(-a) * 11.f) * smoothstep(.02f, -.02f, a) + exp(-sat(b) * 11.f) * smoothstep(-.02f, .02f, b);
@@ -94,7 +100,7 @@ V3 shade(V2 p, const Frame& f) {
     V3 s = skin(g, -dot(n, r.d), t, smoothstep(5.f, 14.f, dist));
     if (fire > 0) {
       V2 k = ribbons(g, part, t) * fire;
-      F wash = exp(-(sq(g.x / 1.1f) + sq(g.y / .5f)) * 1.4f) * fire;
+      F wash = exp(-(sq(g.x / 1.1f) + sq(g.y / .5f)) * 1.4f) * fire * .30f;
       s += V3(1.f, .80f, .52f) * (k.x * 24.f) + V3(1.f, .33f, .06f) * (k.y * 2.6f) + V3(1.f, .36f, .09f) * (wash * .95f * (.25f + s.x));
     }
     c = sel(hit, s, c);
@@ -129,7 +135,7 @@ V3 shade(V2 p, const Frame& f) {
         glow += d * ds;
         hot += d * ds * smoothstep(part + .20f, part + .05f, rad);
       }
-      c += sel(in, V3(1.f, .46f, .15f) * (glow * loops * 22.f) + V3(1.f, .82f, .62f) * (hot * loops * 15.f), V3());
+      c += sel(in, V3(1.f, .34f, .08f) * (glow * loops * 9.f) + V3(1.f, .82f, .62f) * (hot * loops * 7.f), V3());
     }
   }
   if (rope > 0) {   // the rope: an arch with both feet on the Sun, its strands twisted round it; before it, a thin bright front

@@ -1,4 +1,5 @@
-"""Portland: the wire is lifted off the battery. Nothing moves."""
+"""Portland, the same minute: the wire is lifted off the battery and set on the post that goes to the ground, so the line still runs from
+earth to earth, with nothing in it to drive a current. Nothing moves."""
 from _telegraph import *
 
 START, END = at('talk', 'battery', edge='t1') + .22, at('talk', 'working') - .42
@@ -16,71 +17,94 @@ def portland(S, m, wire=True):
     return P, a, c, Y
 
 
-def lead_curve(a, e, rest, n=40):
-    """The battery's wire from the sounder's post a to its free end e; rest 0..1: held up .. lying on the desk."""
+def street(S):
+    """The pole across the street: one arm, two glasses. The line from Boston ends on the near one and drops from it to the window;
+    another company's wire runs on past the other. -> the line's way from the window's tube to the pole, and from the pole on towards Boston."""
+    pole, pot, iron = S.mat("wood", "#3a2718", .85), S.mat("glass", "#9fc4b8", .1), S.mat("iron", "#15151a", .5)
+    S.cyl(1.3, 120, at=(1.2, 101.4, -33), mat=pole, name="pole")
+    S.box((13, 1.2, 1.4), (1.2, 100.4, 21.5), pole, name="arm")
+    for x in (-4.4, 4.4):
+        S.cyl(.62, 2.0, at=(1.2 + x, 100.4, 23.2), mat=pot, name="insulator")
+    for s in (-1, 1):
+        S.wire([(-3.2, 100.4, 24), (-3.2 + s * 60, 106, 19.5), (-3.2 + s * 150, 112, 25)], .07, mat=iron, name="other line")
+    return [(3.38, 7.0, 1.5), (3.35, 9, 2.4), (3.6, 24, 5.2), (4.6, 60, 12.6), (5.5, 98.6, 23.6), (5.6, 100.0, 24.0)], [(5.6, 100.0, 24.0), (30, 101, 20.6), (66, 104, 19.5), (156, 110, 25)]
+
+
+GROUND = (.62, -1.62, 0)                                                          # where the post to the earth stands
+
+
+def lead_curve(a, e, over, n=44):
+    """The battery's wire from the sounder's post a to its free end e; over 0..1: held towards the battery .. bent over on to the ground's post."""
     a, e = np.array(a, float), np.array(e, float)
     u = np.linspace(0, 1, n)[:, None]
-    q1 = (a + np.array([-.5, .2, .55])) * (1 - rest) + np.array([1.2, 2.4, .20]) * rest          # lying, it goes round the back of the board
-    q2 = (e + np.array([.28, -.05, .30])) * (1 - rest) + np.array([-.8, -.5, .03]) * rest
+    q1 = a + np.array([-.5, .2, .55]) * (1 - over) + np.array([-.55, -.25, .42]) * over
+    q2 = e + np.array([.28, -.05, .30]) * (1 - over) + np.array([.10, .42, .46]) * over
     B = (1 - u) ** 3 * a + 3 * u * (1 - u) ** 2 * q1 + 3 * u ** 2 * (1 - u) * q2 + u ** 3 * e
     B[:, 2] = np.maximum(B[:, 2], .03)
     return B
 
 
-LOOSE = lambda a: Vector((.72, -1.75, .03))
-
-
 def grey(S, dim=1.0, sun=1.0):
-    S.sky(height=20, turn=2.2, strength=.32 * dim, power=sun)
-    s = S.light((-7, 8.4, 6.4), to=(0, 0, .4), kind="sun", color="#ffe2b4", power=1, size=1.6)
-    s.data.energy = 4.2 * dim * sun
-    S.light((6, -6, 6), to=(0, 0, .3), color="#a7bfe2", power=.40 * dim, size=5)
-    S.motes(80, box=(6, 7, 3.7), r=.006, power=.7)
+    """The same morning in Portland: broad day, the window to the north-east, so more sky than sun."""
+    S.sky(height=33, turn=2.2, strength=.27 * dim, power=sun)
+    s = S.light((-7, 8.4, 7.6), to=(0, 0, .4), kind="sun", color="#fff0d8", power=1, size=.8)
+    s.data.energy = 8.0 * dim * sun
+    S.light((6, -6, 6), to=(0, 0, .3), color="#b7c9e4", power=.45 * dim, size=5)
+    S.light((0, 5.0, 6.5), to=(0, -.5, .3), color="#dbe8ff", power=.60 * dim, size=5)
+    S.motes(80, box=(6, 7, 3.7), r=.005, power=.7)
+
+
+def loop_end(S, m, at=(0, 0, 0)):
+    """The bare end of a wire bent round into a loop, as it was dropped over a post."""
+    a = np.linspace(.35, TAU - .25, 26)
+    pts = [(.062 * math.sin(x), .062 * math.cos(x), .006 * (x / TAU - .5)) for x in a] + [(-.030, .115, .004), (-.012, .20, .012)]
+    return S.wire(pts, .0165, at=at, mat=m["copper"], name="loop")
+
+
+def lead(S, m):
+    """The free wire and its bare looped end, to be placed frame by frame -> put(points, where its end is)."""
+    n = 44
+    cu = S.wire([(0, 0, i) for i in range(n)], .026, mat=m["silk"], name="lead", smooth=False)
+    eye = loop_end(S, m)
+
+    def put(B):
+        cu.data.splines[0].points.foreach_set("co", np.concatenate([B, np.ones((n, 1))], 1).astype("f4").ravel())
+        cu.data.update_tag()
+    return put, eye
 
 
 def build(S):
     S.center, S.size = Vector((0, 0, .8)), 3
     m = metals(S)
     P, a, c, Y = portland(S, m)
+    G = ground(S, m, GROUND, .25)
     grey(S)
-    S.wire([tuple(c), (c.x + .5, c.y + .4, .5), (3.4, 2.6, .05), (3.7, 5.0, .9)], .024, mat=m["silk"], name="line")
-    # the battery's own wire: on the post, then off it
-    n = 40
-    cu = S.wire([(0, 0, i) for i in range(n)], .026, mat=m["silk"], name="lead", smooth=False)
-    eye = S.lathe([(.040, -.012), (.075, -.012), (.082, 0), (.075, .012), (.040, .012), (.034, 0), (.040, -.012)], mat=m["copper"], name="eyelet", seg=40)
-    lift, off, fall = at('talk', 'will') - .05, at('talk', 'so', edge='t1') + .05, at('talk', 'dead') - .05
-    top = P + Vector((0, 0, .13))
-
-    end = LOOSE(a)
+    way, on_ = street(S)
+    S.wire([tuple(c), (c.x + .30, c.y + .30, .60), (c.x + .55, c.y + 1.1, .16), (3.25, 2.3, .05), (3.3, 3.6, .05), (3.36, 4.5, .66)] + through(S, 3.4, 5.6) + way, .016, mat=m["silk"], name="line")
+    S.wire(on_, .07, mat=S.mat("iron", "#15151a", .5), name="line")
+    put, eye = lead(S, m)
+    w0, off, on = at('talk', 'will') - .05, at('talk', 'so', edge='t1') + .05, at('talk', 'battery', 2, edge='t1') + .06
+    top, end = P + Vector((0, 0, .13)), G + Vector((0, 0, .13))
 
     def place(t):
-        u, v = tw(t, lift, lift + .28), tw(t, lift + .22, off)
-        s = math.exp(-max(t - off, 0) * 1.5) * math.sin(max(t - off, 0) * 21) * .035                       # it quivers, a hand's breadth clear
-        p = top + Vector((.0, -.02, .30 * u)) + Vector((.42 * v + s, -.20 * v, .16 * v + s))
-        d = clamp((t - fall) / .42)
-        w = d * d if t < fall + .42 else 1 - .10 * math.exp(-(t - fall - .42) * 7) * abs(math.sin((t - fall - .42) * 15))
-        q = p.lerp(end, tw(t, fall, fall + .5))
-        q.z = p.z + (end.z - p.z) * w
-        return q
+        u, v = tw(t, w0, w0 + .28), tw(t, off, on - .12)
+        p = top.lerp(end, v)
+        p.z = lerp(top.z, end.z + .16, v) + .26 * u * (1 - v) + .62 * math.sin(pi * v)          # up, over in an arc, a breath above the post
+        return p + Vector((0, 0, -.16 * tw(t, on - .12, on)))                                  # and on to it
 
-    rest = lambda t: tw(t, fall + .05, fall + .55)
-
-    def lead(t):
-        B = lead_curve(a, place(t), rest(t), n)
-        sp = cu.data.splines[0]
-        sp.points.foreach_set("co", np.concatenate([B, np.ones((n, 1))], 1).astype("f4").ravel())
-        cu.data.update_tag()
-    S.on_frame(lead)
+    S.on_frame(lambda t: put(lead_curve(a, place(t), tw(t, off, on))))
 
     def pose(t):
+        k = tw(t, w0, w0 + .3) * (1 - tw(t, on - .15, on))
         eye.location = place(t)
-        eye.rotation_euler = (.5 * tw(t, lift, off) * (1 - rest(t)), -.4 * tw(t, lift, off) * (1 - rest(t)), 0)
+        eye.rotation_euler = (.35 * k, -.30 * k, 0)
         Y.rotation_euler.x = 0
-    pan = at('talk', 'line') - .1
-    S.camera([(START, dict(eye=(P.x - .85, P.y - 3.5, 2.45), to=(P.x + .10, P.y, 1.80), lens=46, focus=tuple(top), blur=.016)),
-              (pan, dict(eye=(P.x - .70, P.y - 3.7, 2.35), to=(P.x + .22, P.y, 1.78), lens=46)),
-              (END, dict(eye=(.45, -4.5, 1.95), to=(1.30, -.3, 1.02), lens=42, focus=(1.2, -.7, 1.1), blur=.012))], hand=.10, near=.05)
-    glow = S.light((-2.2, 4.4, 2.6), to=(P.x, P.y, 1.3), color="#ffe9c4", power=.10, size=1.2)                   # the window's light in the acid
-    S.light((-4.5, -3.0, 4.0), to=(.6, .3, 1.0), color="#ffd9b0", power=.10, size=2.0)
-    S.bloom, S.halation = .30, .06
+    S.anchor("ground", offset=tuple(G + Vector((0, 0, .10))))
+    dead = at('talk', 'line') - .1
+    S.camera([(START, dict(eye=(P.x - .85, P.y - 3.5, 2.45), to=(P.x + .10, P.y, 1.80), lens=46, focus=tuple(top), blur=.014)),
+              (off, dict(eye=(P.x - .70, P.y - 3.8, 2.40), to=(P.x + .22, P.y - .1, 1.76), lens=45)),
+              (on + .05, dict(eye=(-.10, -5.0, 2.25), to=(.72, -1.0, .78), lens=42, focus=tuple(end), blur=.012)),
+              (dead + .5, dict(eye=(.25, -5.0, 2.05), to=(1.08, -.6, .92), lens=42, focus=(1.2, -.7, 1.0), blur=.010)),
+              (END, dict(eye=(.45, -4.75, 1.95), to=(1.22, -.4, .98), lens=42, focus=(1.2, -.7, 1.1), blur=.010))], hand=.10, near=.05)
+    S.bloom, S.halation = .26, .06
     return pose

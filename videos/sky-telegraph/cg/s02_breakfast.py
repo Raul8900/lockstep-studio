@@ -1,6 +1,6 @@
 from _breakfast import *
 
-START, END = at('hook', 'they') - .10, at('hook', 'it') - .10
+START, END = at('hook', 'and') + .02, at('hook', 'it') - .10
 Z = .66
 
 
@@ -27,8 +27,8 @@ def build(S):
     skillet(S, (fx, fy - .25, z + .155), -.55)
     pot(S, (fx + .43, fy - .06, z + .135), 2.6)
     on = lambda x, y: (x, y, float(shore_height(np.array([x]), np.array([y]))[0]))
-    person(S, on(fx + .98, fy + 1.95), .2, STAND, coat="#241b16", trousers="#1a1718")
-    person(S, on(fx - .70, fy + 2.75), -.15, POINT, coat="#1f2028", trousers="#191618")
+    person(S, on(fx + .98, fy + 1.95), .2, STAND, coat="#3a2c20", trousers="#2b2a30", seed=1)
+    person(S, on(fx - .70, fy + 2.75), -.15, POINT, coat="#2b2e38", trousers="#3a2f26", felt="#1f1a17", scarf=None, seed=3)
     # the trodden ground: gravel, twigs, needles
     q = np.random.RandomState(5)
     n = 5200

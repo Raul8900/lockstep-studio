@@ -1,5 +1,6 @@
 """The people of the camp, their fire and their things."""
 from _camp import *
+from _men import person
 
 STAND = {"L_UpperArm": (0, 0, 74), "R_UpperArm": (0, 0, -74), "L_LowerArm": (8, 0, 6), "R_LowerArm": (8, 0, -6), "C_Head": (-24, 0, 0), "C_Neck": (-10, 0, 0),
          "L_UpperLeg": (0, 0, 4), "R_UpperLeg": (0, 0, -5)}
@@ -99,9 +100,9 @@ def packs(S, x, y, turn):
 def everyone(S):
     f = lambda x, y: (x, y, float(shore_height(np.array([x]), np.array([y]))[0]))
     fx, fy = FIRE
-    person(S, f(fx - 1.55, fy + .55), -.35, STAND, coat="#2b211b", trousers="#1d1a1c")
-    person(S, f(fx + .98, fy + .30), 1.35 - pi, CROUCH, long=0, coat="#33261c", trousers="#1f1b1b")
-    person(S, f(fx + 2.55, fy + 1.0), .25, POINT, coat="#22222a", trousers="#1b181a")
+    person(S, f(fx - 1.55, fy + .55), -.35, STAND, coat="#3a2c20", trousers="#2b2a30", seed=1)
+    person(S, f(fx + .98, fy + .30), 1.35 - pi, CROUCH, coat=None, vest="#2c2522", shirt="#8f7f66", trousers="#35302c", scarf="#8a2a20", seed=2)
+    person(S, f(fx + 2.55, fy + 1.0), .25, POINT, coat="#2b2e38", trousers="#3a2f26", felt="#1f1a17", scarf=None, seed=3)
     bedroll(S, fx - 2.9, fy - .10, 1.30, "#5e4a34", 1)
     bedroll(S, fx + 3.9, fy + .25, -1.15, "#9a4a3a", 2)
     bedroll(S, fx - 3.6, fy + 1.5, .9, "#54657c", 3)
@@ -114,8 +115,8 @@ def everyone(S):
 FIRST = dict(eye=(-.20, 6.9, 1.02), to=(0, 104, 27), lens=24, roll=0)                  # the video's first frame, and its last
 
 
-def camp(S, zero=0.0):
-    """The whole place, its clock starting at `zero`."""
+def camp(S, zero=0.0, people=True):
+    """The whole place, its clock starting at `zero`; people=False: the same valley with nobody in it (now)."""
     S.zero = zero
     S.center, S.size = Vector((0, 15, 1)), 3
     sky = Sky(S, zero=zero, stars=.12, core=1.0)
@@ -124,7 +125,8 @@ def camp(S, zero=0.0):
     mountains(S)
     lake(S)
     bank(S)
-    fire_light(S)
     skylight(S)
-    everyone(S)
+    if people:
+        fire_light(S)
+        everyone(S)
     return sky

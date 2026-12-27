@@ -49,12 +49,12 @@ def need(path, hint):
 
 
 def voice_facts(meta):
-    """(who spoke, how the words were timed) for the documents, from takes.json's meta: the acted voices have plain
-    names (aiden), Kokoro's have a prefix (af_heart)."""
+    """(who spoke, how the words were timed) for the documents, from takes.json's meta: the full voices have plain
+    names (designed, ryan), Kokoro's have a prefix (af_heart)."""
     if "_" in meta["voice"]:
         return (f"Kokoro-82M neural TTS (Apache-2.0), voice `{meta['voice']}`, speed {meta['speed']:.2f}, synthesised locally",
                 "phoneme durations reported by the voice model, 25 ms resolution")
-    return (f"Qwen3-TTS neural TTS (Apache-2.0), voice `{meta['voice']}`, directed line by line, the best of several takes kept, synthesised locally",
+    return (f"Qwen3-TTS neural TTS (Apache-2.0), voice `{meta['voice']}`, {'a voice made from a written description, ' if meta['voice'] == 'designed' else ''}the most natural of several takes kept, synthesised locally",
             "each take aligned to its own words by a speech model")
 
 

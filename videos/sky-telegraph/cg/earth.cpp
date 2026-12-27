@@ -98,10 +98,10 @@ V3 shade(V2 p, const Frame& f) {
           F s = th - th0 - off - wob * (1.f + .5f * k) - .022f * noise(V3(ring.x * 5.f + 3.f * k, ring.y * 5.f, t * .15f), 101 + k) - f.u(36) * .010f * noise(V3(ring.x * 15.f + 3.f * k, ring.y * 15.f, t * .25f), 121 + k);
           d += (exp(-sq(s / wd)) + .10f * exp(-abs(s) / (wd * 4.f))) * smoothstep(-.30f, .50f, noise(V3(ring.x * 3.f, ring.y * 3.f + 7.f * k, t * .12f), 105 + k)) * 1.6f;
         }
-        F veil = exp(-sq((th - th0) / .055f)) * (.055f * f.u(37));
+        F veil = exp(-sq((th - th0) / .055f)) * (.055f * f.u(37)), low = exp(-sq((th - th0 - .085f) / .060f)) * (.075f * f.u(37));      // the soft red glow reaches further from the pole than the green
         F hg = (km - 118.f) / sel(km < 118.f, 8.f, 36.f), hr = (km - 240.f) / sel(km < 240.f, 55.f, 90.f), hv = (km - 98.f) / 7.f;
         g += (d * rays + veil) * exp(-hg * hg * .5f) * ds;
-        rd += (d * (.3f + .7f * rays) * .8f + veil * 2.2f) * exp(-hr * hr * .5f) * ds;
+        rd += (d * (.3f + .7f * rays) * .35f + veil * .5f + low * 2.6f) * exp(-hr * hr * .5f) * ds;
         hm += d * rays * exp(-hv * hv * .5f) * ds;
       }
       float red = f.u(23), k = f.u(21) * 30.f;
@@ -129,21 +129,22 @@ V3 shade(V2 p, const Frame& f) {
         F bow = s - so * 1.15f + rr * (.26f / so);                                      // above 0: outside the field's bow
         F wave = 1.5f * noise(V3(x * .16f, y * .16f, t * .1f), 111) + .5f * noise(V3(x * .55f, y * .55f, t * .2f), 116);
         F front = s - X - rr * f.u(38) + wave * f.u(39);                                            // how far behind the front
-        F ins = smoothstep(-.1f, .5f, front) * exp(-max(front, 0.f) / 13.f);
+        F ins = smoothstep(-.4f, 2.2f, front) * exp(-max(front, 0.f) / 13.f);
         F push = exp(-max(bow, 0.f) * .55f);
-        V3 k((x * (1.f - .45f * push)) * .26f, (y * (1.f - .45f * push)) * .26f, (s + rr * .02f * push + t * 1.6f) * .075f);
-        k = k + V3(noise(k * 1.3f, 112), noise(k * 1.3f, 113), noise(k * 1.3f, 114)) * .95f;
+        V3 k((x * (1.f - .45f * push)) * .085f, (y * (1.f - .45f * push)) * .085f, (front + rr * .02f * push) * .27f + 3.f);        // shells and arcs one behind the other, the shape the thrown-off loop keeps
+        k = k + V3(noise(k * 1.3f, 112), noise(k * 1.3f, 113), noise(k * 1.3f, 114)) * .80f;
         F th = ridged(k * 1.7f, 5, 115, .62f);
         F m = sat((th - 1.62f) * 1.5f) * ins, fine = sat((th - 1.95f) * 2.4f) * ins;
         F out = smoothstep(-.10f, .30f, bow);
-        F edge = exp(-sq((front - .30f) / (.26f + .5f * f.u(40)))) * (.05f + sat((th - 1.35f) * .9f));
-        F shock = exp(-sq((bow - .12f) / .17f)) * ins * sat((th - 1.25f) * .9f) / (1.f + rr * .035f);
+        F edge = exp(-sq((front - .9f) / (.70f + .5f * f.u(40)))) * (.04f + .5f * sat((th - 1.35f) * .9f));
+        F shock = exp(-sq((bow - .16f) / .20f)) * smoothstep(-.1f, .5f, front) * (.30f + .9f * sat((th - 1.25f) * .9f)) / (1.f + rr * .030f);
+        out = out * (1.f - .55f * exp(-sq(max(bow - .3f, 0.f) / 1.6f)));            // swept thin just outside it
         g += (m * .9f + edge * (1.6f + f.u(40)) + ins * .012f) * out * ds;
         hot += (fine * 1.2f + edge * edge * (2.f + 3.f * f.u(40)) + shock * 5.2f) * out * ds;
       }
       float k = f.u(26);
-      c = sel(in, c * exp(-(g * .10f + hot * .22f) * k), c);                            // the stars go out behind it
-      c += sel(in, V3(1.f, .07f, .02f) * (g * .17f * k) + V3(1.f, .38f, .11f) * (hot * .25f * k) + V3(1.f, .72f, .42f) * (hot * hot * .05f * k), V3());
+      c = sel(in, c * exp(-(g * .035f + hot * .08f) * k), c);                            // the stars go out behind it
+      c += sel(in, V3(1.f, .20f, .09f) * (g * .085f * k) + V3(1.f, .52f, .27f) * (hot * .17f * k) + V3(1.f, .80f, .58f) * (hot * hot * .04f * k), V3());
     }
   }
   return c * expo;

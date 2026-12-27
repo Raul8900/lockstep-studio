@@ -1,65 +1,73 @@
-"""That week, machines spat fire: the sounder's coils arc and throw sparks across the desk."""
+"""That week, telegraph machines had been spitting sparks: the key's two contacts part, and the storm's current jumps the gap: a white
+arc, a flame "about half the size of an ordinary jet of gas" (Springfield), "streams of fire" (Pittsburgh). Only there, where a circuit breaks."""
 from _telegraph import *
+from _hand import *
 
-START, END = at('field', 'telegraph', edge='t1') + .12, at('sparks', 'spark') - .22
+START, END = at('field', 'telegraph', edge='t1') + .12, at('sparks', 'one') - .12
 
 
 def build(S):
-    S.center, S.size = Vector((0, 0, 1)), 3
+    S.center, S.size = Vector((0, 0, .6)), 2.4
     m = metals(S)
     sky = Sky(S, bright=9, pace=1.5, lift=.26, stars=0)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     office(S, m, 6.0)
-    g, Y, (pa, pb) = sounder(S, m, (0, 0, 0), .55)
+    g, L, (pa, pb) = key(S, m, (0, 0, 0), .34)
+    s, Y, (qa, qb) = sounder(S, m, (1.95, 2.15, 0), -.35)
     bpy.context.view_layer.update()
-    w = lambda p: g.matrix_basis @ Vector(p)
-    A, B, C = w((-.46, .90, .52)), w((-.27, -.20, 1.05)), w((0, -1.0, 1.06))
-    D, E_ = w((.46, .90, .52)), w((.27, -.38, 1.12))
-    S.wire([tuple(A), tuple(A + Vector((-.5, .5, .1))), (-3.2, 3.0, .05), (-6, 4, .02)], .022, mat=m["cotton"], name="wire in")
-    S.wire([tuple(D), tuple(D + Vector((.5, .4, .1))), (2.8, 3.4, .05), (6, 5, .02)], .022, mat=m["cotton"], name="wire out")
-    # sheets of telegrams, one near enough to singe
+    k, l = g.matrix_basis, s.matrix_basis
+    a, b, c, d = k @ pa, k @ pb, l @ qa, l @ qb
+    S.wire([tuple(a), (a.x - .4, a.y + .5, .40), (-1.5, 2.9, .05), (-4.6, 4.4, .04)], .024, mat=m["cotton"], name="wire in")
+    S.wire([tuple(b), (b.x + .25, b.y + .35, .42), (c.x - .5, c.y - .2, .30), tuple(c)], .024, mat=m["silk"], name="to the sounder")
+    S.wire([tuple(d), (d.x + .4, d.y + .4, .45), (4.4, 4.4, .05), (7, 5, .04)], .024, mat=m["cotton"], name="wire out")
     paper = S.mat("matte", "#d9caa6", .9, wear=.2)
-    for x, y, r in ((-2.3, -1.4, .3), (-2.1, -1.2, .12), (2.5, .9, -.5)):
+    for x, y, r in ((-1.9, .5, .3), (-1.75, .7, .12)):
         S.box((1.5, 2.2, .012), (x, y, .012 + .012 * abs(r)), paper, rot=(0, 0, r), name="form")
-    fires = at('sparks', 'machines') - .05, at('sparks', 'spat') - .02, at('sparks', 'fire') - .04, at('sparks', 'fire') + .34
-    arcs = [(fires[0], .20, A, B, .55, (-.25, 0, .35)), (fires[1], .30, B, w((-.62, -.98, .24)), .9, (-.35, -.25, .1)), (fires[2], .55, A, C, 1.0, (-.34, -.34, .40)), (fires[3], .40, D, w((.62, -.70, .24)), .9, (.35, 0, .3))]
-    one = bolt(S, "arc", r=.015)
-    two = bolt(S, "arc2", r=.008)
-    lamp = S.light((0, 0, 1.4), kind="point", color="#b4ccff", power=1.0, size=.06, name="flash")
-    ember = S.light((0, -.6, .5), kind="point", color="#ff9a3c", power=1.0, size=.3, name="embers")
-    lamp.visible_glossy = ember.visible_glossy = lamp.visible_camera = ember.visible_camera = False
-    shower(S, "sparks", [(t + .02, tuple(b), k) for t, _, _, b, k, _ in arcs] + [(fires[2] + .22, tuple(B), .8)], n=300, floor=.0, speed=(8, 34), size=.0024, power=420, near=9.0, colour="#ffa348")
-    S.light((-5, -4, 5), to=(0, 0, .8), color="#ffb070", power=.30, size=2.2)
-    S.light((5, 7, 7), to=(0, 0, .8), color="#4dffa0", power=.42, size=4)
-    S.light((-7, 6, 6), to=(0, 0, 1), color="#a060ff", power=.45, size=4)
-    a, b = START, END
-    S.camera([(a, dict(eye=(1.6, -5.2, 2.0), to=(-.05, .1, 1.0), lens=44, focus=(0, -.3, 1.0), blur=.012)), (b, dict(eye=(.7, -4.3, 1.75), to=(-.05, .1, 1.0)))], hand=.35, near=.05)
-    for f in fires[1:]:
-        S.shake(f, .012, .3)
+    gap = k @ Vector(GAP)
+    w, sp, en = at('sparks', 'telegraph'), at('sparks', 'spitting'), at('sparks', 'sparks')
+    fires = [(START + .22, .14, .55), (w + .12, .20, .8), (sp - .02, .30, 1.0), (en - .04, .42, 1.0), (en + .42, .20, .7)]         # the lever lifts: (when, how long it burns, how strong)
+    arc = bolt(S, "arc", n=2, segs=14, r=.0075, colour="#cfdcff", power=140)
+    flame = tongue(S, tuple(gap), .30)
+    shower(S, "sparks", [(t + .01, tuple(gap), f) for t, _, f in fires] + [(en + .16, tuple(gap), .8)], n=170, floor=.0, speed=(4, 15), size=.0022, power=460, near=4.0, colour="#ffa348", life=(.10, .34))
+    lamp = S.light(tuple(gap + Vector((-.10, -.24, .10))), kind="point", color="#cfdcff", power=1.0, size=.05, name="flash")
+    ember = S.light(tuple(gap + Vector((0, -.25, .25))), kind="point", color="#ff9a3c", power=1.0, size=.25, name="fire")
+    for q in (lamp, ember):
+        q.visible_glossy = q.visible_camera = False
+    S.light((-5, -4, 5), to=(0, 0, .5), color="#ffb070", power=.30, size=2.2)
+    S.light((5, 7, 7), to=(0, 0, .5), color="#4dffa0", power=.42, size=4)
+    S.light((-7, 6, 6), to=(0, 0, .6), color="#c060ff", power=.45, size=4)
+    S.camera([(START, dict(eye=(-1.35, -3.35, 1.25), to=(.22, .30, .74), lens=42, focus=tuple(gap), blur=.010)),
+              (END, dict(eye=(-.80, -2.25, .92), to=(.10, .02, .56), lens=44))], hand=.3, near=.05)
+    for f, _, k_ in fires[2:4]:
+        S.shake(f, .008, .3)
     S.bloom, S.halation = .45, .10
+    H = hand(S, L, at=(-.10, -.94, .160), turn=(-14, 0, 10), curl=REST, thumb=(30, 20, 20), spread=3, bend=6)
+    away = lambda t: tw(t, en + .02, en + .13) * (1 - .25 * tw(t, en + .3, END))                # the big one throws his hand off it
+    hammer = Vector((0, -.46, -.18))                                               # the hammer's tip, on the lever
 
-    def strike(t, draw=True):
-        L, mid = 0, None
-        for i, put in enumerate((one, two)):
-            live = [(t0, d, p, q, k, o) for t0, d, p, q, k, o in arcs if t0 <= t < t0 + d]
-            if live:
-                t0, d, p, q, k, o = live[-1]
-                f = k * (.55 + .45 * math.sin(t * 173 + i) ** 2) * (1 - .5 * (t - t0) / d)
-                if draw:
-                    put(t, p, q, f, seed=i, bow=o)
-                L, mid = max(L, f), (p + q) / 2 + Vector(o) * .6
-            elif draw:
-                put(t, (0, 0, -900), (0, 0, -901), 0)
-        return L, mid
+    def burn(t):
+        return max((f * (1 - .45 * (t - a) / d) * (.72 + .28 * math.sin(t * 171) ** 2) for a, d, f in fires if a <= t < a + d), default=0.0)
+
+    def lift(t):
+        """The lever: down just before each break, then up, and held off by the operator's start."""
+        a = -.012
+        for t0, d, f in fires:
+            a = a * (1 - tw(t, t0 - .10, t0 - .05)) + DOWN * .16 * tw(t, t0 - .10, t0 - .05) if t < t0 else a if t > t0 + d + .22 else -.012 - .115 * f * tw(t, t0, t0 + .05) * (1 - tw(t, t0 + d, t0 + d + .2))
+        return a
+
+    def strike(t):
+        f = burn(t)
+        tip = k @ (Vector((0, .18, .47)) + Matrix.Rotation(lift(t), 3, "X") @ hammer)
+        arc(t, *((tuple(gap), tuple(tip), f) if f else ((0, 0, -900), (0, 0, -901), 0)), wild=.10, fork=.05, bow=(-.012, -.02, 0))
+        flame(t, f)
     S.on_frame(strike)
 
     def pose(t):
-        L, mid = strike(t, False)
-        if mid is not None:
-            lamp.location = mid + Vector((0, -.25, .25))
-        lamp.data.energy = 70 * L
-        hot = sum(k * math.exp(-(t - t0) / .28) for t0, _, _, _, k, _ in arcs if t >= t0)
-        ember.data.energy = 12 * hot
-        Y.rotation_euler.x = PULL * (1 if L > 0 and int(t * 22) % 2 else 0)
+        f = burn(t)
+        L.rotation_euler.x = lift(t)
+        H.location = (-.10 + .16 * away(t), -.94 - .42 * away(t), .160 + .40 * away(t))
+        lamp.data.energy = 16 * f
+        ember.data.energy = 5.5 * sum(q * math.exp(-(t - a) / .25) for a, _, q in fires if t >= a)
+        Y.rotation_euler.x = PULL * (0 if f else 1)                                # broken here, the line lets the sounder go
     return pose

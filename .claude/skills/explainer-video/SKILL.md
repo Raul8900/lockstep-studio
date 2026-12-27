@@ -64,8 +64,8 @@ frame by frame (reference/story.md, reference/shots.md):
   built in code and cued from the same words (reference/cinema.md).
 - **One frame nobody has seen.** Every video has at least one shot of real spectacle, usually the hook: a scale, a
   landscape, a flow, a burst, with one bold idea in the picture itself (reference/spectacle.md).
-- **A voice that acts.** The narration is directed line by line like an actor, several takes of each
-  line, the best kept (reference/story.md, "Directing the voice").
+- **A voice that talks.** One narrator, described once, telling it plainly; each beat read in one go, the most natural of
+  several takes kept. Never performed, never directed line by line (reference/story.md, "The voice").
 - **Unskippable, tested.** The script passes the tests in reference/story.md ("Unskippable") and a
   fresh reader's STAY or SWIPE before it is recorded.
 - **The narration is the clock.** The voice is recorded first; every cut, move, overlay, sound
@@ -138,7 +138,7 @@ the person or the brief says otherwise.
 
 ```bash
 bin/lockstep doctor              # what is installed
-bin/lockstep setup --full        # install whatever is MISSING: speech checks, the acted voice, Blender (about 8 GB)
+bin/lockstep setup --full        # install whatever is MISSING: speech checks, the full voice, Blender (about 18 GB)
 bin/lockstep setup --with-asr    # the light version: Kokoro voice, three.js only
 bin/lockstep sources             # the media sources; Pexels and Pixabay need a free key each
 ```
@@ -221,22 +221,23 @@ check it on the real media with `lockstep look <slug>`, then `lockstep brief <sl
 ### 5. Script
 Write `script.py` from the brief's story and pacing plan (reference/story.md): short sentences,
 one idea each, the hook in the first line and the loop line last (reference/shorts.md, "The loop
-ending"), the outcome held back until the demonstration shows it, `SPEED` 1.1–1.2; short pauses between sentences and
+ending"), the outcome held back until the demonstration shows it, `SPEED` 1.0–1.08 (Kokoro: 1.1–1.2); the speaker's own pauses between sentences (`None`) and
 1–2.5 s pauses for the held moments (after the line that introduces the real footage, at the peak
 of the mechanism); `"speed": 1.0–1.05` on the explanation beat. Read it aloud in your head against
 the shot plan: every line must have a picture, and every important picture time to be seen.
 Then run the nine tests in story.md ("Unskippable") and the script doctor, two rounds at most,
-before recording anything. Write the direction for each beat while the intention is fresh.
+before recording anything. Then say every line aloud in your head as you would to a friend: if you would not say it like that, rewrite it.
 
 ### 6. Voice and captions
 ```bash
-bin/lockstep voice <slug>             # aiden / ryan: acted, about a minute a line, in the background; af_heart: seconds
+bin/lockstep voice <slug>             # designed: three to six minutes a beat, in the background; af_heart: seconds
 bin/lockstep check-voice <slug>       # transcribes it back; lists every word heard differently
 bin/lockstep words <slug>             # every word with its start time — your cue sheet
 bin/lockstep captions <slug> --draft  # then edit: 2–4 words a phrase, a number with its unit
 ```
 Only the best voices are offered (`lockstep voice <slug> list`); the others sound synthetic. The
-acted takes are kept in `data/takes/`: commit them, they are the performance.
+takes are kept in `data/takes/`: commit them, they are the performance. Send the person the first beats as sound while you go on:
+they can hear it and you cannot.
 Fix mispronunciations with a phoneme override and re-record. Read `lockstep words` for stray
 punctuation the recogniser attached to words (quote marks, dashes) and strip it from
 `data/words.json` before drafting captions; do it again after every re-record. `voice` ends with the pacing table

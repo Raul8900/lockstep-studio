@@ -30,19 +30,24 @@ function hoursSince(ctx, h, y, a) {
 }
 
 /* a place on the Earth: its name beside its light */
-function placeName(ctx, name, x, y, a, align) {
+function placeName(ctx, name, x, y, a, align, size = 58) {
   if (a <= 0) return;
   ctx.save(); ctx.globalAlpha *= a; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 22;
-  text(ctx, name, x, y, { size: 58, weight: 800, family: F.disp, color: COL.ink, align }); ctx.restore();
+  text(ctx, name, x, y, { size, weight: 800, family: F.disp, color: COL.ink, align }); ctx.restore();
 }
 
-/* the operators' key: when it is down for these words, exactly as the shots move it (cg/s12_boston.py) */
-const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+/* the operators' key: when it is down for these words, exactly as the shots move it (cg/_telegraph.py, morse()). American Morse, the code
+   of 1859: a dash is two dots long, L one long stroke (=), and C, O, R, Y and Z have a space inside them */
+const MORSE = { A: '.-', B: '-...', C: '.. .', D: '-..', E: '.', F: '.-.', G: '--.', H: '....', I: '..', J: '-.-.', K: '-.-', L: '=', M: '--', N: '-.', O: '. .', P: '.....', Q: '..-.', R: '. ..',
+  S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '.-..', Y: '.. ..', Z: '... .' };
 function morse(words, t0, unit) {
   const out = []; let t = t0;
   for (const ch of words) {
-    if (ch === ' ') { t += 4 * unit; continue; }
-    for (const d of MORSE[ch]) { const n = d === '.' ? 1 : 3; out.push([t, t + n * unit]); t += (n + 1) * unit; }
+    if (ch === ' ') { t += 3 * unit; continue; }
+    for (const d of MORSE[ch]) {
+      if (d === ' ') { t += unit; continue; }
+      const n = d === '.' ? 1 : d === '-' ? 2 : 4.5; out.push([t, t + n * unit]); t += (n + 1) * unit;
+    }
     t += 2 * unit;
   }
   return out;

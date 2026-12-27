@@ -184,7 +184,7 @@ out of the "ribbon" setup — the same total length.
 | 60 s | 175–195 |
 | 90 s | 265–290 |
 
-`SPEED` 1.1–1.2 in `script.py` gives about 190–205 words a minute while speaking; a beat can set its
+`SPEED` 1.0–1.08 for the designed narrator (172–185 words a minute while speaking), 1.1–1.2 for Kokoro (190–205); a beat can set its
 own (`"speed": 1.0` for the explanation). Pauses after takes:
 0.15–0.35 s between sentences; 0.5–1 s before a reveal; 1–2.5 s where the picture should be watched
 (Pacing, above). `lockstep voice` prints each beat's length, words a minute and held time
@@ -193,12 +193,13 @@ own (`"speed": 1.0` for the explanation). Pauses after takes:
 ### `script.py`
 
 ```python
-VOICE = "aiden"      # acted, directed in words: "aiden" or "ryan". Quick and even, no setup: "af_heart", "af_bella"
-SPEED = 1.12
-DIRECTION = "Tell it like a gripping secret to one friend: close to the microphone, confident and quick."
+VOICE = "designed"   # a voice made from NARRATOR and kept the same all through. Quick and even, no setup: "af_heart", "af_bella"
+NARRATOR = "A man in his mid-forties with a warm, slightly husky, low voice. American. Relaxed, matter of fact, level tone, ... Close, dry recording."
+SPEED = 1.05
 BEATS = [
-    {"id": "hook", "title": "The accident", "direction": "Start immediately, as if you just noticed something wrong.", "takes": [
-        ("In 1928, a scientist came back from holiday to a sink full of dirty dishes.", 0.25),
+    {"id": "hook", "title": "The accident", "takes": [
+        ("In 1928, a scientist came back from holiday to a sink full of dirty dishes.", None),       # None: the speaker's own pause
+        ("He nearly threw them away.", 0.25),
     ]},
     {"id": "burst", "title": "How it kills", "speed": 1.0, "takes": [   # the explanation: a little slower
         ("The bacteria keep building their walls.", 0.3),
@@ -210,33 +211,36 @@ BEATS = [
 HIGHLIGHT = {"mould": "k", "dishes": "k"}   # the key word of a sentence, in the caption's key colour
 ```
 
-- A beat is a stretch of the story with its own scene file; a take is one or two sentences the
-  voice records in one pass (natural prosody needs whole sentences). A beat's optional `"speed"`
-  (0.9–1.3) overrides `SPEED` for that beat.
+- A beat is a stretch of the story with its own scene file, and one reading: its takes are spoken together and cut apart in the
+  silences, so the melody runs on from sentence to sentence. A take is one or two sentences, then the pause after it: a number of
+  seconds where the picture needs it, `None` to keep the pause the speaker made. A beat's optional `"speed"` (0.9–1.3) overrides
+  `SPEED` for that beat. (`PERFORM = "line"` records every take alone, as videos made before did; it sounds acted.)
 - `{p:0.3}` inside a take makes a pause at least that long, `{p:=0.3}` exactly that long (silence the performance left is cut: a list or a count that drags); `[word](/IPA/)` fixes a pronunciation.
 - `[what the caption shows](what the voice says)` when they differ: `[0.38 mm](a third of a millimetre)`.
 - `HIGHLIGHT`: one key word per sentence at most — the word the sentence is about.
 - After any change: `lockstep voice <slug>` then `lockstep captions <slug>`.
 
-### Directing the voice
+### The voice
 
-`aiden` and `ryan` act. They follow direction written as you would give it to a person, so the
-script carries it: `DIRECTION` for the whole video, `"direction"` for a beat, and a third element for
-one line, `("Five cuts. One straight line.", 1.3, "almost a whisper")`.
+It should sound like a person telling a friend something true, not like an actor. The storm video's first narration was directed line by
+line ("let it chill", "hushed awe"), a new intention for every sentence; the person who asked for it said "the intonation is too much and
+feels very AI". What was wrong, and the rules since:
 
-- Direct the **intention**, not the sound: "as if you just noticed something unsettling", "impressed,
-  matter of fact", "dry and teasing". "High pitch, fast" gives a caricature.
-- Change it where the story turns. One mood from start to end is what makes a voice sound read.
-- The words do most of it: punctuation is breath, a comma is a beat, a short sentence lands harder than an
-  adverb.
-- Each line is recorded several times (`TRIES`, 3), judged on whether every word is right, how much the
-  pitch moves, pace, gaps, noise and whether the opening "s" was swallowed, and the best is kept in `data/takes/` and committed, so a good
-  performance is never lost to a re-record. Only a line whose words, direction or voice change is
-  recorded again. About a minute a line on a CPU.
-- To try again on one line, change its direction. `lockstep voice` prints each line's score and pitch
-  range: under about 9 semitones is flat.
-- `aiden` moves more; `ryan` is steadier and deeper. Kokoro (`af_heart`) needs no extra setup and
-  records in seconds: use it for a draft, or where the voice environment is not installed.
+- **One person, one manner.** `NARRATOR` describes who is talking and how, once: age, where from, the voice, "relaxed, matter of fact, level
+  tone, sentences settling low at the end". The engine makes that voice, keeps its first recording as the reference, and speaks every
+  beat in it. No directions per line: a new mood for every sentence is what sounds synthetic.
+- **A beat is one reading.** Sentences recorded alone each start high and end like the last line of a play. Read together, they lean on
+  each other. Leave most pauses to the speaker (`None`); set only the ones the picture needs.
+- **Judged on how little it forces.** Speakers judged moderately lively spread their pitch by about 2.8 semitones (standard deviation, some 9
+  between the 5th and 95th percentile), very lively ones 4.8 (some 16) (Traunmüller & Eriksson, "The perceptual evaluation of F0 excursions in speech",
+  Lund Working Papers 43, table 1). The first narration ran at 14.5 on every line. `lockstep voice` keeps the take nearest natural: 6–11
+  semitones, few big swings (it prints them: "swings/s", under about 1), every word right, an ordinary pace.
+- **Choose the voice by its numbers, then by ear.** Told to be plain, `aiden` still spans 21 semitones and `ryan` 13; the designed narrator 5–9. Nobody here can
+  hear: send the person the first beats as soon as they are recorded, before anything is rendered to them.
+- **The words carry the feeling.** Write lines a person would say aloud: "they'd been", not "they had been"; no "shoved", "leapt", "spat"
+  where people say "pushes", "jumped"; a sentence, not a fragment for effect. If a line only works when it is performed, rewrite it.
+- The takes are kept in `data/takes/` and committed. Only a beat whose words, narrator or pace change is recorded again. Three to six
+  minutes a beat on a CPU, with the machine to itself. Kokoro (`af_heart`) records in seconds: use it for drafts.
 
 **Other people's lines.** When someone in the story said it, let them say it: `CAST = {"boston": {"voice": "ryan", "wire": True,
 "speed": .98, "direction": "..."}}` in `script.py`, and `{"as": "boston"}` as the third element of a line. All of a person's lines are

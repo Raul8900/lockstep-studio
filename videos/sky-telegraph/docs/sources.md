@@ -18,20 +18,35 @@
 - **Eighteen hours.** The cloud (a coronal mass ejection) took about 17.6 hours; most take days (https://en.wikipedia.org/wiki/Carrington_Event).
   "Electrified gas" is plasma: https://science.nasa.gov/science-news/science-at-nasa/2014/23jul_superstorm/ calls them "billion-ton clouds of
   magnetized plasma".
+- **Where the Sun stood when it hit.** 17.6 hours after 11:18 Greenwich is about 04:50 on 2 September: noon over Asia, night over America. The cloud, the
+  Earth's day side and the squeezed side of the field are all drawn from that direction. The field lines are traced through the Earth's dipole (tipped as it is), Chapman and Ferraro's
+  image dipole for the push of the solar wind, and a current sheet for the tail; the stand-off falls from 8 to about 4.3 Earth radii, the figure a simulation of this storm gives (https://hdl.handle.net/10.1007/s11430-012-4405-4).
 - **A shaking field drives current through long wires.** USGS: https://www.usgs.gov/programs/geomagnetism/science/overview-0 and
-  https://pubs.usgs.gov/publication/fs20243036/full. "The longest wires ever built": telegraph lines, the only long conductors of 1859.
-- **"That week, machines spat fire."** 28 August to 2 September 1859, two storms. G. B. Prescott, *History, Theory and Practice of the
+  https://pubs.usgs.gov/publication/fs20243036/full. "That meant the telegraph": the only long conductors of 1859. The current is the same all along the line at any moment and
+  comes in slow waves: Prescott (below) counts them at about fifteen seconds, each followed by one of the opposite sign. So the wire on screen glows evenly along its length, fades to nothing, and comes back flowing the other way.
+- **"That week, telegraph machines had been spitting sparks."** 28 August to 2 September 1859, two storms. G. B. Prescott, *History, Theory and Practice of the
   Electric Telegraph* (1860), https://www.earlyradiohistory.us/1860auro.htm: "regular streams of fire", coils too hot to touch, a flame and
-  the smell of scorched wood.
+  the smell of scorched wood. Where: at contacts as they opened. Springfield: a flash "from the break-key ... to the iron frame", then a flame "about half the size of an
+  ordinary jet of gas"; Pittsburgh: "streams of fire" at the key's platinum points when the circuit was broken. So the picture sparks only at the key, only as it lifts.
 - **The forehead.** F. W. Royce, operator, Washington, D.C., evening of 28 August (the first storm of that week, and so dated on screen), in the same chapter:
   his forehead grazed a ground wire, "I received a very severe electric shock, which stunned me for an instant. An old man who was sitting facing me ...
-  said that he saw a spark of fire jump from my forehead to the sounder."
-- **"The storm was fighting their batteries."** The same chapter: the auroral current alternately added to the batteries' current and cancelled it.
+  said that he saw a spark of fire jump from my forehead to the sounder." He was leaning towards the sounder, "which is against the wall", one hand on its iron plate. The picture has the wall, the plate, the
+  hand, the wire at his brow and a spark of two or three centimetres (a few hundred volts leap no further). His face is invented.
+- **"The storm kept fighting their batteries."** The same chapter: with one direction of the auroral current the batteries' was strengthened, with the other "neutralised, null". The
+  compass: at Springfield on 28 August a compass needle "was deflected first to the west, and then to the east, while the waves of the aurora were in motion". On screen it lies under the wire, so that it shows the wire's own
+  current (Oersted's rule: current running south above the needle turns its north end east).
+- **The code.** American Morse, used on American lines until the 20th century, not the later international code: a dash is two dots long, L is one long stroke, and C, O, R, Y and Z have
+  spaces inside them (https://en.wikipedia.org/wiki/American_Morse_code). The key and the sounder spell the operators' words in it.
 - **Boston and Portland.** The same chapter, morning of 2 September 1859 (about 8:30 to 11), American Telegraph Company, Boston to
-  Portland, Maine. Boston: "Please cut off your battery, and let us see if we cannot work with the auroral current alone." Portland: "I will do
+  Portland, Maine; 2 September 1859 was a Friday. The batteries were cut off "and the wires simply connected with the earth": so Portland's wire goes from the battery's post to the ground's. Boston: "Please cut off your battery, and let us see if we cannot work with the auroral current alone." Portland: "I will do
   so. Will you do the same?" Boston: "I have already done so. We are working with the aid of the aurora alone. How do you receive my writing?"
   Portland: "Very well indeed; much better than when the batteries were on; the current is steadier and more reliable." They worked so for more than
   two hours. The script shortens the lines and changes no word; the voices are actors.
+- **Daylight.** From half past eight to about eleven in the morning the Sun was up: the desks are in daylight and so is New England from space. The aurora over it is drawn faint and labelled as hidden by daylight.
+- **How far the aurora reaches.** In the storms of 1859 and 1921 the aurora's edge came down to roughly 30 degrees of magnetic latitude or less
+  (https://arxiv.org/pdf/1811.02786; https://www.usgs.gov/publications/what-lowest-latitude-discrete-aurorae-during-superstorms). In the last view of the night side it stands over the United States.
+- **Clothes.** Working men of the American West in 1859: sack coats, waistcoats over collarless shirts, loose trousers, boots, neckerchiefs, soft felt hats. A guidebook of 1859 for the gold country advises wool overshirts and trousers, a
+  woollen coat and a soft wool hat (https://jvlbell.com/april-29-1859-pikes-peak/); heavy boots: https://www.unco.edu/hewit/doing-history/colorado-miners/food-clothing-shelter/clothing.aspx.
 - **Quebec, 1989.** 13 March 1989: Hydro-Quebec's grid collapsed, six million people without power for nine hours
   (USGS, as above). "Half as strong": NASA calls a Carrington-class storm "twice as bad as the March 1989 Quebec blackout"
   (https://science.nasa.gov/science-news/science-at-nasa/2014/23jul_superstorm/).

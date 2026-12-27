@@ -24,8 +24,8 @@ captions — on one machine, with no paid services.
   five successful science and history shorts — a mystery in the first line, a protagonist,
   escalation, a payoff that calls back to the start. The setup is brisk; the explanation and the
   real footage get time and held moments, without making the video longer.
-- **The narration is the clock:** the voice is recorded first, acted and directed in words (Qwen3-TTS:
-  several takes of each line, the best kept; or Kokoro's two best voices for a quick one); every cut, camera move, overlay, sound and caption is timed from the moment a word is
+- **The narration is the clock:** the voice is recorded first, one narrator made from a written description and
+  told to talk, not perform (Qwen3-TTS: several takes of each beat, the most natural kept; or Kokoro's two best voices for a quick one); every cut, camera move, overlay, sound and caption is timed from the moment a word is
   spoken.
 - **Made to be driven by Claude Code:** the repository carries a skill that holds the whole
   production process. You ask for a video; it researches, writes the story, finds the pictures,
@@ -69,7 +69,7 @@ GitHub release downloads and the media sources.
 bin/lockstep setup --full
 ```
 
-That is everything: speech checks, the acted voice and Blender (about 8 GB). `--with-asr` alone is the
+That is everything: speech checks, the full voice and Blender (about 18 GB). `--with-asr` alone is the
 light version, with the quick voice and three.js only.
 
 ```bash

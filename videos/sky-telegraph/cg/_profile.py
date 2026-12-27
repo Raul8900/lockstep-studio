@@ -28,7 +28,9 @@ def turned(P, a, about):
 
 def outline(nod=-.24, lean=-.13):
     h = turned(HEAD, nod, np.array([-.12, -.10]))
-    p = np.concatenate([h, BODY])
+    b = np.array(BODY, float)
+    b[:, 1] += .075 * np.clip((-b[:, 1] - .27) / .10, 0, 1)                          # shoulders up to the neck, as a man's are who leans on his hand
+    p = np.concatenate([h, b])
     return spline(turned(p, lean, np.array([-.3, -2.4])), 6)
 
 
@@ -46,7 +48,7 @@ def oval(x, y, rx, ry, a=0.0):
 HAIR, SKIN = (.028, .016, .010), (.34, .17, .10)
 # what is where on the head: polygon, colour, how far it stands out, how soft its edge
 FACE = [([(-.9, 1.3), (.9, 1.3), (.9, -.10), (.35, -.40), (-.9, -.18)], HAIR, 0, 1),
-        ([(-.42, -.02), (-.10, -.10), (.02, -.45), (-.45, -.45)], (.22, .10, .06), -.02, 2),
+        ([(-.62, .17), (-.36, .20), (-.16, .27), (-.02, .20), (.02, -.45), (-.62, -.45)], (.26, .125, .075), -.03, 2),
         ([(.33, .87), (.70, .87), (.70, .125), (.41, .118), (.31, .165), (.21, .235), (.145, .33), (.115, .46), (.14, .58), (.20, .67), (.25, .78)], SKIN, 0, 3),
         (oval(.02, .43, .062, .108, .18), SKIN, .055, 2), (oval(.030, .435, .030, .066, .18), (.13, .055, .035), -.03, 2),
         (oval(.345, .505, .034, .013, -.1), (.015, .010, .010), -.012, 1), ([(.27, .575), (.36, .605), (.42, .585), (.42, .570), (.35, .582), (.27, .555)], HAIR, .012, 1),
@@ -79,7 +81,7 @@ def relief(S, P, scale, at_, mat, depth=.55, n=520, name="figure", paint=()):
         dark = (tint.max(-1) < .05)
         r = np.random.RandomState(4)
         s = np.asarray(Image.fromarray(r.uniform(0, 255, (h // 14 + 2, w // 2 + 2)).astype("u1")).resize((w, h), Image.BICUBIC), "f4") / 255
-        z += dark * (s - .5) * .035
+        z += dark * (s - .5) * .014
         tint *= np.where(dark, .7 + .8 * s, 1)[..., None]
     inside = m > .5
     y, x = np.mgrid[0:h, 0:w]

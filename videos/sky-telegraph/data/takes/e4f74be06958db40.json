@@ -1,0 +1,147 @@
+{
+ "voice": "designed",
+ "text": "With no battery, the line should have gone dead. For two hours, they talked on nothing but the sky.",
+ "direction": "",
+ "rate": 1.0,
+ "words": [
+  "With",
+  "no",
+  "battery,",
+  "the",
+  "line",
+  "should",
+  "have",
+  "gone",
+  "dead.",
+  "For",
+  "two",
+  "hours,",
+  "they",
+  "talked",
+  "on",
+  "nothing",
+  "but",
+  "the",
+  "sky."
+ ],
+ "times": [
+  [
+   0.54,
+   0.745
+  ],
+  [
+   0.81,
+   1.005
+  ],
+  [
+   1.11,
+   1.71
+  ],
+  [
+   2.085,
+   2.195
+  ],
+  [
+   2.24,
+   2.525
+  ],
+  [
+   2.56,
+   2.735
+  ],
+  [
+   2.76,
+   2.875
+  ],
+  [
+   2.9,
+   3.155
+  ],
+  [
+   3.2,
+   3.6
+  ],
+  [
+   4.25,
+   4.415
+  ],
+  [
+   4.46,
+   4.665
+  ],
+  [
+   4.71,
+   5.095
+  ],
+  [
+   5.14,
+   5.3
+  ],
+  [
+   5.34,
+   5.625
+  ],
+  [
+   5.665,
+   5.845
+  ],
+  [
+   5.93,
+   6.295
+  ],
+  [
+   6.34,
+   6.46
+  ],
+  [
+   6.49,
+   6.585
+  ],
+  [
+   6.62,
+   7.165
+  ]
+ ],
+ "chosen": 15005516,
+ "tries": [
+  {
+   "heard": "With no battery the line should have gone dead for two hours. They talked on nothing, but the sky",
+   "wrong": 0.0,
+   "range": 5.045,
+   "swings": 0.651,
+   "hole": 0.065,
+   "wpm": 201.236,
+   "floor": -65.784,
+   "clip": 0.0,
+   "conf": 0.672,
+   "score": 9.249,
+   "seed": 15005515
+  },
+  {
+   "heard": "With no battery, the line should have gone dead. For two hours they talked on nothing but the sky.",
+   "wrong": 0.0,
+   "range": 5.4,
+   "swings": 0.756,
+   "hole": 0.105,
+   "wpm": 180.952,
+   "floor": -72.229,
+   "clip": 0.0,
+   "conf": 0.975,
+   "score": 9.7,
+   "seed": 15005516
+  },
+  {
+   "heard": "With no battery, the line should have gone dead. For two hours they talked on nothing but the sky.",
+   "wrong": 0.0,
+   "range": 5.02,
+   "swings": 0.723,
+   "hole": 0.065,
+   "wpm": 205.036,
+   "floor": -73.79,
+   "clip": 0.0,
+   "conf": 0.982,
+   "score": 9.162,
+   "seed": 15005517
+  }
+ ]
+}

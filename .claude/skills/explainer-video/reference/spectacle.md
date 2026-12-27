@@ -136,8 +136,9 @@ Give a glow structure before brightness: strands with dark between them read as 
 - **Light the thing that acts.** The best beat of the telegraph story, a dead machine waking, was first lit for mood: nobody could see the
   machine. Before the mood, check three things at phone size: the part that moves is in profile, it is the brightest thing after the
   light source, and the line that feeds it runs unbroken from one end of the frame to the other.
-- **Show what is missing.** "No battery" is a wire's bare end hanging clear of its post, in the same frame as the post; then lying on
-  the desk beside the machine that runs anyway. An absence needs an object.
+- **Show what is missing, and get it right.** "No battery" was first a wire's bare end left lying on the desk: a clear picture, and wrong, since a cut
+  circuit carries nothing. The record says the wires were "connected with the earth", so the wire goes from the battery's post on to the
+  ground's. An absence needs an object, and a circuit needs to close.
 - **White hearts, dark gaps.** Light that should blind reads by its range: the middle of a ray, a spark, a flare goes nearly white, its
   edge keeps the colour, and next to it is almost black. Brightening everything only turned the sky pink.
 - **Thin and bright beats wide and dim.** Sparks a third of the size and six times as strong stopped looking like wood shavings; ribbons of fire
@@ -148,11 +149,18 @@ Give a glow structure before brightness: strands with dark between them read as 
   shows just as well (0.7 of 255 levels apart). Compare one frame, then start the long run.
 - **Check the date of the background too.** The dome in Boston's window was gold, and was gilded fifteen years after the story.
 - **Every line has its own picture.** Say each sentence, then look only at its frames: do they show it? "The storm was fighting their batteries" was said over a
-  calm desk, and two cold viewers nearly left there. Two seconds of the two currents pushing on one wire fixed it.
+  calm desk, and two cold viewers nearly left there. A compass under the wire fixed it: the needle swings west, back, and east as the current in it turns round.
 - **After the loudest shot, the quiet one needs an event.** A still, grey object after lightning reads as "the end". Go close, bring the sun in low, and let
   every tap throw a spark.
 - **A landmark is read in half a second.** A nameless city is boxes; one hotel on a cliff is a place. But test it cold: a correct dome was taken for a
   mosque, and a white steeple says New England at once.
+- **An effect is a claim.** The first cut had lightning a metre long, pulses racing along wires, two colours of current meeting in one, a spark at every
+  key press, the international Morse code, night at nine in the morning and campers in hoodies. Each looked good and each was false. For every
+  shot write down what it says is true (which way, how big, how fast, what time of day, what they wore, which code), and find the source
+  for it before the first still. What cannot be true in the picture but helps (a wire that glows with its current) follows the real thing's
+  rules: the same brightness along the whole line, dark at zero, turning round when it turns round.
+- **The true version is usually the better picture.** Contacts spark as they part, so the flash gets a rhythm; a needle that turns is a better drama than
+  two colours; morning sun on brass made the aurora's hidden current stranger than a red sky did.
 - **Time a change to its words, not to the end of its shot.** Lights that go out over a whole shot are still on when the voice says they are off.
 
 ## Where this comes from

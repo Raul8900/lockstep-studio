@@ -49,13 +49,22 @@ FRAME = 600  # samples per duration frame
 
 # The acted voices (engine/tts/actor.py): Qwen3-TTS, directed in words, several tries of each line, the best kept.
 ACTORS = {
-    "aiden": "American English, male: bright, close, quick to turn from a whisper to wonder, the default for a new video",
-    "ryan": "American English, male: deeper and steadier, for grave or grand subjects",
+    "designed": "a voice made from your own description of a person (NARRATOR in script.py) and kept the same all through: talks rather than performs, the default for a new video",
+    "ryan": "American English, male: a stock voice, deeper and steadier; swings about 13 semitones even when told to be plain",
+    "aiden": "American English, male: a stock voice, bright; swings about 21 semitones even when told to be plain, so it sounds acted",
 }
+NARRATOR = ("A man in his mid-forties with a warm, slightly husky, low voice. American. He talks the way a good documentary narrator talks off duty: "
+            "relaxed, matter of fact, unhurried, level tone, natural everyday phrasing, sentences settling low at the end. Close, dry recording.")
+# What a designed narrator says first, to be remembered by: plain talk, in the manner wanted, since the manner is remembered with the voice.
+SAMPLE = ("I grew up a few miles from the sea. Most evenings my father walked down to the harbour, and some nights he took me with him. "
+          "We didn't say much. We just stood there and watched the boats come in.")
 ACTOR_PY = Path(os.environ.get("LOCKSTEP_VOICE", MODELS / "voice/bin/python"))
-DIRECTION = ("Tell it like a gripping secret to one friend: close to the microphone, confident and quick, real suspense, "
-             "and lean on the surprising words.")
+DIRECTION = ("Calm and plain. A person quietly telling a friend a true story: relaxed, even tone, natural everyday speech, "
+             "words running together, each sentence settling low at the end.")
 WPM = 172          # words a minute at speed 1.0
+# How much is spoken in one breath of performance: "beat" (the default: a beat's lines are one reading, cut apart afterwards, so
+# the melody does not start over with every sentence) or "line" (every line recorded alone; it sounds acted).
+PERFORM = "beat"
 
 sess = ort.InferenceSession(str(MODELS / "kokoro-v1.0-dur.onnx"),
                             providers=["CPUExecutionProvider"])
@@ -153,11 +162,20 @@ def actor_takes(voice, speed, tries):
     store = ROOT / "data/takes"                     # committed: a performance is recorded once and kept
     cast = getattr(S, "CAST", {})
     jobs, index, roles = [], {}, {}
+    whole = getattr(S, "PERFORM", PERFORM)
+    if whole not in ("beat", "line"):
+        sys.exit(f"PERFORM = {whole!r}: it is \"beat\" or \"line\"")
 
-    def job(who, line, spoken, how, wpm):
-        key = hashlib.sha1(json.dumps([who, line, how, wpm]).encode()).hexdigest()[:16]
-        jobs.append({"key": key, "voice": who, "text": line, "words": [w.replace("\u00a0", " ") for w in spoken], "direction": how, "wpm": wpm})
+    def job(who, line, spoken, how, wpm, like=None):
+        key = hashlib.sha1(json.dumps([who, line, how, wpm] + ([like] if like else [])).encode()).hexdigest()[:16]
+        jobs.append({"key": key, "voice": who, "text": line, "words": [w.replace("\u00a0", " ") for w in spoken], "direction": how, "wpm": wpm, **({"like": like} if like else {})})
         return key
+    like = None
+    if voice == "designed":                         # the voice is made once, from its description, and every beat is spoken in it
+        like = job("designed", SAMPLE, SAMPLE.split(), getattr(S, "NARRATOR", NARRATOR), WPM)
+        told = [b["id"] for b in S.BEATS if b.get("direction") or any(isinstance(r, str) for t in b["takes"] for r in t[2:])]
+        if told:
+            print(f"  note: a designed narrator's manner is in NARRATOR; the directions in {', '.join(told)} are not used")
     for beat in S.BEATS:
         for n, (text, _pause, *rest) in enumerate(beat["takes"]):
             shown, spoken, pauses = [], [], []
@@ -178,18 +196,22 @@ def actor_takes(voice, speed, tries):
             if who:                                 # a line of someone in the CAST: recorded with that person's other lines, as one performance
                 if who not in cast:
                     sys.exit(f"beat {beat['id']!r}: nobody called {who!r} in CAST ({', '.join(cast) or 'it is empty'})")
-                r = roles.setdefault(who, {"lines": [], "words": [], "at": []})
+                c = cast[who]
+                r = roles.setdefault(("cast", who), {"voice": c["voice"], "how": c["direction"], "wpm": round(WPM * c.get("speed", 1.0)), "wire": c.get("wire"), "lines": [], "words": [], "at": []})
+            elif whole == "beat":                   # the narrator: the lines of a beat in one reading
+                how = " ".join(x for x in (getattr(S, "DIRECTION", DIRECTION), beat.get("direction", "")) if x)
+                r = roles.setdefault(("beat", beat["id"]), {"voice": voice, "how": "" if like else how, "wpm": round(WPM * float(beat.get("speed", speed))), "wire": False, "like": like, "lines": [], "words": [], "at": []})
+            if who or whole == "beat":
                 r["at"].append(((beat["id"], n), len(r["words"]), shown, pauses))
                 r["lines"].append(line)
                 r["words"] += spoken
                 continue
             how = " ".join(x for x in (getattr(S, "DIRECTION", DIRECTION), beat.get("direction", ""), *(r for r in rest if isinstance(r, str))) if x)
-            index[beat["id"], n] = (job(voice, line, spoken, how, round(WPM * float(beat.get("speed", speed)))), 0, shown, pauses, None)
-    for who, r in roles.items():
-        c = cast[who]
-        key = job(c["voice"], " ".join(r["lines"]), r["words"], c["direction"], round(WPM * c.get("speed", 1.0)))
+            index[beat["id"], n] = (job(voice, line, spoken, "" if like else how, round(WPM * float(beat.get("speed", speed))), like), 0, shown, pauses, None)
+    for r in roles.values():
+        key = job(r["voice"], " ".join(r["lines"]), r["words"], r["how"], r["wpm"], r.get("like"))
         for k, i0, shown, pauses in r["at"]:
-            index[k] = (key, i0, shown, pauses, who)
+            index[k] = (key, i0, shown, pauses, r)
     if any(not (store / (j["key"] + ".json")).exists() for j in jobs):
         print(f"recording {voice}: up to {tries} tries of each new line, the best one kept (about {'half a minute' if tries < 2 else 'two minutes'} a line on a CPU)", flush=True)
         env = {**os.environ, "HF_HOME": os.environ.get("HF_HOME", str(MODELS / "hf")), "PYTHONWARNINGS": "ignore", "TRANSFORMERS_VERBOSITY": "error"}
@@ -209,20 +231,20 @@ def actor_takes(voice, speed, tries):
         if f.stem not in keep and f.suffix in (".flac", ".json"):
             f.unlink()
     out = {}
-    for k, (key, i0, shown, pauses, who) in index.items():
+    level = lambda a: 0.11 / max(1e-4, float(np.sqrt(np.mean((e := np.sqrt(np.convolve(a * a, np.ones(1200) / 1200, "same")))[e > e.max() * 0.12] ** 2))))
+    for k, (key, i0, shown, pauses, role) in index.items():
         a, _ = sf.read(store / f"{key}.flac", dtype="float32")
         every = json.load(open(store / f"{key}.json", encoding="utf-8"))["times"]
         times = every[i0:i0 + len(shown)]
-        if who:                                     # this line out of the performance, cut in the silences round it
+        whole_ = a
+        if role:                                    # this line out of the performance, cut in the silences round it
             c0 = 0 if i0 == 0 else int((every[i0 - 1][1] + times[0][0]) / 2 * SR)
             c1 = len(a) if i0 + len(shown) == len(every) else int((times[-1][1] + every[i0 + len(shown)][0]) / 2 * SR)
             a, times = a[c0:c1], [(t0 - c0 / SR, t1 - c0 / SR) for t0, t1 in times]
-            if cast[who].get("wire"):
-                a = down_the_wire(a)
+            if role["wire"]:
+                a = whole_ = down_the_wire(a)
         words = [{"text": w, "s0": int(t0 * SR), "s1": min(len(a), int(t1 * SR))} for w, (t0, t1) in zip(shown, times)]
-        e = np.sqrt(np.convolve(a * a, np.ones(1200) / 1200, "same"))
-        a = a * (0.11 / max(1e-4, float(np.sqrt(np.mean(e[e > e.max() * 0.12] ** 2)))))         # every take equally loud
-        out[k] = (a, words, pauses)
+        out[k] = (a * level(whole_), words, pauses)         # every performance equally loud; inside one, louder and softer stay as spoken
     return out
 
 
@@ -315,7 +337,7 @@ def main():
         speed = float(sys.argv[3]) if len(sys.argv) > 3 else getattr(S, "SPEED", 1.15)
     out_tag = ""
     if voice == "list":
-        print("Acted voices, directed in words (DIRECTION in script.py, \"direction\" per beat); several tries of each line, the best kept:")
+        print("Full voices (several tries of each reading, the most natural kept):")
         for v, desc in ACTORS.items():
             print(f"  {v:<10} {desc}" + ("" if ACTOR_PY.exists() else "   (not installed: scripts/setup.sh --with-voice)"))
         print("Quick voices: a minute of narration in seconds, less alive (the best Kokoro has, by its authors' own grades):")
@@ -336,6 +358,7 @@ def main():
     cursor = len(pieces[0])
     all_words, takes, beats = [], [], []
     take_no = 0
+    own = None                                                # the last line ran on into this one: no cut between them
     for beat in S.BEATS:
         b0 = None
         bspeed = float(beat.get("speed", speed))          # a beat can be slower (the explanation) or faster (the setup)
@@ -347,7 +370,11 @@ def main():
             audio, words, pause_after = acted[beat["id"], n] if acted else synth_take(re.sub(r"\[([^\]]+)\]\((?!/)[^)]*\)", r"\1", tts_text), voice, bspeed)
             audio, words = enforce_pauses(audio, words, pause_after)
             head, tail = trim_bounds(audio, words)
-            clip = fade(audio[head:tail])
+            joined, own = own, pause is None and n + 1 < len(beat["takes"]) and next((r["as"] for r in beat["takes"][n + 1][2:] if isinstance(r, dict) and "as" in r), None) == who
+            if pause is None and not (own and acted and getattr(S, "PERFORM", PERFORM) == "beat"):
+                sys.exit(f"beat {beat['id']!r}, line {n + 1}: a pause of None (the speaker's own) needs an acted voice, PERFORM = \"beat\" and the same speaker's next line after it")
+            head, tail = 0 if joined else head, len(audio) if own else tail
+            clip = fade(audio[head:tail], 1 if joined else 96, 1 if own else 480)
             t_start = cursor / SR
             for w in words:
                 key = clean_word(w["text"])
@@ -368,8 +395,8 @@ def main():
             plain = re.sub(r"\s+", " ", plain).strip()
             takes.append({"take": take_no, "beat": beat["id"], "text": plain,
                           "t0": all_words[-len(words)]["t0"], "t1": all_words[-1]["t1"],
-                          "pause_after": pause})
-            gap = np.zeros(int(pause * SR), np.float32)
+                          "pause_after": pause or 0})
+            gap = np.zeros(int((pause or 0) * SR), np.float32)
             pieces.append(gap)
             cursor += len(gap)
             take_no += 1

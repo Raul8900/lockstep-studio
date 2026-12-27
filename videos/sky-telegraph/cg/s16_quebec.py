@@ -52,12 +52,12 @@ def chateau(S, wall, globe, solid, go):
         S.prism([(-2.2, 0), (2.2, 0), (0, 4.2)], y1 - y0 + .8, at=tuple(C0 + Vector(((x0 + x1) / 2, (y0 + y1) / 2, z1))), mat=copper, axis="y", name="gable")
     for x, y, z in ((-52, 2, 30), (-12, 4, 30), (8, 4, 30), (46, 2, 30), (-12, 30, 72), (10, 30, 72)):
         S.box((2.4, 3.6, 19), tuple(C0 + Vector((x, y, z + 11))), wall, name="stack")
-    # the cliff: rock where it is steep, snow where it is not
-    X, Y = np.meshgrid(np.linspace(-215, 275, 420), np.linspace(486, 800, 300))
+    # the cliff and the high town behind it: rock where it is steep, snow where it is not
+    X, Y = np.meshgrid(np.linspace(-2300, 2300, 1150), np.concatenate([np.linspace(470, 700, 230), np.linspace(706, 3700, 130)]))
     n = lambda f, k: noise3(np.stack([X * f, Y * f, 0 * X], -1).reshape(-1, 3), k).reshape(X.shape)
-    d = np.minimum(np.minimum(X + 185, 245 - X), np.minimum((Y - 535) * 1.0, 790 - Y)) + 12 * n(1 / 38, 1) + 5 * n(1 / 11, 2)
+    d = Y - brink(X) + 12 * n(1 / 38, 1) + 5 * n(1 / 11, 2)
     u = np.clip(d / 34, 0, 1)
-    Z = C0.z * (u * u * (3 - 2 * u)) + 2.2 * n(1 / 7, 3) * np.sin(pi * u) - .4
+    Z = high(X) * (u * u * (3 - 2 * u)) + 2.2 * n(1 / 7, 3) * np.sin(pi * u) - .4
     steep = np.clip((np.hypot(*np.gradient(Z, Y[:, 0], X[0])) - .55) / .5, 0, 1)[..., None]
     snow, rock = np.array([.62, .68, .80]), np.array([.060, .052, .050]) * (1 + .5 * n(1 / 4, 4))[..., None]
     _grid(S, X, Y, Z, snow * (1 - steep) + rock * steep, 0 * snow, "cliff")
@@ -77,6 +77,15 @@ def chateau(S, wall, globe, solid, go):
 
 
 hash01 = lambda x: (math.sin(x * 12.9898) * 43758.5453) % 1.0
+# the town stands on two levels: the low one along the river, the high one on the cliff, higher still towards the Citadel (left)
+high = lambda x: C0.z + 34 * np.clip((-np.asarray(x, float) - 300) / 420, 0, 1) ** 1.5 - 14 * np.clip((np.asarray(x, float) - 330) / 500, 0, 1)
+brink = lambda x: 535 + 26 * np.sin((np.asarray(x, float) - 30) / 260) * np.clip((np.abs(np.asarray(x, float) - 30) - 190) / 120, 0, 1)
+
+
+def level(x, y):
+    """The ground's height."""
+    u = np.clip((np.asarray(y, float) - brink(x) - 6) / 34, 0, 1)
+    return high(x) * u * u * (3 - 2 * u)
 
 
 def build(S):
@@ -162,41 +171,39 @@ def build(S):
     for i in range(-22, 23):
         for j in range(0, 46):
             x0, y0 = i * 92, 210 + j * 84
-            core = math.exp(-((x0 - 120) / 420) ** 2 - ((y0 - 1350) / 520) ** 2)
-            old = y0 < 800                                                          # the old town under the cliff stays low
-            tall = (core > .22 or q.uniform() < .12) and not old
-            if 470 < y0 < 800 and -190 < x0 < 250:                                 # the cliff
+            if 480 < y0 < 640 or (480 < y0 < 770 and -190 < x0 < 250):                   # the cliff, and the hotel's own ground
                 continue
-            for a in range(2):
-                for d in range(3 if tall else 5):
-                    if q.uniform() < .08:
+            for d in (0, 1, 3, 4):                                                  # closed rows of steep-roofed houses, three or four floors, yards behind them: a town of the 1700s and 1800s, and what grew round it
+                run_ = q.uniform(9.5, 13)
+                for a in range(5):
+                    if q.uniform() < .05:
                         continue
-                    x, y = x0 + a * 38 - 26 + q.uniform(-2, 2), y0 + (d * 23 - 24 if tall else d * 14 - 28)
-                    if tall:
-                        h = 14 + 24 * q.uniform() ** 2 + core * (14 + 150 * q.uniform() ** 1.9)
-                        C.append((q.uniform(22, 33) if h < 60 else q.uniform(19, 26), q.uniform(16, 20), h))
-                        W.append(4 if h > 70 and q.uniform() < .7 else q.randint(2, 4))
-                    else:
-                        C.append((q.uniform(13, 27), q.uniform(9.5, 12.5), q.uniform(9, 14)))
-                        W.append(q.randint(0, 2))
-                    P.append((x, y, 0))
+                    x, y = x0 + a * 15.2 - 30.4, y0 + d * 14 - 28
+                    flat = y0 > 1100 and q.uniform() < .30
+                    C.append((15.6, q.uniform(10.5, 11.5), q.uniform(11, 21) if flat else run_ + q.uniform(-1.6, 1.6)))
+                    W.append(q.randint(2, 4) if flat else q.randint(0, 2))
+                    P.append((x, y, float(level(x, y))))
+    for x, y, w, d, h, k in ((172, 905, 24, 20, 82, 4), (-440, 1780, 40, 30, 126, 2), (-700, 1500, 34, 26, 84, 3), (-250, 1650, 46, 20, 52, 2), (420, 1500, 40, 24, 44, 3)):        # the few towers there were: the Price building, Complexe G, two hotels, a hospital
+        P.append((x, y, float(level(x, y))))
+        C.append((w, d, h))
+        W.append(k)
     S.scatter(kinds, np.array(P), np.array(C), turn=np.zeros(len(P)), which=np.array(W, "i4"), name="city")
     # bare trees and firs along the streets, a few steeples
     fir = S.lathe([(0, 0), (.30, .06), (.10, .45), (.17, .46), (.03, .95), (0, 1)], mat=S.mat("matte", "#1a241f", 1.0, wear=0), seg=7, name="fir")
-    k = 9000
+    k = 1100
     tx, ty = np.round(q.uniform(-22, 22, k)) * 92 + 46 + q.choice([-8, 8], k) + q.normal(0, 1, k), q.uniform(150, 2600, k)
-    ok = ~((ty > 480) & (ty < 800) & (tx > -190) & (tx < 250))
-    S.scatter(fir, np.stack([tx, ty, 0 * tx], 1)[ok], q.uniform(7, 13, k)[ok], name="trees")
+    ok = ~((ty > 480) & (ty < 780) & (tx > -190) & (tx < 250))
+    S.scatter(fir, np.stack([tx, ty, level(tx, ty)], 1)[ok], q.uniform(7, 13, k)[ok], name="trees")
     # chimneys, and a lamp on every corner of the near streets
-    near = [(p, c) for p, c, w in zip(P, C, W) if w < 2 and p[1] < 800]
-    S.scatter(S.box((1.5, 1.2, 4.0), (0, 0, 0), S.mat("matte", "#4a2a20", .9), name="chimney"), np.array([(p[0] + s_ * c[0] * .36, p[1], c[2] * .98) for p, c in near for s_ in (-1, 1)]), 1.0, turn=np.zeros(2 * len(near)), name="chimneys")
+    near = [(p, c) for p, c, w in zip(P, C, W) if w < 2 and p[1] < 1000]
+    S.scatter(S.box((1.5, 1.2, 4.0), (0, 0, 0), S.mat("matte", "#4a2a20", .9), name="chimney"), np.array([(p[0] + s_ * c[0] * .36, p[1], p[2] + c[2] * .98) for p, c in near for s_ in (-1, 1)]), 1.0, turn=np.zeros(2 * len(near)), name="chimneys")
     globe = S.ball(1, mat=lamps("lamp", (1.0, .60, .24, 1), 34), seg=10, name="globe")
     lx_, ly_ = np.meshgrid(np.arange(-9, 10) * 92 + 46 + 9.5, np.arange(160, 1500, 28.0))
-    ok = ~((ly_ > 480) & (ly_ < 800) & (lx_ > -190) & (lx_ < 250))
-    S.scatter(globe, np.stack([lx_[ok], ly_[ok], np.full(ok.sum(), 7.5)], 1), .55, name="street lamps")
+    ok = ~((ly_ > 470) & (ly_ < 620)) & ~((ly_ > 480) & (ly_ < 770) & (lx_ > -190) & (lx_ < 250))
+    S.scatter(globe, np.stack([lx_[ok], ly_[ok], level(lx_[ok], ly_[ok]) + 7.5], 1), .55, name="street lamps")
     chateau(S, facade("chateau", (.30, .155, .085, 1), .42), globe, solid, go)
     spire = S.lathe([(0, 0), (.16, 0), (.16, .52), (.20, .54), (0, 1.0)], mat=S.mat("matte", "#4a5652", .7), seg=8, name="spire")
-    S.scatter(spire, np.array([(-250, 840, 0), (330, 900, 0), (-520, 1500, 0)]), np.array([62, 74, 70.0]), name="spires")
+    S.scatter(spire, np.array([(x, y, float(level(x, y))) for x, y in ((-236, 800), (300, 860), (-520, 1300), (-330, 400))]), np.array([58, 64, 62, 46.0]), name="spires")
     # the streets: snow under orange lamps
     g = bpy.data.materials.new("street")
     g.use_nodes = True
@@ -216,18 +223,19 @@ def build(S):
     head, tail_ = (S.mat("glow", c, **{"Emission Strength": e}) for c, e in (("#fff0cf", 26), ("#ff2a18", 9)))
     k = 90
     cx = np.round(q.uniform(-8, 9, k)) * 92 + 46 + q.choice([-3.2, 3.2], k)
-    cy = q.uniform(330, 1900, k)
+    cy = np.where(q.uniform(0, 1, k) < .6, q.uniform(250, 455, k), q.uniform(820, 1700, k))
+    cz = level(cx, cy) + .9
     for s in (-.8, .8):
         for lamp_, side in ((head, 1), (tail_, -1)):
             ok = np.sign(cx % 92 - 46 + 1e-6) == side
-            S.scatter(S.ball(1, mat=lamp_, seg=8, name="lamp"), np.stack([cx[ok] + s, cy[ok], np.full(ok.sum(), .9)], 1), .75, name=f"cars{side}{s}")
+            S.scatter(S.ball(1, mat=lamp_, seg=8, name="lamp"), np.stack([cx[ok] + s, cy[ok], cz[ok]], 1), .75, name=f"cars{side}{s}")
     # hills beyond, the power lines' country
     a, r = np.radians(np.linspace(-50, 50, 600)), np.geomspace(3900, 26000, 160)
     A, R = np.meshgrid(a, r)
     X, Y = R * np.sin(A), R * np.cos(A)
     n = noise3(np.stack([X / 5200, Y / 5200, 0 * X], -1).reshape(-1, 3), 5).reshape(X.shape) + .4 * noise3(np.stack([X / 1500, Y / 1500, 0 * X], -1).reshape(-1, 3), 6).reshape(X.shape)
-    Z = np.clip((R - 3900) / 4200, 0, 1) * np.maximum(300 + 620 * n, 30)
-    far = 1 - np.exp(-R / 22000)[..., None]
+    Z = np.clip((R - 3900) / 4200, 0, 1) * np.maximum(110 + 205 * n, 16)                    # the Laurentians from here: a low, long line
+    far = 1 - np.exp(-R / 11000)[..., None]
     f1 = noise3(np.stack([X / 420, Y / 420, 0 * X], -1).reshape(-1, 3), 7).reshape(X.shape) + .7 * noise3(np.stack([X / 170, Y / 170, 0 * X], -1).reshape(-1, 3), 8).reshape(X.shape)
     wood = np.clip(.5 + 2.2 * f1 + 1.2 * np.gradient(Z, axis=1) / 40, 0, 1)                      # firs on the slopes, snow in the cuts
     _grid(S, X, Y, Z, np.array([.62, .69, .82]) * (1 - far) * (.10 + .90 * wood)[..., None], AIR * .22 * far, "hills")

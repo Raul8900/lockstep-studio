@@ -1,7 +1,7 @@
 from _sky import *
 from _spruce import spruce
 
-START, END = at('hook', 'it', 2) - .10, at('hook', 'them', edge='t1') + .10
+START, END = at('hook', "they'd") - .10, at('hook', 'them', edge='t1') + .10
 # curtains on every side of the point the rays close on: the crown, complete
 RING = [
     dict(at=[(-560, 300), (-300, 230), (-120, 170), (40, 165), (170, 95), (190, -30), (110, -150), (-40, -190)], fold=52, seed=3, light=1.5, red=1.3, hem=.8, rays=1.15, width=1.5, patchy=1.0),
@@ -13,7 +13,7 @@ RING = [
 
 def build(S):
     S.center, S.size = Vector((0, 0, 0)), 10
-    sky = Sky(S, RING, bright=lambda t: 13 * (1 + .5 * tw(t, START, START + 1.6)), pace=1.7, stars=.2, core=.8, crown=lambda t: 1.5 * tw(t, START + .3, START + 2.0) * (1 + .12 * math.sin(t * 5)))
+    sky = Sky(S, RING, bright=lambda t: 10.5 * (1 + .28 * tw(t, START, START + 1.6)), pace=1.7, stars=.2, core=.8, crown=lambda t: 1.5 * tw(t, START + .3, START + 2.0) * (1 + .12 * math.sin(t * 5)))
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     # the clearing: spruces all round, leaning in as one looks up
