@@ -1,24 +1,6 @@
 'use strict';
 /* What this video writes over its pictures: who is speaking down the wire, and a clock that counts the storm in. */
 
-/* the name of the operator whose words are heard, over the captions, between two short wires; the current runs in them */
-function onTheWire(ctx, name, t, a, b) {
-  const k = win(t, a - 0.12, b + 0.12, 0.16, 0.2);
-  if (k <= 0) return;
-  const y = 1296, size = 46, ls = 9;
-  ctx.save(); ctx.globalAlpha *= k; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 18;
-  const w = measure(ctx, name, size, 800, F.disp) + ls * name.length, L = 92 * E.out3(clamp((t - a + 0.12) / 0.4));
-  text(ctx, name, CX + ls / 2, y, { size, weight: 800, family: F.disp, color: COL.accent, align: 'center', ls });
-  ctx.strokeStyle = COL.accent; ctx.lineWidth = 4; ctx.lineCap = 'round';
-  for (const s of [-1, 1]) {
-    const x0 = CX + s * (w / 2 + 26);
-    ctx.globalAlpha = k * 0.45; ctx.beginPath(); ctx.moveTo(x0, y - 16); ctx.lineTo(x0 + s * L, y - 16); ctx.stroke();
-    const u = (t * 1.7 + (s > 0 ? 0 : 0.5)) % 1, x1 = x0 + s * L * u;
-    ctx.globalAlpha = k * Math.sin(Math.PI * u); ctx.beginPath(); ctx.arc(x1, y - 16, 6, 0, TAU); ctx.fillStyle = COL.ink; ctx.fill();
-  }
-  ctx.restore();
-}
-
 /* the conversation as it would look now: one message under another, older ones pushed up and out, and a battery that says what Portland did.
    msgs: [{ who: 0 Boston (left) | 1 Portland (right), say, t: when it lands, typing: when its dots start }]; cut: when the battery comes off */
 function thread(ctx, t, msgs, o) {
@@ -28,7 +10,7 @@ function thread(ctx, t, msgs, o) {
   ctx.save(); ctx.globalAlpha *= k;
   // who, and the battery
   _shadow(ctx, 0.7, () => fillRR(ctx, X0, top, X1 - X0, 112, 30, 'rgba(12,12,16,0.82)'), 22);
-  text(ctx, 'Boston to Portland, Maine', X0 + 34, top + 50, { size: 42, weight: 800, family: F.disp, color: '#FFFFFF' });
+  text(ctx, 'Boston to Portland, Maine', X0 + 34, top + 50, { size: 42, weight: 800, family: F.disp, color: COL.ink });
   text(ctx, 'Their real words from 1859, shortened', X0 + 34, top + 90, { size: 29, weight: 600, family: F.ui, color: 'rgba(255,255,255,0.74)' });
   const e = E.out3(clamp((t - o.cut) / 0.45)), lv = 1 - e, bx = X1 - 34 - 74, by = top + 36, red = e > 0.5, col = red ? COL.alert : COL.ink, beat = red ? 1 + 0.10 * Math.max(0, Math.sin((t - o.cut) * 9)) * (1 - prog(t, o.cut + 0.9, o.cut + 1.3)) : 1;
   text(ctx, Math.round(lv * 100) + '%', bx - 18, by + 33, { size: 40, weight: 800, family: F.disp, color: col, align: 'right' });
