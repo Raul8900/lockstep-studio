@@ -81,6 +81,7 @@ def expression(V, wide=0.0, blink=0.0, jaw=0.0, brow=0.0, squint=0.0, pinch=0.0,
         P[:, 1], P[:, 2] = c[1] + dy * ca + dz * sa, c[2] + dz * ca - dy * sa            # + : up and back over the ball
     # the jaw: round the joint in front of the ear, everything under the line of the lips
     w = (lower if lower is not None else smooth(2.296 - z, -.006, .012)) * smooth(2.62 - z, 0, .25) * smooth(-y, .15, .75) * smooth(z, 1.55, 1.85) * (1 - smooth(np.abs(x), .22, .62) * smooth(z, 2.0, 2.3))
+    w = w * (1 - .85 * smooth(z, 2.06, 2.24) * smooth(np.abs(x), .05, .27))             # the lips stay joined at their corners: an oval, not a slot
     a = np.radians(11 * jaw) * w
     j = np.array([0, -.15, 2.75])
     dy, dz = P[:, 1] - j[1], P[:, 2] - j[2]
@@ -201,7 +202,7 @@ def head(S, parent=None, at_=(0, 0, 0), scorch=None):
     c = mix(.55 * cheeks + .6 * nose, (.56, .20, .13))
     lips = np.exp(-((x / .235) ** 2 + ((z - 2.285) / .070) ** 2) ** 2) * (y < -1.05)
     c = mix(.75 * np.clip(lips * 1.2, 0, 1), (.42, .13, .10))
-    c = mix(.94 * inside, (.05, .012, .010))
+    c = mix(.94 * inside, (.13, .022, .020))
     beard = smooth(2.42 - z, 0, .25) * smooth(z, 1.62, 1.9) * smooth(-y, .1, .6) * (1 - lips)
     c = mix(.34 * beard, (.20, .13, .11))
     for s, e in EYES.items():
@@ -231,7 +232,7 @@ def head(S, parent=None, at_=(0, 0, 0), scorch=None):
         ball = S._obj(me_, "sclera", mat=white)
         ball.parent = E_
         R = .1315
-        for r_, d_, c_, rough in ((.062, .004, "#3d2a1a", .35), (.066, .001, "#120c08", .4), (.024, .006, "#020202", .2)):
+        for r_, d_, c_, rough in ((.062, .004, "#5b3315", .35), (.066, .001, "#120c08", .4), (.024, .006, "#020202", .2)):
             S.lathe([(0, 0), (r_, 0), (r_ * .96, .001), (0, .0012)], at=(0, -R * .975 - d_, 0), axis="y", mat=S.mat("matte", c_, rough, wear=0), parent=E_, seg=48, name="iris")
         corn = S.lathe([(0, .042), (.020, .0405), (.040, .034), (.058, .022), (.072, .004), (.078, -.006)], at=(0, -R * .985, 0), axis="y", mat=S.mat("glass", "#ffffff", 0, wear=0, IOR=1.10), parent=E_, seg=48, name="cornea")
         corn.rotation_euler = (0, 0, pi) if False else corn.rotation_euler

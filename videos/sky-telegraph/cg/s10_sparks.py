@@ -29,7 +29,7 @@ def build(S):
     fires = [(START + .16, .14, .55), (w + .10, .20, .8), (sp + .10, .30, 1.0), (en - .10, .42, 1.0)]         # the lever lifts: (when, how long it burns, how strong)
     arc = bolt(S, "arc", n=2, segs=14, r=.0105, colour="#cfdcff", power=170)
     flame = tongue(S, tuple(gap), .46)
-    shower(S, "sparks", [(t + .01, tuple(gap), f) for t, _, f in fires] + [(en + .16, tuple(gap), .8)], n=170, floor=.0, speed=(4, 15), size=.0028, power=420, near=4.0, colour="#ffa348", life=(.10, .34))
+    shower(S, "sparks", [(t + .01, tuple(gap), f) for t, _, f in fires] + [(en + .16, tuple(gap), .8)], n=110, floor=.0, speed=(10, 26), size=.0028, power=420, near=4.0, colour="#ffa348", life=(.05, .17))
     lamp = S.light(tuple(gap + Vector((-.10, -.24, .10))), kind="point", color="#cfdcff", power=1.0, size=.05, name="flash")
     ember = S.light(tuple(gap + Vector((0, -.25, .25))), kind="point", color="#ff9a3c", power=1.0, size=.25, name="fire")
     for q in (lamp, ember):

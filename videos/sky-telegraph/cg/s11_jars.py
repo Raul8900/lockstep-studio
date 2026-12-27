@@ -40,6 +40,9 @@ def build(S):
     S.paint(sky.seen, under=True)
     office(S, m, 6.0)
     g, (_, P) = battery(S, m, (-3.95, 1.25, 0), 4)
+    for i in range(3):                                                              # each strip is held in a brass clamp, and the strap to the next jar in that
+        S.box((.26, .20, .15), (1.25 * i, 0, 1.84), m["brass"], bevel=.02, parent=g, name="clamp")
+        S.cyl(.055, .10, at=(1.25 * i, -.12, 1.84), mat=m["brass"], axis="y", bevel=.015, parent=g, name="thumbscrew")
     bpy.context.view_layer.update()
     P = g.matrix_basis @ P
     C = Vector((.62, -.62, 0))
@@ -84,6 +87,9 @@ def build(S):
         if o.name.startswith("acid"):
             o.data.materials.clear()
             o.data.materials.append(S.mat("glass", "#b9e08a", .0, wear=0, IOR=1.12))
+        if o.name.startswith("platinum"):
+            o.data.materials.clear()
+            o.data.materials.append(S.mat("steel", "#74777a", .55, wear=.8, brushed=.3))
         if o.name.startswith("zinc"):
             o.data.materials.clear()
             o.data.materials.append(S.mat("steel", "#8d9298", .55, wear=1.0, brushed=.3))

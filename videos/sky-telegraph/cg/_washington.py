@@ -11,13 +11,35 @@ BROW = Vector((-.22, -1.345, 3.65))
 F = PLACE @ BROW                                            # his forehead, on the wire
 TIP = F + Vector((-.46, -.03, -.11))                                                # the sounder's top screw: under five centimetres off
 C = F + Vector((.40, 0, -.52))                                                     # the middle of the first frame
-N_ = (F + TIP) / 2 + Vector((.20, 0, -.14))                                        # the gap itself
-FIRST = dict(eye=(N_.x - 1.15, N_.y - 4.05, N_.z + .17), to=tuple(N_), lens=86, focus=(F.x + .15, F.y - .20, F.z - .10), blur=.012)     # the first frame, and the last: the spark, and one eye on it
+N_ = (F + TIP) / 2 + Vector((.27, 0, -.15))                                        # the gap itself
+FIRST = dict(eye=(N_.x - 1.22, N_.y - 4.45, N_.z + .18), to=tuple(N_), lens=86, focus=(F.x + .15, F.y - .20, F.z - .10), blur=.012)     # the first frame, and the last: the spark, and one eye on it
 MAN = dict(eye=(C.x - 1.7, C.y - 9.6, C.z + .35), to=(C.x - .02, C.y, C.z + .02), lens=86, focus=(F.x + .35, F.y - .35, F.z - .3), blur=.02)     # the man
 WY = 4.2
 place = lambda a: Matrix.Rotation(math.radians(YAW - 4 * a), 4, "Z") @ Matrix.Rotation(math.radians(LEAN - 11 * a), 4, "X")    # his body, thrown back by a
 NECK = Matrix.Translation((0, .15, 1.80))
 nodded = lambda b: NECK @ Matrix.Rotation(math.radians(-16 * b), 4, "X") @ NECK.inverted()                                      # his head on it, by b
+
+
+class Town(Sky):
+    """The sky over the town, straight up into it: near the point where all the rays close they thin out into a deep, even red; no point, no disc."""
+
+    def seen(self, t, w, h, cam=None, aa=1):
+        a = super().seen(t, w, h, cam, aa)
+        c = np.asarray(self.S.view() if cam is None else cam, "f8").reshape(4, 3).copy()
+        ca, sa = math.cos(self.lift), math.sin(self.lift)
+        for i in range(1, 4):
+            x, y, z = c[i]
+            c[i] = (x, y * ca - z * sa, y * sa + z * ca)
+        _, r, u, f = c
+        D, fl = np.array([*self.k["lean"], 1.0]), np.linalg.norm(f)
+        z = D @ f / fl
+        if z < .02:
+            return a
+        px, py = np.meshgrid((np.arange(w) + .5) * 2 / w - 1 - D @ r / z * fl, ((np.arange(h) + .5) * 2 - h) / w - D @ u / z * fl)
+        R = np.hypot(px, py) * (1 + .22 * np.sin(3 * np.arctan2(py, px) + 1.1) + .12 * np.sin(5 * np.arctan2(py, px) - .6))
+        k = smooth(R, .10, .62)[..., None].astype("f4")
+        red = self.strength(t) / 9.5 * np.exp(-(R / .75) ** 2)[..., None].astype("f4") * np.array([.34, .030, .040], "f4")
+        return a * (.10 + .90 * k) + red * (1 - .55 * k)
 
 
 def washington(S, hit, fear, jerk, look, wink=(), lit=None, bright=lambda t: 8.5, singed=False, town=False, jaw=lambda t: 0.0, shaved=False, crown=0.0, lines=None, nod=None, shut=lambda t: 0.0):
@@ -31,7 +53,7 @@ def washington(S, hit, fear, jerk, look, wink=(), lit=None, bright=lambda t: 8.5
     groom(S, h, singed, shaved)
     dressed(S, body)
     S.center, S.size = F.copy(), 4
-    sky = Sky(S, lines, bright=bright, pace=1.4, lift=.40, stars=.35 if town else 0, crown=crown, core=.35 if crown else 0)
+    sky = (Town if town else Sky)(S, lines, bright=bright, pace=1.4, lift=.40, stars=.35 if town else 0, crown=crown, core=.35 if town else 0)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     sz = TIP.z - 1.56
@@ -67,7 +89,7 @@ def washington(S, hit, fear, jerk, look, wink=(), lit=None, bright=lambda t: 8.5
     lamp = S.light((0, 0, 0), kind="point", color="#bcd2ff", power=1.0, size=.16, name="flash")
     lamp.visible_glossy = lamp.visible_camera = False
     if hit:
-        shower(S, "sparks", [(x, tuple(TIP), q) for x, _, q in hit], n=44, speed=(16, 44), size=.0026, power=300, life=(.04, .13), near=5, up=.8)                  # thin, straight, quick: gone before they fall
+        shower(S, "sparks", [(x, tuple(TIP), q * .7) for x, _, q in hit if x >= 0], n=60, speed=(16, 44), size=.0026, power=300, life=(.03, .10), near=.7, up=.8)                  # thin, straight, quick: gone before they fall
     power = lambda t: max((q * (.62 + .38 * math.sin(t * 190) ** 2) for x, d_, q in hit if x <= t < x + d_), default=0)
     at_brow = lambda t: place(jerk(t)) @ nodded(nod(t)) @ BROW                                      # it stays on his skin: drawn out as his head flies back
     S.on_frame(lambda t: arc(t, tuple(at_brow(t)), tuple(TIP), power(t), wild=.13, fork=.26, bow=(-.02, -.06, .07)) if power(t) else arc(t, (0, 0, -900), (0, 0, -901), 0))

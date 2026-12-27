@@ -52,7 +52,7 @@
 - **The forehead.** F. W. Royce, operator, Washington, D.C., evening of 28 August (the first storm of that week, and so dated on screen), in the same chapter:
   his forehead grazed a ground wire, "I received a very severe electric shock, which stunned me for an instant. An old man who was sitting facing me ...
   said that he saw a spark of fire jump from my forehead to the sounder." He was leaning towards the sounder, "which is against the wall", one hand on its iron plate. The picture has the wall, the plate, the
-  wire at his brow, the sounder just past it, and a spark of about four centimetres (its length was not recorded; an arc drawn from a touch, not a bolt across a room). His face is invented.
+  wire at his brow, the sounder just past it, and a spark of nearly five centimetres, long enough to be seen (its length was not recorded and was probably less; an arc drawn from a touch, not a bolt across a room). His face is invented.
 - **"The storm kept fighting their batteries."** The same chapter: with one direction of the auroral current the batteries' was strengthened, with the other "neutralised, null". The
   compass: at Springfield on 28 August a compass needle "was deflected first to the west, and then to the east, while the waves of the aurora were in motion". On screen it lies under the wire, so that it shows the wire's own
   current (Oersted's rule: current running south above the needle turns its north end east).

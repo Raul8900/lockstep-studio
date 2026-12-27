@@ -22,13 +22,14 @@ The protagonist is Frederick Royce, telegraph operator. Line one shocks him; "ho
 sky, line four promises worse. It comes: two lights on the Sun, a billion tons of gas, a countdown. Then the absurd (breakfast at midnight), the sky itself, held in silence, and the reason ("that's what got our guy"). The
 1859 telegraph call plays as a call. Then the turn: everything plugged in around you. Quebec, 2012, no lights, no phone, no toilet. One more is coming. And the man? Fine.
 
-**Loop pair:** "And the guy with the spark? Totally fine. Which is insane, because" -> "In 1859, a spark shot out of this man's forehead." In the picture he leans in and touches the wire again: the last frame is the first.
+**Loop pair:** "And the guy with the spark? Totally fine. Which is insane, because" -> "In 1859, a spark shot out of this man's forehead." In the picture he leans in and touches the wire again: the last frame is the first (but for his hair).
 
 Beats: hook (the spark), sun (what fired it), night (what it looked like, what it did), talk (the call), now (your room), loop (the warning, and him).
 
 ## Hook
 
 - **Kept.** Picture: a man's face, a white arc between his forehead and a brass instrument, a red sky in the window behind. Line: "In 1859, a spark shot out of this man's forehead."
+  It opens on the gap itself, brass, arc, brow and one eye on it, and pulls back to the man on "this man's": the question first, then whose it is.
 - Breakfast at midnight (version 2's). Lost: the second-best thing in the story, and slower to land.
 - "Two telegraph operators unplugged their batteries, and it worked better." Lost: gives the payoff away.
 
@@ -53,7 +54,7 @@ The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon 
 
 | # | Beat | Picture | Move | Made with |
 |---|---|---|---|---|
-| 1 | hook | the man's face, his brow on the ground wire, an arc from it to the sounder; it strikes again and throws his head back | push in | path-traced |
+| 1 | hook | the arc, close: brass, five centimetres of air, his brow, one eye on it; back to the whole man; it strikes again and throws him back, hair on end | pull back, then follow | path-traced |
 | 2 | hook | a telegraph key throwing sparks with nothing plugged in | macro push | path-traced |
 | 3 | hook | glass jars of acid, bubbling, the wire that leaves them | slide along them | path-traced |
 | 4 | hook | past his shoulder, out through the window and up into the red sky; it swells on "small" | one flight | path-traced |
@@ -108,6 +109,7 @@ light. Captions white, key word in pale brass gold. Grade off (the finish is in 
 
 The narrator is version 1's, whose voice was right. What was wrong was the melody: 14 to 20 semitones a sentence, each starting somewhere else. The engine now settles it (engine/tts/actor.py): his voice, timing and
 breath untouched, each sentence near his own pitch, big swings held in. About 195 words a minute, a friend with a great story.
+The call is staged as a call: a message thread with typing dots, Boston in white on the left, Portland in gold on the right, and a battery that drops to 0% when Portland's wire comes off. It says on screen that the words are real and shortened.
 Boston: a plain, dry voice of about thirty-five, designed for this (the stock voice tried first swung 15 semitones in every take). Portland: a warm older Maine voice, designed for this. Both come down the wire. Music: a drone and
 high strings under the hook, a build through the Sun, the drop at the field, near silence for the dialogue with a clicking sounder as its pulse, wonder on "nothing but the sky",
 dark for 1989 and 2012. Effects: fire, water, the watch; a deep boom and a ringing for the field; arcs and sparks; the sounder's clicks spell the words in American Morse.
@@ -116,11 +118,13 @@ dark for 1989 and 2012. Effects: fire, water, the watch; a deep boom and a ringi
 
 - **A pretty screensaver.** Prevented: every shot is the current doing the next thing to somebody.
 - **The aurora looking like a gradient.** Prevented: it is ray-marched as folded sheets with rays, and checked against photographs of coronal auroras.
-- **A picture that is only a feeling.** Prevented (second version): each shot's claims (which way, how big, what hour, what clothes, which code) are in docs/sources.md with where they come from.
+- **A picture that is only a feeling.** Prevented: each shot's claims (which way, how big, what hour, what clothes, which code) are in docs/sources.md with where they come from.
 - **Confusion about who is speaking.** Prevented: two voices unlike the narrator and each other, through the wire, and the places named on screen.
 
 ## Retrospective
 
+- **Version 3, first review of the stills:** 2 of 15 passed. The fresh reviewer saw at once what its maker had stopped seeing: he sat through an electric shock with a calm face, the arc read as a lamp on his brow,
+  the acid looked like an energy drink, the modern desk had nothing in focus. Fixing the arc's start (it was inside the head) turned the weakest shot into the first frame.
 - **Version 2, the person's verdict:** "Honestly don't think people will wanna watch this ... Previous voice was good just had intonation issues ... the whole script is bland." Told that a voice's melody was wrong, version 2
   replaced the voice; told that pictures were inaccurate, it became careful and forgot to be interesting. Fix what was named, keep what was liked, and test the script on someone who wants to leave.
 

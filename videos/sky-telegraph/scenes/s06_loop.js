@@ -8,5 +8,7 @@
   for (let i = 0; i < 3; i++) { sfx(c.maybe + i * 0.16, 'ting', 0.6, { of: 'glass', pitch: 1.5 + 0.18 * (i % 2), x: 0.55 }); sfx(c.maybe + i * 0.3, 'hum', 0.6, { dur: 0.16, pitch: 2.0 }); }
   sfx(c.man, 'air', 0.4, { dur: 2.0 }); sfx(c.man + 0.05, 'sizzle', 0.45, { dur: 1.2, pitch: 1.2 }); sfx(c.fine, 'tap', 0.4, { of: 'wood', pitch: 1.2 });
   sfx(c.which + 0.1, 'riser', 0.6, { dur: c.end - c.which - 0.1 }); sfx(c.end - 0.07, 'arc', 0.8, { dur: 0.07, pitch: 1.1 });
-  addScene('loop', (ctx, t) => { cg(ctx, t < c.warn ? sun : t < c.man ? warn : man, t); }, { at: c.sun });
+  addScene('loop', (ctx, t) => { cg(ctx, t < c.warn ? sun : t < c.man ? warn : man, t);
+    const k = tw(t, c.end - 0.11, c.end - 0.02, E.lin);                                 // the arc whites out the picture, and the first frame is what comes out of it
+    if (k > 0) withAlpha(ctx, 0.88 * k, () => { ctx.fillStyle = COL.ink; ctx.fillRect(0, 0, W, H); }); }, { at: c.sun });
 });

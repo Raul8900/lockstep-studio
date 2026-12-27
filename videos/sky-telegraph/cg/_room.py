@@ -52,7 +52,7 @@ def picture(S, name, src, box, w, h, k=1.0, px=900):
     return m, s
 
 
-def room(S, on, sky=lambda t: .5, alert=None, SX=-2.75):
+def room(S, on, sky=lambda t: .5, alert=None, SX=-2.75, note=None):
     """on(what, t) -> 0..1 for "lamp", "phone", "laptop", "router", "strip", "city". alert(t) -> 0..1: a warning on the phone. SX: where the power strip's middle is."""
     S.center, S.size = Vector((0, 1, 1.5)), 5
     A = Sky(S, bright=sky, pace=1.5, lift=.34, stars=0)
@@ -103,6 +103,8 @@ def room(S, on, sky=lambda t: .5, alert=None, SX=-2.75):
         for i, c in enumerate(("#ff7a59", "#ffd166", "#58d6a4", "#6aa9ff") * 2):
             slab(S, .135, .135, .004, (-.255 + .17 * (i % 4), -.052, -.42 - .19 * (i // 4)), lit("phone", c, 2.2, "app"), r=.03, parent=ph, name="app")
         slab(S, .64, .20, .004, (0, -.052, .02), lit("phone", "#7f93c8", 1.6, "note"), r=.05, parent=ph, name="note")
+        if note:
+            S.text(note, .092, .004, at=(0, -.058, .02), mat=lit("phone", "#0c1222", .05, "note ink"), font="inter", bevel=0, parent=ph)
     else:
         red, rs = glow(S, "#d80f14", 0, "alert")
         wt, ws = glow(S, "#ffffff", 0, "alert text")
@@ -110,11 +112,11 @@ def room(S, on, sky=lambda t: .5, alert=None, SX=-2.75):
         G.parent = ph
         slab(S, .69, 1.08, .006, (0, -.052, -.10), red, r=.07, parent=G, name="alert")
         for y_, size, txt in ((.27, .090, "SOLAR STORM"), (.13, .064, "arrives in"), (-.29, .45, "18"), (-.52, .135, "hours")):
-            S.text(txt, size, .004, at=(0, -.060, y_), mat=wt, font="inter", bevel=0, parent=G)
+            S.text(txt, size, .004, at=(0, -.060, y_), mat=wt, font="inter", bevel=0, parent=G).data.space_character = .86 if txt == "18" else 1
 
         def warn(t):
             a = alert(t)
-            rs.default_value, ws.default_value = 1.1 * a, 3.0 * a
+            rs.default_value, ws.default_value = 1.1 * a, 1.5 * a
             G.scale = (max(a, .001),) * 3
         S.on_frame(warn)
         spill = S.light((PHONE.x, PHONE.y - .7, .75), to=(PHONE.x, PHONE.y - 1.6, 0), color="#ff2a20", power=1.0, size=.5, name="its red on the desk")
@@ -142,8 +144,16 @@ def room(S, on, sky=lambda t: .5, alert=None, SX=-2.75):
     for i in range(5):
         S.box((.10, .02, .045), (-5.15 + .28 * i, 1.695, .20), lit("router", "#5dff9a", 22 if i else 10), name="led")
     # one strip feeds it all
-    S.box((4.3, .62, .36), (SX, -1.35, .18), pale, bevel=.07, name="strip")
-    S.box((.34, .30, .06), (SX - 1.85, -1.35, .37), lit("strip", "#ff5a30", 9, "switch"), bevel=.02, name="switch")
+    S.box((5.1, .62, .36), (SX + .30, -1.35, .18), pale, bevel=.07, name="strip")
+    S.box((5.106, .626, .010), (SX + .30, -1.35, .205), rub, name="seam")
+    for k in range(6):                                                              # its sockets, the last one empty
+        x = SX - 1.15 + .72 * k
+        S.box((.60, .52, .016), (x, -1.35, .362), S.mat("plastic", "#bdbdb8", .5, wear=0), bevel=.006, name="socket")
+        for a_, w_, h_ in ((-.10, .035, .15), (.10, .035, .12)):
+            S.box((w_, h_, .004), (x + a_, -1.31, .372), black, name="slot")
+        S.cyl(.042, .004, at=(x, -1.47, .372), mat=black, name="earth")
+    S.box((.42, .40, .03), (SX - 1.85, -1.35, .37), black, bevel=.01, name="switch frame")
+    S.box((.32, .30, .08), (SX - 1.85, -1.35, .385), lit("strip", "#ff3a1c", 3.2, "switch"), rot=(0, .16, 0), bevel=.02, name="switch")
     ends = [(-4.6, 2.9, .1), (-1.55, 1.9, .1), (PHONE.x, PHONE.y + .5, .1), (3.5, 2.2, .1), (-6.5, 1.6, .05)]
     for i, e in enumerate(ends):
         x = SX - 1.15 + .72 * i

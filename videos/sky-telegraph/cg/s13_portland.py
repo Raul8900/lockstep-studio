@@ -94,8 +94,8 @@ def build(S):
         return p + Vector((0, 0, -.16 * tw(t, on - .12, on)))                                  # and on to it
 
     # his hand: finger and thumb on the wire, a little above its bare end; it comes in for it, carries it over, lets go
-    H = hand(S, None, at=(0, 0, 0), turn=(-30, 20, 66), curl={"Index": (58, 78, 40), "Middle": (64, 84, 46), "Ring": (68, 86, 48), "Little": (70, 86, 48)}, thumb=(46, 30, 44), spread=1, bend=-4, sleeve=3.4)
-    S.on_frame(lambda t: setattr(H, "location", place(t) + Vector((.15, -.05, .15)) + Vector((1.9, -.5, .9)) * (1 - tw(t, w0 - .34, w0 - .03, E.out3) + tw(t, on + .06, on + .55, E.io2))))
+    H = hand(S, None, at=(0, 0, 0), turn=(-30, 20, 66), curl={"Index": (62, 92, 58), "Middle": (72, 102, 66), "Ring": (78, 104, 68), "Little": (82, 104, 68)}, thumb=(46, 30, 44), spread=1, bend=-4, sleeve=3.4)
+    S.on_frame(lambda t: setattr(H, "location", place(t) + Vector((.13, -.05, .11)) + Vector((1.9, -.5, .9)) * (1 - tw(t, w0 - .34, w0 - .03, E.out3) + tw(t, on + .06, on + .55, E.io2))))
     S.on_frame(lambda t: put(lead_curve(a, place(t), tw(t, off, on))))
 
     def pose(t):

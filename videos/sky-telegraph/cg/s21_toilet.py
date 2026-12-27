@@ -49,8 +49,8 @@ def build(S):
     S.lathe([(0, 0), (.26, 0), (.28, .05), (.24, .12), (0, .14)], at=(-2.12, 1.56, 6.65), axis="y", mat=chrome, name="rose").rotation_euler.z = pi
     H = S.empty((-2.12, 1.36, 6.65), "lever")
     S.cyl(.09, .30, mat=chrome, axis="y", parent=H, bevel=.02, name="spindle")
-    S.wire([(0, -.12, 0), (.25, -.18, -.02), (.55, -.20, -.05), (.82, -.20, -.07)], .10, mat=chrome, parent=H, name="handle")
-    S.ball(.135, at=(.82, -.20, -.07), mat=chrome, parent=H, seg=32, name="tip")
+    S.wire([(0, -.12, 0), (.25, -.18, -.02), (.42, -.20, -.05), (.62, -.20, -.07)], .10, mat=chrome, parent=H, name="handle")
+    S.ball(.135, at=(.62, -.20, -.07), mat=chrome, parent=H, seg=32, name="tip")
     # a roll of paper, for company
     S.tube(.62, .22, 1.15, at=(3.55, 3.0, 5.2), axis="x", mat=S.mat("matte", "#d8d5cd", .95, wear=0), name="roll")
     S.box((1.1, .012, 1.3), (3.55, 2.39, 4.6), S.mat("matte", "#d8d5cd", .95, wear=0), name="sheet")
@@ -60,7 +60,7 @@ def build(S):
     S.light((4, -6, 6), to=(0, 1, 5), color="#ff6a50", power=.10, size=4)
     fl = at('now', 'flush')
     to = at('now', 'toilet')
-    push = lambda t: tw(t, fl - .02, fl + .10) * (1 - tw(t, fl + .24, fl + .34)) + tw(t, to - .06, to + .04) * (1 - tw(t, to + .16, to + .24)) + .85 * tw(t, to + .32, to + .40) * (1 - tw(t, to + .50, to + .58))
+    push = lambda t: tw(t, fl - .02, fl + .10) * (1 - tw(t, fl + .24, fl + .34)) + tw(t, to - .06, to + .04) * (1 - tw(t, to + .16, to + .24)) + 1.5 * tw(t, to + .32, to + .42)                                     # and it stays down
     S.camera([(START, dict(eye=(-3.6, -11.0, 8.6), to=(-.10, 1.2, 5.7), lens=36, focus=(-.6, .2, 5.6), blur=.008)),
               (END, dict(eye=(-2.9, -8.6, 8.1), to=(-.65, 1.2, 6.1), lens=40, focus=(-.7, .6, 5.8), blur=.008))], hand=.25)
     S.bloom, S.halation = .30, .08

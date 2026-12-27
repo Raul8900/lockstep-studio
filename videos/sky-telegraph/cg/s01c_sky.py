@@ -14,7 +14,7 @@ RING = [
 
 def build(S):
     sm = at('hook', 'small')
-    pose, _ = washington(S, [], lambda t: .55, lambda t: .9, lambda t: (10, 14), town=True, lines=RING, crown=lambda t: .22 + .22 * tw(t, sm - .2, sm + .35), bright=lambda t: 6 + 3.5 * tw(t, sm - .2, sm + .35) * (1 - .4 * tw(t, sm + .4, END)))
+    pose, _ = washington(S, [], lambda t: .55, lambda t: .9, lambda t: (10, 14), town=True, lines=RING, bright=lambda t: 6 + 3.5 * tw(t, sm - .2, sm + .35) * (1 - .4 * tw(t, sm + .4, END)))
     px, pz = F.x + 1.3, TIP.z - 1.56 - .9 + 13.4 * .625                              # the middle of a pane
     n = 9
     K = []

@@ -11,18 +11,35 @@
 | The red sky | Red, crimson, white and green streamers and a crown overhead are in the reports. The curtains are computed: oxygen green about 100 to 150 km up, red above it, violet at the lower edge. Their shapes that night are not recorded |
 | Carrington's drawing | His own plate, his two patches where he marked them. The fire on them is added |
 | The Sun close to, the cloud, the field lines | Built from what is known of such storms; no picture of the 1859 flare exists. The field lines are traced through a real model (tipped dipole, the solar wind's push, a tail), squeezed to 4.3 Earth radii as a simulation of this storm has it, and the Sun stands where it stood at that hour, over Asia. Sizes and speeds are not to scale, and field lines are a way of drawing, not things |
-| "electrified gas", eighteen hours | About 17.6 hours |
-| "One jumped from an operator's forehead" | F. W. Royce, Washington, 28 August 1859: the first storm of that week, so it is dated on screen. He wrote that he leaned to the sounder against the wall, a hand on its iron plate, his brow on a ground wire: so it is drawn, the spark two or three centimetres long. The face is invented |
-| Boston and Portland | Their messages as printed in 1860, shortened, no word changed. The voices are actors |
+| "a billion tons of electrified gas", "straight at us", the hours running out | A large eruption carries about that much; this one took about 17.6 hours (docs/sources.md). The counter on screen runs from 18 |
+| "a spark shot out of this man's forehead" | F. W. Royce, Washington, 28 August 1859: the first storm of that week, so it is dated on screen. He wrote that he leaned to the sounder against the wall, his brow grazed a ground wire, he had "a very severe electric shock, which stunned me for an instant", and a man facing him "saw a spark of fire jump from my forehead to the sounder". So it is drawn. Three liberties: the arc is nearly five centimetres long so that it can be seen (its length was not recorded and it was probably shorter); it strikes more than once; and his hair standing on end is a joke. His face, moustache and clothes are invented: no portrait was found |
+| "There wasn't a single power station on Earth", "jars of acid" | The first public power stations are of 1881 and 1882. The jars are Grove cells: zinc in dilute sulphuric acid, platinum in nitric. Their green is the light's, not the acid's |
+| "that was the small storm" | The storm of 28 August, before the great one of 2 and 3 September |
+| Boston and Portland | Their messages as printed in 1860, shortened, no word changed; the screen says "shortened". The message thread and its battery icon are a modern way of showing a real exchange: the battery falls to 0% as Portland's wire comes off, not as a measurement. The voices are actors |
 | Sparks at the key | Prescott's reports have flashes and flame at contacts as they opened. They come only there, only as the lever lifts |
-| The storm kept fighting their batteries | One wire, one current: the battery's, then none, then the other way, then both together, along the whole wire at once, and a compass needle under it turning as it would. That a compass lay under that wire is invented; that one swung west and then east during the storm of 28 August is Prescott's |
+| "the telegraph wires are filling up with electricity" | A changing field drives a current through a long wire joined to the ground at both ends |
 | Current shown as light | The wires did not glow. Their light is as strong as the current, the same along the whole line, dark at zero |
 | The code | The key and sounder spell the words in American Morse, the code those lines used. Which hand, which speed: unknown |
 | The desks | A key, a sounder and Grove cells of the period's kind, not those offices' own. Portland's wire goes from the battery to a post for the ground, as Prescott has it. It is full morning, as it was. The steeple in Boston's window is of the Old North Church's kind, simplified: the church had one from about 1806 to 1954. The view is composed, not the office's own |
-| "half as strong ... blacked out Quebec" | NASA: a Carrington-class storm is "twice as bad as the March 1989 Quebec blackout". The hotel on the cliff is the Chateau Frontenac, drawn after its general plan, not measured; the town around it is a model, low roofs and few towers as in 1989, not a survey. NASA's account has the whole province dark; that it was floodlit that night, and went dark at that second, is the picture's guess |
-| 2012, "a week earlier", "everything that plugs into a wall" | The same NASA page, which says such a storm "could cause" it; the script says "could have". The film is that eruption |
+| "In 1989, a smaller storm hit Quebec. Six million people went dark, in under two minutes" | NASA has the province dark within two minutes, and six million people without power; it rates 1989 below 1859 (docs/sources.md). The hotel is the Chateau Frontenac, drawn after its general plan, not measured; the town is a model. That it was floodlit that night and went out at that second is the picture's |
+| "In 2012, the Sun threw a full-size one. It missed us by a week" | NASA on the eruption of 23 July 2012: a week earlier, and the Earth would have been in the way. The film is that eruption, seen from the STEREO-A spacecraft |
+| "No lights. No phone. You couldn't even flush the toilet" | What a long power cut takes: city water stands on electric pumps (NASA: "most people wouldn't even be able to flush their toilet"). A tank flushes once; the picture is of the day after |
+| "maybe eighteen hours' warning" | The 1859 storm's own travel time, as the shortest a forecast would have. The phone's alert is invented |
 | New England from space, that morning | Daylight, as it was. The aurora is drawn faint over it and labelled as hidden by daylight |
-| The night side going dark | An illustration on NASA's map of city lights, not a forecast. The aurora stands over the United States, as far south as such storms bring it |
+| The night side going dark | An illustration on NASA's map of city lights, not a forecast |
+
+## What the second version got wrong, corrected in the third
+
+The person who asked for it said the second version changed a voice they liked when only its intonation was wrong, that the script was bland, and that people would skip it. All three were right.
+
+| Second version | Third version |
+|---|---|
+| Another narrator, lower and flatter | The first version's narrator. His recordings are settled: each sentence kept near his own pitch and its big swings held in, his voice, timing and breath untouched |
+| A lesson in order: camp, astronomer, field, wires, call, warning | A man with a spark coming out of his forehead, the question of whether he lived, and the answer in the last line |
+| The operator a dark shape at 0:50 | His face, in the first frame |
+| Four spoken quotes with name tags | A message thread, his words and theirs, with a battery that empties |
+| "Everything that plugs into a wall" | A desk like the viewer's, a phone going dark, a toilet that will not flush |
+| Lights that were meant to flicker, swell or go out in step with a cue but froze at one value (an engine fault: only registered ones were recorded) | Every light and glow is recorded as it changes (engine/blender/stage.py) |
 
 ## Wrong in the first version, corrected in the second
 
@@ -64,22 +81,21 @@ The first version was delivered with the narration directed line by line and wit
 | Six seconds on one brass key on a grey desk (both cold viewers nearly left there) | the line about the batteries had no picture of its own, and the key's shot no light and no event | a shot of its own (now the compass); the key close, sun on the brass, every tap light down the line |
 | Quebec was plain boxes | nothing in it was anywhere | the Chateau Frontenac on its cliff, floodlit, going dark on the word |
 | Lights still on while the voice said "shut down everything" | the wave was timed to the end of the shot | timed to the words |
+| The spark started inside his head | its contact point was two centimetres under the skin of the mesh | put on the skin, at the edge of the forehead, so that it crosses open air |
+| He sat through an electric shock without noticing | one expression for the whole shot | wide eyes on the arc, then a flinch, then he is thrown back with his eyes screwed up |
+| Brows and lashes stayed where they were when the face moved | hair rooted on the resting face | they ride on the skin |
+| Bubbles like claw marks in black glass | streaks in three columns, a liquid with no light in it | round bubbles, one by one, in acid lit from behind |
+| A wire that lifted itself off its post | nobody in the shot | a hand |
+| A toilet lid through the cistern | drawn too long | shorter, hinged |
+| A desk with nothing in focus where the story turns to the viewer | the camera went past the power strip | the strip is the subject, everything it feeds behind it |
 | Every finished frame refused at the build | the two renderers each kept their own rule for "out of date" (engine) | one rule, engine/blender/stamps.py |
 | Grain round every soft edge over a painted sky | the mask was never denoised | denoised in the compositor (engine) |
 | A film clip that stepped like slides and turned blue halfway | the wrong stretch of it | another stretch, cropped to the eruption |
 
 ## Creative self-assessment
 
-These are of the first version; the second was checked shot by shot by a reviewer who knew the subject's sources, not by new viewers. Two cold viewers saw stills every 1.5 s and the subtitles, nothing else. Both stayed to the end, and both told it back in one sentence as it was meant:
-operators unplugged their batteries and went on talking on the power of the northern lights. Both liked the loop into the first line.
-
-- Strongest: the first frame, the breakfast at midnight, the spark from the forehead, the glowing wire after the silence, NASA's film.
-- Weakest, by both: the calm desk before the request, 0:40 to 0:45 of that version. It was rebuilt after the second test (macro, low sun, a spark at every tap); no third viewer has
-  judged the new one.
-- Left as they are, knowingly: "bright daylight" is said over a red night (the witnesses' own puzzle, answered at "midnight"); the operator is a silhouette; the coast shot
-  holds still for the line it carries; Quebec opens a second chapter after the story's peak; "a week earlier" is said once and not explained.
-- 93 s is long for a Short. The length is the calmer reading, the dialogue and its two silences. If retention falls, look first at 1:10.
+@@SELF@@
 
 ## What was not verified
 
-The mix was measured, not heard. The voice was chosen by its measured pitch, pace and words, and not by ear, nor set against recordings of real narrators. Playback inside YouTube's own app, and loudness on a real phone, were not checked.
+The mix was measured, not heard. Nobody has listened to the narration for this report: the settled takes were checked by their measured pitch, range, pace and words, not by ear, and not against recordings of real narrators. Playback inside YouTube's own app, and loudness on a real phone, were not checked.
