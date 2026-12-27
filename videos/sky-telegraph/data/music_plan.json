@@ -1,7 +1,7 @@
 {
  "palette": "wonder",
  "key": "F# minor",
- "bpm": 86,
+ "bpm": 87,
  "motif": {
   "steps": [
    0,
@@ -20,9 +20,39 @@
   {
    "id": "hook",
    "t0": 0.0,
-   "t1": 12.907,
-   "mood": "wonder",
+   "t1": 11.545,
+   "mood": "build",
    "bpm": 88.3,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "iv",
+    "bVI",
+    "bVII",
+    "V"
+   ]
+  },
+  {
+   "id": "sun",
+   "t0": 11.545,
+   "t1": 20.869,
+   "mood": "build",
+   "bpm": 90.1,
+   "key": "F# minor",
+   "palette": "wonder",
+   "chords": [
+    "iv",
+    "bVI",
+    "bVII",
+    "V"
+   ]
+  },
+  {
+   "id": "night",
+   "t0": 20.869,
+   "t1": 34.132,
+   "mood": "wonder",
+   "bpm": 86.0,
    "key": "F# minor",
    "palette": "wonder",
    "chords": [
@@ -34,58 +64,11 @@
    ]
   },
   {
-   "id": "sun",
-   "t0": 12.907,
-   "t1": 28.162,
-   "mood": "build",
-   "bpm": 86.5,
-   "key": "F# minor",
-   "palette": "wonder",
-   "chords": [
-    "iv",
-    "bVI",
-    "bVII",
-    "V",
-    "iv",
-    "bVI"
-   ]
-  },
-  {
-   "id": "field",
-   "t0": 28.162,
-   "t1": 37.314,
-   "mood": "dark",
-   "bpm": 85.2,
-   "key": "F# minor",
-   "palette": "wonder",
-   "chords": [
-    "i",
-    "i",
-    "iv"
-   ]
-  },
-  {
-   "id": "sparks",
-   "t0": 37.314,
-   "t1": 49.726,
-   "mood": "build",
-   "bpm": 87.0,
-   "key": "F# minor",
-   "palette": "wonder",
-   "chords": [
-    "iv",
-    "bVI",
-    "bVII",
-    "V",
-    "iv"
-   ]
-  },
-  {
    "id": "talk",
-   "t0": 49.726,
-   "t1": 72.473,
+   "t0": 34.132,
+   "t1": 53.979,
    "mood": "mystery",
-   "bpm": 87.0,
+   "bpm": 87.7,
    "key": "F# minor",
    "palette": "wonder",
    "chords": [
@@ -95,16 +78,15 @@
     "V",
     "i",
     "bVI",
-    "iv",
-    "V"
+    "iv"
    ]
   },
   {
    "id": "now",
-   "t0": 72.473,
-   "t1": 87.367,
+   "t0": 53.979,
+   "t1": 69.564,
    "mood": "dark",
-   "bpm": 84.6,
+   "bpm": 88.5,
    "key": "F# minor",
    "palette": "wonder",
    "chords": [
@@ -112,20 +94,22 @@
     "i",
     "iv",
     "iv",
+    "bVI",
     "bVI"
    ]
   },
   {
    "id": "loop",
-   "t0": 87.367,
-   "t1": 93.074,
-   "mood": "wonder",
-   "bpm": 84.1,
+   "t0": 69.564,
+   "t1": 76.863,
+   "mood": "build",
+   "bpm": 90.4,
    "key": "F# minor",
    "palette": "wonder",
    "chords": [
-    "i",
-    "bVI"
+    "iv",
+    "bVI",
+    "bVII"
    ]
   }
  ]

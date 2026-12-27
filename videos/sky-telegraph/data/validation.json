@@ -1,10 +1,10 @@
 {
  "file": {
   "path": "dist/sky_telegraph_vertical.mp4",
-  "size_mb": 186.6,
+  "size_mb": 154.9,
   "container": "QuickTime / MOV",
-  "duration_s": 93.067,
-  "overall_bitrate_mbps": 16.04,
+  "duration_s": 76.867,
+  "overall_bitrate_mbps": 16.12,
   "faststart": true
  },
  "video": {
@@ -16,8 +16,8 @@
   "aspect": "9:16",
   "pix_fmt": "yuv420p",
   "fps": 30.0,
-  "frames": 2792,
-  "bitrate_mbps": 15.77,
+  "frames": 2306,
+  "bitrate_mbps": 15.85,
   "color": "bt709/bt709/bt709 tv"
  },
  "audio": {
@@ -25,53 +25,53 @@
   "profile": "LC",
   "sample_rate": 48000,
   "channels": 2,
-  "bitrate_kbps": 265,
-  "duration_s": 93.056
+  "bitrate_kbps": 264,
+  "duration_s": 76.866
  },
  "decode_errors": 0,
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.982101,
-  "psnr_avg_db": 43.986383
+  "ssim_all": 0.981048,
+  "psnr_avg_db": 44.000764
  },
  "loudness": {
   "integrated_lufs": -14.0,
-  "range_lu": 3.1,
-  "true_peak_dbtp": -4.7
+  "range_lu": 2.1,
+  "true_peak_dbtp": -3.9
  },
  "sync": {
   "narration_lag_ms_in_mp4": 0,
   "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
  },
  "final_mix_asr": {
-  "wer_percent": 0.4,
-  "errors": 1,
-  "words": 253,
+  "wer_percent": 2.02,
+  "errors": 5,
+  "words": 248,
   "diffs": [
-   "['theyd -> theyve']"
+   "['\u2205 -> and that spark came from']"
   ]
  },
  "caption_timing_crosscheck": {
-  "matched_words": 231,
-  "median_offset_ms": -96,
-  "mean_abs_dev_ms": 78,
-  "p95_abs_dev_ms": 204,
+  "matched_words": 219,
+  "median_offset_ms": -100,
+  "mean_abs_dev_ms": 65,
+  "p95_abs_dev_ms": 200,
   "note": "independent transducer ASR vs. TTS-derived word starts; the median is the recogniser's own emission delay"
  },
  "captions": {
-  "phrases": 102,
+  "phrases": 99,
   "two_line": 0,
-  "max_width_px": 780,
+  "max_width_px": 798,
   "x_extent": [
-   150,
-   930
+   141,
+   939
   ],
   "y_extent": [
    1320,
    1480
   ],
-  "min_on_screen_s": 0.3,
+  "min_on_screen_s": 0.27,
   "max_words": 4
  }
 }
