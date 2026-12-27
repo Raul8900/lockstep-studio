@@ -23,7 +23,7 @@
     if (t >= c.port && t < c.wake) withAlpha(ctx, 1 - tw(t, c.line - 0.2, c.line + 0.15), () => nameTag(ctx, 'Portland, Maine', 'the other end of the wire', 70, 320, { p: prog(t, c.port + 0.1, c.port + 0.6), size: 54 }));
     if (t >= c.port && t < c.wake) {                                               // where the wire goes now
       const g = v.at('ground'), a = tw(t, c.ground - 0.05, c.ground + 0.3) * (1 - tw(t, c.wake - 0.5, c.wake - 0.2));
-      if (g) { placeName(ctx, 'to the', g[0] - 62, g[1] - 26, a, 'right', 50); placeName(ctx, 'ground', g[0] - 62, g[1] + 28, a, 'right', 50); }
+      if (g) { placeName(ctx, 'to the', g[0] - 62, g[1] - 70, a, 'right', 50); placeName(ctx, 'ground', g[0] - 62, g[1] - 16, a, 'right', 50); }
     }
     if (t >= c.coast) {
       withAlpha(ctx, 1 - tw(t, c.two - 0.1, c.two + 0.2), () => nameTag(ctx, 'That morning, from above', 'the aurora is drawn in: daylight hid it', 70, 320, { p: prog(t, c.coast + 0.15, c.coast + 0.7), size: 50 }));
