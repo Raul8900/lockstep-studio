@@ -5,9 +5,9 @@ START, END = at('now', 'now') - .10, at('now', 'in', 3) - .10
 
 
 def build(S):
-    pose = room(S, lambda w, t: 1.0, sky=lambda t: .35)
+    pose = room(S, lambda w, t: 1.0, sky=lambda t: .35, SX=-.75)
     mid = lerp(START, END, .42)
-    S.camera([(START, dict(eye=(-5.1, -3.1, 1.25), to=(-3.4, -.9, .50), lens=36, focus=(-3.6, -1.2, .6), blur=.03)),
-              (mid, dict(eye=(-2.7, -4.6, 2.0), to=(-1.6, .4, 1.1), lens=33, focus=(-1.6, .9, 1.0), blur=.02)),
-              (END, dict(eye=(.1, -6.6, 2.7), to=(.15, 1.4, 2.75), lens=27, focus=(.4, 1.0, 1.4), blur=.02))], hand=.2)
+    S.camera([(START, dict(eye=(-3.5, -3.7, 1.35), to=(-1.5, -1.1, .50), lens=36, focus=(-1.5, -1.4, .6), blur=.012)),
+              (mid, dict(eye=(-1.6, -5.6, 1.9), to=(-.75, -.6, .95), lens=33, focus=(-.8, -1.2, .6), blur=.012)),
+              (END, dict(eye=(.30, -7.6, 2.35), to=(.30, .3, 1.75), lens=29, focus=(0, -.6, .7), blur=.012))], hand=.2)
     return pose

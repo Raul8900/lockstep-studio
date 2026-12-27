@@ -23,6 +23,14 @@ def boston(S):
             S.box((w * .24, .6, h), (x + s_ * w * .22, y - w / 2 - .1, z), dark, name="louvre")
     S.lathe([(0, 46), (5.6, 46), (4.6, 50), (.5, 86), (0, 87)], at=(x, y, 0), mat=white, seg=8, name="spire")
     S.lathe([(0, 86), (.35, 86), (.35, 91), (1.3, 92), (.3, 93.4), (.2, 97), (0, 97)], at=(x, y, 0), mat=S.mat("brass", "#d09a48", .3), seg=16, name="vane")
+    q0 = np.random.RandomState(12)                                                  # the town under it: slate and brick, chimneys, hazy with the morning's smoke
+    n = 90
+    hx, hy, hh = q0.uniform(-230, 230, n), q0.uniform(150, 370, n), q0.uniform(18, 34, n)
+    for c, k in (("#a0705c", 0), ("#8f8a86", 1), ("#b39a80", 2)):
+        w = np.arange(n) % 3 == k
+        S.scatter(S.box((1, 1, 1), mat=S.mat("matte", c, .95, wear=.2), name="house"), np.stack([hx, hy, -12 + hh / 2 + .10 * (hy - 150)], 1)[w], np.stack([q0.uniform(16, 28, n), q0.uniform(14, 22, n), hh], 1)[w], name="houses")
+        S.scatter(S.prism([(-.56, 0), (.56, 0), (0, .5)], 1.06, mat=S.mat("matte", "#6f7680", .8, wear=.2), axis="x", name="roof"), np.stack([hx, hy, -12 + hh + .10 * (hy - 150)], 1)[w], np.stack([q0.uniform(17, 29, n), q0.uniform(16, 24, n), q0.uniform(9, 14, n)], 1)[w], name="slates")
+        S.scatter(S.box((2.2, 2.2, 8), mat=S.mat("matte", "#8a5a48", .95, wear=.2), name="stack"), np.stack([hx + 4, hy, -4 + hh + .10 * (hy - 150)], 1)[w], 1.0, name="chimneys")
     spar = S.mat("wood", "#2c2119", .9)
     for sx, sy, k in ((34, 430, 1.0), (150, 400, 1.1), (-30, 520, 1.05)):
         for q_, h in ((-17, 104), (0, 118), (16, 98)):
@@ -42,7 +50,7 @@ def desk(S, m, line=True):
     if line:
         S.wire([tuple(p) for p in out(b)], .024, mat=m["silk"], name="wire")
     paper = S.mat("matte", "#8f8468", .9, wear=.2)
-    for x, y, r in ((-2.6, -.7, .22), (-2.5, -.55, .10), (2.2, -1.1, -.28)):
+    for x, y, r in ((-2.6, -.7, .22), (-2.5, -.55, .10)):
         S.box((1.7, 2.5, .012), (x, y, .012 + .02 * abs(r)), paper, rot=(0, 0, r), name="form")
     S.wire([(1.7, -1.9, .10), (2.6, -.4, .10)], .045, mat=S.mat("wood", "#c08a3a", .4), name="pencil")
     # an inkwell
@@ -76,7 +84,7 @@ def build(S):
     L, b = desk(S, m, line=False)
     morning(S)
     run = line(S, out(b))
-    hand(S, L, at=(-.10, -.94, .160), turn=(-14, 0, -20), curl=REST, thumb=(30, 20, 20), spread=3, bend=6)
+    hand(S, L, at=(-.10, -.94, .185), turn=(-14, 0, -20), curl=REST, thumb=(30, 20, 20), spread=3, bend=6)
     k = Matrix.Rotation(-.16, 4, "Z") @ Vector(GAP)
     b_, p_ = at('talk', 'boston'), at('talk', 'please')
     S.camera([(START, dict(eye=(1.05, -2.25, .92), to=(.05, -.10, .52), lens=44, focus=tuple(k), blur=.010)),

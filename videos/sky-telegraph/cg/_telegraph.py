@@ -314,7 +314,7 @@ def outside(S, seed=1, sea=True):
     k = 260
     x, y = q.uniform(-420, 420, k), 60 + 520 * q.uniform(0, 1, k) ** .8
     h = q.uniform(26, 60, k) * (1 - y / 1500)
-    walls = [S.box((1, 1, 1), (0, 0, 0), S.mat("matte", c, .9, wear=.3), name="house") for c in ("#8a4a38", "#a89a84", "#6f5a4c", "#b8b0a2")]
+    walls = [S.box((1, 1, 1), (0, 0, 0), S.mat("matte", c, .9, wear=.3), name="house") for c in ("#7c4434", "#85745f", "#6a5648", "#8c7f6e")]
     P = np.stack([x, y, -88 + h / 2], 1)
     S.scatter(walls, P, np.stack([q.uniform(16, 34, k), q.uniform(16, 30, k), h], 1), name="town")
     roof = S.prism([(-.56, 0), (.56, 0), (0, .55)], 1.06, mat=S.mat("matte", "#4a4a50", .8, wear=.3), axis="x", name="roof")

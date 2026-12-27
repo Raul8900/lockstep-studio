@@ -82,5 +82,19 @@
   "credit_required": false,
   "taken": "2026-12-25",
   "source": "added"
+ },
+ "human-base-mesh": {
+  "file": "../data/head.npz",
+  "kind": "model",
+  "id": "human-base-meshes-bundle v1.4.1",
+  "title": "Human Base Meshes 1.4.1: the realistic male head (shape only; skin, eyes' colour, hair and clothes made here)",
+  "author": "Blender Studio and the Blender community",
+  "page": "https://www.blender.org/download/demo-files/",
+  "download": "https://download.blender.org/demo/asset-bundles/human-base-meshes/",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "credit_required": false,
+  "taken": "2026-12-27",
+  "source": "added"
  }
 }

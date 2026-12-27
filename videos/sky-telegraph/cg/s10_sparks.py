@@ -9,7 +9,7 @@ START, END = at('hook', 'there') - .06, at('hook', 'his') - .06
 def build(S):
     S.center, S.size = Vector((0, 0, .6)), 2.4
     m = metals(S)
-    sky = Sky(S, bright=9, pace=1.5, lift=.26, stars=0)
+    sky = Sky(S, bright=2.6, pace=1.5, lift=.26, stars=0)
     S.env([sky.round()])
     S.paint(sky.seen, under=True)
     office(S, m, 6.0)
@@ -27,18 +27,18 @@ def build(S):
     gap = k @ Vector(GAP)
     w, sp, en = at('hook', 'single'), at('hook', 'power'), at('hook', 'earth')
     fires = [(START + .16, .14, .55), (w + .10, .20, .8), (sp + .10, .30, 1.0), (en - .10, .42, 1.0)]         # the lever lifts: (when, how long it burns, how strong)
-    arc = bolt(S, "arc", n=2, segs=14, r=.0075, colour="#cfdcff", power=140)
-    flame = tongue(S, tuple(gap), .30)
-    shower(S, "sparks", [(t + .01, tuple(gap), f) for t, _, f in fires] + [(en + .16, tuple(gap), .8)], n=170, floor=.0, speed=(4, 15), size=.0022, power=460, near=4.0, colour="#ffa348", life=(.10, .34))
+    arc = bolt(S, "arc", n=2, segs=14, r=.0105, colour="#cfdcff", power=170)
+    flame = tongue(S, tuple(gap), .46)
+    shower(S, "sparks", [(t + .01, tuple(gap), f) for t, _, f in fires] + [(en + .16, tuple(gap), .8)], n=170, floor=.0, speed=(4, 15), size=.0028, power=420, near=4.0, colour="#ffa348", life=(.10, .34))
     lamp = S.light(tuple(gap + Vector((-.10, -.24, .10))), kind="point", color="#cfdcff", power=1.0, size=.05, name="flash")
     ember = S.light(tuple(gap + Vector((0, -.25, .25))), kind="point", color="#ff9a3c", power=1.0, size=.25, name="fire")
     for q in (lamp, ember):
         q.visible_glossy = q.visible_camera = False
-    S.light((-5, -4, 5), to=(0, 0, .5), color="#ffb070", power=.30, size=2.2)
-    S.light((5, 7, 7), to=(0, 0, .5), color="#4dffa0", power=.42, size=4)
-    S.light((-7, 6, 6), to=(0, 0, .6), color="#c060ff", power=.45, size=4)
-    S.camera([(START, dict(eye=(-1.35, -3.35, 1.25), to=(.22, .30, .74), lens=42, focus=tuple(gap), blur=.010)),
-              (END, dict(eye=(-.80, -2.25, .92), to=(.10, .02, .56), lens=44))], hand=.3, near=.05)
+    S.light((-5, -4, 5), to=(0, 0, .5), color="#ffb070", power=.40, size=2.2)
+    S.light((5, 7, 7), to=(0, 0, .5), color="#4dffa0", power=.10, size=4)
+    S.light((-7, 6, 6), to=(0, 0, .6), color="#ff5a48", power=.42, size=4)
+    S.camera([(START, dict(eye=(-1.10, -2.75, 1.02), to=(.10, .06, .50), lens=46, focus=tuple(gap), blur=.010)),
+              (END, dict(eye=(-.70, -1.95, .80), to=(.04, -.10, .42), lens=48))], hand=.3, near=.05)
     for f, _, k_ in fires[2:4]:
         S.shake(f, .008, .3)
     S.bloom, S.halation = .45, .10

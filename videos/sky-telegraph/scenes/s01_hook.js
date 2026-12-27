@@ -4,7 +4,7 @@
   const h = (x, n, e) => at('hook', x, n, e);
   const c = { key: h('there') - 0.06, jars: h('his') - 0.06, sky: h('that') - 0.06, spark: h('spark') - 0.03, head: h('forehead') - 0.02, small: h('small'), out: at('sun', 'four') - 0.10 };
   const man = useCG('s01_spark'), key = useCG('s10_sparks'), jars = useCG('s11_jars'), sky = useCG('s01c_sky');
-  sfx(0.0, 'arc', 1.0, { dur: 0.32, pitch: 1.1 }); sfx(0.0, 'air', 0.35, { dur: 3.0 });
+  sfx(0.0, 'arc', 1.0, { dur: 0.52, pitch: 1.1 }); sfx(0.72, 'arc', 0.6, { dur: 0.14, pitch: 1.25 }); sfx(1.08, 'arc', 0.4, { dur: 0.10, pitch: 1.4 }); sfx(0.0, 'air', 0.35, { dur: 3.0 });
   sfx(c.spark, 'arc', 0.8, { dur: 0.30, pitch: 1.35 }); sfx(c.head - 0.3, 'suck', 0.4, { dur: 0.3 }); sfx(c.head, 'arc', 1.0, { dur: 0.46, pitch: 1.1 }); sfx(c.head, 'impact', 0.5); sfx(c.head + 0.1, 'sizzle', 0.5, { dur: 0.7 });
   // the lever closes, then breaks: the flash is at the break (the same times as cg/s10_sparks.py)
   sfx(c.key, 'whoosh', 0.45);

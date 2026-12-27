@@ -64,13 +64,13 @@ def build(S):
     S.light((-7, 6, 6), to=(-1, 0, 1), color="#ff4a5a", power=.60, size=4)
     # hydrogen, off the zinc: it streams up from spots on the metal, and froths where it breaks
     q = np.random.RandomState(8)
-    n, vents = 5200, 46
-    vj, va, vz = q.randint(0, 4, vents), q.uniform(-pi, 0, vents), q.uniform(.05, .55, vents)
+    n, vents = 1900, 420
+    vj, va, vz = q.randint(0, 4, vents), q.uniform(-pi, 0, vents), q.uniform(.0, .70, vents)
     v = q.randint(0, vents, n)
-    ph, sp, sz_ = q.uniform(0, 1, n), q.uniform(.9, 1.7, n), q.uniform(.0022, .0062, n) * (1 + 1.2 * (q.uniform(0, 1, n) > .95))
-    froth = q.uniform(0, 1, n) < .20
+    ph, sp, sz_ = q.uniform(0, 1, n), q.uniform(.28, .55, n), q.uniform(.0040, .0085, n) * (1 + .9 * (q.uniform(0, 1, n) > .93))
+    froth = q.uniform(0, 1, n) < .34
     fa, fr, fj = q.uniform(0, TAU, n), q.uniform(.41, .512, n), q.randint(0, 4, n)
-    wa, wr = q.normal(0, .035, n), q.uniform(.408, .47, n)
+    wa, wr = q.normal(0, .035, n), q.uniform(.415, .495, n)
 
     def bubbles(t):
         u = (ph + t * sp) % 1
@@ -79,10 +79,18 @@ def build(S):
         up = np.stack([-3.95 + 1.25 * vj[v] + r * np.cos(an), 1.25 + r * np.sin(an), .27 + vz[v] + (.80 - vz[v]) * u], 1)
         top = np.stack([-3.95 + 1.25 * fj + fr * np.cos(fa), 1.25 + fr * np.sin(fa), 1.082 + .006 * np.sin(31 * t + 50 * ph)], 1)
         return np.where(froth[:, None], top, up), np.where(froth, 1.7 * sz_ * (.4 + .6 * u), sz_ * (.7 + .5 * u))
-    S.points(bubbles, n, S.mat("glow", "#efffc9", **{"Emission Strength": 2.6}), name="bubbles")
+    S.points(bubbles, n, S.mat("ceramic", "#f4ffe0", .05, wear=0, **{"Emission Color": (.8, 1, .55, 1), "Emission Strength": .10}), name="bubbles")
+    for o in bpy.data.objects:                                                     # dilute sulphuric acid, a little green from the glass, lit through
+        if o.name.startswith("acid"):
+            o.data.materials.clear()
+            o.data.materials.append(S.mat("glass", "#b9e08a", .0, wear=0, IOR=1.12))
+        if o.name.startswith("zinc"):
+            o.data.materials.clear()
+            o.data.materials.append(S.mat("steel", "#8d9298", .55, wear=1.0, brushed=.3))
     acid = S.light((-2.0, 2.6, .55), to=(-2.2, -1, .8), color="#c8ff7a", power=1.0, size=2.6, name="through the jars")
     acid.visible_camera = acid.visible_glossy = False
-    acid.data.energy = 210
+    acid.data.energy = 330
+    S.light((-1.6, -3.4, 1.6), to=(-1.9, 1.2, .8), color="#e9ffd0", power=.22, size=1.6)
     S.camera([(START, dict(eye=(-3.25, -.95, .84), to=(-2.72, 1.25, .84), lens=36, focus=(-2.7, .75, .8), blur=.010)),
               (END, dict(eye=(-1.35, -1.25, 1.24), to=(-.95, 1.25, 1.03), lens=33, focus=(-1.2, .75, .9)))], hand=.25, near=.05)
     S.bloom, S.halation = .45, .12

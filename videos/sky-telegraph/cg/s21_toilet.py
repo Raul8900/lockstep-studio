@@ -40,8 +40,10 @@ def build(S):
     S.box((2.0, 2.2, 3.4), (0, 1.75, 2.0), china, bevel=.35, name="neck")
     seat = S.lathe([(1.18, 4.02), (1.95, 4.02), (2.02, 4.10), (1.95, 4.20), (1.55, 4.24), (1.22, 4.18), (1.15, 4.10), (1.18, 4.02)], at=(0, 0, 0), mat=china, seg=96, name="seat")
     seat.scale = (.92, 1.28, 1)
-    cov = S.lathe([(0, 0), (1.95, 0), (2.02, .06), (1.95, .14), (0, .20)], at=(.18, 1.48, 6.10), mat=china, seg=96, name="cover")
-    cov.scale, cov.rotation_euler = (.76, 1.04, 1), (pi / 2 - .12, 0, 0)
+    cov = S.lathe([(0, 0), (1.95, 0), (2.02, .06), (1.95, .14), (0, .20)], at=(.0, 1.40, 5.62), mat=china, seg=96, name="cover")
+    cov.scale, cov.rotation_euler = (.84, .74, 1), (pi / 2 - .07, 0, 0)
+    for s_ in (-1, 1):
+        S.cyl(.10, .42, at=(s_ * .62, 1.42, 4.16), mat=chrome, axis="x", bevel=.03, name="hinge")
     S.lathe([(0, 3.02), (1.10, 3.02)], at=(0, 0, 0), mat=S.mat("glass", "#dff2f0", .0, wear=0, IOR=1.33), seg=64, name="water").scale = (.92, 1.28, 1)
     # the lever
     S.lathe([(0, 0), (.26, 0), (.28, .05), (.24, .12), (0, .14)], at=(-2.12, 1.56, 6.65), axis="y", mat=chrome, name="rose").rotation_euler.z = pi
@@ -59,8 +61,8 @@ def build(S):
     fl = at('now', 'flush')
     to = at('now', 'toilet')
     push = lambda t: tw(t, fl - .02, fl + .10) * (1 - tw(t, fl + .24, fl + .34)) + tw(t, to - .06, to + .04) * (1 - tw(t, to + .16, to + .24)) + .85 * tw(t, to + .32, to + .40) * (1 - tw(t, to + .50, to + .58))
-    S.camera([(START, dict(eye=(-3.6, -11.0, 8.6), to=(-.10, 1.2, 5.7), lens=36, focus=(-1, 1.4, 6.2), blur=.03)),
-              (END, dict(eye=(-2.9, -8.6, 8.1), to=(-.65, 1.2, 6.1), lens=40, focus=(-1, 1.4, 6.4), blur=.03))], hand=.25)
+    S.camera([(START, dict(eye=(-3.6, -11.0, 8.6), to=(-.10, 1.2, 5.7), lens=36, focus=(-.6, .2, 5.6), blur=.008)),
+              (END, dict(eye=(-2.9, -8.6, 8.1), to=(-.65, 1.2, 6.1), lens=40, focus=(-.7, .6, 5.8), blur=.008))], hand=.25)
     S.bloom, S.halation = .30, .08
 
     def pose(t):

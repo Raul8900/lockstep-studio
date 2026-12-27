@@ -1,4 +1,4 @@
-"""The first frame: the spark is already in the air. It strikes again on the word, and throws his head back."""
+"""The first frame: the spark, already in the air, and one eye on it; then back, to whose eye it is. It strikes again on the word, and throws his head back."""
 from _washington import *
 
 START, END = 0.0, at('hook', 'there') - .06
@@ -6,11 +6,15 @@ START, END = 0.0, at('hook', 'there') - .06
 
 def build(S):
     f, f2 = at('hook', 'spark') - .03, at('hook', 'forehead') - .02
-    fear = lambda t: max(clamp((1 if t < f else 0) * (1 - .45 * tw(t, .35, f))), tw(t, f, f + .07) * (1 - .25 * tw(t, f + .4, f2)), tw(t, f2, f2 + .06))
-    jerk = lambda t: tw(t, f2 + .05, f2 + .16, E.out3) * (1 - .8 * tw(t, f2 + .3, f2 + 1.1, E.io2)) + .25 * (tw(t, f + .04, f + .12) - tw(t, f + .15, f + .5))
-    pose, _ = washington(S, [(-.10, .42, 1.0), (f, .30, 1.0), (f2, .46, 1.0)], fear, jerk, lambda t: (16 - 6 * tw(t, f, f + .1), 5), wink=(f + .10, f2 + .10))
-    S.camera([(START, dict(FIRST, focus=(F.x + .1, F.y - .1, F.z - .2), blur=.03)),
-              (END, dict(eye=(C.x - 2.0, C.y - 7.3, C.z + .25), to=(C.x + .04, C.y, C.z + .06), lens=86))], hand=.25)
+    fly = lambda t: tw(t, f2 + .09, f2 + .34, E.out3) * (1 - .18 * tw(t, f2 + .34, END, E.io2))                      # held for a tenth of a second, then he goes
+    jump = lambda t: .16 * (tw(t, f + .03, f + .10) - tw(t, f + .12, f + .5))
+    fear = lambda t: max(1 - .35 * tw(t, 1.0, 1.4), tw(t, f, f + .06)) * (1 - .15 * tw(t, f + .4, f2 - .1))
+    screw = lambda t: .55 * (tw(t, f + .02, f + .07) - tw(t, f + .16, f + .34)) + tw(t, f2 + .01, f2 + .07)
+    pose, _ = washington(S, [(-.10, .62, 1.0), (.72, .14, .7), (1.08, .10, .5), (f, .32, 1.0), (f2, .20, 1.2)], fear, lambda t: jump(t) + fly(t), lambda t: (10, 22 - 6 * tw(t, 1.0, 1.5) + 6 * tw(t, f, f + .1)), shut=screw, singed=f2 + .16)
+    S.camera([(START, FIRST), (.42, dict(FIRST, eye=(N_.x - 1.18, N_.y - 4.25, N_.z + .18))), (f - .12, MAN),
+              (f2 + .06, dict(eye=(C.x - 1.9, C.y - 7.9, C.z + .30), to=(C.x + .02, C.y, C.z + .04), lens=86)),
+              (f2 + .36, dict(eye=(C.x - 1.3, C.y - 8.6, C.z + .10), to=(C.x + .62, C.y + .2, C.z + .16), lens=86, focus=(F.x + 1.1, F.y - .3, F.z), blur=.02)),
+              (END, dict(eye=(C.x - 1.3, C.y - 8.2, C.z + .10), to=(C.x + .66, C.y + .2, C.z + .18), lens=86, focus=(F.x + 1.1, F.y - .3, F.z), blur=.02))], hand=.25)
     for x in (.02, f, f2):
         S.shake(x, .014, .35)
     return pose
