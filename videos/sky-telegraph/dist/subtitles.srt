@@ -1,130 +1,142 @@
 1
-00:00:00,145 --> 00:00:04,199
-In 1859, campers high in the
-Rockies woke to bright daylight.
+00:00:00,147 --> 00:00:05,437
+In 1859, campers high in the Rockies
+woke to bright daylight, and started
 
 2
-00:00:04,209 --> 00:00:05,899
-They started making breakfast.
+00:00:05,446 --> 00:00:06,626
+making breakfast.
 
 3
-00:00:05,978 --> 00:00:07,978
+00:00:07,096 --> 00:00:08,922
 It was just past midnight.
 
 4
-00:00:08,162 --> 00:00:12,427
-It was the northern lights, so
-bright you could read by them.
+00:00:09,277 --> 00:00:12,027
+They'd been woken by the northern
+lights, so bright you could
 
 5
-00:00:13,128 --> 00:00:17,803
-The day before, an astronomer had
-seen two beads of white fire burst out
+00:00:12,037 --> 00:00:13,107
+read by them.
 
 6
-00:00:17,813 --> 00:00:18,763
-of the Sun.
+00:00:13,942 --> 00:00:18,297
+The day before, an astronomer had seen
+two beads of white fire burst from
 
 7
-00:00:18,814 --> 00:00:23,344
-It had fired a cloud of electrified
-gas at Earth, so fast it got here
+00:00:18,307 --> 00:00:19,232
+the Sun.
 
 8
-00:00:23,354 --> 00:00:24,914
-in eighteen hours.
+00:00:19,467 --> 00:00:23,187
+With them came a cloud of
+electrified gas, aimed at Earth.
 
 9
-00:00:25,259 --> 00:00:28,089
-When it hit, Earth's magnetic field shook.
+00:00:23,197 --> 00:00:25,537
+It usually takes days to get here.
 
 10
-00:00:28,646 --> 00:00:32,396
-And every shake shoved electricity
-into the longest wires ever built.
+00:00:25,652 --> 00:00:27,567
+This one took eighteen hours.
 
 11
-00:00:32,406 --> 00:00:33,426
-The telegraph.
+00:00:27,957 --> 00:00:30,567
+When it hit, Earth's magnetic field shook.
 
 12
-00:00:33,539 --> 00:00:35,529
-That week, machines spat fire.
+00:00:31,239 --> 00:00:34,699
+And a shaking magnetic field pushes
+electricity through any long wire.
 
 13
-00:00:35,539 --> 00:00:37,859
-A spark leapt from
-one operator's forehead.
+00:00:34,709 --> 00:00:37,494
+In 1859, that meant the telegraph.
 
 14
-00:00:38,097 --> 00:00:40,092
-The storm was fighting their batteries.
+00:00:37,607 --> 00:00:41,212
+That week, telegraph machines
+had been spitting sparks.
 
 15
-00:00:40,102 --> 00:00:43,407
-So the next morning, Boston
-asked Portland something strange.
+00:00:41,377 --> 00:00:43,727
+One jumped from an operator's forehead.
 
 16
-00:00:43,433 --> 00:00:45,653
-Please cut off your battery.
+00:00:44,141 --> 00:00:46,271
+The storm kept fighting their batteries.
 
 17
-00:00:45,803 --> 00:00:47,383
-I will do so.
+00:00:46,281 --> 00:00:49,626
+So that Friday morning, Boston
+asked Portland something strange.
 
 18
-00:00:47,681 --> 00:00:51,056
+00:00:49,776 --> 00:00:51,761
+Please cut off your battery.
+
+19
+00:00:51,942 --> 00:00:53,272
+I will do so.
+
+20
+00:00:53,530 --> 00:00:56,940
 With no battery, the line
 should have gone dead.
 
-19
-00:00:52,356 --> 00:00:55,681
+21
+00:00:58,118 --> 00:01:00,788
 We are working with the
 aid of the aurora alone.
 
-20
-00:00:55,831 --> 00:00:58,061
+22
+00:01:01,478 --> 00:01:03,368
 How do you receive my writing?
 
-21
-00:00:58,186 --> 00:00:59,846
+23
+00:01:03,630 --> 00:01:05,384
 Very well indeed.
 
-22
-00:00:59,946 --> 00:01:02,436
+24
+00:01:05,744 --> 00:01:08,204
 Much better than when
 the batteries were on.
 
-23
-00:01:02,704 --> 00:01:06,544
+25
+00:01:08,490 --> 00:01:11,755
 For two hours, they talked
 on nothing but the sky.
 
-24
-00:01:07,289 --> 00:01:11,279
+26
+00:01:12,523 --> 00:01:17,142
 In 1989, a solar storm half
 as strong blacked out Quebec.
 
-25
-00:01:11,424 --> 00:01:15,199
+27
+00:01:17,252 --> 00:01:20,968
 In 2012, one just as strong
 crossed Earth's path.
 
-26
-00:01:15,949 --> 00:01:19,344
+28
+00:01:21,691 --> 00:01:25,041
 A week earlier, it would have hit
 us, and it could have shut down
 
-27
-00:01:19,354 --> 00:01:21,614
+29
+00:01:25,051 --> 00:01:27,196
 everything that plugs into a wall.
 
-28
-00:01:21,762 --> 00:01:26,042
-So if you ever wake up, and it
-looks like morning, check the clock.
+30
+00:01:27,437 --> 00:01:30,632
+So if you ever wake up
+and it looks like morning,
 
-29
-00:01:26,052 --> 00:01:27,027
+31
+00:01:30,917 --> 00:01:32,057
+check the clock.
+
+32
+00:01:32,397 --> 00:01:33,252
 Because

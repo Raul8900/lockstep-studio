@@ -28,7 +28,7 @@
     if (t >= c.coast) {
       withAlpha(ctx, 1 - tw(t, c.two - 0.1, c.two + 0.2), () => nameTag(ctx, 'That morning, from above', 'the aurora is drawn in: daylight hid it', 70, 320, { p: prog(t, c.coast + 0.15, c.coast + 0.7), size: 50 }));
       const a = tw(t, c.coast + 0.5, c.coast + 0.9), b = v.at('boston'), p = v.at('portland');
-      placeName(ctx, 'Boston', b[0] - 36, b[1] + 16, a, 'right'); placeName(ctx, 'Portland', p[0] + 30, p[1] - 44, a, 'center');
+      placeName(ctx, 'Boston', b[0] - 28, b[1] + 16, a, 'right'); placeName(ctx, 'Portland', p[0] + 30, p[1] - 44, a, 'center');
     }
   }, { at: c.please - 0.10 });
 });

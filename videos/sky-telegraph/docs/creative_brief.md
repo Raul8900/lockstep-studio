@@ -140,7 +140,10 @@ dark for 1989 and 2012. Effects: fire, water, the watch; a deep boom and a ringi
 - **What paid most.** Giving that line its own two-second shot; a landmark (the Chateau Frontenac) in place of an anonymous city; light that arrives with the word.
 - **What cost most.** Timing a wave of light to the end of a shot, not to its words; a landmark that was right but reads wrong at a glance (a State House dome, taken
   for a mosque); two copies of one rule in the engine, which stopped the first full build after hours of rendering.
-- **Render times** on 4 CPU cores, per frame as delivered (two at a time): desks and people 6 to 7 s, the closing window 11 to 13 s, the city 5 to 6 s, the Sun and
-  the Earth 3 to 4 s. The whole picture is 2,466 path-traced or ray-marched frames; compositing them with captions takes under a minute.
+- **Render times** on 4 CPU cores, per frame as delivered: desks and people 6 to 10 s, the closing window 10 s, Quebec 5 s, the Sun and the Earth 1 to 5 s. The second
+  version is 2,659 path-traced or ray-marched frames, about four hours of drawing; compositing them with captions takes under a minute.
 - **The person's verdict on the first version:** "The voice intonation is too much and feels very AI ish. Make it better. Also there are inaccuracies in the animations. Find them and fix them properly." Right on both.
   The voice had been chosen by a judge that rewarded pitch movement; the pictures had been checked for how they looked, not against the record. docs/report_notes.md lists what was wrong.
+- **What the second version taught.** Check each shot against the record before its look is judged: which way the Sun, the field and the current go; how big a spark is; what
+  hour it is; what people wore; which code the clicks spell. A glowing wire needs a visible source, and two shots of one room need one shared street, wire and desk in code.
+  A voice sounds performed when every line swings: measure the swings and pick the take with the fewest, and record a second speaker by the same rule as the narrator.
