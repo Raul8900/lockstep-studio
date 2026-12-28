@@ -2,7 +2,8 @@
 /* What this video writes over its pictures: who is speaking down the wire, and a clock that counts the storm in. */
 
 /* the conversation as it would look now: one message under another, older ones pushed up and out, and a battery that says what Portland did.
-   msgs: [{ who: 0 Boston (left) | 1 Portland (right), say, t: when it lands, typing: when its dots start }]; cut: when the battery comes off */
+   msgs: [{ who: 0 Boston (left) | 1 Portland (right), say, t: when it lands, typing: when its dots start, at: when each of its words appears (as it is keyed or said) }]; cut: when the battery comes off */
+const said = (take) => DATA.words.filter((w) => w.take === take).map((w) => w.t0);
 function thread(ctx, t, msgs, o) {
   const k = win(t, o.in, o.out, 0.3, 0.25);
   if (k <= 0) return;
@@ -27,11 +28,17 @@ function thread(ctx, t, msgs, o) {
   for (const m of B) {
     const on = E.out3(clamp((t - (m.typing ?? m.t)) / 0.28)), y0 = y - up; y += (m.h + gap) * on;
     if (on <= 0) continue;
-    const said = t >= m.t, pop = said ? 0.94 + 0.06 * E.out3(clamp((t - m.t) / 0.2)) : 1, w = said ? m.w : 150, h = said ? m.h : 92, x = m.who ? X1 - w : X0, ox = m.who ? X1 : X0;
+    const shown = t >= m.t, pop = shown ? 0.94 + 0.06 * E.out3(clamp((t - m.t) / 0.2)) : 1, w = shown ? m.w : 150, h = shown ? m.h : 92, x = m.who ? X1 - w : X0, ox = m.who ? X1 : X0;
     ctx.save(); ctx.globalAlpha *= on * clamp(1 - (top + 128 - y0) / 70);
     ctx.translate(ox, y0 + h); ctx.scale(pop, pop); ctx.translate(-ox, -y0 - h);
     _shadow(ctx, 0.55, () => fillRR(ctx, x, y0, w, h, 38, m.who ? COL.accent : COL.ink), 20);
-    if (said) m.L.forEach((s, i) => text(ctx, s, x + padX, y0 + padY + 44 + i * lh, { size, weight: 700, family: F.disp, color: COL.onAccent }));
+    if (shown) {
+      let n = 0;
+      m.L.forEach((s, i) => { let X = x + padX; for (const w of s.split(' ')) {
+        const k = m.at ? clamp((t - m.at[n] + 0.03) / 0.08) : 1; n++;
+        if (k > 0) text(ctx, w, X, y0 + padY + 44 + i * lh, { size, weight: 700, family: F.disp, color: COL.onAccent, alpha: k });
+        X += measure(ctx, w + ' ', size, 700, F.disp); } });
+    }
     else for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + 45 + i * 30, y0 + 46 - 8 * Math.max(0, Math.sin(t * 9 - i * 0.9)), 9, 0, TAU); ctx.fillStyle = COL.onAccent; ctx.fill(); }
     ctx.restore();
   }

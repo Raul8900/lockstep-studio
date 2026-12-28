@@ -1,6 +1,6 @@
 # Visual Storyboard — “He Got Shocked by the Sky”
 
-32 sequences · 76.86 s · 1080 × 1920 · 30 fps. The look, story shape and pacing were decided in docs/creative_brief.md. Timestamps are taken from the recorded narration; the animation code reads the same word timings, so picture and voice cannot drift apart.
+31 sequences · 76.86 s · 1080 × 1920 · 30 fps. The look, story shape and pacing were decided in docs/creative_brief.md. Timestamps are taken from the recorded narration; the animation code reads the same word timings, so picture and voice cannot drift apart.
 
 ## Conventions that apply to every sequence
 
@@ -14,7 +14,7 @@
 
 **Captions.** Poppins 800, 72 px, centred on y 1400, two to four words at a time (99 phrases); the spoken key word takes the key colour, scales up slightly and lifts.
 
-**Media.** `s01_spark` (cg: “s01_spark”, ?); `s01b_dark` (cg: “s01b_dark”, ?); `s10_sparks` (cg: “s10_sparks”, ?); `s11_jars` (cg: “s11_jars”, ?); `s01c_sky` (cg: “s01c_sky”, ?); `s04b_spots` (cg: “s04b_spots”, ?); `s05_plate` (cg: “s05_plate”, ?); `s06_sun` (cg: “s06_sun”, ?); `s07_cloud` (cg: “s07_cloud”, ?); `s02a_dawn` (cg: “s02a_dawn”, ?); `s02_breakfast` (cg: “s02_breakfast”, ?); `s03_watch` (cg: “s03_watch”, ?); `s01_camp` (cg: “s01_camp”, ?); `s08_strike` (cg: “s08_strike”, ?); `s09_wire` (cg: “s09_wire”, ?); `s01d_again` (cg: “s01d_again”, ?); `s12_boston` (cg: “s12_boston”, ?); `s13_portland` (cg: “s13_portland”, ?); `s14_wakes` (cg: “s14_wakes”, ?); `s14b_reply` (cg: “s14b_reply”, ?); `s15_coast` (cg: “s15_coast”, ?); `s20_room` (cg: “s20_room”, ?); `s16_quebec` (cg: “s16_quebec”, ?); `s18_blackout` (cg: “s18_blackout”, ?); `s20b_dark` (cg: “s20b_dark”, ?); `s21_toilet` (cg: “s21_toilet”, ?); `cme-2012` (video: “NASA's Many Views of a Massive CME (23 July 2012, STEREO-A)”, NASA (public domain)); `cme-2012` (video: “NASA's Many Views of a Massive CME (23 July 2012, STEREO-A)”, NASA (public domain)); `s22_next` (cg: “s22_next”, ?); `s22b_warning` (cg: “s22b_warning”, ?); `s23b_smoke` (cg: “s23b_smoke”, ?); `s23_fine` (cg: “s23_fine”, ?). Credits: docs/credits.md.
+**Media.** `s01_spark` (cg: “s01_spark”, ?); `s10b_unlit` (cg: “s10b_unlit”, ?); `s11_jars` (cg: “s11_jars”, ?); `s01c_sky` (cg: “s01c_sky”, ?); `s04b_spots` (cg: “s04b_spots”, ?); `s05_plate` (cg: “s05_plate”, ?); `s06_sun` (cg: “s06_sun”, ?); `s07_cloud` (cg: “s07_cloud”, ?); `s02a_dawn` (cg: “s02a_dawn”, ?); `s02_breakfast` (cg: “s02_breakfast”, ?); `s03_watch` (cg: “s03_watch”, ?); `s01e_crown` (cg: “s01e_crown”, ?); `s08_strike` (cg: “s08_strike”, ?); `s09_wire` (cg: “s09_wire”, ?); `s01d_again` (cg: “s01d_again”, ?); `s12_boston` (cg: “s12_boston”, ?); `s13_portland` (cg: “s13_portland”, ?); `s14_wakes` (cg: “s14_wakes”, ?); `s14b_reply` (cg: “s14b_reply”, ?); `s15_coast` (cg: “s15_coast”, ?); `s13b_idle` (cg: “s13b_idle”, ?); `s20_room` (cg: “s20_room”, ?); `s16_quebec` (cg: “s16_quebec”, ?); `s18_blackout` (cg: “s18_blackout”, ?); `s20b_dark` (cg: “s20b_dark”, ?); `s21_toilet` (cg: “s21_toilet”, ?); `cme-2012` (video: “NASA's Many Views of a Massive CME (23 July 2012, STEREO-A)”, NASA (public domain)); `cme-2012` (video: “NASA's Many Views of a Massive CME (23 July 2012, STEREO-A)”, NASA (public domain)); `s22_next` (cg: “s22_next”, ?); `s22b_warning` (cg: “s22b_warning”, ?); `s23b_smoke` (cg: “s23b_smoke”, ?); `s23_fine` (cg: “s23_fine”, ?). Credits: docs/credits.md.
 
 **Scene changes.** default `cut` (0.3 s); cuts inside a scene are shots, not transitions.
 
@@ -22,9 +22,9 @@
 
 ## 01 · The spark
 
-**Time:** 0:00.00 → 0:00.90  (0.90 s)  
-**Narration:** “In 1859,”  
-**Caption phrases:** In 1859,
+**Time:** 0:00.00 → 0:03.82  (3.82 s)  
+**Narration:** “In 1859, a spark shot out of this man's forehead.”  
+**Caption phrases:** In 1859, | a spark shot out | of this man's | forehead.
 
 | | |
 |---|---|
@@ -37,41 +37,7 @@
 | **Sound** | Arcs, a hit. |
 | **Purpose** | Stop the thumb: how is he not dead? |
 
-## 02 · In the window
-
-**Time:** 0:00.90 → 0:02.54  (1.64 s)  
-**Narration:** “a spark shot out”  
-**Caption phrases:** a spark shot out
-
-| | |
-|---|---|
-| **What fills the frame** | The same man, black against the red window, struck twice more. |
-| **Media** | Path traced (cg/s01b_dark.py); the sky is computed curtain by curtain and lights the scene. |
-| **Camera** | Pull back. |
-| **Overlays** | None. |
-| **Timing** | The arc on “spark” and “forehead”. |
-| **Transition out** | Hard cut. |
-| **Sound** | Arcs, a rush. |
-| **Purpose** | Where he is: under that sky. |
-
-## 03 · The jolt
-
-**Time:** 0:02.54 → 0:03.82  (1.28 s)  
-**Narration:** “of this man's forehead.”  
-**Caption phrases:** of this man's | forehead.
-
-| | |
-|---|---|
-| **What fills the frame** | His face as the last one throws him back, hair on end. |
-| **Media** | Path traced (cg/s01_spark.py); the sky is computed curtain by curtain and lights the scene. |
-| **Camera** | Follow him. |
-| **Overlays** | None. |
-| **Timing** | He jumps on “forehead”. |
-| **Transition out** | Hard cut. |
-| **Sound** | A hit. |
-| **Purpose** | It hurt. |
-
-## 04 · Nothing plugged in
+## 02 · Not one light
 
 **Time:** 0:03.82 → 0:06.23  (2.42 s)  
 **Narration:** “There wasn't a single power station on Earth.”  
@@ -79,16 +45,16 @@
 
 | | |
 |---|---|
-| **What fills the frame** | A telegraph key throws sparks under a hand. |
-| **Media** | Path traced (cg/s10_sparks.py); the sky is computed curtain by curtain and lights the scene. |
-| **Camera** | Macro push. |
+| **What fills the frame** | The night side of the Earth as we know it; then every electric light on it goes out. |
+| **Media** | Computed light (cg/s10b_unlit.py, engine/light). City lights: NASA Black Marble. |
+| **Camera** | Push in. |
 | **Overlays** | None. |
-| **Timing** | An arc on each break. |
+| **Timing** | They go on “a single”. |
 | **Transition out** | Hard cut. |
-| **Sound** | Arcs, sizzle. |
+| **Sound** | A breaker, a swell. |
 | **Purpose** | It is impossible. |
 
-## 05 · Jars of acid
+## 03 · Jars of acid
 
 **Time:** 0:06.23 → 0:08.30  (2.06 s)  
 **Narration:** “His telegraph ran on jars of acid.”  
@@ -105,7 +71,7 @@
 | **Sound** | Fizz, a hum. |
 | **Purpose** | What a telegraph ran on; needed later. |
 
-## 06 · It came from the sky
+## 04 · It came from the sky
 
 **Time:** 0:08.30 → 0:11.54  (3.25 s)  
 **Narration:** “That spark came from the sky. And that was the small storm.”  
@@ -122,7 +88,7 @@
 | **Sound** | Rush, a boom. |
 | **Purpose** | The promise of a bigger one. |
 
-## 07 · Sunspots
+## 05 · Sunspots
 
 **Time:** 0:11.54 → 0:12.62  (1.08 s)  
 **Narration:** “Four days later,”  
@@ -139,7 +105,7 @@
 | **Sound** | A rumble, a rush. |
 | **Purpose** | What he was looking at. |
 
-## 08 · His drawing
+## 06 · His drawing
 
 **Time:** 0:12.62 → 0:15.79  (3.16 s)  
 **Narration:** “an astronomer is sketching sunspots, when two blinding lights”  
@@ -156,7 +122,7 @@
 | **Sound** | Paper, two glass notes. |
 | **Purpose** | Evidence. |
 
-## 09 · Two blinding lights
+## 07 · Two blinding lights
 
 **Time:** 0:15.79 → 0:17.56  (1.78 s)  
 **Narration:** “burst out of the Sun. It's just thrown”  
@@ -173,7 +139,7 @@
 | **Sound** | Breath, hit, rush. |
 | **Purpose** | Scale. |
 
-## 10 · Straight at us
+## 08 · Straight at us
 
 **Time:** 0:17.56 → 0:20.87  (3.30 s)  
 **Narration:** “a billion tons of electrified gas. Straight at us.”  
@@ -190,7 +156,7 @@
 | **Sound** | Ticks, a rise. |
 | **Purpose** | A countdown. |
 
-## 11 · Daylight
+## 09 · Daylight
 
 **Time:** 0:20.87 → 0:23.45  (2.58 s)  
 **Narration:** “That night, campers in the Rockies wake up to daylight,”  
@@ -207,7 +173,7 @@
 | **Sound** | A swell, a fire. |
 | **Purpose** | Why they thought it was day. |
 
-## 12 · Breakfast
+## 10 · Breakfast
 
 **Time:** 0:23.45 → 0:24.91  (1.46 s)  
 **Narration:** “and start making breakfast.”  
@@ -224,7 +190,7 @@
 | **Sound** | Crackle and sizzle. |
 | **Purpose** | The absurd detail. |
 
-## 13 · Midnight
+## 11 · Midnight
 
 **Time:** 0:24.91 → 0:25.78  (0.87 s)  
 **Narration:** “It's midnight.”  
@@ -241,7 +207,7 @@
 | **Sound** | Ticking, one heartbeat. |
 | **Purpose** | The trap closes. |
 
-## 14 · That sky
+## 12 · That sky
 
 **Time:** 0:25.78 → 0:27.11  (1.33 s)  
 **Narration:** “(no narration)”  
@@ -249,16 +215,16 @@
 
 | | |
 |---|---|
-| **What fills the frame** | The camp under a crimson sky, mirrored in the lake (held). |
-| **Media** | Path traced (cg/s01_camp.py); the sky is computed curtain by curtain and lights the scene. |
-| **Camera** | Tilt up. |
+| **What fills the frame** | Straight up from a clearing in the spruces, into the crown of the rays (held). |
+| **Media** | Path traced (cg/s01e_crown.py); the sky is computed curtain by curtain and lights the scene. |
+| **Camera** | Tilt up, turning. |
 | **Overlays** | None. |
 | **Timing** | No words. |
 | **Transition out** | Hard cut. |
 | **Sound** | The widest swell. |
 | **Purpose** | Awe. |
 
-## 15 · The hit
+## 13 · The hit
 
 **Time:** 0:27.11 → 0:30.08  (2.97 s)  
 **Narration:** “The storm's shaking Earth's magnetic field so hard,”  
@@ -275,7 +241,7 @@
 | **Sound** | The one great hit. |
 | **Purpose** | The cause, seen. |
 
-## 16 · The wires fill
+## 14 · The wires fill
 
 **Time:** 0:30.08 → 0:32.64  (2.57 s)  
 **Narration:** “the telegraph wires are filling up with electricity.”  
@@ -292,7 +258,7 @@
 | **Sound** | A hum and two passes. |
 | **Purpose** | From space to a thing you can touch. |
 
-## 17 · He got the small one
+## 15 · He got the small one
 
 **Time:** 0:32.64 → 0:34.13  (1.49 s)  
 **Narration:** “Our guy got the small one.”  
@@ -303,13 +269,13 @@
 | **What fills the frame** | His eye, his brow, the arc. |
 | **Media** | Path traced (cg/s01d_again.py); the sky is computed curtain by curtain and lights the scene. |
 | **Camera** | Push. |
-| **Overlays** | None. |
+| **Overlays** | “Four days earlier”. |
 | **Timing** | The arc on “guy”. |
 | **Transition out** | Hard cut. |
 | **Sound** | A crack. |
 | **Purpose** | One more turn of the screw. |
 
-## 18 · Boston asks
+## 16 · Boston asks
 
 **Time:** 0:34.13 → 0:38.30  (4.16 s)  
 **Narration:** “Next morning, Boston messages Portland. Please cut off your battery.”  
@@ -326,7 +292,7 @@
 | **Sound** | The key, and nothing else. |
 | **Purpose** | A calm after the fire. |
 
-## 19 · The dead wire
+## 17 · The dead wire
 
 **Time:** 0:38.30 → 0:43.06  (4.76 s)  
 **Narration:** “I will do so. No battery. That wire should be dead.”  
@@ -337,13 +303,13 @@
 | **What fills the frame** | Portland: the wire comes off the battery and goes to the ground's post. Nothing moves (held). |
 | **Media** | Path traced (cg/s13_portland.py); the sky is computed curtain by curtain and lights the scene. |
 | **Camera** | Hold. |
-| **Overlays** | Boston: “working with the aid of the aurora alone”. |
+| **Overlays** | None. |
 | **Timing** | Silence after “dead”. |
 | **Transition out** | Hard cut. |
 | **Sound** | No music at all. |
 | **Purpose** | Will it work? |
 
-## 20 · It wakes
+## 18 · It wakes
 
 **Time:** 0:43.06 → 0:45.10  (2.05 s)  
 **Narration:** “How do you receive my writing?”  
@@ -360,7 +326,7 @@
 | **Sound** | Morse; the music returns. |
 | **Purpose** | The payoff. |
 
-## 21 · Much better
+## 19 · Much better
 
 **Time:** 0:45.10 → 0:49.55  (4.45 s)  
 **Narration:** “Very well indeed. Much better than when the batteries were on.”  
@@ -377,7 +343,7 @@
 | **Sound** | Morse. |
 | **Purpose** | Delight. |
 
-## 22 · On the sky
+## 20 · On the sky
 
 **Time:** 0:49.55 → 0:52.07  (2.53 s)  
 **Narration:** “For two hours, they ran the telegraph on the sky.”  
@@ -388,30 +354,47 @@
 | **What fills the frame** | The coast from space: Boston and Portland joined by one thread of light. |
 | **Media** | Computed light (cg/s15_coast.py, engine/light). |
 | **Camera** | Glide. |
-| **Overlays** | Two names; “the aurora, hidden by daylight”. |
+| **Overlays** | Two names; Boston's “With the aid of the aurora alone”. |
 | **Timing** | The thread on “telegraph”. |
 | **Transition out** | Hard cut. |
 | **Sound** | The widest swell since the camp. |
 | **Purpose** | Wonder. |
 
-## 23 · Everything plugged in
+## 21 · Without it
 
-**Time:** 0:52.07 → 0:55.88  (3.80 s)  
-**Narration:** “Which was great, in 1859. Now look at everything plugged in around you.”  
-**Caption phrases:** Which was great, | in 1859. | Now look at | everything | plugged in | around you.
+**Time:** 0:52.07 → 0:53.98  (1.90 s)  
+**Narration:** “Which was great, in 1859.”  
+**Caption phrases:** Which was great, | in 1859.
 
 | | |
 |---|---|
-| **What fills the frame** | Plug by plug along a power strip; then a laptop, a phone, a lamp, a city. |
+| **What fills the frame** | Portland's battery with nothing on it; past it, the sounder hammers by itself. |
+| **Media** | Path traced (cg/s13b_idle.py); the sky is computed curtain by curtain and lights the scene. |
+| **Camera** | Slide from one to the other. |
+| **Overlays** | None. |
+| **Timing** | Its clicks: “the current is steadier”. |
+| **Transition out** | Hard cut. |
+| **Sound** | Morse, a hum. |
+| **Purpose** | Great, in 1859. |
+
+## 22 · Everything plugged in
+
+**Time:** 0:53.98 → 0:55.88  (1.90 s)  
+**Narration:** “Now look at everything plugged in around you.”  
+**Caption phrases:** Now look at | everything | plugged in | around you.
+
+| | |
+|---|---|
+| **What fills the frame** | A power strip, a laptop, a phone, a lamp, a city. |
 | **Media** | Path traced (cg/s20_room.py); the sky is computed curtain by curtain and lights the scene. |
-| **Camera** | Slide, then rises off the plugs. |
+| **Camera** | Rises off the plugs. |
 | **Overlays** | None. |
 | **Timing** | The room opens on “around you”. |
 | **Transition out** | Hard cut. |
 | **Sound** | A hum, a switch. |
 | **Purpose** | It is about you. |
 
-## 24 · Quebec
+## 23 · Quebec
 
 **Time:** 0:55.88 → 1:01.86  (5.98 s)  
 **Narration:** “In 1989, a smaller storm hit Quebec. Six million people went dark, in under two minutes.”  
@@ -428,7 +411,7 @@
 | **Sound** | Breakers. |
 | **Purpose** | It has happened. |
 
-## 25 · 2012
+## 24 · 2012
 
 **Time:** 1:01.86 → 1:05.54  (3.69 s)  
 **Narration:** “In 2012, the Sun threw a full-size one. It missed us by a week.”  
@@ -445,7 +428,7 @@
 | **Sound** | Rumble, a rush. |
 | **Purpose** | Evidence. |
 
-## 26 · If it hadn't
+## 25 · If it hadn't
 
 **Time:** 1:05.54 → 1:06.24  (0.70 s)  
 **Narration:** “If it hadn't?”  
@@ -462,7 +445,7 @@
 | **Sound** | Breakers, falling. |
 | **Purpose** | The stake. |
 
-## 27 · No lights, no phone
+## 26 · No lights, no phone
 
 **Time:** 1:06.24 → 1:07.97  (1.73 s)  
 **Narration:** “No lights. No phone.”  
@@ -479,7 +462,7 @@
 | **Sound** | A clunk, a click. |
 | **Purpose** | Your room. |
 
-## 28 · No flush
+## 27 · No flush
 
 **Time:** 1:07.97 → 1:09.56  (1.59 s)  
 **Narration:** “You couldn't even flush the toilet.”  
@@ -496,7 +479,7 @@
 | **Sound** | The lever, and silence. |
 | **Purpose** | The laugh that makes it stick. |
 
-## 29 · Another one
+## 28 · Another one
 
 **Time:** 1:09.56 → 1:10.78  (1.21 s)  
 **Narration:** “There will be another one.”  
@@ -513,7 +496,7 @@
 | **Sound** | A low swell. |
 | **Purpose** | It is coming. |
 
-## 30 · Eighteen hours
+## 29 · Eighteen hours
 
 **Time:** 1:10.78 → 1:13.03  (2.26 s)  
 **Narration:** “We'd get maybe eighteen hours' warning.”  
@@ -530,7 +513,7 @@
 | **Sound** | An alert's chime. |
 | **Purpose** | What it would look like. |
 
-## 31 · Smoking
+## 30 · Smoking
 
 **Time:** 1:13.03 → 1:14.34  (1.31 s)  
 **Narration:** “And the guy with the spark?”  
@@ -547,7 +530,7 @@
 | **Sound** | A sizzle. |
 | **Purpose** | Was he all right? |
 
-## 32 · Totally fine
+## 31 · Totally fine
 
 **Time:** 1:14.34 → 1:16.86  (2.52 s)  
 **Narration:** “Totally fine. Which is insane, because”  

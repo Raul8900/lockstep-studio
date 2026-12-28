@@ -1,5 +1,5 @@
-"""The guy with the spark: the same silhouette as at the start, his hair on end now, and smoking."""
-from s01b_dark import *
+"""The guy with the spark: black against the red window, his hair on end, and smoking."""
+from _dark import *
 
 START, END = at('loop', 'and') - .10, at('loop', 'totally') - .08
 

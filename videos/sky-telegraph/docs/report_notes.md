@@ -16,9 +16,10 @@
 | "There wasn't a single power station on Earth", "jars of acid" | The first public power stations are of 1881 and 1882. The jars are Grove cells: zinc in dilute sulphuric acid, platinum in nitric. Their green is the light's, not the acid's |
 | "that was the small storm", "our guy got the small one" | The storm of 28 August, before the great one of 2 and 3 September |
 | The spots on the Sun before the flare | Laid out from Carrington's own drawing: the same spots in the same places. Their texture is what such spots look like, not a record |
+| The crown of rays over the spruces | Reports of those nights describe rays closing on a point overhead. Computed, not a record of that night's shapes |
 | Smoke off his hair, hair on end | A joke. He wrote of a severe shock that stunned him for an instant, nothing about his hair |
 | Boston and Portland | Their messages as printed in 1860, shortened, no word changed; the screen says "shortened". The message thread and its battery icon are a modern way of showing a real exchange: the battery falls to 0% as Portland's wire comes off, not as a measurement. The voices are actors |
-| Sparks at the key | Prescott's reports have flashes and flame at contacts as they opened. They come only there, only as the lever lifts |
+| The lit-up Earth that goes dark on "a single" | Today's city lights (NASA Black Marble), taken away to show what 1859 had. The red ring is an illustration of that week's aurora, not a map of it |
 | "the telegraph wires are filling up with electricity" | A changing field drives a current through a long wire joined to the ground at both ends |
 | Current shown as light | The wires did not glow. Their light is as strong as the current, the same along the whole line, dark at zero |
 | The code | The key and sounder spell the words in American Morse, the code those lines used. Which hand, which speed: unknown |
@@ -27,7 +28,7 @@
 | "In 2012, the Sun threw a full-size one. It missed us by a week" | NASA on the eruption of 23 July 2012: a week earlier, and the Earth would have been in the way. The film is that eruption, seen from the STEREO-A spacecraft |
 | "No lights. No phone. You couldn't even flush the toilet" | What a long power cut takes: city water stands on electric pumps (NASA: "most people wouldn't even be able to flush their toilet"). A tank flushes once; the picture is of the day after |
 | "maybe eighteen hours' warning" | The 1859 storm's own travel time, as the shortest a forecast would have. The phone's alert is invented |
-| New England from space, that morning | Daylight, as it was. The aurora is drawn faint over it and labelled as hidden by daylight |
+| New England from space, that morning | Daylight, as it was. The aurora is drawn faint over it, since daylight hid it, and the screen says it is drawn in. The words on screen are Boston's own, 2 September 1859 |
 | The night side going dark | An illustration on NASA's map of city lights, not a forecast |
 
 ## What the second version got wrong, corrected in the third
@@ -96,7 +97,14 @@ The first version was delivered with the narration directed line by line and wit
 
 ## Creative self-assessment
 
-@@SELF@@
+**What works.** The first frame and the first line (both test viewers stopped); the breakfast at midnight; the operators' real words as a message thread; the turn to the viewer's own desk, phone and toilet; the joke and the loop at the end.
+
+**What the viewer's test said.** Two rounds, four fresh AI viewers in all, on filmstrips and subtitles; none of them heard it. The third version beat the second and the first in both rounds. The cold viewer of the last round would stop, would send it to a friend, and might
+leave at 0:35, where the story moves to a new place. That spot, and five others, were changed after the round and have been seen by no fresh viewer.
+
+**What is still weak.** The middle, from 0:34 to 0:49, is two desks and a conversation: it depends on the words. The astronomer is never seen, only his drawing. The operator is a computer-made face, good for a second or two, waxy when held. The town of Quebec is a model and looks it.
+
+**The number to read.** "Stayed to watch" at 48 hours for the opening; "Average % viewed" at 7 days for the middle and the loop.
 
 ## What was not verified
 

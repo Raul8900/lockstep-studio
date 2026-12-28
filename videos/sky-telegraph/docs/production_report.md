@@ -4,13 +4,13 @@ All figures in the numbered sections were measured on the delivered file by `eng
 
 ## 1. Deliverable
 
-`sky_telegraph_vertical.mp4` — 154.2 MB, 76.87 s (1:16.9).
+`sky_telegraph_vertical.mp4` — 154.3 MB, 76.87 s (1:16.9).
 
 | Requirement | Measured | Result |
 |---|---|---|
 | 1080 × 1920, 9:16 portrait | 1080 × 1920, 9:16 | PASS |
 | 30 fps or higher | 30 fps constant, 2306 frames | PASS |
-| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 15.78 Mbps | PASS |
+| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 15.79 Mbps | PASS |
 | AAC audio | AAC-LC, 48 kHz, 2 ch, 264 kbps | PASS |
 | MP4 container | MP4 (ISO BMFF), index at the front for streaming: yes | PASS |
 | 88 s maximum | 76.87 s | PASS |
@@ -26,12 +26,12 @@ All figures in the numbered sections were measured on the delivered file by `eng
 |---|---|
 | Narration | 231 words, Qwen3-TTS neural TTS (Apache-2.0), voice `aiden`, the most natural of several takes kept, synthesised locally. |
 | Word timing | Measured on the recording, never estimated from word counts: each take aligned to its own words by a speech model. |
-| Path-traced shots | 30 (s01_camp, s01_spark, s01b_dark, s01c_sky, s01d_again, s02_breakfast, s02a_dawn, s03_watch, s04b_spots, s05_plate, s06_sun, s07_cloud, s08_strike, s09_wire, s10_sparks, s11_jars, s12_boston, s13_portland, s14_wakes, s14b_reply, s15_coast, s16_quebec, s18_blackout, s20_room, s20b_dark, s21_toilet, s22_next, s22b_warning, s23_fine, s23b_smoke): built in code and rendered with Blender Cycles, on the narration’s word times. |
+| Path-traced shots | 30 (s01_spark, s01c_sky, s01d_again, s01e_crown, s02_breakfast, s02a_dawn, s03_watch, s04b_spots, s05_plate, s06_sun, s07_cloud, s08_strike, s09_wire, s10b_unlit, s11_jars, s12_boston, s13_portland, s13b_idle, s14_wakes, s14b_reply, s15_coast, s16_quebec, s18_blackout, s20_room, s20b_dark, s21_toilet, s22_next, s22b_warning, s23_fine, s23b_smoke): built in code and rendered with Blender Cycles, on the narration’s word times. |
 | Pictures | 6 scenes, composed on an HTML Canvas from path-traced shots, 3D (three.js), drawings and any photographs and film listed under Media; every frame is a pure function of time and of the narration’s word timings. |
 | Rendering | Headless Chromium, 1080 × 1920 native, 2306 frames, each leaving the page as a JPEG (q 0.97). |
 | Look | `crimson-corona`: one colour grade for every picture; the reasoning behind it and the story is in docs/creative_brief.md. |
 | Music | Original score in F# minor, about 87 BPM (wonder palette), written from the moods in video.json and played through the GeneralUser GS sample bank (FluidSynth). |
-| Sound design | 517 cues, synthesised (real objects from their physics), emitted by the animation code at the times of the visuals. |
+| Sound design | 538 cues, synthesised (real objects from their physics), emitted by the animation code at the times of the visuals. |
 | Media | 1 picture(s), clip(s) and model(s) from free sources: NASA (public domain): cme-2012. Every source, author and licence is in media/credits.json; the credit lines for the description are in docs/credits.md. |
 | Mix | Voice lightly compressed and peak-controlled; bed ducked under speech; mastered to −14 LUFS with a look-ahead limiter. |
 | Encode | FFmpeg libx264 (CRF, preset slow), BT.709 limited range, 2 s keyframe interval; AAC-LC 256 kbps. |
@@ -43,9 +43,9 @@ Versions: ffmpeg version 6.1.1-3ubuntu5 · Node v22.24.0 · Python 3.13.18
 | Measure | Value |
 |---|---|
 | Integrated loudness | -14.0 LUFS (target −14) |
-| True peak | -4.3 dBTP |
+| True peak | -4.1 dBTP |
 | Loudness range | 2.1 LU |
-| Voice above music + effects while speaking | 10.8 dB |
+| Voice above music + effects while speaking | 10.7 dB |
 | Music level in pauses vs. under speech | +2.1 dB (ducking) |
 | Limiter gain reduction at mastering | 0.0 dB |
 | Speaking pace | 208 wpm while speaking; 181 wpm including pauses |
@@ -68,7 +68,7 @@ The narration was transcribed back by an independent recogniser (Whisper small.e
 ## 4. Caption synchronisation
 
 - Caption timing is measured on the recording (each take aligned to its own words by a speech model), not estimated from word counts.
-- Cross-check against a second, unrelated model (Zipformer transducer): 218 of 231 words matched; after removing that recogniser’s constant 100 ms emission delay, the mean deviation is 65 ms and 95 % of words are within 200 ms.
+- Cross-check against a second, unrelated model (Zipformer transducer): 218 of 231 words matched; after removing that recogniser’s constant 100 ms emission delay, the mean deviation is 66 ms and 95 % of words are within 200 ms.
 - 99 burned-in phrases (0 on two lines), shortest on screen 0.27 s; `dist/subtitles.srt` carries the same text as reading-length cues.
 
 ## 5. Mobile viewing
@@ -81,7 +81,7 @@ The narration was transcribed back by an independent recogniser (Whisper small.e
 
 FFmpeg’s freeze detector (0.15 % mean change, 0.4 s) reports no holds anywhere in the video.
 
-Encode fidelity against the rendered frames: SSIM 0.9821, PSNR 44.3 dB.
+Encode fidelity against the rendered frames: SSIM 0.9821, PSNR 44.2 dB.
 
 ## Technical accuracy review
 
@@ -98,9 +98,10 @@ Encode fidelity against the rendered frames: SSIM 0.9821, PSNR 44.3 dB.
 | "There wasn't a single power station on Earth", "jars of acid" | The first public power stations are of 1881 and 1882. The jars are Grove cells: zinc in dilute sulphuric acid, platinum in nitric. Their green is the light's, not the acid's |
 | "that was the small storm", "our guy got the small one" | The storm of 28 August, before the great one of 2 and 3 September |
 | The spots on the Sun before the flare | Laid out from Carrington's own drawing: the same spots in the same places. Their texture is what such spots look like, not a record |
+| The crown of rays over the spruces | Reports of those nights describe rays closing on a point overhead. Computed, not a record of that night's shapes |
 | Smoke off his hair, hair on end | A joke. He wrote of a severe shock that stunned him for an instant, nothing about his hair |
 | Boston and Portland | Their messages as printed in 1860, shortened, no word changed; the screen says "shortened". The message thread and its battery icon are a modern way of showing a real exchange: the battery falls to 0% as Portland's wire comes off, not as a measurement. The voices are actors |
-| Sparks at the key | Prescott's reports have flashes and flame at contacts as they opened. They come only there, only as the lever lifts |
+| The lit-up Earth that goes dark on "a single" | Today's city lights (NASA Black Marble), taken away to show what 1859 had. The red ring is an illustration of that week's aurora, not a map of it |
 | "the telegraph wires are filling up with electricity" | A changing field drives a current through a long wire joined to the ground at both ends |
 | Current shown as light | The wires did not glow. Their light is as strong as the current, the same along the whole line, dark at zero |
 | The code | The key and sounder spell the words in American Morse, the code those lines used. Which hand, which speed: unknown |
@@ -109,7 +110,7 @@ Encode fidelity against the rendered frames: SSIM 0.9821, PSNR 44.3 dB.
 | "In 2012, the Sun threw a full-size one. It missed us by a week" | NASA on the eruption of 23 July 2012: a week earlier, and the Earth would have been in the way. The film is that eruption, seen from the STEREO-A spacecraft |
 | "No lights. No phone. You couldn't even flush the toilet" | What a long power cut takes: city water stands on electric pumps (NASA: "most people wouldn't even be able to flush their toilet"). A tank flushes once; the picture is of the day after |
 | "maybe eighteen hours' warning" | The 1859 storm's own travel time, as the shortest a forecast would have. The phone's alert is invented |
-| New England from space, that morning | Daylight, as it was. The aurora is drawn faint over it and labelled as hidden by daylight |
+| New England from space, that morning | Daylight, as it was. The aurora is drawn faint over it, since daylight hid it, and the screen says it is drawn in. The words on screen are Boston's own, 2 September 1859 |
 | The night side going dark | An illustration on NASA's map of city lights, not a forecast |
 
 ## What the second version got wrong, corrected in the third
@@ -178,7 +179,14 @@ The first version was delivered with the narration directed line by line and wit
 
 ## Creative self-assessment
 
-@@SELF@@
+**What works.** The first frame and the first line (both test viewers stopped); the breakfast at midnight; the operators' real words as a message thread; the turn to the viewer's own desk, phone and toilet; the joke and the loop at the end.
+
+**What the viewer's test said.** Two rounds, four fresh AI viewers in all, on filmstrips and subtitles; none of them heard it. The third version beat the second and the first in both rounds. The cold viewer of the last round would stop, would send it to a friend, and might
+leave at 0:35, where the story moves to a new place. That spot, and five others, were changed after the round and have been seen by no fresh viewer.
+
+**What is still weak.** The middle, from 0:34 to 0:49, is two desks and a conversation: it depends on the words. The astronomer is never seen, only his drawing. The operator is a computer-made face, good for a second or two, waxy when held. The town of Quebec is a model and looks it.
+
+**The number to read.** "Stayed to watch" at 48 hours for the opening; "Average % viewed" at 7 days for the middle and the loop.
 
 ## What was not verified
 

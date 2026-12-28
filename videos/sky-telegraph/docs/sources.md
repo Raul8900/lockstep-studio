@@ -63,7 +63,7 @@
   so. Will you do the same?" Boston: "I have already done so. We are working with the aid of the aurora alone. How do you receive my writing?"
   Portland: "Very well indeed; much better than when the batteries were on; the current is steadier and more reliable." They worked so for more than
   two hours. The script shortens the lines and changes no word; the voices are actors.
-- **Daylight.** From half past eight to about eleven in the morning the Sun was up: the desks are in daylight and so is New England from space. The aurora over it is drawn faint and labelled as hidden by daylight.
+- **Daylight.** From half past eight to about eleven in the morning the Sun was up: the desks are in daylight and so is New England from space. The aurora over it is drawn faint, and the screen says it is drawn in.
 - **How far the aurora reaches.** In the storms of 1859 and 1921 the aurora's edge came down to roughly 30 degrees of magnetic latitude or less
   (https://arxiv.org/pdf/1811.02786; https://www.usgs.gov/publications/what-lowest-latitude-discrete-aurorae-during-superstorms). In the last view of the night side it stands over the United States.
 - **Clothes.** Working men of the American West in 1859: sack coats, waistcoats over collarless shirts, loose trousers, boots, neckerchiefs, soft felt hats. A guidebook of 1859 for the gold country advises wool overshirts and trousers, a

@@ -54,8 +54,8 @@ The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon 
 
 | # | Beat | Picture | Move | Made with |
 |---|---|---|---|---|
-| 1 | hook | the arc, close: brass, five centimetres of air, his brow, one eye on it; then the man, black against the red window, struck again; then his face as the third one throws him back, hair on end | pull back, cut, follow | path-traced |
-| 2 | hook | a telegraph key throwing sparks with nothing plugged in, under the operator's hand | macro push | path-traced |
+| 1 | hook | the arc, close: brass, five centimetres of air, his brow, one eye on it; back to the whole man; it strikes again and throws him back, hair on end | pull back, then follow | path-traced |
+| 2 | hook | the night side of the Earth as we know it, then without one electric light on it | push | light (NASA Black Marble) |
 | 3 | hook | glass jars of acid, bubbling, the wire that leaves them | slide along them | path-traced |
 | 4 | hook | past his shoulder, out through the window and up into the red sky; it swells on "small" | one flight | path-traced |
 | 5 | sun | the great spot group itself, laid out from his drawing; then **real:** Carrington's own drawing of it, 1859; his two patches ignite | push into the spots | photograph (scan of the plate, ESO; public domain) |
@@ -63,7 +63,7 @@ The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon 
 | 7 | sun | the cloud crossing the dark to a small blue Earth; the hours run down, 18 to 1 | the cloud comes down through the frame | light |
 | 8 | night | the camp lit like morning under the brightest sky, then bacon and a coffee pot | down from the sky, then a low slide | path-traced |
 | 9 | night | a pocket watch: just past midnight | macro push | path-traced |
-| 10 | night | the camp under a sky crimson from side to side (held, no words) | tilt up | path-traced |
+| 10 | night | straight up from a clearing, into the crown of the rays (held, no words) | tilt up, turning | path-traced |
 | 11 | night | the front hits; the field is crushed and rings | orbit | light |
 | 12 | night | poles and wires; the current swells in them | flight along the line | path-traced |
 | 13 | night | his eye, his brow, the arc, very close | push | path-traced |
@@ -72,7 +72,7 @@ The Rockies are real: elevation data of the Elk Mountains, Colorado, the Maroon 
 | 16 | talk | the sounder wakes by itself | along the wire | path-traced |
 | 17 | talk | Boston hears the answer | slow slide | path-traced |
 | 18 | talk | New England from space that morning, one thread of light (two and a half seconds) | glide | light |
-| 19 | now | plug by plug along a power strip, from "which was great"; then all that hangs on it | slide, then rises off the plugs | path-traced |
+| 19 | now | the idle battery, and past it the sounder hammering by itself ("which was great, in 1859"); then, on "now look", a power strip and all that hangs on it | slide; then rises off the plugs | path-traced |
 | 20 | now | Quebec goes dark, 1989 | slow rise | path-traced |
 | 21 | now | **real:** the eruption of 23 July 2012, filmed by NASA | the film's own | NASA, public domain |
 | 22 | now | the night side of the Earth, its lights going out | orbit | light (NASA Black Marble) |
@@ -125,10 +125,16 @@ dark for 1989 and 2012. Effects: fire, water, the watch; a deep boom and a ringi
 
 - **Version 3, the viewer's test, first round** (one cold viewer; one comparing versions 1, 2 and 3 without being told which was which, though it saw a task list that let it guess): the third version won,
   clearly on the hook and the script, narrowly on the pictures. Both named the same weak seconds. One was an error: "That's what got our guy", said over the great storm, when he was hit by the small one
-  four days before; it is now "Our guy got the small one." The rest: his lit face held too long (now a silhouette in the window, at the start and before "totally fine"); "daylight" said over a dark
+  four days before; it is now "Our guy got the small one." The rest: his lit face held too long (now a silhouette in the window; the second round kept it only before "totally fine"); "daylight" said over a dark
   campfire (now the camp under the whole sky); a still drawing (now the spots first, then the drawing); a still map after the best line (now two and a half seconds, then the plugs); "How do you receive my
   writing?" out of nowhere (now after Boston's own "We are working with the aid of the aurora alone", as a message).
-- **A mistake caught by the notes:** for an hour the key's shot had no hand, and its spark jumped a gap already open. A few hundred volts cannot. It flashes only as the contacts part, so the hand is back.
+- **Version 3, the viewer's test, second and last round** (one cold viewer; one comparing the new cut, the first cut and version 1 under neutral letters): the new cut won, 70 % sure over the first cut, 95 % over
+  version 1. The cold viewer would stop, would notice the loop, would send it; might leave at 0:35. Where the comparer preferred the first cut, the first cut is back: his lit face at 0:01 (the silhouette went dark
+  right after the hook), and the plugs on "now look" and not on "great, in 1859". Changed after the round, so seen by no fresh viewer: the lights of the Earth going out in place of a dim key under "not a single
+  power station"; the crown of rays in place of the camp a second time; the idle battery; messages that appear word by word as they are keyed or said, the first one as the morning opens; "Four days earlier".
+  "We are working with the aid of the aurora alone" left the thread, where it was read against the voice, and is the label over New England.
+- **Left as they are:** nobody is seen sketching; the drawing holds for two seconds; Quebec is lit for four seconds before it goes dark.
+- **A mistake caught by the notes:** for an hour the key's shot had no hand, and its spark jumped a gap already open. A few hundred volts cannot. It flashes only as the contacts part, so the hand came back; the shot itself was later cut.
 - **Version 3, first review of the stills:** 2 of 15 passed. The fresh reviewer saw at once what its maker had stopped seeing: he sat through an electric shock with a calm face, the arc read as a lamp on his brow,
   the acid looked like an energy drink, the modern desk had nothing in focus. Fixing the arc's start (it was inside the head) turned the weakest shot into the first frame.
 - **Version 2, the person's verdict:** "Honestly don't think people will wanna watch this ... Previous voice was good just had intonation issues ... the whole script is bland." Told that a voice's melody was wrong, version 2

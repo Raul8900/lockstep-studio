@@ -14,15 +14,15 @@
   sfx(first - 0.05, 'hum', 0.7, { dur: c.reply - first, pitch: 1.0 }); sfx(first, 'swell', 0.6, { dur: 2.4 });
   clicks(morse('VERY WELL INDEED MUCH BETTER', c.reply + 0.1, 0.046), 0.22, { pitch: 0.82 });
   sfx(c.coast - 0.1, 'whoosh', 0.55); sfx(c.coast, 'swell', 0.9, { dur: 5.0 }); sfx(c.coast, 'air', 0.5, { dur: 3.0 }); sfx(c.coast + 0.2, 'hum', 0.35, { dur: c.out - c.coast - 0.2, pitch: 1.5 });
-  const msgs = [{ who: 0, say: 'Please cut off your battery.', t: c.please - 0.04, typing: c.bos + 0.45 }, { who: 1, say: 'I will do so.', t: c.i - 0.04 },
-    { who: 0, say: 'We are working with the aid of the aurora alone.', t: c.wake + 0.02, typing: c.wake - 0.28 }, { who: 0, say: 'How do you receive my writing?', t: c.how - 0.04 }, { who: 1, say: 'Very well indeed.', t: c.very - 0.04 }, { who: 1, say: 'Much better than when the batteries were on.', t: c.much - 0.04, typing: c.much - 0.40 }];
+  const msgs = [{ who: 0, say: 'Please cut off your battery.', t: s('messages') - 0.06, at: [s('messages'), s('portland') - 0.05, c.please - 0.45, s('your'), s('battery')] }, { who: 1, say: 'I will do so.', t: c.i - 0.04, at: said(12) },
+    { who: 0, say: 'How do you receive my writing?', t: c.how - 0.04, typing: c.wake + 0.12, at: said(14) }, { who: 1, say: 'Very well indeed.', t: c.very - 0.04, at: said(15) }, { who: 1, say: 'Much better than when the batteries were on.', t: c.much - 0.04, typing: c.much - 0.40, at: said(15).slice(3) }];
   hideCaptions(c.please, c.battery); hideCaptions(c.i, c.so); hideCaptions(c.how, c.writing); hideCaptions(c.very, c.on);
   for (const m of msgs) sfx(m.t, 'tap', 0.42, { of: 'wood', pitch: m.who ? 1.9 : 1.6, x: m.who ? 0.7 : 0.3 });
   addScene('talk', (ctx, t) => {
     const v = cg(ctx, t < c.port ? boston : t < c.wake ? port : t < c.reply ? wake : t < c.coast ? reply : coast, t);
-    if (t < c.coast) thread(ctx, t, msgs, { in: c.bos - 0.05, out: c.coast - 0.02, cut: c.will + 0.23 });
+    if (t < c.coast) thread(ctx, t, msgs, { in: c.in + 0.05, out: c.coast - 0.02, cut: c.will + 0.23 });
     if (t >= c.coast) {
-      withAlpha(ctx, 1 - tw(t, c.out - 0.2, c.out - 0.02), () => nameTag(ctx, 'The aurora, hidden by daylight', 'New England, 2 September 1859', 70, 320, { p: prog(t, c.coast + 0.15, c.coast + 0.7), size: 50 }));
+      withAlpha(ctx, 1 - tw(t, c.out - 0.2, c.out - 0.02), () => nameTag(ctx, '“With the aid of the aurora alone”', 'Boston, that morning. The aurora is drawn in.', 70, 320, { p: prog(t, c.coast + 0.15, c.coast + 0.7), size: 44 }));
       const a = tw(t, c.coast + 0.4, c.coast + 0.8), b = v.at('boston'), p = v.at('portland');
       placeName(ctx, 'Boston', b[0] + 26, b[1] + 74, a, 'center'); placeName(ctx, 'Portland', p[0] + 30, p[1] - 44, a, 'center');
     }
