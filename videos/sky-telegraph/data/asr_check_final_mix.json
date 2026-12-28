@@ -1,10 +1,10 @@
 {
- "wer_percent": 2.02,
- "ref_words": 248,
+ "wer_percent": 2.01,
+ "ref_words": 249,
  "errors": 5,
  "spacing_variants": [],
- "timing_matched_words": 219,
- "timing_median_ms": -99.99999046326025,
- "timing_mean_abs_ms": 65.36123098325506,
- "timing_p95_abs_ms": 200.01250953673448
+ "timing_matched_words": 218,
+ "timing_median_ms": -99.99999761581435,
+ "timing_mean_abs_ms": 65.15629340891441,
+ "timing_p95_abs_ms": 200.01250238417967
 }

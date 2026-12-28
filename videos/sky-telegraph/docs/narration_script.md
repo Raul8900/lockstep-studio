@@ -1,7 +1,7 @@
 # Narration Script — “He Got Shocked by the Sky”
 
 **Final recorded length:** 76.86 s (speech ends at 76.74 s, then a 0.1 s end card)  
-**Word count:** 230 spoken words · **Average pace:** 208 wpm while speaking, 180 wpm overall  
+**Word count:** 231 spoken words · **Average pace:** 208 wpm while speaking, 181 wpm overall  
 **Voice:** Qwen3-TTS neural TTS (Apache-2.0), voice `aiden`, the most natural of several takes kept, synthesised locally  
 **Timing source:** every timestamp below is measured from the recorded audio (each take aligned to its own words by a speech model), not estimated from word counts.
 
@@ -25,14 +25,14 @@ Legend: **bold** = stressed / on-screen highlighted term · `‖ 0.3 s` = pause 
 | 5 | 0:11.64 | 0:16.82 | 5.18 s | Four days later, an astronomer is sketching sunspots, when **two blinding lights** burst out of the Sun. | ‖ 0.21 s |
 | 6 | 0:17.04 | 0:20.52 | 3.48 s | It's just thrown a **billion** tons of electrified gas. **Straight** at us. | ‖ 0.45 s |
 
-## 3. night  ·  0:20.97 – 0:33.76  (12.8 s of speech)
+## 3. night  ·  0:20.97 – 0:34.00  (13.0 s of speech)
 
 | # | Start | End | Dur | Line | Pause after |
 |---|---|---|---|---|---|
 | 7 | 0:20.97 | 0:24.68 | 3.71 s | That night, campers in the Rockies wake up to **daylight,** and start making **breakfast.** | ‖ 0.33 s |
 | 8 | 0:25.01 | 0:25.64 | 0.63 s | It's **midnight.** | ‖ 1.65 s |
-| 9 | 0:27.29 | 0:32.54 | 5.26 s | The storm's shaking Earth's **magnetic** field so hard, the telegraph wires are filling up with **electricity.** | ‖ 0.23 s |
-| 10 | 0:32.77 | 0:33.76 | 0.99 s | That's what got our guy. | ‖ 0.47 s |
+| 9 | 0:27.29 | 0:32.54 | 5.26 s | The storm's shaking Earth's **magnetic** field so hard, the telegraph wires are filling up with **electricity.** | ‖ 0.24 s |
+| 10 | 0:32.78 | 0:34.00 | 1.22 s | Our guy got the **small** one. | ‖ 0.23 s |
 
 ## 4. talk  ·  0:34.23 – 0:51.60  (17.4 s of speech)
 
@@ -70,7 +70,7 @@ Legend: **bold** = stressed / on-screen highlighted term · `‖ 0.3 s` = pause 
 
 **sun** — Four days later, an astronomer is sketching sunspots, when two blinding lights burst out of the Sun. It's just thrown a billion tons of electrified gas. Straight at us.
 
-**night** — That night, campers in the Rockies wake up to daylight, and start making breakfast. It's midnight. The storm's shaking Earth's magnetic field so hard, the telegraph wires are filling up with electricity. That's what got our guy.
+**night** — That night, campers in the Rockies wake up to daylight, and start making breakfast. It's midnight. The storm's shaking Earth's magnetic field so hard, the telegraph wires are filling up with electricity. Our guy got the small one.
 
 **talk** — Next morning, Boston messages Portland. Please cut off your battery. I will do so. No battery. That wire should be dead. How do you receive my writing? Very well indeed. Much better than when the batteries were on. For two hours, they ran the telegraph on the sky.
 

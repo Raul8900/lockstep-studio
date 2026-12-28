@@ -66,9 +66,9 @@
   {
    "id": "talk",
    "t0": 34.132,
-   "t1": 53.979,
+   "t1": 52.074,
    "mood": "mystery",
-   "bpm": 87.7,
+   "bpm": 86.9,
    "key": "F# minor",
    "palette": "wonder",
    "chords": [
@@ -83,10 +83,10 @@
   },
   {
    "id": "now",
-   "t0": 53.979,
+   "t0": 52.074,
    "t1": 69.564,
    "mood": "dark",
-   "bpm": 88.5,
+   "bpm": 85.8,
    "key": "F# minor",
    "palette": "wonder",
    "chords": [

@@ -4,34 +4,34 @@ All figures in the numbered sections were measured on the delivered file by `eng
 
 ## 1. Deliverable
 
-`sky_telegraph_vertical.mp4` — 154.9 MB, 76.87 s (1:16.9).
+`sky_telegraph_vertical.mp4` — 154.2 MB, 76.87 s (1:16.9).
 
 | Requirement | Measured | Result |
 |---|---|---|
 | 1080 × 1920, 9:16 portrait | 1080 × 1920, 9:16 | PASS |
 | 30 fps or higher | 30 fps constant, 2306 frames | PASS |
-| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 15.85 Mbps | PASS |
+| H.264 video | H264 High @ L4.2, yuv420p, bt709/bt709/bt709 tv, 15.78 Mbps | PASS |
 | AAC audio | AAC-LC, 48 kHz, 2 ch, 264 kbps | PASS |
 | MP4 container | MP4 (ISO BMFF), index at the front for streaming: yes | PASS |
 | 88 s maximum | 76.87 s | PASS |
 | Plays without error | full decode, 0 errors | PASS |
 | No black frames | 0 black segments detected | PASS |
 | Audio and picture in sync | narration lag inside the MP4: 0 ms | PASS |
-| Complete, intelligible narration | 230 words; speech recognition on the final mix: 2.02 % word error (5 of 248 tokens once numbers are spelled out) | PASS |
+| Complete, intelligible narration | 231 words; speech recognition on the final mix: 2.01 % word error (5 of 249 tokens once numbers are spelled out) | PASS |
 | Burned-in captions | 99 phrases, 1–4 words each, within x [141, 939], y [1320, 1480] | PASS |
 
 ## 2. How it was made
 
 | Stage | Method |
 |---|---|
-| Narration | 230 words, Qwen3-TTS neural TTS (Apache-2.0), voice `aiden`, the most natural of several takes kept, synthesised locally. |
+| Narration | 231 words, Qwen3-TTS neural TTS (Apache-2.0), voice `aiden`, the most natural of several takes kept, synthesised locally. |
 | Word timing | Measured on the recording, never estimated from word counts: each take aligned to its own words by a speech model. |
-| Path-traced shots | 26 (s01_camp, s01_spark, s01c_sky, s01d_again, s02_breakfast, s03_watch, s05_plate, s06_sun, s07_cloud, s08_strike, s09_wire, s10_sparks, s11_jars, s12_boston, s13_portland, s14_wakes, s14b_reply, s15_coast, s16_quebec, s18_blackout, s20_room, s20b_dark, s21_toilet, s22_next, s22b_warning, s23_fine): built in code and rendered with Blender Cycles, on the narration’s word times. |
+| Path-traced shots | 30 (s01_camp, s01_spark, s01b_dark, s01c_sky, s01d_again, s02_breakfast, s02a_dawn, s03_watch, s04b_spots, s05_plate, s06_sun, s07_cloud, s08_strike, s09_wire, s10_sparks, s11_jars, s12_boston, s13_portland, s14_wakes, s14b_reply, s15_coast, s16_quebec, s18_blackout, s20_room, s20b_dark, s21_toilet, s22_next, s22b_warning, s23_fine, s23b_smoke): built in code and rendered with Blender Cycles, on the narration’s word times. |
 | Pictures | 6 scenes, composed on an HTML Canvas from path-traced shots, 3D (three.js), drawings and any photographs and film listed under Media; every frame is a pure function of time and of the narration’s word timings. |
 | Rendering | Headless Chromium, 1080 × 1920 native, 2306 frames, each leaving the page as a JPEG (q 0.97). |
 | Look | `crimson-corona`: one colour grade for every picture; the reasoning behind it and the story is in docs/creative_brief.md. |
 | Music | Original score in F# minor, about 87 BPM (wonder palette), written from the moods in video.json and played through the GeneralUser GS sample bank (FluidSynth). |
-| Sound design | 507 cues, synthesised (real objects from their physics), emitted by the animation code at the times of the visuals. |
+| Sound design | 517 cues, synthesised (real objects from their physics), emitted by the animation code at the times of the visuals. |
 | Media | 1 picture(s), clip(s) and model(s) from free sources: NASA (public domain): cme-2012. Every source, author and licence is in media/credits.json; the credit lines for the description are in docs/credits.md. |
 | Mix | Voice lightly compressed and peak-controlled; bed ducked under speech; mastered to −14 LUFS with a look-ahead limiter. |
 | Encode | FFmpeg libx264 (CRF, preset slow), BT.709 limited range, 2 s keyframe interval; AAC-LC 256 kbps. |
@@ -43,12 +43,12 @@ Versions: ffmpeg version 6.1.1-3ubuntu5 · Node v22.24.0 · Python 3.13.18
 | Measure | Value |
 |---|---|
 | Integrated loudness | -14.0 LUFS (target −14) |
-| True peak | -3.9 dBTP |
+| True peak | -4.3 dBTP |
 | Loudness range | 2.1 LU |
-| Voice above music + effects while speaking | 10.9 dB |
-| Music level in pauses vs. under speech | +2.2 dB (ducking) |
+| Voice above music + effects while speaking | 10.8 dB |
+| Music level in pauses vs. under speech | +2.1 dB (ducking) |
 | Limiter gain reduction at mastering | 0.0 dB |
-| Speaking pace | 208 wpm while speaking; 180 wpm including pauses |
+| Speaking pace | 208 wpm while speaking; 181 wpm including pauses |
 
 Pacing per beat (`lockstep pacing`): the time each beat has on screen, how fast it is spoken and how long the voice is silent in it (held, pauses of 0.6 s or more).
 
@@ -56,19 +56,19 @@ Pacing per beat (`lockstep pacing`): the time each beat has on screen, how fast 
   beat             from      to  length  words   wpm   held  speed
   hook             0.13   11.64   11.5s     37   200   0.0s  1.12
   sun             11.64   20.97    9.3s     29   196   0.0s  1.12
-  night           20.97   34.23   13.3s     37   199   1.6s  1.12
+  night           20.97   34.23   13.3s     38   200   1.6s  1.12
   talk            34.23   52.15   17.9s     48   179   1.3s  1.12
   now             52.15   69.66   17.5s     56   197   0.0s  1.12
   loop            69.66   76.86    7.2s     23   195   0.0s  1.12
   length: the beat's time on screen. held: the voice silent for 0.6 s or more. wpm: while speaking.
 ```
 
-The narration was transcribed back by an independent recogniser (Whisper small.en) on the clean voice track and on the finished mix: 4.44 % and 2.02 % word error. Differences on the final mix: ∅ -> and that spark came from.
+The narration was transcribed back by an independent recogniser (Whisper small.en) on the clean voice track and on the finished mix: 2.41 % and 2.01 % word error. Differences on the final mix: ∅ -> and that spark came from.
 
 ## 4. Caption synchronisation
 
 - Caption timing is measured on the recording (each take aligned to its own words by a speech model), not estimated from word counts.
-- Cross-check against a second, unrelated model (Zipformer transducer): 219 of 230 words matched; after removing that recogniser’s constant 100 ms emission delay, the mean deviation is 65 ms and 95 % of words are within 200 ms.
+- Cross-check against a second, unrelated model (Zipformer transducer): 218 of 231 words matched; after removing that recogniser’s constant 100 ms emission delay, the mean deviation is 65 ms and 95 % of words are within 200 ms.
 - 99 burned-in phrases (0 on two lines), shortest on screen 0.27 s; `dist/subtitles.srt` carries the same text as reading-length cues.
 
 ## 5. Mobile viewing
@@ -81,7 +81,7 @@ The narration was transcribed back by an independent recogniser (Whisper small.e
 
 FFmpeg’s freeze detector (0.15 % mean change, 0.4 s) reports no holds anywhere in the video.
 
-Encode fidelity against the rendered frames: SSIM 0.9810, PSNR 44.0 dB.
+Encode fidelity against the rendered frames: SSIM 0.9821, PSNR 44.3 dB.
 
 ## Technical accuracy review
 
@@ -96,7 +96,9 @@ Encode fidelity against the rendered frames: SSIM 0.9810, PSNR 44.0 dB.
 | "a billion tons of electrified gas", "straight at us", the hours running out | A large eruption carries about that much; this one took about 17.6 hours (docs/sources.md). The counter on screen runs from 18 |
 | "a spark shot out of this man's forehead" | F. W. Royce, Washington, 28 August 1859: the first storm of that week, so it is dated on screen. He wrote that he leaned to the sounder against the wall, his brow grazed a ground wire, he had "a very severe electric shock, which stunned me for an instant", and a man facing him "saw a spark of fire jump from my forehead to the sounder". So it is drawn. Three liberties: the arc is nearly five centimetres long so that it can be seen (its length was not recorded and it was probably shorter); it strikes more than once; and his hair standing on end is a joke. His face, moustache and clothes are invented: no portrait was found |
 | "There wasn't a single power station on Earth", "jars of acid" | The first public power stations are of 1881 and 1882. The jars are Grove cells: zinc in dilute sulphuric acid, platinum in nitric. Their green is the light's, not the acid's |
-| "that was the small storm" | The storm of 28 August, before the great one of 2 and 3 September |
+| "that was the small storm", "our guy got the small one" | The storm of 28 August, before the great one of 2 and 3 September |
+| The spots on the Sun before the flare | Laid out from Carrington's own drawing: the same spots in the same places. Their texture is what such spots look like, not a record |
+| Smoke off his hair, hair on end | A joke. He wrote of a severe shock that stunned him for an instant, nothing about his hair |
 | Boston and Portland | Their messages as printed in 1860, shortened, no word changed; the screen says "shortened". The message thread and its battery icon are a modern way of showing a real exchange: the battery falls to 0% as Portland's wire comes off, not as a measurement. The voices are actors |
 | Sparks at the key | Prescott's reports have flashes and flame at contacts as they opened. They come only there, only as the lever lifts |
 | "the telegraph wires are filling up with electricity" | A changing field drives a current through a long wire joined to the ground at both ends |

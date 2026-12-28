@@ -86,7 +86,7 @@
    "id": "talk",
    "name": "BOSTON TO PORTLAND",
    "t0": 34.132,
-   "t1": 53.979,
+   "t1": 52.074,
    "trans": {
     "at": 34.132,
     "type": "cut"
@@ -95,10 +95,10 @@
   {
    "id": "now",
    "name": "EVERYTHING PLUGGED IN",
-   "t0": 53.979,
+   "t0": 52.074,
    "t1": 69.564,
    "trans": {
-    "at": 53.9792,
+    "at": 52.074200000000005,
     "type": "cut"
    }
   },
@@ -120,6 +120,11 @@
    "cutout": false
   },
   {
+   "name": "s01b_dark",
+   "kind": "cg",
+   "cutout": false
+  },
+  {
    "name": "s10_sparks",
    "kind": "cg",
    "cutout": false
@@ -135,6 +140,11 @@
    "cutout": false
   },
   {
+   "name": "s04b_spots",
+   "kind": "cg",
+   "cutout": false
+  },
+  {
    "name": "s05_plate",
    "kind": "cg",
    "cutout": false
@@ -146,6 +156,11 @@
   },
   {
    "name": "s07_cloud",
+   "kind": "cg",
+   "cutout": false
+  },
+  {
+   "name": "s02a_dawn",
    "kind": "cg",
    "cutout": false
   },
@@ -252,6 +267,11 @@
    "cutout": false
   },
   {
+   "name": "s23b_smoke",
+   "kind": "cg",
+   "cutout": false
+  },
+  {
    "name": "s23_fine",
    "kind": "cg",
    "cutout": false
@@ -278,6 +298,12 @@
    "gain": 0.6,
    "dur": 0.14,
    "pitch": 1.25
+  },
+  {
+   "t": 0.9,
+   "type": "rush",
+   "gain": 0.45,
+   "dur": 1.4
   },
   {
    "t": 1.08,
@@ -471,18 +497,29 @@
    "dur": 1.6
   },
   {
-   "t": 11.495,
+   "t": 11.545,
+   "type": "rumble",
+   "gain": 0.7,
+   "dur": 1.3
+  },
+  {
+   "t": 11.545,
+   "type": "whoosh",
+   "gain": 0.4
+  },
+  {
+   "t": 12.575,
    "type": "sheet",
    "gain": 0.8
   },
   {
-   "t": 11.545,
+   "t": 12.625,
    "type": "air",
    "gain": 0.4,
    "dur": 1.8
   },
   {
-   "t": 11.845,
+   "t": 12.925,
    "type": "scrape",
    "gain": 0.3,
    "of": "wood",
@@ -672,16 +709,34 @@
   },
   {
    "t": 20.869,
+   "type": "swell",
+   "gain": 0.8,
+   "dur": 3
+  },
+  {
+   "t": 20.869,
+   "type": "air",
+   "gain": 0.5,
+   "dur": 2.6
+  },
+  {
+   "t": 20.869,
+   "type": "crackle",
+   "gain": 0.45,
+   "dur": 2.580000000000002
+  },
+  {
+   "t": 23.45,
    "type": "crackle",
    "gain": 1,
-   "dur": 4.039999999999999,
+   "dur": 1.4599999999999973,
    "pitch": 0.9
   },
   {
-   "t": 20.889,
+   "t": 23.47,
    "type": "sizzle",
    "gain": 0.9,
-   "dur": 4.039999999999999
+   "dur": 1.4599999999999973
   },
   {
    "t": 24.069,
@@ -778,7 +833,7 @@
    "t": 30.079,
    "type": "hum",
    "gain": 0.9,
-   "dur": 2.59
+   "dur": 2.5650000000000013
   },
   {
    "t": 31.139,
@@ -809,27 +864,27 @@
    "pitch": 1
   },
   {
-   "t": 32.769,
+   "t": 32.674,
+   "type": "suck",
+   "gain": 0.4,
+   "dur": 0.25
+  },
+  {
+   "t": 32.744,
    "type": "arc",
    "gain": 0.8,
    "dur": 0.34,
    "pitch": 1.3
   },
   {
-   "t": 33.119,
-   "type": "suck",
-   "gain": 0.4,
-   "dur": 0.25
-  },
-  {
-   "t": 33.369,
+   "t": 32.924,
    "type": "arc",
    "gain": 1,
    "dur": 0.5,
    "pitch": 1.1
   },
   {
-   "t": 33.369,
+   "t": 32.924,
    "type": "impact",
    "gain": 0.45
   },
@@ -1875,6 +1930,14 @@
    "of": "brass",
    "pitch": 0.74,
    "x": 0.5
+  },
+  {
+   "t": 43.075,
+   "type": "tap",
+   "gain": 0.42,
+   "of": "wood",
+   "pitch": 1.6,
+   "x": 0.3
   },
   {
    "t": 43.105,
@@ -3262,7 +3325,7 @@
    "t": 49.749,
    "type": "hum",
    "gain": 0.35,
-   "dur": 4.230199999999999,
+   "dur": 2.325200000000005,
    "pitch": 1.5
   },
   {
@@ -3594,12 +3657,31 @@
    "x": 0.52
   },
   {
+   "t": 52.074,
+   "type": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 52.074,
+   "type": "hum",
+   "gain": 0.7,
+   "dur": 3.8049999999999926,
+   "pitch": 1
+  },
+  {
    "t": 52.148,
    "type": "click",
    "gain": 0.22,
    "of": "brass",
    "pitch": 0.82,
    "x": 0.5
+  },
+  {
+   "t": 52.194,
+   "type": "click",
+   "gain": 0.5,
+   "of": "steel",
+   "pitch": 1.2
   },
   {
    "t": 52.24,
@@ -3772,21 +3854,7 @@
   {
    "t": 53.979,
    "type": "whoosh",
-   "gain": 0.5
-  },
-  {
-   "t": 53.979,
-   "type": "hum",
-   "gain": 0.7,
-   "dur": 1.8999999999999986,
-   "pitch": 1
-  },
-  {
-   "t": 54.099,
-   "type": "click",
-   "gain": 0.5,
-   "of": "steel",
-   "pitch": 1.2
+   "gain": 0.4
   },
   {
    "t": 54.894,
@@ -4089,11 +4157,23 @@
    "dur": 2
   },
   {
+   "t": 73.034,
+   "type": "sizzle",
+   "gain": 0.6,
+   "dur": 1.3,
+   "pitch": 0.7
+  },
+  {
    "t": 73.084,
    "type": "sizzle",
    "gain": 0.45,
    "dur": 1.2,
    "pitch": 1.2
+  },
+  {
+   "t": 74.344,
+   "type": "whoosh",
+   "gain": 0.35
   },
   {
    "t": 74.794,
@@ -4510,29 +4590,29 @@
   {
    "text": "with electricity.",
    "show0": 31.654300000000003,
-   "show1": 32.7093,
+   "show1": 32.7243,
    "t0": 31.7143,
    "t1": 32.5443,
    "lines": 1,
    "width": 583.2362045288086
   },
   {
-   "text": "That's what got",
-   "show0": 32.7093,
-   "show1": 33.2093,
-   "t0": 32.7693,
-   "t1": 33.2443,
+   "text": "Our guy got",
+   "show0": 32.7243,
+   "show1": 33.259299999999996,
+   "t0": 32.7843,
+   "t1": 33.2843,
    "lines": 1,
-   "width": 618.0481994628906
+   "width": 478.8721435546875
   },
   {
-   "text": "our guy.",
-   "show0": 33.2093,
+   "text": "the small one.",
+   "show0": 33.259299999999996,
    "show1": 34.172,
-   "t0": 33.2693,
-   "t1": 33.7587,
+   "t0": 33.3193,
+   "t1": 34.0039,
    "lines": 1,
-   "width": 307.90809478759763
+   "width": 544.6801879882812
   },
   {
    "text": "Next morning,",

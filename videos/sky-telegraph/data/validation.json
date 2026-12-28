@@ -1,10 +1,10 @@
 {
  "file": {
   "path": "dist/sky_telegraph_vertical.mp4",
-  "size_mb": 154.9,
+  "size_mb": 154.2,
   "container": "QuickTime / MOV",
   "duration_s": 76.867,
-  "overall_bitrate_mbps": 16.12,
+  "overall_bitrate_mbps": 16.05,
   "faststart": true
  },
  "video": {
@@ -17,7 +17,7 @@
   "pix_fmt": "yuv420p",
   "fps": 30.0,
   "frames": 2306,
-  "bitrate_mbps": 15.84,
+  "bitrate_mbps": 15.78,
   "color": "bt709/bt709/bt709 tv"
  },
  "audio": {
@@ -32,28 +32,28 @@
  "black_segments": [],
  "freeze_segments": [],
  "encode_fidelity": {
-  "ssim_all": 0.981039,
-  "psnr_avg_db": 44.004007
+  "ssim_all": 0.982146,
+  "psnr_avg_db": 44.261458
  },
  "loudness": {
   "integrated_lufs": -14.0,
   "range_lu": 2.1,
-  "true_peak_dbtp": -3.9
+  "true_peak_dbtp": -4.3
  },
  "sync": {
   "narration_lag_ms_in_mp4": 0,
   "method": "cross-correlation of 10 ms envelopes, MP4 audio vs. original narration"
  },
  "final_mix_asr": {
-  "wer_percent": 2.02,
+  "wer_percent": 2.01,
   "errors": 5,
-  "words": 248,
+  "words": 249,
   "diffs": [
    "['\u2205 -> and that spark came from']"
   ]
  },
  "caption_timing_crosscheck": {
-  "matched_words": 219,
+  "matched_words": 218,
   "median_offset_ms": -100,
   "mean_abs_dev_ms": 65,
   "p95_abs_dev_ms": 200,
